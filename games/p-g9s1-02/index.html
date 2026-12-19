@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>极光电路调度站 · 电流和电路 | Circuit Dispatch Lab</title>
+<style>
+  :root {
+    --bg: #0b0e18;
+    --panel: #13192b;
+    --panel2: #19223a;
+    --line: #2d3d66;
+    --text: #eef2ff;
+    --muted: #98a8cc;
+    --accent: #a78bfa;
+    --gold: #fbbf24;
+    --ok: #34d399;
+    --warn: #f87171;
+    --cyan: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(circle at 80% 0%, #231e4a 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px; background: rgba(11,14,24,0.92); border-bottom: 1px solid var(--line); flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link {
+    color: #ddd6fe; text-decoration: none; font-size: 13px; padding: 5px 10px;
+    border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
+  }
+  .back-link:hover { border-color: var(--accent); }
+  h1 { font-size: 18px; }
+  .sub { font-size: 12px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  button {
+    font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: 0.15s;
+  }
+  button:hover { border-color: var(--accent); background: #232f50; }
+  button.primary { background: #6d28d9; border-color: #a78bfa; color: #fff; font-weight: 600; }
+  button.active { border-color: var(--gold); color: var(--gold); }
+  button.danger { border-color: #7f1d1d; color: #fca5a5; }
+  main {
+    width: 100%; max-width: 1280px; margin: 0 auto; padding: 14px 16px 28px;
+    display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; flex: 1;
+  }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  canvas {
+    width: 100%; display: block; border-radius: 10px; border: 1px solid #263459;
+    background: #070912; touch-action: manipulation;
+  }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .stat { background: var(--panel2); border: 1px solid #27375e; border-radius: 8px; padding: 8px; text-align: center; }
+  .stat .k { font-size: 11px; color: var(--muted); }
+  .stat .v { font-size: 17px; font-weight: 700; color: var(--cyan); margin-top: 2px; }
+  .stat .v.gold { color: var(--gold); }
+  .stat .v.ok { color: var(--ok); }
+  .stat .v.warn { color: var(--warn); }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+  .row input[type=range] { flex: 1; min-width: 120px; accent-color: var(--accent); }
+  .sw-grid { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+  .sw-btn {
+    min-width: 96px; padding: 10px 14px; font-weight: 700; border-radius: 10px;
+    border: 2px solid #3f4f7d; background: #161d33;
+  }
+  .sw-btn.on { border-color: var(--ok); background: rgba(52,211,153,0.16); color: #6ee7b7; }
+  .level-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+  @media (max-width: 560px) { .level-grid { grid-template-columns: repeat(3, 1fr); } }
+  .lvl-btn { padding: 6px 4px; font-size: 12px; border-radius: 7px; text-align: center; }
+  .lvl-btn.cur { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .lvl-btn.done { border-color: var(--ok); }
+  .lvl-stars { display: block; font-size: 10px; color: var(--gold); min-height: 13px; }
+  .log-box {
+    background: #070912; border: 1px solid #263459; border-radius: 8px; padding: 8px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+    color: #c7d2fe; line-height: 1.55; min-height: 48px; white-space: pre-line;
+  }
+  .hint-box {
+    background: #1f1b3d; border-left: 3px solid var(--gold); padding: 8px 10px;
+    border-radius: 6px; font-size: 13px; color: #fef3c7; margin-top: 8px; display: none; white-space: pre-line;
+  }
+  .banner {
+    display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+    background: rgba(16,185,129,0.14); border: 1px solid var(--ok);
+    align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .banner.show { display: flex; }
+  .sandbox-panel { display: none; flex-direction: column; gap: 10px; }
+  .sandbox-panel.show { display: flex; }
+  .recent-list { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+  .recent-item {
+    display: flex; justify-content: space-between; background: #0e1322; padding: 4px 8px;
+    border-radius: 5px; border: 1px solid #243257;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <a class="back-link" href="../../index.html" id="lblBack">← 返回知识图谱</a>
+    <div>
+      <h1 id="lblTitle">极光电路调度站</h1>
+      <div class="sub" id="lblSub">九上物理第 15 章 · 电流和电路 · 18 关递进战役 + 自由实验室</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnCampaign" class="active">战役关卡</button>
+    <button id="btnSandbox">自由实验室</button>
+    <button id="btnLang">EN / 中文</button>
+    <button id="btnMute">🔊 音效</button>
+    <button id="btnResetSave" class="danger">重置存档</button>
+  </div>
+</header>
+
+<main>
+  <section class="card" style="display:flex; flex-direction:column; gap:10px;">
+    <canvas id="cktCanvas" width="640" height="390"></canvas>
+    <div class="sub" id="lblKeys">键盘：1/2/3/4 切换开关 S1–S4 · Enter 校验电路 · H 提示 · R 重开 · M 静音</div>
+  </section>
+
+  <section class="card">
+    <div id="campaignPane">
+      <div class="stats">
+        <div class="stat"><div class="k" id="kCur">干路电流 I</div><div class="v" id="vCur">0.00 A</div></div>
+        <div class="stat"><div class="k" id="kState">回路状态</div><div class="v ok" id="vState">断路</div></div>
+        <div class="stat"><div class="k" id="kSteps">操作 / Par</div><div class="v gold" id="vSteps">0 / 2</div></div>
+        <div class="stat"><div class="k" id="kStars">总星数</div><div class="v ok" id="vStars">0 / 54</div></div>
+      </div>
+
+      <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+        <strong id="lblLevelHead">L1 [L1]</strong>
+        <span class="sub" id="lblModeTag">串联回路</span>
+      </div>
+      <div id="lblGoalDesc" style="font-size:13px; color:#e0e7ff; line-height:1.55; margin-bottom:8px;"></div>
+
+      <div class="sw-grid" id="swBar"></div>
+
+      <div class="row">
+        <button id="btnRestart">↻ 重开本关</button>
+        <button id="btnHint">💡 (0/2)</button>
+        <button id="btnCheck" class="primary">⚡ 通电校验</button>
+      </div>
+
+      <div class="hint-box" id="hintBox"></div>
+
+      <div class="banner" id="winBanner">
+        <div>
+          <strong id="winTitle" style="color:var(--ok);">回路达标！</strong>
+          <div id="winDetail" style="font-size:12px; color:#e0e7ff;"></div>
+        </div>
+        <button id="btnNext" class="primary">下一关 →</button>
+      </div>
+
+      <div style="margin-top:10px;">
+        <div class="sub">实时节点电流分析 (KCL / 串并联分流)</div>
+        <div class="log-box" id="logBox"></div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="row" style="justify-content:space-between;">
+          <span class="sub">关卡选择（18 关 · L1–L4）</span>
+          <span class="sub" id="lblCleared">已通关 0 / 18</span>
+        </div>
+        <div class="level-grid" id="levelGrid"></div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <div class="sub">最近 5 次通关记录</div>
+        <div class="recent-list" id="recentList"></div>
+      </div>
+    </div>
+
+    <div id="sandboxPane" class="sandbox-panel">
+      <div style="font-size:13px; color:#e0e7ff; line-height:1.5;">
+        自由实验室：调节电源电压 U 与并联支路电阻 R₁、R₂，实时观察总电流 I = I₁ + I₂ 与短路保护触发条件。
+      </div>
+      <div class="row">
+        <label style="min-width:96px;">电源 U (V):</label>
+        <input id="sbU" type="range" min="1" max="24" step="1" value="12" />
+        <span id="sbValU">12 V</span>
+      </div>
+      <div class="row">
+        <label style="min-width:96px;">支路 R₁ (Ω):</label>
+        <input id="sbR1" type="range" min="1" max="20" step="1" value="6" />
+        <span id="sbValR1">6 Ω</span>
+      </div>
+      <div class="row">
+        <label style="min-width:96px;">支路 R₂ (Ω):</label>
+        <input id="sbR2" type="range" min="1" max="20" step="1" value="12" />
+        <span id="sbValR2">12 Ω</span>
+      </div>
+      <div class="row">
+        <button id="sbTopo" class="primary">切换：并联 / 串联</button>
+        <button id="sbReset">↺ 实验复位</button>
+      </div>
+      <div class="log-box" id="sbReadout"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const SAVE_KEY = 'steam_ga_p_g9s1_02_v1';
+  const I18N = {
+    zh: {
+      back: '← 返回知识图谱', title: '极光电路调度站',
+      sub: '九上物理第 15 章 · 电流和电路 · 18 关递进战役 + 自由实验室',
+      campaign: '战役关卡', sandbox: '自由实验室', muteOn: '🔊 音效', muteOff: '🔇 静音', resetSave: '重置存档',
+      kCur: '干路电流 I', kState: '回路状态', kSteps: '操作 / Par', kStars: '总星数',
+      restart: '↻ 重开本关', check: '⚡ 通电校验', next: '下一关 →',
+      keys: '键盘：1/2/3/4 切换开关 S1–S4 · Enter 校验电路 · H 提示 · R 重开 · M 静音',
+      winTitle: '回路达标！', failShort: '检测到电源短路！立即断开旁路开关。',
+      failCond: '未满足目标电流或灯具点亮要求，再检查串并联开关！',
+      resetConfirm: '确认清空所有星数与通关记录吗？', noRecent: '暂无通关记录，完成第 1 关即可自动存档。'
+    },
+    en: {
+      back: '← Back to Hub', title: 'Circuit Dispatch Lab',
+      sub: 'G9S1 Physics Ch.15 · Current & Circuits · 18 Levels + Sandbox',
+      campaign: 'Campaign', sandbox: 'Sandbox Lab', muteOn: '🔊 Audio', muteOff: '🔇 Muted', resetSave: 'Reset Save',
+      kCur: 'Main Current I', kState: 'Status', kSteps: 'Moves / Par', kStars: 'Total Stars',
+      restart: '↻ Restart', check: '⚡ Verify', next: 'Next →',
+      keys: 'Keys: 1-4 toggle S1–S4 · Enter verify · H hint · R restart · M mute',
+      winTitle: 'Circuit Valid!', failShort: 'Short circuit detected! Open the bypass switch.',
+      failCond: 'Target current or lamp states not matched yet.',
+      resetConfirm: 'Clear all saved stars and recent runs?', noRecent: 'No clears yet. Beat level 1 to auto-save.'
+    }
+  };
+
+  // Real physics circuit evaluator for 2-branch + bypass topologies.
+  // Each level defines U (V), R1 (Ω), R2 (Ω), R3 (Ω optional), targetReq, switches[initial].
+  const LEVELS = [
+    // L1 基础直觉 (5)
+    { id: 1, tier: 'L1', tag: '串联通路', U: 6, R1: 6, R2: 0, sw: [0], goal: [1], shortIf: null, par: 1,
+      desc: '闭合开关 S1 点亮灯 L1（U=6V, R1=6Ω），形成最简闭合回路。', descEn: 'Close S1 to light L1 (U=6V, R1=6Ω).',
+      h1: '只有闭合回路才有持续电流。', h2: '点击 S1 闭合。' },
+    { id: 2, tier: 'L1', tag: '双开关串联', U: 6, R1: 3, R2: 3, sw: [0,0], goal: [1,1], shortIf: null, par: 2,
+      desc: 'S1 与 S2 串联控制灯组，同时闭合才能使 I = 1.00 A。', descEn: 'Series switches S1 & S2 must both close for I=1.00 A.',
+      h1: '串联电路任一处断开都会断路。', h2: '闭合 S1 与 S2。' },
+    { id: 3, tier: 'L1', tag: '并联分流', U: 12, R1: 6, R2: 6, sw: [0,0], goal: [1,0], parallel: true, par: 1,
+      desc: '并联支路独立控制：只点亮 L1（支路 I1=2.00A），保持 L2 熄灭。', descEn: 'Parallel control: light only L1, keep L2 off.',
+      h1: '并联各支路互不影响。', h2: '只闭合 S1。' },
+    { id: 4, tier: 'L1', tag: '并联双亮', U: 12, R1: 6, R2: 12, sw: [0,0], goal: [1,1], parallel: true, par: 2,
+      desc: '同时闭合并联支路 S1 与 S2，使干路电流 I = I1 + I2 = 3.00 A。', descEn: 'Close S1 & S2 in parallel so I = 3.00 A.',
+      h1: 'I1=12/6=2A，I2=12/12=1A。', h2: '闭合 S1 与 S2。' },
+    { id: 5, tier: 'L1', tag: '避免短路', U: 6, R1: 6, R2: 6, sw: [1,0,1], goal: [1,0,0], parallel: true, shortIdx: 2, par: 1,
+      desc: '警告！S3 是直接跨接电源的旁路导线（短路风险）。断开 S3，只留 S1 供电。', descEn: 'Open short-circuit bypass S3, keep S1 closed.',
+      h1: '导线直接接通电源正负极会导致短路。', h2: '点击 S3 断开。' },
+
+    // L2 进阶变式 (5)
+    { id: 6, tier: 'L2', tag: '总开关与支路', U: 12, R1: 4, R2: 6, sw: [0,0,0], goal: [1,1,0], parallel: true, mainSw: 0, par: 2,
+      desc: 'S1 是干路总开关，S2/S3 控制支路。闭合总开关与 L1 支路使 I = 3.00 A。', descEn: 'S1 is main switch. Close S1 & S2 for I=3.00 A.',
+      h1: '干路开关控制整个电路。', h2: '闭合 S1 和 S2。' },
+    { id: 7, tier: 'L2', tag: '干路电流配比', U: 12, R1: 4, R2: 6, sw: [1,0,0], goal: [1,0,1], parallel: true, mainSw: 0, par: 1,
+      desc: '保持总开关 S1 闭合，使干路电流刚好等于 2.00 A。', descEn: 'Keep S1 closed; achieve I = 2.00 A.',
+      h1: '12 / 6 = 2.00 A。', h2: '闭合 S3（断开 S2）。' },
+    { id: 8, tier: 'L2', tag: '双灯串联校验', U: 12, R1: 4, R2: 8, sw: [0,0], goal: [1,1], par: 2,
+      desc: '串联 R1=4Ω 与 R2=8Ω，总电阻 R=12Ω，闭合回路实现 I = 1.00 A。', descEn: 'Close series circuit R1=4Ω, R2=8Ω for I=1.00 A.',
+      h1: '串联总电阻 R = R1 + R2。', h2: '闭合 S1 与 S2。' },
+    { id: 9, tier: 'L2', tag: '安全隔离', U: 12, R1: 6, R2: 12, sw: [0,1,1], goal: [1,1,0], parallel: true, shortIdx: 2, par: 2,
+      desc: '先断开短路支路 S3，再闭合 S1 与 S2 安全点亮 L1（I = 2.00 A）。', descEn: 'Open S3 (short), close S1 & S2 for I=2.00 A.',
+      h1: '短路开关 S3 必须处于断开状态。', h2: '断开 S3，闭合 S1。' },
+    { id: 10, tier: 'L2', tag: '并联分流总和', U: 12, R1: 3, R2: 6, sw: [0,0,0], goal: [1,1,1], parallel: true, mainSw: 0, par: 3,
+      desc: '闭合全部三个开关，验证并联干路电流 I = 4A + 2A = 6.00 A。', descEn: 'Close all switches for I = 4A + 2A = 6.00 A.',
+      h1: 'I = U/R1 + U/R2 = 4 + 2 = 6A。', h2: '闭合 S1, S2, S3。' },
+
+    // L3 强基最优解 (4)
+    { id: 11, tier: 'L3', tag: '四开关安全网', U: 18, R1: 6, R2: 9, sw: [0,1,0,1], goal: [1,1,1,0], parallel: true, mainSw: 0, shortIdx: 3, par: 3,
+      desc: '【强基配电】U=18V, R1=6Ω, R2=9Ω。断开短路 S4，使干路电流精确达到 5.00 A。', descEn: 'Open short S4; reach I = 5.00 A (U=18V).',
+      h1: 'I1 = 18/6 = 3A，I2 = 18/9 = 2A。', h2: '闭合 S1, S2, S3，断开 S4。' },
+    { id: 12, tier: 'L3', tag: '目标电流 3A', U: 18, R1: 6, R2: 9, sw: [1,1,1,0], goal: [1,1,0,0], parallel: true, mainSw: 0, shortIdx: 3, par: 1,
+      desc: '只用 1 步操作，将当前 5.00 A 干路电流精准降为 3.00 A！', descEn: 'In 1 move, reduce main current from 5.00 A to 3.00 A.',
+      h1: '保留 I1 = 18/6 = 3A 的支路。', h2: '断开 S3。' },
+    { id: 13, tier: 'L3', tag: '目标电流 2A', U: 18, R1: 6, R2: 9, sw: [1,1,0,0], goal: [1,0,1,0], parallel: true, mainSw: 0, shortIdx: 3, par: 2,
+      desc: '从 3.00 A 切换为 2.00 A（仅让 R2=9Ω 工作）。', descEn: 'Switch from 3.00 A to 2.00 A.',
+      h1: 'I2 = 18/9 = 2A。', h2: '断开 S2，闭合 S3。' },
+    { id: 14, tier: 'L3', tag: '零电流隔离', U: 12, R1: 4, R2: 4, sw: [1,1,1,0], goal: [0,1,1,0], parallel: true, mainSw: 0, shortIdx: 3, par: 1,
+      desc: '保持两支路开关不变，只用 1 步切断整个回路总电流（I = 0 A）。', descEn: 'Cut total current to 0 A in 1 move without touching branch switches.',
+      h1: '干路总开关控制所有支路。', h2: '断开 S1。' },
+
+    // L4 奥赛与章节 Boss (4)
+    { id: 15, tier: 'L4', tag: '精确 3.5A', U: 21, R1: 6, R2: 6, sw: [0,0,0,1], goal: [1,1,0,0], parallel: true, mainSw: 0, shortIdx: 3, par: 3,
+      desc: '【高压变电】U=21V, R1=6Ω, R2=6Ω。排除短路故障 S4，精确输出 I = 3.50 A。', descEn: 'Clear short S4 and output exact I = 3.50 A.',
+      h1: '21 / 6 = 3.50 A，只需开一条支路。', h2: '断开 S4，闭合 S1 和 S2。' },
+    { id: 16, tier: 'L4', tag: '精确 7.0A', U: 21, R1: 6, R2: 6, sw: [1,0,0,0], goal: [1,1,1,0], parallel: true, mainSw: 0, shortIdx: 3, par: 2,
+      desc: '在 2 步内使双并联支路满载运行（I = 7.00 A）。', descEn: 'Bring both parallel branches online for I = 7.00 A.',
+      h1: '3.5A + 3.5A = 7.00 A。', h2: '闭合 S2 与 S3。' },
+    { id: 17, tier: 'L4', tag: '故障恢复', U: 24, R1: 8, R2: 12, sw: [1,1,1,1], goal: [1,0,1,0], parallel: true, mainSw: 0, shortIdx: 3, par: 2,
+      desc: '【应急抢修】当前处于短路告警！在 2 步内解除短路并稳态输出 I = 2.00 A。', descEn: 'Clear short circuit and stabilize at I = 2.00 A in 2 moves.',
+      h1: '24 / 12 = 2.00 A（保留 R2 支路）。', h2: '断开 S4 与 S2。' },
+    { id: 18, tier: 'L4', tag: '章节 Boss', U: 24, R1: 8, R2: 12, sw: [0,0,0,1], goal: [1,1,1,0], parallel: true, mainSw: 0, shortIdx: 3, par: 4,
+      desc: '【章节 Boss · 主控配电母线】排除 S4 短路并启用双支路，验证 KCL：I = I1(3A) + I2(2A) = 5.00 A！',
+      descEn: 'Chapter Boss: Clear S4 short and verify KCL I = 3A + 2A = 5.00 A.',
+      h1: '总开关 S1 与两支路 S2/S3 闭合，短路 S4 断开。', h2: '闭合 S1/S2/S3，断开 S4。' }
+  ];
+
+  let state = {
+    lang: 'zh', mode: 'campaign', muted: false,
+    levelIdx: 0, sw: [0], steps: 0, hintsShown: 0, won: false,
+    sbParallel: true, animT: 0,
+    save: { stars: {}, recent: [] }
+  };
+
+  function loadSave() {
+    try {
+      const r = localStorage.getItem(SAVE_KEY);
+      if (r) {
+        const p = JSON.parse(r);
+        state.save = { stars: p.stars || {}, recent: Array.isArray(p.recent) ? p.recent.slice(0, 5) : [] };
+      }
+    } catch (_) {}
+  }
+  function persistSave() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state.save)); } catch (_) {}
+  }
+
+  let audioCtx = null;
+  function beep(freq = 520, dur = 0.08, type = 'sine') {
+    if (state.muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function evalCircuit(lv, sw) {
+    if (lv.shortIdx !== undefined && sw[lv.shortIdx] === 1) {
+      return { short: true, I1: 0, I2: 0, I: 99.9, status: '短路告警!' };
+    }
+    if (lv.mainSw !== undefined && sw[lv.mainSw] === 0) {
+      return { short: false, I1: 0, I2: 0, I: 0, status: '总闸断开' };
+    }
+    if (lv.parallel) {
+      const s1 = lv.mainSw !== undefined ? sw[1] : sw[0];
+      const s2 = lv.mainSw !== undefined ? sw[2] : sw[1];
+      const I1 = s1 ? +(lv.U / lv.R1).toFixed(2) : 0;
+      const I2 = s2 ? +(lv.U / lv.R2).toFixed(2) : 0;
+      const I = +(I1 + I2).toFixed(2);
+      return { short: false, I1, I2, I, status: I > 0 ? '正常导通' : '断路' };
+    }
+    const allClosed = sw.every(v => v === 1);
+    const Rtot = lv.R1 + (lv.R2 || 0);
+    const I = allClosed ? +(lv.U / Rtot).toFixed(2) : 0;
+    return { short: false, I1: I, I2: lv.R2 ? I : 0, I, status: allClosed ? '正常导通' : '断路' };
+  }
+
+  function loadLevel(idx) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    state.sw = [...LEVELS[state.levelIdx].sw];
+    state.steps = 0;
+    state.hintsShown = 0;
+    state.won = false;
+    document.getElementById('hintBox').style.display = 'none';
+    document.getElementById('winBanner').classList.remove('show');
+    renderUI();
+  }
+
+  function toggleSw(i) {
+    if (state.mode !== 'campaign' || state.won || i < 0 || i >= state.sw.length) return;
+    state.sw[i] = state.sw[i] ? 0 : 1;
+    state.steps += 1;
+    beep(state.sw[i] ? 640 : 320, 0.06, 'triangle');
+    renderUI();
+  }
+
+  function verifyCircuit() {
+    if (state.mode !== 'campaign' || state.won) return;
+    const lv = LEVELS[state.levelIdx];
+    const res = evalCircuit(lv, state.sw);
+    if (res.short) { beep(160, 0.25, 'sawtooth'); alert(I18N[state.lang].failShort); return; }
+    const ok = state.sw.every((v, i) => v === lv.goal[i]);
+    if (ok) {
+      state.won = true;
+      const stars = state.steps <= lv.par ? 3 : (state.steps <= lv.par + 2 ? 2 : 1);
+      if (stars > (state.save.stars[lv.id] || 0)) state.save.stars[lv.id] = stars;
+      state.save.recent.unshift({ id: lv.id, tier: lv.tier, stars, steps: state.steps, par: lv.par });
+      state.save.recent = state.save.recent.slice(0, 5);
+      persistSave();
+      beep(740, 0.14); setTimeout(() => beep(980, 0.18), 110);
+      document.getElementById('winTitle').textContent = `${I18N[state.lang].winTitle} ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`;
+      document.getElementById('winDetail').textContent = `L${lv.id} [${lv.tier}] · I = ${res.I.toFixed(2)} A · ${state.steps}/${lv.par}`;
+      document.getElementById('winBanner').classList.add('show');
+      renderUI();
+    } else {
+      beep(190, 0.15, 'sawtooth');
+      alert(I18N[state.lang].failCond);
+    }
+  }
+
+  function drawCircuit() {
+    const cvs = document.getElementById('cktCanvas');
+    const ctx = cvs.getContext('2d');
+    const W = cvs.width, H = cvs.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#070912'; ctx.fillRect(0, 0, W, H);
+
+    const lv = LEVELS[state.levelIdx];
+    const res = state.mode === 'sandbox' ? getSandboxRes() : evalCircuit(lv, state.sw);
+    const wireCol = res.short ? '#f87171' : (res.I > 0 ? '#34d399' : '#3b4f82');
+
+    // Outer loop
+    ctx.strokeStyle = wireCol; ctx.lineWidth = 4;
+    ctx.strokeRect(100, 70, 440, 250);
+
+    // Battery on left
+    ctx.fillStyle = '#13192b'; ctx.fillRect(80, 165, 40, 60);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(82, 185); ctx.lineTo(118, 185); ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(90, 205); ctx.lineTo(110, 205); ctx.stroke();
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 14px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(state.mode === 'sandbox' ? `${document.getElementById('sbU').value}V` : `${lv.U}V`, 52, 200);
+
+    // Branch 1 & 2 display
+    const R1 = state.mode === 'sandbox' ? +document.getElementById('sbR1').value : lv.R1;
+    const R2 = state.mode === 'sandbox' ? +document.getElementById('sbR2').value : lv.R2;
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(265, 52, 110, 36);
+    ctx.strokeStyle = res.I1 > 0 ? '#38bdf8' : '#475569'; ctx.lineWidth = 2;
+    ctx.strokeRect(265, 52, 110, 36);
+    ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 13px ui-monospace, monospace';
+    ctx.fillText(`R1=${R1}Ω (${res.I1.toFixed(1)}A)`, 320, 75);
+
+    if (R2 > 0) {
+      ctx.strokeStyle = res.I2 > 0 ? '#a78bfa' : '#3b4f82'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(100, 195); ctx.lineTo(540, 195); ctx.stroke();
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(265, 177, 110, 36);
+      ctx.strokeStyle = res.I2 > 0 ? '#a78bfa' : '#475569'; ctx.lineWidth = 2;
+      ctx.strokeRect(265, 177, 110, 36);
+      ctx.fillStyle = '#ede9fe';
+      ctx.fillText(`R2=${R2}Ω (${res.I2.toFixed(1)}A)`, 320, 200);
+    }
+
+    // Animated current dots
+    if (res.I > 0 && !res.short) {
+      ctx.fillStyle = '#fbbf24';
+      const speed = Math.min(4, 0.7 + res.I * 0.4);
+      const t = (state.animT * speed) % 1;
+      const xTop = 120 + t * 400;
+      ctx.beginPath(); ctx.arc(xTop, 70, 5, 0, Math.PI * 2); ctx.fill();
+      if (R2 > 0 && res.I2 > 0) {
+        const xMid = 120 + ((t + 0.3) % 1) * 400;
+        ctx.beginPath(); ctx.arc(xMid, 195, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      const xBot = 520 - t * 400;
+      ctx.beginPath(); ctx.arc(xBot, 320, 5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Status label
+    ctx.fillStyle = res.short ? '#f87171' : (res.I > 0 ? '#34d399' : '#94a3b8');
+    ctx.font = 'bold 16px ui-monospace, monospace';
+    ctx.fillText(`${res.status}  ·  I总 = ${res.short ? '∞ (短路!)' : res.I.toFixed(2) + ' A'}`, W / 2, 362);
+  }
+
+  function getSandboxRes() {
+    const U = +document.getElementById('sbU').value;
+    const R1 = +document.getElementById('sbR1').value;
+    const R2 = +document.getElementById('sbR2').value;
+    if (state.sbParallel) {
+      const I1 = +(U / R1).toFixed(2), I2 = +(U / R2).toFixed(2);
+      return { short: false, I1, I2, I: +(I1 + I2).toFixed(2), status: '并联导通' };
+    }
+    const I = +(U / (R1 + R2)).toFixed(2);
+    return { short: false, I1: I, I2: I, I, status: '串联导通' };
+  }
+
+  function renderUI() {
+    const t = I18N[state.lang];
+    document.getElementById('lblBack').textContent = t.back;
+    document.getElementById('lblTitle').textContent = t.title;
+    document.getElementById('lblSub').textContent = t.sub;
+    document.getElementById('btnCampaign').textContent = t.campaign;
+    document.getElementById('btnSandbox').textContent = t.sandbox;
+    document.getElementById('btnMute').textContent = state.muted ? t.muteOff : t.muteOn;
+    document.getElementById('btnResetSave').textContent = t.resetSave;
+    document.getElementById('kCur').textContent = t.kCur;
+    document.getElementById('kState').textContent = t.kState;
+    document.getElementById('kSteps').textContent = t.kSteps;
+    document.getElementById('kStars').textContent = t.kStars;
+    document.getElementById('btnRestart').textContent = t.restart;
+    document.getElementById('btnCheck').textContent = t.check;
+    document.getElementById('btnNext').textContent = t.next;
+    document.getElementById('lblKeys').textContent = t.keys;
+
+    const lv = LEVELS[state.levelIdx];
+    const res = evalCircuit(lv, state.sw);
+    document.getElementById('vCur').textContent = res.short ? '∞!' : `${res.I.toFixed(2)} A`;
+    const stEl = document.getElementById('vState');
+    stEl.textContent = res.status;
+    stEl.className = 'v ' + (res.short ? 'warn' : (res.I > 0 ? 'ok' : ''));
+    document.getElementById('vSteps').textContent = `${state.steps} / ${lv.par}`;
+    const totalStars = Object.values(state.save.stars).reduce((a, b) => a + b, 0);
+    document.getElementById('vStars').textContent = `${totalStars} / ${LEVELS.length * 3}`;
+    document.getElementById('lblCleared').textContent = `已通关 ${Object.keys(state.save.stars).length} / ${LEVELS.length}`;
+    document.getElementById('lblLevelHead').textContent = `L${lv.id} [${lv.tier}]`;
+    document.getElementById('lblModeTag').textContent = lv.tag;
+    document.getElementById('lblGoalDesc').textContent = state.lang === 'zh' ? lv.desc : lv.descEn;
+    document.getElementById('btnHint').textContent = `💡 (${state.hintsShown}/2)`;
+
+    const bar = document.getElementById('swBar');
+    bar.innerHTML = '';
+    state.sw.forEach((v, i) => {
+      const b = document.createElement('button');
+      const role = (lv.shortIdx === i) ? ' [旁路]' : (lv.mainSw === i ? ' [总闸]' : '');
+      b.className = 'sw-btn' + (v ? ' on' : '');
+      b.textContent = `[${i+1}] S${i+1}${role}: ${v ? '闭合' : '断开'}`;
+      b.onclick = () => toggleSw(i);
+      bar.appendChild(b);
+    });
+
+    document.getElementById('logBox').textContent =
+      `电源 U = ${lv.U} V | 支路电流 I₁ = ${res.I1.toFixed(2)} A, I₂ = ${res.I2.toFixed(2)} A\n` +
+      `干路总电流 I = ${res.short ? '短路告警! 立即断开旁路开关' : res.I.toFixed(2) + ' A'}`;
+
+    const grid = document.getElementById('levelGrid');
+    grid.innerHTML = '';
+    LEVELS.forEach((item, i) => {
+      const b = document.createElement('button');
+      const st = state.save.stars[item.id] || 0;
+      b.className = 'lvl-btn' + (i === state.levelIdx ? ' cur' : '') + (st > 0 ? ' done' : '');
+      b.innerHTML = `L${item.id} <small>${item.tier}</small><span class="lvl-stars">${st ? '★'.repeat(st) : '·'}</span>`;
+      b.onclick = () => loadLevel(i);
+      grid.appendChild(b);
+    });
+
+    const rl = document.getElementById('recentList');
+    rl.innerHTML = state.save.recent.length ? state.save.recent.map(r =>
+      `<div class="recent-item"><span>L${r.id} [${r.tier}]</span><span>${'★'.repeat(r.stars)} · ${r.steps}/${r.par}</span></div>`
+    ).join('') : `<div class="sub">${t.noRecent}</div>`;
+
+    const isSb = state.mode === 'sandbox';
+    document.getElementById('campaignPane').style.display = isSb ? 'none' : 'block';
+    document.getElementById('sandboxPane').classList.toggle('show', isSb);
+    document.getElementById('btnCampaign').classList.toggle('active', !isSb);
+    document.getElementById('btnSandbox').classList.toggle('active', isSb);
+
+    updateSandbox();
+  }
+
+  function updateSandbox() {
+    const U = +document.getElementById('sbU').value;
+    const R1 = +document.getElementById('sbR1').value;
+    const R2 = +document.getElementById('sbR2').value;
+    document.getElementById('sbValU').textContent = `${U} V`;
+    document.getElementById('sbValR1').textContent = `${R1} Ω`;
+    document.getElementById('sbValR2').textContent = `${R2} Ω`;
+    const r = getSandboxRes();
+    document.getElementById('sbReadout').textContent =
+      `拓扑：${state.sbParallel ? '并联' : '串联'} | U = ${U}V, R1 = ${R1}Ω, R2 = ${R2}Ω\n` +
+      `I₁ = ${r.I1.toFixed(2)} A, I₂ = ${r.I2.toFixed(2)} A, 总电流 I = ${r.I.toFixed(2)} A`;
+  }
+
+  document.getElementById('btnCampaign').onclick = () => { state.mode = 'campaign'; renderUI(); };
+  document.getElementById('btnSandbox').onclick = () => { state.mode = 'sandbox'; renderUI(); };
+  document.getElementById('btnLang').onclick = () => { state.lang = state.lang === 'zh' ? 'en' : 'zh'; renderUI(); };
+  document.getElementById('btnMute').onclick = () => { state.muted = !state.muted; renderUI(); };
+  document.getElementById('btnResetSave').onclick = () => {
+    if (confirm(I18N[state.lang].resetConfirm)) { state.save = { stars: {}, recent: [] }; persistSave(); loadLevel(0); }
+  };
+  document.getElementById('btnRestart').onclick = () => loadLevel(state.levelIdx);
+  document.getElementById('btnCheck').onclick = verifyCircuit;
+  document.getElementById('btnNext').onclick = () => loadLevel((state.levelIdx + 1) % LEVELS.length);
+  document.getElementById('btnHint').onclick = () => {
+    const lv = LEVELS[state.levelIdx];
+    state.hintsShown = Math.min(2, state.hintsShown + 1);
+    const hb = document.getElementById('hintBox');
+    hb.style.display = 'block';
+    hb.textContent = state.hintsShown === 1 ? lv.h1 : `${lv.h1}\n${lv.h2}`;
+    renderUI();
+  };
+  ['sbU','sbR1','sbR2'].forEach(id => document.getElementById(id).oninput = updateSandbox);
+  document.getElementById('sbTopo').onclick = () => { state.sbParallel = !state.sbParallel; updateSandbox(); };
+  document.getElementById('sbReset').onclick = () => {
+    document.getElementById('sbU').value = 12;
+    document.getElementById('sbR1').value = 6;
+    document.getElementById('sbR2').value = 12;
+    state.sbParallel = true; updateSandbox();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'm' || e.key === 'M') { state.muted = !state.muted; renderUI(); }
+    else if (e.key === 'r' || e.key === 'R') loadLevel(state.levelIdx);
+    else if (e.key === 'h' || e.key === 'H') document.getElementById('btnHint').click();
+    else if (e.key === 'Enter' && state.mode === 'campaign') verifyCircuit();
+    else if (/^[1-4]$/.test(e.key) && state.mode === 'campaign') toggleSw(Number(e.key) - 1);
+  });
+
+  function loop() {
+    state.animT += 0.016;
+    drawCircuit();
+    requestAnimationFrame(loop);
+  }
+
+  window.__GA__ = {
+    version: 1,
+    gameId: 'p-g9s1-02',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    getState: () => ({ mode: state.mode, levelId: LEVELS[state.levelIdx].id, tier: LEVELS[state.levelIdx].tier, sw: [...state.sw], steps: state.steps, won: state.won, stars: { ...state.save.stars } }),
+    loadLevel: (id) => loadLevel(Math.max(0, Math.min(LEVELS.length - 1, id - 1))),
+    toggle: (idx) => { toggleSw(idx); return window.__GA__.getState(); },
+    verify: () => { verifyCircuit(); return window.__GA__.getState(); },
+    setMode: (m) => { state.mode = m === 'sandbox' ? 'sandbox' : 'campaign'; renderUI(); }
+  };
+
+  loadSave();
+  loadLevel(0);
+  window.__GA_READY__ = true;
+  loop();
+})();
+</script>
+</body>
+</html>
