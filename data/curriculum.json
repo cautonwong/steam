@@ -1,0 +1,4560 @@
+{
+  "version": "1.0.0",
+  "title": "K7–12 数理化全学段知识图谱游戏工坊",
+  "repo": "https://github.com/cautonwong/steam",
+  "pagesUrl": "https://cautonwong.github.io/steam/",
+  "totalNodes": 135,
+  "totalTiers": 540,
+  "semesters": [
+    "g7s1",
+    "g7s2",
+    "g8s1",
+    "g8s2",
+    "g9s1",
+    "g9s2",
+    "g10s1",
+    "g10s2",
+    "g11s1",
+    "g11s2",
+    "g12s1",
+    "g12s2"
+  ],
+  "counts": {
+    "math": 52,
+    "physics": 51,
+    "chemistry": 32
+  },
+  "nodes": [
+    {
+      "id": "m-g7s1-01",
+      "order": 1,
+      "subject": "math",
+      "semester": "g7s1",
+      "title": "有理数与数轴",
+      "prereqs": [],
+      "mechanism": "数轴坐标位移、绝对值距离 |a-b| 与符号运算",
+      "tiers": {
+        "L1": "有理数与数轴·基础直觉（4–5关）",
+        "L2": "有理数与数轴·进阶变式（5–6关）",
+        "L3": "有理数与数轴·强基最优解（4–5关）",
+        "L4": "有理数与数轴·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g7s1-01",
+          "title": "极地潜艇压载舱",
+          "path": "games/m-g7s1-01/index.html",
+          "status": "ready",
+          "levels": 18
+        }
+      ]
+    },
+    {
+      "id": "m-g7s1-04",
+      "order": 2,
+      "subject": "math",
+      "semester": "g7s1",
+      "title": "几何图形初步",
+      "prereqs": [],
+      "mechanism": "展开图折叠、角度补余与射线旋转",
+      "tiers": {
+        "L1": "几何图形初步·基础直觉（4–5关）",
+        "L2": "几何图形初步·进阶变式（5–6关）",
+        "L3": "几何图形初步·强基最优解（4–5关）",
+        "L4": "几何图形初步·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g7s1-04",
+          "title": "折纸与射线角坊",
+          "path": "games/m-g7s1-04/index.html",
+          "status": "ready",
+          "levels": 18
+        }
+      ]
+    },
+    {
+      "id": "p-g9s1-02",
+      "order": 3,
+      "subject": "physics",
+      "semester": "g9s1",
+      "title": "电流和电路",
+      "prereqs": [],
+      "mechanism": "串并联拓扑、节点分流与短路避坑",
+      "tiers": {
+        "L1": "电流和电路·基础直觉（4–5关）",
+        "L2": "电流和电路·进阶变式（5–6关）",
+        "L3": "电流和电路·强基最优解（4–5关）",
+        "L4": "电流和电路·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g9s1-02",
+          "title": "极光电路调度站",
+          "path": "games/p-g9s1-02/index.html",
+          "status": "ready",
+          "levels": 18
+        }
+      ]
+    },
+    {
+      "id": "c-g9s1-01",
+      "order": 4,
+      "subject": "chemistry",
+      "semester": "g9s1",
+      "title": "物质的变化与实验室基本操作",
+      "prereqs": [],
+      "mechanism": "安全操作序列与物理/化学变化判别",
+      "tiers": {
+        "L1": "物质的变化与实验室基本操作·基础直觉（4–5关）",
+        "L2": "物质的变化与实验室基本操作·进阶变式（5–6关）",
+        "L3": "物质的变化与实验室基本操作·强基最优解（4–5关）",
+        "L4": "物质的变化与实验室基本操作·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g9s1-01",
+          "title": "物质的变化与实验室基本操作实验室",
+          "path": "games/c-g9s1-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g7s1-02",
+      "order": 5,
+      "subject": "math",
+      "semester": "g7s1",
+      "title": "整式的加减",
+      "prereqs": [
+        "m-g7s1-01"
+      ],
+      "mechanism": "同类项合并与代数式化简守恒",
+      "tiers": {
+        "L1": "整式的加减·基础直觉（4–5关）",
+        "L2": "整式的加减·进阶变式（5–6关）",
+        "L3": "整式的加减·强基最优解（4–5关）",
+        "L4": "整式的加减·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g7s1-02",
+          "title": "整式的加减实验室",
+          "path": "games/m-g7s1-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g7s1-05",
+      "order": 6,
+      "subject": "math",
+      "semester": "g7s1",
+      "title": "有理数乘方与科学记数法",
+      "prereqs": [
+        "m-g7s1-01"
+      ],
+      "mechanism": "指数缩放与数量级对齐",
+      "tiers": {
+        "L1": "有理数乘方与科学记数法·基础直觉（4–5关）",
+        "L2": "有理数乘方与科学记数法·进阶变式（5–6关）",
+        "L3": "有理数乘方与科学记数法·强基最优解（4–5关）",
+        "L4": "有理数乘方与科学记数法·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g7s1-05",
+          "title": "有理数乘方与科学记数法实验室",
+          "path": "games/m-g7s1-05/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g7s2-03",
+      "order": 7,
+      "subject": "math",
+      "semester": "g7s2",
+      "title": "平面直角坐标系",
+      "prereqs": [
+        "m-g7s1-01"
+      ],
+      "mechanism": "二维坐标定位、平移与对称变换",
+      "tiers": {
+        "L1": "平面直角坐标系·基础直觉（4–5关）",
+        "L2": "平面直角坐标系·进阶变式（5–6关）",
+        "L3": "平面直角坐标系·强基最优解（4–5关）",
+        "L4": "平面直角坐标系·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g7s2-03",
+          "title": "平面直角坐标系实验室",
+          "path": "games/m-g7s2-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g8s1-01",
+      "order": 8,
+      "subject": "physics",
+      "semester": "g8s1",
+      "title": "机械运动与参照物",
+      "prereqs": [
+        "m-g7s1-01"
+      ],
+      "mechanism": "v=s/t 相对运动与追及相遇",
+      "tiers": {
+        "L1": "机械运动与参照物·基础直觉（4–5关）",
+        "L2": "机械运动与参照物·进阶变式（5–6关）",
+        "L3": "机械运动与参照物·强基最优解（4–5关）",
+        "L4": "机械运动与参照物·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g8s1-01",
+          "title": "机械运动与参照物实验室",
+          "path": "games/p-g8s1-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g7s2-01",
+      "order": 9,
+      "subject": "math",
+      "semester": "g7s2",
+      "title": "相交线与平行线",
+      "prereqs": [
+        "m-g7s1-04"
+      ],
+      "mechanism": "同位角/内错角约束与光线折转",
+      "tiers": {
+        "L1": "相交线与平行线·基础直觉（4–5关）",
+        "L2": "相交线与平行线·进阶变式（5–6关）",
+        "L3": "相交线与平行线·强基最优解（4–5关）",
+        "L4": "相交线与平行线·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g7s2-01",
+          "title": "相交线与平行线实验室",
+          "path": "games/m-g7s2-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g9s1-03",
+      "order": 10,
+      "subject": "physics",
+      "semester": "g9s1",
+      "title": "电压与电阻",
+      "prereqs": [
+        "p-g9s1-02"
+      ],
+      "mechanism": "串联分压、滑动变阻器与材料电阻",
+      "tiers": {
+        "L1": "电压与电阻·基础直觉（4–5关）",
+        "L2": "电压与电阻·进阶变式（5–6关）",
+        "L3": "电压与电阻·强基最优解（4–5关）",
+        "L4": "电压与电阻·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g9s1-03",
+          "title": "电压与电阻实验室",
+          "path": "games/p-g9s1-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g9s2-02",
+      "order": 11,
+      "subject": "physics",
+      "semester": "g9s2",
+      "title": "电与磁",
+      "prereqs": [
+        "p-g9s1-02"
+      ],
+      "mechanism": "奥斯特电流磁效应与安培定则",
+      "tiers": {
+        "L1": "电与磁·基础直觉（4–5关）",
+        "L2": "电与磁·进阶变式（5–6关）",
+        "L3": "电与磁·强基最优解（4–5关）",
+        "L4": "电与磁·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g9s2-02",
+          "title": "电与磁实验室",
+          "path": "games/p-g9s2-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g9s1-02",
+      "order": 12,
+      "subject": "chemistry",
+      "semester": "g9s1",
+      "title": "空气与氧气制取",
+      "prereqs": [
+        "c-g9s1-01"
+      ],
+      "mechanism": "红磷测氧压强与气体发生/收集装置",
+      "tiers": {
+        "L1": "空气与氧气制取·基础直觉（4–5关）",
+        "L2": "空气与氧气制取·进阶变式（5–6关）",
+        "L3": "空气与氧气制取·强基最优解（4–5关）",
+        "L4": "空气与氧气制取·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g9s1-02",
+          "title": "空气与氧气制取实验室",
+          "path": "games/c-g9s1-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g9s1-03",
+      "order": 13,
+      "subject": "chemistry",
+      "semester": "g9s1",
+      "title": "物质构成的奥秘",
+      "prereqs": [
+        "c-g9s1-01"
+      ],
+      "mechanism": "质子/中子/电子排布与化合价拼图",
+      "tiers": {
+        "L1": "物质构成的奥秘·基础直觉（4–5关）",
+        "L2": "物质构成的奥秘·进阶变式（5–6关）",
+        "L3": "物质构成的奥秘·强基最优解（4–5关）",
+        "L4": "物质构成的奥秘·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g9s1-03",
+          "title": "物质构成的奥秘实验室",
+          "path": "games/c-g9s1-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g7s1-03",
+      "order": 14,
+      "subject": "math",
+      "semester": "g7s1",
+      "title": "一元一次方程",
+      "prereqs": [
+        "m-g7s1-02"
+      ],
+      "mechanism": "等式天平变换与线性求解",
+      "tiers": {
+        "L1": "一元一次方程·基础直觉（4–5关）",
+        "L2": "一元一次方程·进阶变式（5–6关）",
+        "L3": "一元一次方程·强基最优解（4–5关）",
+        "L4": "一元一次方程·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g7s1-03",
+          "title": "一元一次方程实验室",
+          "path": "games/m-g7s1-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g8s1-04",
+      "order": 15,
+      "subject": "math",
+      "semester": "g8s1",
+      "title": "整式的乘法与因式分解",
+      "prereqs": [
+        "m-g7s1-02"
+      ],
+      "mechanism": "面积拼图与多项式分解降次",
+      "tiers": {
+        "L1": "整式的乘法与因式分解·基础直觉（4–5关）",
+        "L2": "整式的乘法与因式分解·进阶变式（5–6关）",
+        "L3": "整式的乘法与因式分解·强基最优解（4–5关）",
+        "L4": "整式的乘法与因式分解·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g8s1-04",
+          "title": "整式的乘法与因式分解实验室",
+          "path": "games/m-g8s1-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g7s2-02",
+      "order": 16,
+      "subject": "math",
+      "semester": "g7s2",
+      "title": "实数与平方根立方根",
+      "prereqs": [
+        "m-g7s1-05"
+      ],
+      "mechanism": "无理数逼近与根号逆运算",
+      "tiers": {
+        "L1": "实数与平方根立方根·基础直觉（4–5关）",
+        "L2": "实数与平方根立方根·进阶变式（5–6关）",
+        "L3": "实数与平方根立方根·强基最优解（4–5关）",
+        "L4": "实数与平方根立方根·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g7s2-02",
+          "title": "实数与平方根立方根实验室",
+          "path": "games/m-g7s2-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g8s1-03",
+      "order": 17,
+      "subject": "physics",
+      "semester": "g8s1",
+      "title": "物态变化与熔沸曲线",
+      "prereqs": [
+        "m-g7s2-03"
+      ],
+      "mechanism": "潜热平台期与温控相变",
+      "tiers": {
+        "L1": "物态变化与熔沸曲线·基础直觉（4–5关）",
+        "L2": "物态变化与熔沸曲线·进阶变式（5–6关）",
+        "L3": "物态变化与熔沸曲线·强基最优解（4–5关）",
+        "L4": "物态变化与熔沸曲线·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g8s1-03",
+          "title": "物态变化与熔沸曲线实验室",
+          "path": "games/p-g8s1-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g8s1-02",
+      "order": 18,
+      "subject": "physics",
+      "semester": "g8s1",
+      "title": "声现象与回声测距",
+      "prereqs": [
+        "p-g8s1-01"
+      ],
+      "mechanism": "声速传播、音调频率与波形合成",
+      "tiers": {
+        "L1": "声现象与回声测距·基础直觉（4–5关）",
+        "L2": "声现象与回声测距·进阶变式（5–6关）",
+        "L3": "声现象与回声测距·强基最优解（4–5关）",
+        "L4": "声现象与回声测距·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g8s1-02",
+          "title": "声现象与回声测距实验室",
+          "path": "games/p-g8s1-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g8s2-02",
+      "order": 19,
+      "subject": "physics",
+      "semester": "g8s2",
+      "title": "力与牛顿第一定律",
+      "prereqs": [
+        "p-g8s1-01"
+      ],
+      "mechanism": "力的三要素、弹簧测力与二力平衡",
+      "tiers": {
+        "L1": "力与牛顿第一定律·基础直觉（4–5关）",
+        "L2": "力与牛顿第一定律·进阶变式（5–6关）",
+        "L3": "力与牛顿第一定律·强基最优解（4–5关）",
+        "L4": "力与牛顿第一定律·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g8s2-02",
+          "title": "力与牛顿第一定律实验室",
+          "path": "games/p-g8s2-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g8s1-01",
+      "order": 20,
+      "subject": "math",
+      "semester": "g8s1",
+      "title": "三角形与内角和",
+      "prereqs": [
+        "m-g7s2-01"
+      ],
+      "mechanism": "三边不等式约束与角度传递",
+      "tiers": {
+        "L1": "三角形与内角和·基础直觉（4–5关）",
+        "L2": "三角形与内角和·进阶变式（5–6关）",
+        "L3": "三角形与内角和·强基最优解（4–5关）",
+        "L4": "三角形与内角和·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g8s1-01",
+          "title": "三角形与内角和实验室",
+          "path": "games/m-g8s1-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g9s2-03",
+      "order": 21,
+      "subject": "physics",
+      "semester": "g9s2",
+      "title": "电磁感应与能源转化",
+      "prereqs": [
+        "p-g9s2-02"
+      ],
+      "mechanism": "切割磁感线发电与电动机对比",
+      "tiers": {
+        "L1": "电磁感应与能源转化·基础直觉（4–5关）",
+        "L2": "电磁感应与能源转化·进阶变式（5–6关）",
+        "L3": "电磁感应与能源转化·强基最优解（4–5关）",
+        "L4": "电磁感应与能源转化·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g9s2-03",
+          "title": "电磁感应与能源转化实验室",
+          "path": "games/p-g9s2-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g7s2-04",
+      "order": 22,
+      "subject": "math",
+      "semester": "g7s2",
+      "title": "二元一次方程组",
+      "prereqs": [
+        "m-g7s1-03"
+      ],
+      "mechanism": "消元矩阵与双线交点追踪",
+      "tiers": {
+        "L1": "二元一次方程组·基础直觉（4–5关）",
+        "L2": "二元一次方程组·进阶变式（5–6关）",
+        "L3": "二元一次方程组·强基最优解（4–5关）",
+        "L4": "二元一次方程组·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g7s2-04",
+          "title": "二元一次方程组实验室",
+          "path": "games/m-g7s2-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g7s2-05",
+      "order": 23,
+      "subject": "math",
+      "semester": "g7s2",
+      "title": "一元一次不等式与组",
+      "prereqs": [
+        "m-g7s1-03"
+      ],
+      "mechanism": "可行域边界裁剪与极值搜索",
+      "tiers": {
+        "L1": "一元一次不等式与组·基础直觉（4–5关）",
+        "L2": "一元一次不等式与组·进阶变式（5–6关）",
+        "L3": "一元一次不等式与组·强基最优解（4–5关）",
+        "L4": "一元一次不等式与组·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g7s2-05",
+          "title": "一元一次不等式与组实验室",
+          "path": "games/m-g7s2-05/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g8s2-05",
+      "order": 24,
+      "subject": "math",
+      "semester": "g8s2",
+      "title": "数据的分析",
+      "prereqs": [
+        "m-g7s1-03"
+      ],
+      "mechanism": "均值、中位数、众数与方差平衡",
+      "tiers": {
+        "L1": "数据的分析·基础直觉（4–5关）",
+        "L2": "数据的分析·进阶变式（5–6关）",
+        "L3": "数据的分析·强基最优解（4–5关）",
+        "L4": "数据的分析·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g8s2-05",
+          "title": "数据的分析实验室",
+          "path": "games/m-g8s2-05/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g9s1-05",
+      "order": 25,
+      "subject": "math",
+      "semester": "g9s1",
+      "title": "概率初步",
+      "prereqs": [
+        "m-g7s1-03"
+      ],
+      "mechanism": "树状图/列表法古典概型决策",
+      "tiers": {
+        "L1": "概率初步·基础直觉（4–5关）",
+        "L2": "概率初步·进阶变式（5–6关）",
+        "L3": "概率初步·强基最优解（4–5关）",
+        "L4": "概率初步·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g9s1-05",
+          "title": "概率初步实验室",
+          "path": "games/m-g9s1-05/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g8s2-01",
+      "order": 26,
+      "subject": "physics",
+      "semester": "g8s2",
+      "title": "质量与密度",
+      "prereqs": [
+        "m-g7s1-03"
+      ],
+      "mechanism": "ρ=m/V 排液测体积与合金配比",
+      "tiers": {
+        "L1": "质量与密度·基础直觉（4–5关）",
+        "L2": "质量与密度·进阶变式（5–6关）",
+        "L3": "质量与密度·强基最优解（4–5关）",
+        "L4": "质量与密度·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g8s2-01",
+          "title": "质量与密度实验室",
+          "path": "games/p-g8s2-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g9s1-04",
+      "order": 27,
+      "subject": "chemistry",
+      "semester": "g9s1",
+      "title": "质量守恒定律与化学方程式",
+      "prereqs": [
+        "c-g9s1-03",
+        "m-g7s1-03"
+      ],
+      "mechanism": "原子个数守恒配平与质量比反应",
+      "tiers": {
+        "L1": "质量守恒定律与化学方程式·基础直觉（4–5关）",
+        "L2": "质量守恒定律与化学方程式·进阶变式（5–6关）",
+        "L3": "质量守恒定律与化学方程式·强基最优解（4–5关）",
+        "L4": "质量守恒定律与化学方程式·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g9s1-04",
+          "title": "质量守恒定律与化学方程式实验室",
+          "path": "games/c-g9s1-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g8s1-05",
+      "order": 28,
+      "subject": "math",
+      "semester": "g8s1",
+      "title": "分式与分式方程",
+      "prereqs": [
+        "m-g8s1-04"
+      ],
+      "mechanism": "分式通分约分与增根检验",
+      "tiers": {
+        "L1": "分式与分式方程·基础直觉（4–5关）",
+        "L2": "分式与分式方程·进阶变式（5–6关）",
+        "L3": "分式与分式方程·强基最优解（4–5关）",
+        "L4": "分式与分式方程·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g8s1-05",
+          "title": "分式与分式方程实验室",
+          "path": "games/m-g8s1-05/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g8s2-01",
+      "order": 29,
+      "subject": "math",
+      "semester": "g8s2",
+      "title": "二次根式",
+      "prereqs": [
+        "m-g7s2-02"
+      ],
+      "mechanism": "根式化简与分母有理化",
+      "tiers": {
+        "L1": "二次根式·基础直觉（4–5关）",
+        "L2": "二次根式·进阶变式（5–6关）",
+        "L3": "二次根式·强基最优解（4–5关）",
+        "L4": "二次根式·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g8s2-01",
+          "title": "二次根式实验室",
+          "path": "games/m-g8s2-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g9s1-01",
+      "order": 30,
+      "subject": "physics",
+      "semester": "g9s1",
+      "title": "内能与比热容",
+      "prereqs": [
+        "p-g8s1-03"
+      ],
+      "mechanism": "Q=cmΔt 热平衡方程与热机效率",
+      "tiers": {
+        "L1": "内能与比热容·基础直觉（4–5关）",
+        "L2": "内能与比热容·进阶变式（5–6关）",
+        "L3": "内能与比热容·强基最优解（4–5关）",
+        "L4": "内能与比热容·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g9s1-01",
+          "title": "内能与比热容实验室",
+          "path": "games/p-g9s1-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g8s2-03",
+      "order": 31,
+      "subject": "physics",
+      "semester": "g8s2",
+      "title": "摩擦力与受力分析",
+      "prereqs": [
+        "p-g8s2-02"
+      ],
+      "mechanism": "静摩擦临界与滑动摩擦 μN",
+      "tiers": {
+        "L1": "摩擦力与受力分析·基础直觉（4–5关）",
+        "L2": "摩擦力与受力分析·进阶变式（5–6关）",
+        "L3": "摩擦力与受力分析·强基最优解（4–5关）",
+        "L4": "摩擦力与受力分析·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g8s2-03",
+          "title": "摩擦力与受力分析实验室",
+          "path": "games/p-g8s2-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g8s1-02",
+      "order": 32,
+      "subject": "math",
+      "semester": "g8s1",
+      "title": "全等三角形",
+      "prereqs": [
+        "m-g8s1-01"
+      ],
+      "mechanism": "SSS/SAS/ASA/AAS/HL 刚体匹配",
+      "tiers": {
+        "L1": "全等三角形·基础直觉（4–5关）",
+        "L2": "全等三角形·进阶变式（5–6关）",
+        "L3": "全等三角形·强基最优解（4–5关）",
+        "L4": "全等三角形·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g8s1-02",
+          "title": "全等三角形实验室",
+          "path": "games/m-g8s1-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g8s2-04",
+      "order": 33,
+      "subject": "math",
+      "semester": "g8s2",
+      "title": "一次函数",
+      "prereqs": [
+        "m-g7s2-03",
+        "m-g7s2-04"
+      ],
+      "mechanism": "斜率 k 与截距 b 动态调节",
+      "tiers": {
+        "L1": "一次函数·基础直觉（4–5关）",
+        "L2": "一次函数·进阶变式（5–6关）",
+        "L3": "一次函数·强基最优解（4–5关）",
+        "L4": "一次函数·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g8s2-04",
+          "title": "一次函数实验室",
+          "path": "games/m-g8s2-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g10s1-01",
+      "order": 34,
+      "subject": "math",
+      "semester": "g10s1",
+      "title": "集合与常用逻辑用语",
+      "prereqs": [
+        "m-g7s2-05"
+      ],
+      "mechanism": "韦恩图集合运算与充要条件门",
+      "tiers": {
+        "L1": "集合与常用逻辑用语·基础直觉（4–5关）",
+        "L2": "集合与常用逻辑用语·进阶变式（5–6关）",
+        "L3": "集合与常用逻辑用语·强基最优解（4–5关）",
+        "L4": "集合与常用逻辑用语·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g10s1-01",
+          "title": "集合与常用逻辑用语实验室",
+          "path": "games/m-g10s1-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g11s2-03",
+      "order": 35,
+      "subject": "math",
+      "semester": "g11s2",
+      "title": "计数原理与二项式定理",
+      "prereqs": [
+        "m-g9s1-05"
+      ],
+      "mechanism": "排列组合分步分类与杨辉三角",
+      "tiers": {
+        "L1": "计数原理与二项式定理·基础直觉（4–5关）",
+        "L2": "计数原理与二项式定理·进阶变式（5–6关）",
+        "L3": "计数原理与二项式定理·强基最优解（4–5关）",
+        "L4": "计数原理与二项式定理·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g11s2-03",
+          "title": "计数原理与二项式定理实验室",
+          "path": "games/m-g11s2-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g8s2-04",
+      "order": 36,
+      "subject": "physics",
+      "semester": "g8s2",
+      "title": "压强与液体压强",
+      "prereqs": [
+        "p-g8s2-01",
+        "p-g8s2-02"
+      ],
+      "mechanism": "P=F/S、ρgh 与帕斯卡连通器",
+      "tiers": {
+        "L1": "压强与液体压强·基础直觉（4–5关）",
+        "L2": "压强与液体压强·进阶变式（5–6关）",
+        "L3": "压强与液体压强·强基最优解（4–5关）",
+        "L4": "压强与液体压强·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g8s2-04",
+          "title": "压强与液体压强实验室",
+          "path": "games/p-g8s2-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g9s1-05",
+      "order": 37,
+      "subject": "chemistry",
+      "semester": "g9s1",
+      "title": "碳和碳的氧化物与燃烧",
+      "prereqs": [
+        "c-g9s1-02",
+        "c-g9s1-04"
+      ],
+      "mechanism": "着火点控制、CO/CO2 转化与灭火策略",
+      "tiers": {
+        "L1": "碳和碳的氧化物与燃烧·基础直觉（4–5关）",
+        "L2": "碳和碳的氧化物与燃烧·进阶变式（5–6关）",
+        "L3": "碳和碳的氧化物与燃烧·强基最优解（4–5关）",
+        "L4": "碳和碳的氧化物与燃烧·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g9s1-05",
+          "title": "碳和碳的氧化物与燃烧实验室",
+          "path": "games/c-g9s1-05/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g9s2-01",
+      "order": 38,
+      "subject": "chemistry",
+      "semester": "g9s2",
+      "title": "金属与金属材料",
+      "prereqs": [
+        "c-g9s1-04"
+      ],
+      "mechanism": "金属活动性顺序与置换反应产率",
+      "tiers": {
+        "L1": "金属与金属材料·基础直觉（4–5关）",
+        "L2": "金属与金属材料·进阶变式（5–6关）",
+        "L3": "金属与金属材料·强基最优解（4–5关）",
+        "L4": "金属与金属材料·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g9s2-01",
+          "title": "金属与金属材料实验室",
+          "path": "games/c-g9s2-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g10s1-01",
+      "order": 39,
+      "subject": "chemistry",
+      "semester": "g10s1",
+      "title": "物质的量与阿伏伽德罗常数",
+      "prereqs": [
+        "c-g9s1-04",
+        "m-g7s1-05"
+      ],
+      "mechanism": "n=m/M=V/Vm=cV 摩尔换算枢纽",
+      "tiers": {
+        "L1": "物质的量与阿伏伽德罗常数·基础直觉（4–5关）",
+        "L2": "物质的量与阿伏伽德罗常数·进阶变式（5–6关）",
+        "L3": "物质的量与阿伏伽德罗常数·强基最优解（4–5关）",
+        "L4": "物质的量与阿伏伽德罗常数·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g10s1-01",
+          "title": "物质的量与阿伏伽德罗常数实验室",
+          "path": "games/c-g10s1-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g8s2-02",
+      "order": 40,
+      "subject": "math",
+      "semester": "g8s2",
+      "title": "勾股定理",
+      "prereqs": [
+        "m-g8s1-01",
+        "m-g8s2-01"
+      ],
+      "mechanism": "直角边平方和与最短空间测距",
+      "tiers": {
+        "L1": "勾股定理·基础直觉（4–5关）",
+        "L2": "勾股定理·进阶变式（5–6关）",
+        "L3": "勾股定理·强基最优解（4–5关）",
+        "L4": "勾股定理·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g8s2-02",
+          "title": "勾股定理实验室",
+          "path": "games/m-g8s2-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g9s1-01",
+      "order": 41,
+      "subject": "math",
+      "semester": "g9s1",
+      "title": "一元二次方程",
+      "prereqs": [
+        "m-g8s1-04",
+        "m-g8s2-01"
+      ],
+      "mechanism": "判别式 Δ 与韦达定理根系控制",
+      "tiers": {
+        "L1": "一元二次方程·基础直觉（4–5关）",
+        "L2": "一元二次方程·进阶变式（5–6关）",
+        "L3": "一元二次方程·强基最优解（4–5关）",
+        "L4": "一元二次方程·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g9s1-01",
+          "title": "一元二次方程实验室",
+          "path": "games/m-g9s1-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g8s1-03",
+      "order": 42,
+      "subject": "math",
+      "semester": "g8s1",
+      "title": "轴对称与等腰三角形",
+      "prereqs": [
+        "m-g8s1-02"
+      ],
+      "mechanism": "镜像反射最短路径（将军饮马）",
+      "tiers": {
+        "L1": "轴对称与等腰三角形·基础直觉（4–5关）",
+        "L2": "轴对称与等腰三角形·进阶变式（5–6关）",
+        "L3": "轴对称与等腰三角形·强基最优解（4–5关）",
+        "L4": "轴对称与等腰三角形·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g8s1-03",
+          "title": "轴对称与等腰三角形实验室",
+          "path": "games/m-g8s1-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g9s2-01",
+      "order": 43,
+      "subject": "math",
+      "semester": "g9s2",
+      "title": "反比例函数",
+      "prereqs": [
+        "m-g8s2-04"
+      ],
+      "mechanism": "双曲线面积定值 |k| 与交点耦合",
+      "tiers": {
+        "L1": "反比例函数·基础直觉（4–5关）",
+        "L2": "反比例函数·进阶变式（5–6关）",
+        "L3": "反比例函数·强基最优解（4–5关）",
+        "L4": "反比例函数·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g9s2-01",
+          "title": "反比例函数实验室",
+          "path": "games/m-g9s2-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g8s2-06",
+      "order": 44,
+      "subject": "physics",
+      "semester": "g8s2",
+      "title": "功、功率与简单机械",
+      "prereqs": [
+        "p-g8s2-03",
+        "m-g8s2-04"
+      ],
+      "mechanism": "杠杆平衡 F1L1=F2L2 与滑轮组效率",
+      "tiers": {
+        "L1": "功、功率与简单机械·基础直觉（4–5关）",
+        "L2": "功、功率与简单机械·进阶变式（5–6关）",
+        "L3": "功、功率与简单机械·强基最优解（4–5关）",
+        "L4": "功、功率与简单机械·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g8s2-06",
+          "title": "功、功率与简单机械实验室",
+          "path": "games/p-g8s2-06/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g10s1-01",
+      "order": 45,
+      "subject": "physics",
+      "semester": "g10s1",
+      "title": "匀变速直线运动",
+      "prereqs": [
+        "p-g8s1-01",
+        "m-g8s2-04"
+      ],
+      "mechanism": "v-t 图面积位移与刹车临界",
+      "tiers": {
+        "L1": "匀变速直线运动·基础直觉（4–5关）",
+        "L2": "匀变速直线运动·进阶变式（5–6关）",
+        "L3": "匀变速直线运动·强基最优解（4–5关）",
+        "L4": "匀变速直线运动·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g10s1-01",
+          "title": "匀变速直线运动实验室",
+          "path": "games/p-g10s1-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g9s2-02",
+      "order": 46,
+      "subject": "chemistry",
+      "semester": "g9s2",
+      "title": "溶液与溶解度曲线",
+      "prereqs": [
+        "m-g8s2-04",
+        "c-g9s1-04"
+      ],
+      "mechanism": "饱和度控制、降温结晶与质量分数",
+      "tiers": {
+        "L1": "溶液与溶解度曲线·基础直觉（4–5关）",
+        "L2": "溶液与溶解度曲线·进阶变式（5–6关）",
+        "L3": "溶液与溶解度曲线·强基最优解（4–5关）",
+        "L4": "溶液与溶解度曲线·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g9s2-02",
+          "title": "溶液与溶解度曲线实验室",
+          "path": "games/c-g9s2-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g11s2-04",
+      "order": 47,
+      "subject": "math",
+      "semester": "g11s2",
+      "title": "条件概率与随机变量分布",
+      "prereqs": [
+        "m-g11s2-03"
+      ],
+      "mechanism": "贝叶斯更新、二项与正态分布",
+      "tiers": {
+        "L1": "条件概率与随机变量分布·基础直觉（4–5关）",
+        "L2": "条件概率与随机变量分布·进阶变式（5–6关）",
+        "L3": "条件概率与随机变量分布·强基最优解（4–5关）",
+        "L4": "条件概率与随机变量分布·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g11s2-04",
+          "title": "条件概率与随机变量分布实验室",
+          "path": "games/m-g11s2-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g8s2-05",
+      "order": 48,
+      "subject": "physics",
+      "semester": "g8s2",
+      "title": "浮力与阿基米德原理",
+      "prereqs": [
+        "p-g8s2-04"
+      ],
+      "mechanism": "F浮=ρ液gV排 沉浮条件与潜水艇配重",
+      "tiers": {
+        "L1": "浮力与阿基米德原理·基础直觉（4–5关）",
+        "L2": "浮力与阿基米德原理·进阶变式（5–6关）",
+        "L3": "浮力与阿基米德原理·强基最优解（4–5关）",
+        "L4": "浮力与阿基米德原理·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g8s2-05",
+          "title": "浮力与阿基米德原理实验室",
+          "path": "games/p-g8s2-05/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g12s1-05",
+      "order": 49,
+      "subject": "physics",
+      "semester": "g12s1",
+      "title": "分子动理论与气体实验定律",
+      "prereqs": [
+        "p-g9s1-01",
+        "p-g8s2-04"
+      ],
+      "mechanism": "PV/T=C 活塞液柱平衡与 P-V 图像",
+      "tiers": {
+        "L1": "分子动理论与气体实验定律·基础直觉（4–5关）",
+        "L2": "分子动理论与气体实验定律·进阶变式（5–6关）",
+        "L3": "分子动理论与气体实验定律·强基最优解（4–5关）",
+        "L4": "分子动理论与气体实验定律·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g12s1-05",
+          "title": "分子动理论与气体实验定律实验室",
+          "path": "games/p-g12s1-05/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g8s2-03",
+      "order": 50,
+      "subject": "math",
+      "semester": "g8s2",
+      "title": "平行四边形与特殊四边形",
+      "prereqs": [
+        "m-g8s1-02",
+        "m-g8s2-02"
+      ],
+      "mechanism": "对角线判定与面积割补",
+      "tiers": {
+        "L1": "平行四边形与特殊四边形·基础直觉（4–5关）",
+        "L2": "平行四边形与特殊四边形·进阶变式（5–6关）",
+        "L3": "平行四边形与特殊四边形·强基最优解（4–5关）",
+        "L4": "平行四边形与特殊四边形·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g8s2-03",
+          "title": "平行四边形与特殊四边形实验室",
+          "path": "games/m-g8s2-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g9s1-02",
+      "order": 51,
+      "subject": "math",
+      "semester": "g9s1",
+      "title": "二次函数",
+      "prereqs": [
+        "m-g8s2-04",
+        "m-g9s1-01"
+      ],
+      "mechanism": "顶点抛物线轨道与最值优化",
+      "tiers": {
+        "L1": "二次函数·基础直觉（4–5关）",
+        "L2": "二次函数·进阶变式（5–6关）",
+        "L3": "二次函数·强基最优解（4–5关）",
+        "L4": "二次函数·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g9s1-02",
+          "title": "二次函数实验室",
+          "path": "games/m-g9s1-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g9s1-03",
+      "order": 52,
+      "subject": "math",
+      "semester": "g9s1",
+      "title": "旋转与中心对称",
+      "prereqs": [
+        "m-g8s1-03"
+      ],
+      "mechanism": "绕点旋转角变换与几何拼合",
+      "tiers": {
+        "L1": "旋转与中心对称·基础直觉（4–5关）",
+        "L2": "旋转与中心对称·进阶变式（5–6关）",
+        "L3": "旋转与中心对称·强基最优解（4–5关）",
+        "L4": "旋转与中心对称·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g9s1-03",
+          "title": "旋转与中心对称实验室",
+          "path": "games/m-g9s1-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g8s1-04",
+      "order": 53,
+      "subject": "physics",
+      "semester": "g8s1",
+      "title": "光现象：反射与折射",
+      "prereqs": [
+        "m-g8s1-03"
+      ],
+      "mechanism": "入射角=反射角与镜面光路谜题",
+      "tiers": {
+        "L1": "光现象：反射与折射·基础直觉（4–5关）",
+        "L2": "光现象：反射与折射·进阶变式（5–6关）",
+        "L3": "光现象：反射与折射·强基最优解（4–5关）",
+        "L4": "光现象：反射与折射·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g8s1-04",
+          "title": "光现象：反射与折射实验室",
+          "path": "games/p-g8s1-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g9s1-04",
+      "order": 54,
+      "subject": "physics",
+      "semester": "g9s1",
+      "title": "欧姆定律",
+      "prereqs": [
+        "p-g9s1-03",
+        "m-g9s2-01"
+      ],
+      "mechanism": "I=U/R 动态电路与伏安法测阻",
+      "tiers": {
+        "L1": "欧姆定律·基础直觉（4–5关）",
+        "L2": "欧姆定律·进阶变式（5–6关）",
+        "L3": "欧姆定律·强基最优解（4–5关）",
+        "L4": "欧姆定律·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g9s1-04",
+          "title": "欧姆定律实验室",
+          "path": "games/p-g9s1-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g9s2-03",
+      "order": 55,
+      "subject": "chemistry",
+      "semester": "g9s2",
+      "title": "酸和碱的中和反应",
+      "prereqs": [
+        "c-g9s2-02"
+      ],
+      "mechanism": "pH 指示剂变色与 H⁺+OH⁻→H₂O 滴定",
+      "tiers": {
+        "L1": "酸和碱的中和反应·基础直觉（4–5关）",
+        "L2": "酸和碱的中和反应·进阶变式（5–6关）",
+        "L3": "酸和碱的中和反应·强基最优解（4–5关）",
+        "L4": "酸和碱的中和反应·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g9s2-03",
+          "title": "酸和碱的中和反应实验室",
+          "path": "games/c-g9s2-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g12s1-02",
+      "order": 56,
+      "subject": "math",
+      "semester": "g12s1",
+      "title": "成对数据的统计分析",
+      "prereqs": [
+        "m-g8s2-05",
+        "m-g11s2-04"
+      ],
+      "mechanism": "最小二乘回归与独立性卡方检验",
+      "tiers": {
+        "L1": "成对数据的统计分析·基础直觉（4–5关）",
+        "L2": "成对数据的统计分析·进阶变式（5–6关）",
+        "L3": "成对数据的统计分析·强基最优解（4–5关）",
+        "L4": "成对数据的统计分析·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g12s1-02",
+          "title": "成对数据的统计分析实验室",
+          "path": "games/m-g12s1-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g12s1-06",
+      "order": 57,
+      "subject": "physics",
+      "semester": "g12s1",
+      "title": "热力学定律与熵",
+      "prereqs": [
+        "p-g12s1-05"
+      ],
+      "mechanism": "ΔU=W+Q 循环做功与效率极限",
+      "tiers": {
+        "L1": "热力学定律与熵·基础直觉（4–5关）",
+        "L2": "热力学定律与熵·进阶变式（5–6关）",
+        "L3": "热力学定律与熵·强基最优解（4–5关）",
+        "L4": "热力学定律与熵·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g12s1-06",
+          "title": "热力学定律与熵实验室",
+          "path": "games/p-g12s1-06/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g9s2-02",
+      "order": 58,
+      "subject": "math",
+      "semester": "g9s2",
+      "title": "相似三角形",
+      "prereqs": [
+        "m-g8s1-02",
+        "m-g8s2-03"
+      ],
+      "mechanism": "比例缩放测高与位似投影",
+      "tiers": {
+        "L1": "相似三角形·基础直觉（4–5关）",
+        "L2": "相似三角形·进阶变式（5–6关）",
+        "L3": "相似三角形·强基最优解（4–5关）",
+        "L4": "相似三角形·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g9s2-02",
+          "title": "相似三角形实验室",
+          "path": "games/m-g9s2-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g10s1-02",
+      "order": 59,
+      "subject": "math",
+      "semester": "g10s1",
+      "title": "基本不等式与一元二次不等式",
+      "prereqs": [
+        "m-g9s1-01",
+        "m-g9s1-02"
+      ],
+      "mechanism": "AM-GM 最值配平与解集区间",
+      "tiers": {
+        "L1": "基本不等式与一元二次不等式·基础直觉（4–5关）",
+        "L2": "基本不等式与一元二次不等式·进阶变式（5–6关）",
+        "L3": "基本不等式与一元二次不等式·强基最优解（4–5关）",
+        "L4": "基本不等式与一元二次不等式·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g10s1-02",
+          "title": "基本不等式与一元二次不等式实验室",
+          "path": "games/m-g10s1-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g10s1-03",
+      "order": 60,
+      "subject": "math",
+      "semester": "g10s1",
+      "title": "函数的概念、单调性与奇偶性",
+      "prereqs": [
+        "m-g9s1-02",
+        "m-g10s1-01"
+      ],
+      "mechanism": "图像变换与单调/对称约束",
+      "tiers": {
+        "L1": "函数的概念、单调性与奇偶性·基础直觉（4–5关）",
+        "L2": "函数的概念、单调性与奇偶性·进阶变式（5–6关）",
+        "L3": "函数的概念、单调性与奇偶性·强基最优解（4–5关）",
+        "L4": "函数的概念、单调性与奇偶性·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g10s1-03",
+          "title": "函数的概念、单调性与奇偶性实验室",
+          "path": "games/m-g10s1-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g9s1-04",
+      "order": 61,
+      "subject": "math",
+      "semester": "g9s1",
+      "title": "圆的基本性质与切线",
+      "prereqs": [
+        "m-g8s2-02",
+        "m-g9s1-03"
+      ],
+      "mechanism": "垂径定理、圆周角与切线垂直",
+      "tiers": {
+        "L1": "圆的基本性质与切线·基础直觉（4–5关）",
+        "L2": "圆的基本性质与切线·进阶变式（5–6关）",
+        "L3": "圆的基本性质与切线·强基最优解（4–5关）",
+        "L4": "圆的基本性质与切线·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g9s1-04",
+          "title": "圆的基本性质与切线实验室",
+          "path": "games/m-g9s1-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g8s1-05",
+      "order": 62,
+      "subject": "physics",
+      "semester": "g8s1",
+      "title": "透镜成像规律",
+      "prereqs": [
+        "p-g8s1-04"
+      ],
+      "mechanism": "1/u+1/v=1/f 焦距成像与光具座调焦",
+      "tiers": {
+        "L1": "透镜成像规律·基础直觉（4–5关）",
+        "L2": "透镜成像规律·进阶变式（5–6关）",
+        "L3": "透镜成像规律·强基最优解（4–5关）",
+        "L4": "透镜成像规律·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g8s1-05",
+          "title": "透镜成像规律实验室",
+          "path": "games/p-g8s1-05/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g12s1-03",
+      "order": 63,
+      "subject": "physics",
+      "semester": "g12s1",
+      "title": "几何光学与全反射",
+      "prereqs": [
+        "p-g8s1-04"
+      ],
+      "mechanism": "斯涅尔定律 n=sini/sinr 与光纤全反射",
+      "tiers": {
+        "L1": "几何光学与全反射·基础直觉（4–5关）",
+        "L2": "几何光学与全反射·进阶变式（5–6关）",
+        "L3": "几何光学与全反射·强基最优解（4–5关）",
+        "L4": "几何光学与全反射·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g12s1-03",
+          "title": "几何光学与全反射实验室",
+          "path": "games/p-g12s1-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g9s1-05",
+      "order": 64,
+      "subject": "physics",
+      "semester": "g9s1",
+      "title": "电功率与焦耳定律",
+      "prereqs": [
+        "p-g9s1-04"
+      ],
+      "mechanism": "P=UI 与 Q=I²Rt 额定功率保护",
+      "tiers": {
+        "L1": "电功率与焦耳定律·基础直觉（4–5关）",
+        "L2": "电功率与焦耳定律·进阶变式（5–6关）",
+        "L3": "电功率与焦耳定律·强基最优解（4–5关）",
+        "L4": "电功率与焦耳定律·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g9s1-05",
+          "title": "电功率与焦耳定律实验室",
+          "path": "games/p-g9s1-05/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g9s2-04",
+      "order": 65,
+      "subject": "chemistry",
+      "semester": "g9s2",
+      "title": "盐、化肥与复分解反应",
+      "prereqs": [
+        "c-g9s2-01",
+        "c-g9s2-03"
+      ],
+      "mechanism": "沉淀/气体/水生成判定与除杂流程",
+      "tiers": {
+        "L1": "盐、化肥与复分解反应·基础直觉（4–5关）",
+        "L2": "盐、化肥与复分解反应·进阶变式（5–6关）",
+        "L3": "盐、化肥与复分解反应·强基最优解（4–5关）",
+        "L4": "盐、化肥与复分解反应·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g9s2-04",
+          "title": "盐、化肥与复分解反应实验室",
+          "path": "games/c-g9s2-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g9s2-03",
+      "order": 66,
+      "subject": "math",
+      "semester": "g9s2",
+      "title": "锐角三角函数",
+      "prereqs": [
+        "m-g8s2-02",
+        "m-g9s2-02"
+      ],
+      "mechanism": "sin/cos/tan 仰俯角与坡度求解",
+      "tiers": {
+        "L1": "锐角三角函数·基础直觉（4–5关）",
+        "L2": "锐角三角函数·进阶变式（5–6关）",
+        "L3": "锐角三角函数·强基最优解（4–5关）",
+        "L4": "锐角三角函数·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g9s2-03",
+          "title": "锐角三角函数实验室",
+          "path": "games/m-g9s2-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g9s2-04",
+      "order": 67,
+      "subject": "math",
+      "semester": "g9s2",
+      "title": "投影与三视图",
+      "prereqs": [
+        "m-g7s1-04",
+        "m-g9s2-02"
+      ],
+      "mechanism": "正投影/中心投影空间反演",
+      "tiers": {
+        "L1": "投影与三视图·基础直觉（4–5关）",
+        "L2": "投影与三视图·进阶变式（5–6关）",
+        "L3": "投影与三视图·强基最优解（4–5关）",
+        "L4": "投影与三视图·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g9s2-04",
+          "title": "投影与三视图实验室",
+          "path": "games/m-g9s2-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g12s1-04",
+      "order": 68,
+      "subject": "math",
+      "semester": "g12s1",
+      "title": "不等式选讲与绝对值函数",
+      "prereqs": [
+        "m-g10s1-02",
+        "m-g7s1-01"
+      ],
+      "mechanism": "三角不等式与柯西不等式配平",
+      "tiers": {
+        "L1": "不等式选讲与绝对值函数·基础直觉（4–5关）",
+        "L2": "不等式选讲与绝对值函数·进阶变式（5–6关）",
+        "L3": "不等式选讲与绝对值函数·强基最优解（4–5关）",
+        "L4": "不等式选讲与绝对值函数·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g12s1-04",
+          "title": "不等式选讲与绝对值函数实验室",
+          "path": "games/m-g12s1-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g10s1-04",
+      "order": 69,
+      "subject": "math",
+      "semester": "g10s1",
+      "title": "指数函数与对数函数",
+      "prereqs": [
+        "m-g10s1-03",
+        "m-g7s1-05"
+      ],
+      "mechanism": "指数爆炸与对数刻度压缩",
+      "tiers": {
+        "L1": "指数函数与对数函数·基础直觉（4–5关）",
+        "L2": "指数函数与对数函数·进阶变式（5–6关）",
+        "L3": "指数函数与对数函数·强基最优解（4–5关）",
+        "L4": "指数函数与对数函数·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g10s1-04",
+          "title": "指数函数与对数函数实验室",
+          "path": "games/m-g10s1-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g11s2-01",
+      "order": 70,
+      "subject": "math",
+      "semester": "g11s2",
+      "title": "数列与递推",
+      "prereqs": [
+        "m-g10s1-03"
+      ],
+      "mechanism": "等差/等比通项求和与蛛网迭代",
+      "tiers": {
+        "L1": "数列与递推·基础直觉（4–5关）",
+        "L2": "数列与递推·进阶变式（5–6关）",
+        "L3": "数列与递推·强基最优解（4–5关）",
+        "L4": "数列与递推·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g11s2-01",
+          "title": "数列与递推实验室",
+          "path": "games/m-g11s2-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g9s2-01",
+      "order": 71,
+      "subject": "physics",
+      "semester": "g9s2",
+      "title": "生活用电与安全保护",
+      "prereqs": [
+        "p-g9s1-05"
+      ],
+      "mechanism": "火零地接线、空气开关与漏电触发",
+      "tiers": {
+        "L1": "生活用电与安全保护·基础直觉（4–5关）",
+        "L2": "生活用电与安全保护·进阶变式（5–6关）",
+        "L3": "生活用电与安全保护·强基最优解（4–5关）",
+        "L4": "生活用电与安全保护·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g9s2-01",
+          "title": "生活用电与安全保护实验室",
+          "path": "games/p-g9s2-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g11s1-05",
+      "order": 72,
+      "subject": "physics",
+      "semester": "g11s1",
+      "title": "恒定电流与闭合电路欧姆定律",
+      "prereqs": [
+        "p-g9s1-05"
+      ],
+      "mechanism": "E=U+Ir 最大输出功率与电表改装",
+      "tiers": {
+        "L1": "恒定电流与闭合电路欧姆定律·基础直觉（4–5关）",
+        "L2": "恒定电流与闭合电路欧姆定律·进阶变式（5–6关）",
+        "L3": "恒定电流与闭合电路欧姆定律·强基最优解（4–5关）",
+        "L4": "恒定电流与闭合电路欧姆定律·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g11s1-05",
+          "title": "恒定电流与闭合电路欧姆定律实验室",
+          "path": "games/p-g11s1-05/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g10s1-02",
+      "order": 73,
+      "subject": "chemistry",
+      "semester": "g10s1",
+      "title": "离子反应与离子共存",
+      "prereqs": [
+        "c-g9s2-04",
+        "c-g10s1-01"
+      ],
+      "mechanism": "强弱电解质拆写与离子筛选矩阵",
+      "tiers": {
+        "L1": "离子反应与离子共存·基础直觉（4–5关）",
+        "L2": "离子反应与离子共存·进阶变式（5–6关）",
+        "L3": "离子反应与离子共存·强基最优解（4–5关）",
+        "L4": "离子反应与离子共存·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g10s1-02",
+          "title": "离子反应与离子共存实验室",
+          "path": "games/c-g10s1-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g10s2-01",
+      "order": 74,
+      "subject": "math",
+      "semester": "g10s2",
+      "title": "三角函数图像与恒等变换",
+      "prereqs": [
+        "m-g9s2-03",
+        "m-g10s1-03"
+      ],
+      "mechanism": "单位圆相位合成与振幅周期调参",
+      "tiers": {
+        "L1": "三角函数图像与恒等变换·基础直觉（4–5关）",
+        "L2": "三角函数图像与恒等变换·进阶变式（5–6关）",
+        "L3": "三角函数图像与恒等变换·强基最优解（4–5关）",
+        "L4": "三角函数图像与恒等变换·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g10s2-01",
+          "title": "三角函数图像与恒等变换实验室",
+          "path": "games/m-g10s2-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g10s1-02",
+      "order": 75,
+      "subject": "physics",
+      "semester": "g10s1",
+      "title": "重力、弹力与摩擦力进阶",
+      "prereqs": [
+        "p-g8s2-03",
+        "m-g9s2-03"
+      ],
+      "mechanism": "正交分解、斜面静摩擦与死结/活结",
+      "tiers": {
+        "L1": "重力、弹力与摩擦力进阶·基础直觉（4–5关）",
+        "L2": "重力、弹力与摩擦力进阶·进阶变式（5–6关）",
+        "L3": "重力、弹力与摩擦力进阶·强基最优解（4–5关）",
+        "L4": "重力、弹力与摩擦力进阶·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g10s1-02",
+          "title": "重力、弹力与摩擦力进阶实验室",
+          "path": "games/p-g10s1-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g10s2-04",
+      "order": 76,
+      "subject": "math",
+      "semester": "g10s2",
+      "title": "立体几何初步",
+      "prereqs": [
+        "m-g9s2-04",
+        "m-g8s2-02"
+      ],
+      "mechanism": "线面平行垂直判定与外接球",
+      "tiers": {
+        "L1": "立体几何初步·基础直觉（4–5关）",
+        "L2": "立体几何初步·进阶变式（5–6关）",
+        "L3": "立体几何初步·强基最优解（4–5关）",
+        "L4": "立体几何初步·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g10s2-04",
+          "title": "立体几何初步实验室",
+          "path": "games/m-g10s2-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g11s2-01",
+      "order": 77,
+      "subject": "physics",
+      "semester": "g11s2",
+      "title": "磁场与安培力",
+      "prereqs": [
+        "p-g9s2-02",
+        "p-g11s1-05"
+      ],
+      "mechanism": "F=BIL 导轨平衡与左手定则",
+      "tiers": {
+        "L1": "磁场与安培力·基础直觉（4–5关）",
+        "L2": "磁场与安培力·进阶变式（5–6关）",
+        "L3": "磁场与安培力·强基最优解（4–5关）",
+        "L4": "磁场与安培力·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g11s2-01",
+          "title": "磁场与安培力实验室",
+          "path": "games/p-g11s2-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g10s1-03",
+      "order": 78,
+      "subject": "chemistry",
+      "semester": "g10s1",
+      "title": "氧化还原反应",
+      "prereqs": [
+        "c-g10s1-02"
+      ],
+      "mechanism": "电子得失守恒、双线桥与强弱律",
+      "tiers": {
+        "L1": "氧化还原反应·基础直觉（4–5关）",
+        "L2": "氧化还原反应·进阶变式（5–6关）",
+        "L3": "氧化还原反应·强基最优解（4–5关）",
+        "L4": "氧化还原反应·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g10s1-03",
+          "title": "氧化还原反应实验室",
+          "path": "games/c-g10s1-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g10s2-02",
+      "order": 79,
+      "subject": "math",
+      "semester": "g10s2",
+      "title": "平面向量及其应用",
+      "prereqs": [
+        "m-g9s2-03",
+        "m-g10s2-01"
+      ],
+      "mechanism": "向量合成、点积投影与解三角形",
+      "tiers": {
+        "L1": "平面向量及其应用·基础直觉（4–5关）",
+        "L2": "平面向量及其应用·进阶变式（5–6关）",
+        "L3": "平面向量及其应用·强基最优解（4–5关）",
+        "L4": "平面向量及其应用·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g10s2-02",
+          "title": "平面向量及其应用实验室",
+          "path": "games/m-g10s2-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g11s2-02",
+      "order": 80,
+      "subject": "math",
+      "semester": "g11s2",
+      "title": "导数与函数极值",
+      "prereqs": [
+        "m-g10s1-04",
+        "m-g10s2-01"
+      ],
+      "mechanism": "切线斜率、单调区间与零点偏移",
+      "tiers": {
+        "L1": "导数与函数极值·基础直觉（4–5关）",
+        "L2": "导数与函数极值·进阶变式（5–6关）",
+        "L3": "导数与函数极值·强基最优解（4–5关）",
+        "L4": "导数与函数极值·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g11s2-02",
+          "title": "导数与函数极值实验室",
+          "path": "games/m-g11s2-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g11s2-02",
+      "order": 81,
+      "subject": "physics",
+      "semester": "g11s2",
+      "title": "洛伦兹力与粒子回旋",
+      "prereqs": [
+        "p-g11s2-01"
+      ],
+      "mechanism": "qvB 圆轨迹、质谱仪与回旋加速器",
+      "tiers": {
+        "L1": "洛伦兹力与粒子回旋·基础直觉（4–5关）",
+        "L2": "洛伦兹力与粒子回旋·进阶变式（5–6关）",
+        "L3": "洛伦兹力与粒子回旋·强基最优解（4–5关）",
+        "L4": "洛伦兹力与粒子回旋·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g11s2-02",
+          "title": "洛伦兹力与粒子回旋实验室",
+          "path": "games/p-g11s2-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g11s2-03",
+      "order": 82,
+      "subject": "physics",
+      "semester": "g11s2",
+      "title": "电磁感应与法拉第定律",
+      "prereqs": [
+        "p-g9s2-03",
+        "p-g11s2-01"
+      ],
+      "mechanism": "E=nΔΦ/Δt 楞次阻碍与双棒导轨",
+      "tiers": {
+        "L1": "电磁感应与法拉第定律·基础直觉（4–5关）",
+        "L2": "电磁感应与法拉第定律·进阶变式（5–6关）",
+        "L3": "电磁感应与法拉第定律·强基最优解（4–5关）",
+        "L4": "电磁感应与法拉第定律·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g11s2-03",
+          "title": "电磁感应与法拉第定律实验室",
+          "path": "games/p-g11s2-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g10s1-04",
+      "order": 83,
+      "subject": "chemistry",
+      "semester": "g10s1",
+      "title": "钠、铁、氯及其化合物",
+      "prereqs": [
+        "c-g10s1-03"
+      ],
+      "mechanism": "价类二维图转化与工业工艺路线",
+      "tiers": {
+        "L1": "钠、铁、氯及其化合物·基础直觉（4–5关）",
+        "L2": "钠、铁、氯及其化合物·进阶变式（5–6关）",
+        "L3": "钠、铁、氯及其化合物·强基最优解（4–5关）",
+        "L4": "钠、铁、氯及其化合物·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g10s1-04",
+          "title": "钠、铁、氯及其化合物实验室",
+          "path": "games/c-g10s1-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g10s2-04",
+      "order": 84,
+      "subject": "chemistry",
+      "semester": "g10s2",
+      "title": "化学反应与能量（原电池）",
+      "prereqs": [
+        "c-g10s1-03",
+        "p-g9s1-02"
+      ],
+      "mechanism": "键能 ΔH 与锌铜原电池电子流",
+      "tiers": {
+        "L1": "化学反应与能量（原电池）·基础直觉（4–5关）",
+        "L2": "化学反应与能量（原电池）·进阶变式（5–6关）",
+        "L3": "化学反应与能量（原电池）·强基最优解（4–5关）",
+        "L4": "化学反应与能量（原电池）·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g10s2-04",
+          "title": "化学反应与能量（原电池）实验室",
+          "path": "games/c-g10s2-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g10s2-03",
+      "order": 85,
+      "subject": "math",
+      "semester": "g10s2",
+      "title": "复数与复平面",
+      "prereqs": [
+        "m-g10s2-02"
+      ],
+      "mechanism": "复数旋转伸缩与欧拉几何直观",
+      "tiers": {
+        "L1": "复数与复平面·基础直觉（4–5关）",
+        "L2": "复数与复平面·进阶变式（5–6关）",
+        "L3": "复数与复平面·强基最优解（4–5关）",
+        "L4": "复数与复平面·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g10s2-03",
+          "title": "复数与复平面实验室",
+          "path": "games/m-g10s2-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g11s1-01",
+      "order": 86,
+      "subject": "math",
+      "semester": "g11s1",
+      "title": "空间向量与立体几何",
+      "prereqs": [
+        "m-g10s2-02",
+        "m-g10s2-04"
+      ],
+      "mechanism": "法向量叉积与二面角精确计算",
+      "tiers": {
+        "L1": "空间向量与立体几何·基础直觉（4–5关）",
+        "L2": "空间向量与立体几何·进阶变式（5–6关）",
+        "L3": "空间向量与立体几何·强基最优解（4–5关）",
+        "L4": "空间向量与立体几何·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g11s1-01",
+          "title": "空间向量与立体几何实验室",
+          "path": "games/m-g11s1-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g11s1-02",
+      "order": 87,
+      "subject": "math",
+      "semester": "g11s1",
+      "title": "直线与圆的方程",
+      "prereqs": [
+        "m-g9s1-04",
+        "m-g10s2-02"
+      ],
+      "mechanism": "斜截/一般式与圆心距相切判定",
+      "tiers": {
+        "L1": "直线与圆的方程·基础直觉（4–5关）",
+        "L2": "直线与圆的方程·进阶变式（5–6关）",
+        "L3": "直线与圆的方程·强基最优解（4–5关）",
+        "L4": "直线与圆的方程·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g11s1-02",
+          "title": "直线与圆的方程实验室",
+          "path": "games/m-g11s1-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g10s1-03",
+      "order": 88,
+      "subject": "physics",
+      "semester": "g10s1",
+      "title": "力的合成与平衡",
+      "prereqs": [
+        "p-g10s1-02",
+        "m-g10s2-02"
+      ],
+      "mechanism": "矢量三角形与动态平衡极值",
+      "tiers": {
+        "L1": "力的合成与平衡·基础直觉（4–5关）",
+        "L2": "力的合成与平衡·进阶变式（5–6关）",
+        "L3": "力的合成与平衡·强基最优解（4–5关）",
+        "L4": "力的合成与平衡·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g10s1-03",
+          "title": "力的合成与平衡实验室",
+          "path": "games/p-g10s1-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g12s1-01",
+      "order": 89,
+      "subject": "math",
+      "semester": "g12s1",
+      "title": "导数压轴与不等式放缩",
+      "prereqs": [
+        "m-g11s2-02"
+      ],
+      "mechanism": "同构换元、切线放缩与隐零点",
+      "tiers": {
+        "L1": "导数压轴与不等式放缩·基础直觉（4–5关）",
+        "L2": "导数压轴与不等式放缩·进阶变式（5–6关）",
+        "L3": "导数压轴与不等式放缩·强基最优解（4–5关）",
+        "L4": "导数压轴与不等式放缩·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g12s1-01",
+          "title": "导数压轴与不等式放缩实验室",
+          "path": "games/m-g12s1-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g11s2-04",
+      "order": 90,
+      "subject": "physics",
+      "semester": "g11s2",
+      "title": "交变电流与变压器",
+      "prereqs": [
+        "p-g11s2-03",
+        "m-g10s2-01"
+      ],
+      "mechanism": "有效值、远距离输电损耗与匝数比",
+      "tiers": {
+        "L1": "交变电流与变压器·基础直觉（4–5关）",
+        "L2": "交变电流与变压器·进阶变式（5–6关）",
+        "L3": "交变电流与变压器·强基最优解（4–5关）",
+        "L4": "交变电流与变压器·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g11s2-04",
+          "title": "交变电流与变压器实验室",
+          "path": "games/p-g11s2-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g10s2-01",
+      "order": 91,
+      "subject": "chemistry",
+      "semester": "g10s2",
+      "title": "原子结构与元素周期律",
+      "prereqs": [
+        "c-g9s1-03",
+        "c-g10s1-04"
+      ],
+      "mechanism": "半径/金属性/非金属性周期趋势",
+      "tiers": {
+        "L1": "原子结构与元素周期律·基础直觉（4–5关）",
+        "L2": "原子结构与元素周期律·进阶变式（5–6关）",
+        "L3": "原子结构与元素周期律·强基最优解（4–5关）",
+        "L4": "原子结构与元素周期律·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g10s2-01",
+          "title": "原子结构与元素周期律实验室",
+          "path": "games/c-g10s2-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g11s1-01",
+      "order": 92,
+      "subject": "chemistry",
+      "semester": "g11s1",
+      "title": "反应热与盖斯定律",
+      "prereqs": [
+        "c-g10s2-04"
+      ],
+      "mechanism": "焓变路径叠加与热化学方程",
+      "tiers": {
+        "L1": "反应热与盖斯定律·基础直觉（4–5关）",
+        "L2": "反应热与盖斯定律·进阶变式（5–6关）",
+        "L3": "反应热与盖斯定律·强基最优解（4–5关）",
+        "L4": "反应热与盖斯定律·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g11s1-01",
+          "title": "反应热与盖斯定律实验室",
+          "path": "games/c-g11s1-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g11s1-03",
+      "order": 93,
+      "subject": "math",
+      "semester": "g11s1",
+      "title": "椭圆与双曲线",
+      "prereqs": [
+        "m-g11s1-02"
+      ],
+      "mechanism": "焦点定义、离心率 e 与渐近线",
+      "tiers": {
+        "L1": "椭圆与双曲线·基础直觉（4–5关）",
+        "L2": "椭圆与双曲线·进阶变式（5–6关）",
+        "L3": "椭圆与双曲线·强基最优解（4–5关）",
+        "L4": "椭圆与双曲线·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g11s1-03",
+          "title": "椭圆与双曲线实验室",
+          "path": "games/m-g11s1-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g10s1-04",
+      "order": 94,
+      "subject": "physics",
+      "semester": "g10s1",
+      "title": "牛顿第二定律",
+      "prereqs": [
+        "p-g10s1-01",
+        "p-g10s1-03"
+      ],
+      "mechanism": "F=ma 连接体、超失重与传送带",
+      "tiers": {
+        "L1": "牛顿第二定律·基础直觉（4–5关）",
+        "L2": "牛顿第二定律·进阶变式（5–6关）",
+        "L3": "牛顿第二定律·强基最优解（4–5关）",
+        "L4": "牛顿第二定律·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g10s1-04",
+          "title": "牛顿第二定律实验室",
+          "path": "games/p-g10s1-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g11s1-03",
+      "order": 95,
+      "subject": "physics",
+      "semester": "g11s1",
+      "title": "静电场与库仑定律",
+      "prereqs": [
+        "p-g10s1-03",
+        "m-g10s2-02"
+      ],
+      "mechanism": "场强叠加、电势能与等势面绘线",
+      "tiers": {
+        "L1": "静电场与库仑定律·基础直觉（4–5关）",
+        "L2": "静电场与库仑定律·进阶变式（5–6关）",
+        "L3": "静电场与库仑定律·强基最优解（4–5关）",
+        "L4": "静电场与库仑定律·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g11s1-03",
+          "title": "静电场与库仑定律实验室",
+          "path": "games/p-g11s1-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g12s2-01",
+      "order": 96,
+      "subject": "math",
+      "semester": "g12s2",
+      "title": "数列与函数综合建模",
+      "prereqs": [
+        "m-g11s2-01",
+        "m-g12s1-01"
+      ],
+      "mechanism": "不动点迭代与离散-连续逼近",
+      "tiers": {
+        "L1": "数列与函数综合建模·基础直觉（4–5关）",
+        "L2": "数列与函数综合建模·进阶变式（5–6关）",
+        "L3": "数列与函数综合建模·强基最优解（4–5关）",
+        "L4": "数列与函数综合建模·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g12s2-01",
+          "title": "数列与函数综合建模实验室",
+          "path": "games/m-g12s2-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g11s2-05",
+      "order": 97,
+      "subject": "physics",
+      "semester": "g11s2",
+      "title": "电磁振荡与电磁波",
+      "prereqs": [
+        "p-g11s2-04"
+      ],
+      "mechanism": "LC 谐振频率与调制接收",
+      "tiers": {
+        "L1": "电磁振荡与电磁波·基础直觉（4–5关）",
+        "L2": "电磁振荡与电磁波·进阶变式（5–6关）",
+        "L3": "电磁振荡与电磁波·强基最优解（4–5关）",
+        "L4": "电磁振荡与电磁波·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g11s2-05",
+          "title": "电磁振荡与电磁波实验室",
+          "path": "games/p-g11s2-05/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g10s2-02",
+      "order": 98,
+      "subject": "chemistry",
+      "semester": "g10s2",
+      "title": "化学键与分子构型",
+      "prereqs": [
+        "c-g10s2-01"
+      ],
+      "mechanism": "离子/共价键成键与电子式拼装",
+      "tiers": {
+        "L1": "化学键与分子构型·基础直觉（4–5关）",
+        "L2": "化学键与分子构型·进阶变式（5–6关）",
+        "L3": "化学键与分子构型·强基最优解（4–5关）",
+        "L4": "化学键与分子构型·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g10s2-02",
+          "title": "化学键与分子构型实验室",
+          "path": "games/c-g10s2-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g10s2-03",
+      "order": 99,
+      "subject": "chemistry",
+      "semester": "g10s2",
+      "title": "硫、氮及其化合物",
+      "prereqs": [
+        "c-g10s1-03",
+        "c-g10s2-01"
+      ],
+      "mechanism": "酸雨治理、喷泉实验与尾气吸收",
+      "tiers": {
+        "L1": "硫、氮及其化合物·基础直觉（4–5关）",
+        "L2": "硫、氮及其化合物·进阶变式（5–6关）",
+        "L3": "硫、氮及其化合物·强基最优解（4–5关）",
+        "L4": "硫、氮及其化合物·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g10s2-03",
+          "title": "硫、氮及其化合物实验室",
+          "path": "games/c-g10s2-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g11s1-02",
+      "order": 100,
+      "subject": "chemistry",
+      "semester": "g11s1",
+      "title": "化学反应速率与勒夏特列原理",
+      "prereqs": [
+        "c-g11s1-01",
+        "m-g10s1-04"
+      ],
+      "mechanism": "温压浓度扰动与平衡常数 K 移动",
+      "tiers": {
+        "L1": "化学反应速率与勒夏特列原理·基础直觉（4–5关）",
+        "L2": "化学反应速率与勒夏特列原理·进阶变式（5–6关）",
+        "L3": "化学反应速率与勒夏特列原理·强基最优解（4–5关）",
+        "L4": "化学反应速率与勒夏特列原理·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g11s1-02",
+          "title": "化学反应速率与勒夏特列原理实验室",
+          "path": "games/c-g11s1-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g11s1-04",
+      "order": 101,
+      "subject": "math",
+      "semester": "g11s1",
+      "title": "抛物线与圆锥曲线综合",
+      "prereqs": [
+        "m-g11s1-03"
+      ],
+      "mechanism": "焦半径性质与联立韦达定值",
+      "tiers": {
+        "L1": "抛物线与圆锥曲线综合·基础直觉（4–5关）",
+        "L2": "抛物线与圆锥曲线综合·进阶变式（5–6关）",
+        "L3": "抛物线与圆锥曲线综合·强基最优解（4–5关）",
+        "L4": "抛物线与圆锥曲线综合·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g11s1-04",
+          "title": "抛物线与圆锥曲线综合实验室",
+          "path": "games/m-g11s1-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g10s1-05",
+      "order": 102,
+      "subject": "physics",
+      "semester": "g10s1",
+      "title": "牛顿运动定律综合（板块）",
+      "prereqs": [
+        "p-g10s1-04"
+      ],
+      "mechanism": "相对滑移、共速临界与多段加速",
+      "tiers": {
+        "L1": "牛顿运动定律综合（板块）·基础直觉（4–5关）",
+        "L2": "牛顿运动定律综合（板块）·进阶变式（5–6关）",
+        "L3": "牛顿运动定律综合（板块）·强基最优解（4–5关）",
+        "L4": "牛顿运动定律综合（板块）·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g10s1-05",
+          "title": "牛顿运动定律综合（板块）实验室",
+          "path": "games/p-g10s1-05/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g10s2-01",
+      "order": 103,
+      "subject": "physics",
+      "semester": "g10s2",
+      "title": "曲线运动与平抛运动",
+      "prereqs": [
+        "p-g10s1-04",
+        "m-g9s1-02"
+      ],
+      "mechanism": "水平/竖直独立分解与斜面平抛",
+      "tiers": {
+        "L1": "曲线运动与平抛运动·基础直觉（4–5关）",
+        "L2": "曲线运动与平抛运动·进阶变式（5–6关）",
+        "L3": "曲线运动与平抛运动·强基最优解（4–5关）",
+        "L4": "曲线运动与平抛运动·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g10s2-01",
+          "title": "曲线运动与平抛运动实验室",
+          "path": "games/p-g10s2-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g10s2-04",
+      "order": 104,
+      "subject": "physics",
+      "semester": "g10s2",
+      "title": "功与动能定理",
+      "prereqs": [
+        "p-g10s1-04"
+      ],
+      "mechanism": "W=ΔEk 变力做功与多过程能量追踪",
+      "tiers": {
+        "L1": "功与动能定理·基础直觉（4–5关）",
+        "L2": "功与动能定理·进阶变式（5–6关）",
+        "L3": "功与动能定理·强基最优解（4–5关）",
+        "L4": "功与动能定理·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g10s2-04",
+          "title": "功与动能定理实验室",
+          "path": "games/p-g10s2-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g12s2-03",
+      "order": 105,
+      "subject": "math",
+      "semester": "g12s2",
+      "title": "奥赛组合与数论初探",
+      "prereqs": [
+        "m-g11s2-03",
+        "m-g12s2-01"
+      ],
+      "mechanism": "同余模运算、抽屉原理与不变量",
+      "tiers": {
+        "L1": "奥赛组合与数论初探·基础直觉（4–5关）",
+        "L2": "奥赛组合与数论初探·进阶变式（5–6关）",
+        "L3": "奥赛组合与数论初探·强基最优解（4–5关）",
+        "L4": "奥赛组合与数论初探·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g12s2-03",
+          "title": "奥赛组合与数论初探实验室",
+          "path": "games/m-g12s2-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g11s2-02",
+      "order": 106,
+      "subject": "chemistry",
+      "semester": "g11s2",
+      "title": "有机化学基础：烃与卤代烃",
+      "prereqs": [
+        "c-g10s2-02"
+      ],
+      "mechanism": "碳链异构、加成/取代与溴水鉴别",
+      "tiers": {
+        "L1": "有机化学基础：烃与卤代烃·基础直觉（4–5关）",
+        "L2": "有机化学基础：烃与卤代烃·进阶变式（5–6关）",
+        "L3": "有机化学基础：烃与卤代烃·强基最优解（4–5关）",
+        "L4": "有机化学基础：烃与卤代烃·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g11s2-02",
+          "title": "有机化学基础：烃与卤代烃实验室",
+          "path": "games/c-g11s2-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g12s1-01",
+      "order": 107,
+      "subject": "chemistry",
+      "semester": "g12s1",
+      "title": "物质结构：电子排布与杂化轨道",
+      "prereqs": [
+        "c-g10s2-01",
+        "c-g10s2-02"
+      ],
+      "mechanism": "能级交错、VSEPR 构型与极性",
+      "tiers": {
+        "L1": "物质结构：电子排布与杂化轨道·基础直觉（4–5关）",
+        "L2": "物质结构：电子排布与杂化轨道·进阶变式（5–6关）",
+        "L3": "物质结构：电子排布与杂化轨道·强基最优解（4–5关）",
+        "L4": "物质结构：电子排布与杂化轨道·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g12s1-01",
+          "title": "物质结构：电子排布与杂化轨道实验室",
+          "path": "games/c-g12s1-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g11s1-03",
+      "order": 108,
+      "subject": "chemistry",
+      "semester": "g11s1",
+      "title": "水溶液中的离子平衡",
+      "prereqs": [
+        "c-g10s1-02",
+        "c-g11s1-02"
+      ],
+      "mechanism": "电离/水解三大守恒与 pH 分布系数",
+      "tiers": {
+        "L1": "水溶液中的离子平衡·基础直觉（4–5关）",
+        "L2": "水溶液中的离子平衡·进阶变式（5–6关）",
+        "L3": "水溶液中的离子平衡·强基最优解（4–5关）",
+        "L4": "水溶液中的离子平衡·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g11s1-03",
+          "title": "水溶液中的离子平衡实验室",
+          "path": "games/c-g11s1-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g12s1-04",
+      "order": 109,
+      "subject": "chemistry",
+      "semester": "g12s1",
+      "title": "化学实验综合与误差分析",
+      "prereqs": [
+        "c-g11s1-02",
+        "c-g9s2-03"
+      ],
+      "mechanism": "滴定终点误差、装置防倒吸与定量测定",
+      "tiers": {
+        "L1": "化学实验综合与误差分析·基础直觉（4–5关）",
+        "L2": "化学实验综合与误差分析·进阶变式（5–6关）",
+        "L3": "化学实验综合与误差分析·强基最优解（4–5关）",
+        "L4": "化学实验综合与误差分析·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g12s1-04",
+          "title": "化学实验综合与误差分析实验室",
+          "path": "games/c-g12s1-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g12s1-03",
+      "order": 110,
+      "subject": "math",
+      "semester": "g12s1",
+      "title": "参数方程与极坐标",
+      "prereqs": [
+        "m-g10s2-01",
+        "m-g11s1-04"
+      ],
+      "mechanism": "极径极角轨迹与参数最值",
+      "tiers": {
+        "L1": "参数方程与极坐标·基础直觉（4–5关）",
+        "L2": "参数方程与极坐标·进阶变式（5–6关）",
+        "L3": "参数方程与极坐标·强基最优解（4–5关）",
+        "L4": "参数方程与极坐标·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g12s1-03",
+          "title": "参数方程与极坐标实验室",
+          "path": "games/m-g12s1-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g10s2-02",
+      "order": 111,
+      "subject": "physics",
+      "semester": "g10s2",
+      "title": "圆周运动与向心力",
+      "prereqs": [
+        "p-g10s2-01",
+        "m-g10s2-01"
+      ],
+      "mechanism": "v²/r 绳杆临界与倾斜弯道倾角",
+      "tiers": {
+        "L1": "圆周运动与向心力·基础直觉（4–5关）",
+        "L2": "圆周运动与向心力·进阶变式（5–6关）",
+        "L3": "圆周运动与向心力·强基最优解（4–5关）",
+        "L4": "圆周运动与向心力·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g10s2-02",
+          "title": "圆周运动与向心力实验室",
+          "path": "games/p-g10s2-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g11s1-04",
+      "order": 112,
+      "subject": "physics",
+      "semester": "g11s1",
+      "title": "电容器与带电粒子偏转",
+      "prereqs": [
+        "p-g11s1-03",
+        "p-g10s2-01"
+      ],
+      "mechanism": "类平抛示波管与动态电容",
+      "tiers": {
+        "L1": "电容器与带电粒子偏转·基础直觉（4–5关）",
+        "L2": "电容器与带电粒子偏转·进阶变式（5–6关）",
+        "L3": "电容器与带电粒子偏转·强基最优解（4–5关）",
+        "L4": "电容器与带电粒子偏转·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g11s1-04",
+          "title": "电容器与带电粒子偏转实验室",
+          "path": "games/p-g11s1-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g10s2-05",
+      "order": 113,
+      "subject": "physics",
+      "semester": "g10s2",
+      "title": "机械能守恒与功能关系",
+      "prereqs": [
+        "p-g10s2-04"
+      ],
+      "mechanism": "重力/弹性势能转化与摩擦生热",
+      "tiers": {
+        "L1": "机械能守恒与功能关系·基础直觉（4–5关）",
+        "L2": "机械能守恒与功能关系·进阶变式（5–6关）",
+        "L3": "机械能守恒与功能关系·强基最优解（4–5关）",
+        "L4": "机械能守恒与功能关系·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g10s2-05",
+          "title": "机械能守恒与功能关系实验室",
+          "path": "games/p-g10s2-05/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g11s1-01",
+      "order": 114,
+      "subject": "physics",
+      "semester": "g11s1",
+      "title": "动量与冲量",
+      "prereqs": [
+        "p-g10s2-04"
+      ],
+      "mechanism": "Ft=Δp 缓冲设计与动量定理",
+      "tiers": {
+        "L1": "动量与冲量·基础直觉（4–5关）",
+        "L2": "动量与冲量·进阶变式（5–6关）",
+        "L3": "动量与冲量·强基最优解（4–5关）",
+        "L4": "动量与冲量·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g11s1-01",
+          "title": "动量与冲量实验室",
+          "path": "games/p-g11s1-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g11s2-03",
+      "order": 115,
+      "subject": "chemistry",
+      "semester": "g11s2",
+      "title": "含氧衍生物与官能团转化",
+      "prereqs": [
+        "c-g11s2-02"
+      ],
+      "mechanism": "醇醛酸脂互变网与酯化可逆控制",
+      "tiers": {
+        "L1": "含氧衍生物与官能团转化·基础直觉（4–5关）",
+        "L2": "含氧衍生物与官能团转化·进阶变式（5–6关）",
+        "L3": "含氧衍生物与官能团转化·强基最优解（4–5关）",
+        "L4": "含氧衍生物与官能团转化·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g11s2-03",
+          "title": "含氧衍生物与官能团转化实验室",
+          "path": "games/c-g11s2-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g12s1-02",
+      "order": 116,
+      "subject": "chemistry",
+      "semester": "g12s1",
+      "title": "晶体结构与晶胞密度计算",
+      "prereqs": [
+        "c-g12s1-01",
+        "m-g10s2-04"
+      ],
+      "mechanism": "均摊法原子数与晶胞 ρ=ZM/(Nₐa³)",
+      "tiers": {
+        "L1": "晶体结构与晶胞密度计算·基础直觉（4–5关）",
+        "L2": "晶体结构与晶胞密度计算·进阶变式（5–6关）",
+        "L3": "晶体结构与晶胞密度计算·强基最优解（4–5关）",
+        "L4": "晶体结构与晶胞密度计算·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g12s1-02",
+          "title": "晶体结构与晶胞密度计算实验室",
+          "path": "games/c-g12s1-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g11s1-04",
+      "order": 117,
+      "subject": "chemistry",
+      "semester": "g11s1",
+      "title": "沉淀溶解平衡与 Ksp",
+      "prereqs": [
+        "c-g11s1-03"
+      ],
+      "mechanism": "Q 与 Ksp 判据及分步沉淀分离",
+      "tiers": {
+        "L1": "沉淀溶解平衡与 Ksp·基础直觉（4–5关）",
+        "L2": "沉淀溶解平衡与 Ksp·进阶变式（5–6关）",
+        "L3": "沉淀溶解平衡与 Ksp·强基最优解（4–5关）",
+        "L4": "沉淀溶解平衡与 Ksp·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g11s1-04",
+          "title": "沉淀溶解平衡与 Ksp实验室",
+          "path": "games/c-g11s1-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g11s2-01",
+      "order": 118,
+      "subject": "chemistry",
+      "semester": "g11s2",
+      "title": "电化学进阶：电解池与精炼",
+      "prereqs": [
+        "c-g10s2-04",
+        "c-g11s1-03"
+      ],
+      "mechanism": "阴阳极放电顺序与法拉第电子计量",
+      "tiers": {
+        "L1": "电化学进阶：电解池与精炼·基础直觉（4–5关）",
+        "L2": "电化学进阶：电解池与精炼·进阶变式（5–6关）",
+        "L3": "电化学进阶：电解池与精炼·强基最优解（4–5关）",
+        "L4": "电化学进阶：电解池与精炼·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g11s2-01",
+          "title": "电化学进阶：电解池与精炼实验室",
+          "path": "games/c-g11s2-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "m-g12s2-02",
+      "order": 119,
+      "subject": "math",
+      "semester": "g12s2",
+      "title": "解析几何定点定值策略",
+      "prereqs": [
+        "m-g11s1-04",
+        "m-g12s1-03"
+      ],
+      "mechanism": "齐次化联立与极点极线对偶",
+      "tiers": {
+        "L1": "解析几何定点定值策略·基础直觉（4–5关）",
+        "L2": "解析几何定点定值策略·进阶变式（5–6关）",
+        "L3": "解析几何定点定值策略·强基最优解（4–5关）",
+        "L4": "解析几何定点定值策略·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "m-g12s2-02",
+          "title": "解析几何定点定值策略实验室",
+          "path": "games/m-g12s2-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g10s2-03",
+      "order": 120,
+      "subject": "physics",
+      "semester": "g10s2",
+      "title": "万有引力与天体运动",
+      "prereqs": [
+        "p-g10s2-02"
+      ],
+      "mechanism": "开普勒轨道、变轨加速与第一宇宙速度",
+      "tiers": {
+        "L1": "万有引力与天体运动·基础直觉（4–5关）",
+        "L2": "万有引力与天体运动·进阶变式（5–6关）",
+        "L3": "万有引力与天体运动·强基最优解（4–5关）",
+        "L4": "万有引力与天体运动·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g10s2-03",
+          "title": "万有引力与天体运动实验室",
+          "path": "games/p-g10s2-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g12s1-01",
+      "order": 121,
+      "subject": "physics",
+      "semester": "g12s1",
+      "title": "简谐运动与单摆",
+      "prereqs": [
+        "p-g10s2-02",
+        "m-g10s2-01"
+      ],
+      "mechanism": "F=-kx 回复力与周期 T=2π√(l/g)",
+      "tiers": {
+        "L1": "简谐运动与单摆·基础直觉（4–5关）",
+        "L2": "简谐运动与单摆·进阶变式（5–6关）",
+        "L3": "简谐运动与单摆·强基最优解（4–5关）",
+        "L4": "简谐运动与单摆·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g12s1-01",
+          "title": "简谐运动与单摆实验室",
+          "path": "games/p-g12s1-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g12s2-05",
+      "order": 122,
+      "subject": "physics",
+      "semester": "g12s2",
+      "title": "复合场粒子轨迹综合",
+      "prereqs": [
+        "p-g11s1-04",
+        "p-g11s2-02"
+      ],
+      "mechanism": "速度选择器、霍尔效应与摆线轨迹",
+      "tiers": {
+        "L1": "复合场粒子轨迹综合·基础直觉（4–5关）",
+        "L2": "复合场粒子轨迹综合·进阶变式（5–6关）",
+        "L3": "复合场粒子轨迹综合·强基最优解（4–5关）",
+        "L4": "复合场粒子轨迹综合·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g12s2-05",
+          "title": "复合场粒子轨迹综合实验室",
+          "path": "games/p-g12s2-05/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g11s1-02",
+      "order": 123,
+      "subject": "physics",
+      "semester": "g11s1",
+      "title": "动量守恒与碰撞",
+      "prereqs": [
+        "p-g11s1-01"
+      ],
+      "mechanism": "弹性/非弹性碰撞与人船反冲",
+      "tiers": {
+        "L1": "动量守恒与碰撞·基础直觉（4–5关）",
+        "L2": "动量守恒与碰撞·进阶变式（5–6关）",
+        "L3": "动量守恒与碰撞·强基最优解（4–5关）",
+        "L4": "动量守恒与碰撞·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g11s1-02",
+          "title": "动量守恒与碰撞实验室",
+          "path": "games/p-g11s1-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g11s2-04",
+      "order": 124,
+      "subject": "chemistry",
+      "semester": "g11s2",
+      "title": "有机合成路线逆推",
+      "prereqs": [
+        "c-g11s2-03"
+      ],
+      "mechanism": "保护基团、碳链增长与产率最优解",
+      "tiers": {
+        "L1": "有机合成路线逆推·基础直觉（4–5关）",
+        "L2": "有机合成路线逆推·进阶变式（5–6关）",
+        "L3": "有机合成路线逆推·强基最优解（4–5关）",
+        "L4": "有机合成路线逆推·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g11s2-04",
+          "title": "有机合成路线逆推实验室",
+          "path": "games/c-g11s2-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g12s2-03",
+      "order": 125,
+      "subject": "chemistry",
+      "semester": "g12s2",
+      "title": "化竞初探：配位化学与热力学",
+      "prereqs": [
+        "c-g12s1-02",
+        "c-g11s1-01"
+      ],
+      "mechanism": "配位平衡常数、吉布斯自由能 ΔG=ΔH-TΔS",
+      "tiers": {
+        "L1": "化竞初探：配位化学与热力学·基础直觉（4–5关）",
+        "L2": "化竞初探：配位化学与热力学·进阶变式（5–6关）",
+        "L3": "化竞初探：配位化学与热力学·强基最优解（4–5关）",
+        "L4": "化竞初探：配位化学与热力学·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g12s2-03",
+          "title": "化竞初探：配位化学与热力学实验室",
+          "path": "games/c-g12s2-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g12s2-01",
+      "order": 126,
+      "subject": "chemistry",
+      "semester": "g12s2",
+      "title": "多重平衡与分布系数图像",
+      "prereqs": [
+        "c-g11s1-03",
+        "c-g11s1-04"
+      ],
+      "mechanism": "lg c-pH 曲线交点求解 Ka/Ksp",
+      "tiers": {
+        "L1": "多重平衡与分布系数图像·基础直觉（4–5关）",
+        "L2": "多重平衡与分布系数图像·进阶变式（5–6关）",
+        "L3": "多重平衡与分布系数图像·强基最优解（4–5关）",
+        "L4": "多重平衡与分布系数图像·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g12s2-01",
+          "title": "多重平衡与分布系数图像实验室",
+          "path": "games/c-g12s2-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g12s1-03",
+      "order": 127,
+      "subject": "chemistry",
+      "semester": "g12s1",
+      "title": "工业流程与陌生氧化还原",
+      "prereqs": [
+        "c-g11s1-04",
+        "c-g11s2-01"
+      ],
+      "mechanism": "浸出率/pH 调除杂与多步收率优化",
+      "tiers": {
+        "L1": "工业流程与陌生氧化还原·基础直觉（4–5关）",
+        "L2": "工业流程与陌生氧化还原·进阶变式（5–6关）",
+        "L3": "工业流程与陌生氧化还原·强基最优解（4–5关）",
+        "L4": "工业流程与陌生氧化还原·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g12s1-03",
+          "title": "工业流程与陌生氧化还原实验室",
+          "path": "games/c-g12s1-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g12s1-02",
+      "order": 128,
+      "subject": "physics",
+      "semester": "g12s1",
+      "title": "机械波、干涉与衍射",
+      "prereqs": [
+        "p-g12s1-01"
+      ],
+      "mechanism": "波程差明暗条纹与多普勒频移",
+      "tiers": {
+        "L1": "机械波、干涉与衍射·基础直觉（4–5关）",
+        "L2": "机械波、干涉与衍射·进阶变式（5–6关）",
+        "L3": "机械波、干涉与衍射·强基最优解（4–5关）",
+        "L4": "机械波、干涉与衍射·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g12s1-02",
+          "title": "机械波、干涉与衍射实验室",
+          "path": "games/p-g12s1-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g12s2-06",
+      "order": 129,
+      "subject": "physics",
+      "semester": "g12s2",
+      "title": "物理奥赛压轴：变质量与微元法",
+      "prereqs": [
+        "p-g11s1-02",
+        "p-g11s2-03"
+      ],
+      "mechanism": "微元积分、火箭齐奥尔科夫斯基公式",
+      "tiers": {
+        "L1": "物理奥赛压轴：变质量与微元法·基础直觉（4–5关）",
+        "L2": "物理奥赛压轴：变质量与微元法·进阶变式（5–6关）",
+        "L3": "物理奥赛压轴：变质量与微元法·强基最优解（4–5关）",
+        "L4": "物理奥赛压轴：变质量与微元法·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g12s2-06",
+          "title": "物理奥赛压轴：变质量与微元法实验室",
+          "path": "games/p-g12s2-06/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "c-g12s2-02",
+      "order": 130,
+      "subject": "chemistry",
+      "semester": "g12s2",
+      "title": "有机波谱与复杂合成设计",
+      "prereqs": [
+        "c-g11s2-04",
+        "c-g12s1-01"
+      ],
+      "mechanism": "核磁共振峰面积与 IR 官能团推断",
+      "tiers": {
+        "L1": "有机波谱与复杂合成设计·基础直觉（4–5关）",
+        "L2": "有机波谱与复杂合成设计·进阶变式（5–6关）",
+        "L3": "有机波谱与复杂合成设计·强基最优解（4–5关）",
+        "L4": "有机波谱与复杂合成设计·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "c-g12s2-02",
+          "title": "有机波谱与复杂合成设计实验室",
+          "path": "games/c-g12s2-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g12s1-04",
+      "order": 131,
+      "subject": "physics",
+      "semester": "g12s1",
+      "title": "波动光学与双缝干涉",
+      "prereqs": [
+        "p-g12s1-02",
+        "p-g12s1-03"
+      ],
+      "mechanism": "Δx=Lλ/d 条纹间距与薄膜干涉",
+      "tiers": {
+        "L1": "波动光学与双缝干涉·基础直觉（4–5关）",
+        "L2": "波动光学与双缝干涉·进阶变式（5–6关）",
+        "L3": "波动光学与双缝干涉·强基最优解（4–5关）",
+        "L4": "波动光学与双缝干涉·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g12s1-04",
+          "title": "波动光学与双缝干涉实验室",
+          "path": "games/p-g12s1-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g12s2-01",
+      "order": 132,
+      "subject": "physics",
+      "semester": "g12s2",
+      "title": "光电效应与波粒二象性",
+      "prereqs": [
+        "p-g12s1-04"
+      ],
+      "mechanism": "hν=W0+Ek 遏止电压与康普顿散射",
+      "tiers": {
+        "L1": "光电效应与波粒二象性·基础直觉（4–5关）",
+        "L2": "光电效应与波粒二象性·进阶变式（5–6关）",
+        "L3": "光电效应与波粒二象性·强基最优解（4–5关）",
+        "L4": "光电效应与波粒二象性·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g12s2-01",
+          "title": "光电效应与波粒二象性实验室",
+          "path": "games/p-g12s2-01/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g12s2-02",
+      "order": 133,
+      "subject": "physics",
+      "semester": "g12s2",
+      "title": "原子结构与能级跃迁",
+      "prereqs": [
+        "p-g12s2-01"
+      ],
+      "mechanism": "玻尔氢原子光谱与 α 散射轨迹",
+      "tiers": {
+        "L1": "原子结构与能级跃迁·基础直觉（4–5关）",
+        "L2": "原子结构与能级跃迁·进阶变式（5–6关）",
+        "L3": "原子结构与能级跃迁·强基最优解（4–5关）",
+        "L4": "原子结构与能级跃迁·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g12s2-02",
+          "title": "原子结构与能级跃迁实验室",
+          "path": "games/p-g12s2-02/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g12s2-03",
+      "order": 134,
+      "subject": "physics",
+      "semester": "g12s2",
+      "title": "原子核与质能方程",
+      "prereqs": [
+        "p-g12s2-02"
+      ],
+      "mechanism": "半衰期衰减、裂变/聚变与 ΔE=Δmc²",
+      "tiers": {
+        "L1": "原子核与质能方程·基础直觉（4–5关）",
+        "L2": "原子核与质能方程·进阶变式（5–6关）",
+        "L3": "原子核与质能方程·强基最优解（4–5关）",
+        "L4": "原子核与质能方程·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g12s2-03",
+          "title": "原子核与质能方程实验室",
+          "path": "games/p-g12s2-03/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    },
+    {
+      "id": "p-g12s2-04",
+      "order": 135,
+      "subject": "physics",
+      "semester": "g12s2",
+      "title": "相对论时空初探",
+      "prereqs": [
+        "p-g12s2-03"
+      ],
+      "mechanism": "时间膨胀、尺缩效应与洛伦兹因子 γ",
+      "tiers": {
+        "L1": "相对论时空初探·基础直觉（4–5关）",
+        "L2": "相对论时空初探·进阶变式（5–6关）",
+        "L3": "相对论时空初探·强基最优解（4–5关）",
+        "L4": "相对论时空初探·奥赛与章节 Boss（3–4关）"
+      },
+      "games": [
+        {
+          "id": "p-g12s2-04",
+          "title": "相对论时空初探实验室",
+          "path": "games/p-g12s2-04/index.html",
+          "status": "planned",
+          "levels": 0
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "m-g7s1-01",
+      "target": "m-g7s1-02",
+      "cross": false
+    },
+    {
+      "source": "m-g7s1-01",
+      "target": "m-g7s1-05",
+      "cross": false
+    },
+    {
+      "source": "m-g7s1-01",
+      "target": "m-g7s2-03",
+      "cross": false
+    },
+    {
+      "source": "m-g7s1-01",
+      "target": "p-g8s1-01",
+      "cross": true
+    },
+    {
+      "source": "m-g7s1-04",
+      "target": "m-g7s2-01",
+      "cross": false
+    },
+    {
+      "source": "p-g9s1-02",
+      "target": "p-g9s1-03",
+      "cross": false
+    },
+    {
+      "source": "p-g9s1-02",
+      "target": "p-g9s2-02",
+      "cross": false
+    },
+    {
+      "source": "c-g9s1-01",
+      "target": "c-g9s1-02",
+      "cross": false
+    },
+    {
+      "source": "c-g9s1-01",
+      "target": "c-g9s1-03",
+      "cross": false
+    },
+    {
+      "source": "m-g7s1-02",
+      "target": "m-g7s1-03",
+      "cross": false
+    },
+    {
+      "source": "m-g7s1-02",
+      "target": "m-g8s1-04",
+      "cross": false
+    },
+    {
+      "source": "m-g7s1-05",
+      "target": "m-g7s2-02",
+      "cross": false
+    },
+    {
+      "source": "m-g7s2-03",
+      "target": "p-g8s1-03",
+      "cross": true
+    },
+    {
+      "source": "p-g8s1-01",
+      "target": "p-g8s1-02",
+      "cross": false
+    },
+    {
+      "source": "p-g8s1-01",
+      "target": "p-g8s2-02",
+      "cross": false
+    },
+    {
+      "source": "m-g7s2-01",
+      "target": "m-g8s1-01",
+      "cross": false
+    },
+    {
+      "source": "p-g9s2-02",
+      "target": "p-g9s2-03",
+      "cross": false
+    },
+    {
+      "source": "m-g7s1-03",
+      "target": "m-g7s2-04",
+      "cross": false
+    },
+    {
+      "source": "m-g7s1-03",
+      "target": "m-g7s2-05",
+      "cross": false
+    },
+    {
+      "source": "m-g7s1-03",
+      "target": "m-g8s2-05",
+      "cross": false
+    },
+    {
+      "source": "m-g7s1-03",
+      "target": "m-g9s1-05",
+      "cross": false
+    },
+    {
+      "source": "m-g7s1-03",
+      "target": "p-g8s2-01",
+      "cross": true
+    },
+    {
+      "source": "c-g9s1-03",
+      "target": "c-g9s1-04",
+      "cross": false
+    },
+    {
+      "source": "m-g7s1-03",
+      "target": "c-g9s1-04",
+      "cross": true
+    },
+    {
+      "source": "m-g8s1-04",
+      "target": "m-g8s1-05",
+      "cross": false
+    },
+    {
+      "source": "m-g7s2-02",
+      "target": "m-g8s2-01",
+      "cross": false
+    },
+    {
+      "source": "p-g8s1-03",
+      "target": "p-g9s1-01",
+      "cross": false
+    },
+    {
+      "source": "p-g8s2-02",
+      "target": "p-g8s2-03",
+      "cross": false
+    },
+    {
+      "source": "m-g8s1-01",
+      "target": "m-g8s1-02",
+      "cross": false
+    },
+    {
+      "source": "m-g7s2-03",
+      "target": "m-g8s2-04",
+      "cross": false
+    },
+    {
+      "source": "m-g7s2-04",
+      "target": "m-g8s2-04",
+      "cross": false
+    },
+    {
+      "source": "m-g7s2-05",
+      "target": "m-g10s1-01",
+      "cross": false
+    },
+    {
+      "source": "m-g9s1-05",
+      "target": "m-g11s2-03",
+      "cross": false
+    },
+    {
+      "source": "p-g8s2-01",
+      "target": "p-g8s2-04",
+      "cross": false
+    },
+    {
+      "source": "p-g8s2-02",
+      "target": "p-g8s2-04",
+      "cross": false
+    },
+    {
+      "source": "c-g9s1-02",
+      "target": "c-g9s1-05",
+      "cross": false
+    },
+    {
+      "source": "c-g9s1-04",
+      "target": "c-g9s1-05",
+      "cross": false
+    },
+    {
+      "source": "c-g9s1-04",
+      "target": "c-g9s2-01",
+      "cross": false
+    },
+    {
+      "source": "c-g9s1-04",
+      "target": "c-g10s1-01",
+      "cross": false
+    },
+    {
+      "source": "m-g7s1-05",
+      "target": "c-g10s1-01",
+      "cross": true
+    },
+    {
+      "source": "m-g8s1-01",
+      "target": "m-g8s2-02",
+      "cross": false
+    },
+    {
+      "source": "m-g8s2-01",
+      "target": "m-g8s2-02",
+      "cross": false
+    },
+    {
+      "source": "m-g8s1-04",
+      "target": "m-g9s1-01",
+      "cross": false
+    },
+    {
+      "source": "m-g8s2-01",
+      "target": "m-g9s1-01",
+      "cross": false
+    },
+    {
+      "source": "m-g8s1-02",
+      "target": "m-g8s1-03",
+      "cross": false
+    },
+    {
+      "source": "m-g8s2-04",
+      "target": "m-g9s2-01",
+      "cross": false
+    },
+    {
+      "source": "p-g8s2-03",
+      "target": "p-g8s2-06",
+      "cross": false
+    },
+    {
+      "source": "m-g8s2-04",
+      "target": "p-g8s2-06",
+      "cross": true
+    },
+    {
+      "source": "p-g8s1-01",
+      "target": "p-g10s1-01",
+      "cross": false
+    },
+    {
+      "source": "m-g8s2-04",
+      "target": "p-g10s1-01",
+      "cross": true
+    },
+    {
+      "source": "m-g8s2-04",
+      "target": "c-g9s2-02",
+      "cross": true
+    },
+    {
+      "source": "c-g9s1-04",
+      "target": "c-g9s2-02",
+      "cross": false
+    },
+    {
+      "source": "m-g11s2-03",
+      "target": "m-g11s2-04",
+      "cross": false
+    },
+    {
+      "source": "p-g8s2-04",
+      "target": "p-g8s2-05",
+      "cross": false
+    },
+    {
+      "source": "p-g9s1-01",
+      "target": "p-g12s1-05",
+      "cross": false
+    },
+    {
+      "source": "p-g8s2-04",
+      "target": "p-g12s1-05",
+      "cross": false
+    },
+    {
+      "source": "m-g8s1-02",
+      "target": "m-g8s2-03",
+      "cross": false
+    },
+    {
+      "source": "m-g8s2-02",
+      "target": "m-g8s2-03",
+      "cross": false
+    },
+    {
+      "source": "m-g8s2-04",
+      "target": "m-g9s1-02",
+      "cross": false
+    },
+    {
+      "source": "m-g9s1-01",
+      "target": "m-g9s1-02",
+      "cross": false
+    },
+    {
+      "source": "m-g8s1-03",
+      "target": "m-g9s1-03",
+      "cross": false
+    },
+    {
+      "source": "m-g8s1-03",
+      "target": "p-g8s1-04",
+      "cross": true
+    },
+    {
+      "source": "p-g9s1-03",
+      "target": "p-g9s1-04",
+      "cross": false
+    },
+    {
+      "source": "m-g9s2-01",
+      "target": "p-g9s1-04",
+      "cross": true
+    },
+    {
+      "source": "c-g9s2-02",
+      "target": "c-g9s2-03",
+      "cross": false
+    },
+    {
+      "source": "m-g8s2-05",
+      "target": "m-g12s1-02",
+      "cross": false
+    },
+    {
+      "source": "m-g11s2-04",
+      "target": "m-g12s1-02",
+      "cross": false
+    },
+    {
+      "source": "p-g12s1-05",
+      "target": "p-g12s1-06",
+      "cross": false
+    },
+    {
+      "source": "m-g8s1-02",
+      "target": "m-g9s2-02",
+      "cross": false
+    },
+    {
+      "source": "m-g8s2-03",
+      "target": "m-g9s2-02",
+      "cross": false
+    },
+    {
+      "source": "m-g9s1-01",
+      "target": "m-g10s1-02",
+      "cross": false
+    },
+    {
+      "source": "m-g9s1-02",
+      "target": "m-g10s1-02",
+      "cross": false
+    },
+    {
+      "source": "m-g9s1-02",
+      "target": "m-g10s1-03",
+      "cross": false
+    },
+    {
+      "source": "m-g10s1-01",
+      "target": "m-g10s1-03",
+      "cross": false
+    },
+    {
+      "source": "m-g8s2-02",
+      "target": "m-g9s1-04",
+      "cross": false
+    },
+    {
+      "source": "m-g9s1-03",
+      "target": "m-g9s1-04",
+      "cross": false
+    },
+    {
+      "source": "p-g8s1-04",
+      "target": "p-g8s1-05",
+      "cross": false
+    },
+    {
+      "source": "p-g8s1-04",
+      "target": "p-g12s1-03",
+      "cross": false
+    },
+    {
+      "source": "p-g9s1-04",
+      "target": "p-g9s1-05",
+      "cross": false
+    },
+    {
+      "source": "c-g9s2-01",
+      "target": "c-g9s2-04",
+      "cross": false
+    },
+    {
+      "source": "c-g9s2-03",
+      "target": "c-g9s2-04",
+      "cross": false
+    },
+    {
+      "source": "m-g8s2-02",
+      "target": "m-g9s2-03",
+      "cross": false
+    },
+    {
+      "source": "m-g9s2-02",
+      "target": "m-g9s2-03",
+      "cross": false
+    },
+    {
+      "source": "m-g7s1-04",
+      "target": "m-g9s2-04",
+      "cross": false
+    },
+    {
+      "source": "m-g9s2-02",
+      "target": "m-g9s2-04",
+      "cross": false
+    },
+    {
+      "source": "m-g10s1-02",
+      "target": "m-g12s1-04",
+      "cross": false
+    },
+    {
+      "source": "m-g7s1-01",
+      "target": "m-g12s1-04",
+      "cross": false
+    },
+    {
+      "source": "m-g10s1-03",
+      "target": "m-g10s1-04",
+      "cross": false
+    },
+    {
+      "source": "m-g7s1-05",
+      "target": "m-g10s1-04",
+      "cross": false
+    },
+    {
+      "source": "m-g10s1-03",
+      "target": "m-g11s2-01",
+      "cross": false
+    },
+    {
+      "source": "p-g9s1-05",
+      "target": "p-g9s2-01",
+      "cross": false
+    },
+    {
+      "source": "p-g9s1-05",
+      "target": "p-g11s1-05",
+      "cross": false
+    },
+    {
+      "source": "c-g9s2-04",
+      "target": "c-g10s1-02",
+      "cross": false
+    },
+    {
+      "source": "c-g10s1-01",
+      "target": "c-g10s1-02",
+      "cross": false
+    },
+    {
+      "source": "m-g9s2-03",
+      "target": "m-g10s2-01",
+      "cross": false
+    },
+    {
+      "source": "m-g10s1-03",
+      "target": "m-g10s2-01",
+      "cross": false
+    },
+    {
+      "source": "p-g8s2-03",
+      "target": "p-g10s1-02",
+      "cross": false
+    },
+    {
+      "source": "m-g9s2-03",
+      "target": "p-g10s1-02",
+      "cross": true
+    },
+    {
+      "source": "m-g9s2-04",
+      "target": "m-g10s2-04",
+      "cross": false
+    },
+    {
+      "source": "m-g8s2-02",
+      "target": "m-g10s2-04",
+      "cross": false
+    },
+    {
+      "source": "p-g9s2-02",
+      "target": "p-g11s2-01",
+      "cross": false
+    },
+    {
+      "source": "p-g11s1-05",
+      "target": "p-g11s2-01",
+      "cross": false
+    },
+    {
+      "source": "c-g10s1-02",
+      "target": "c-g10s1-03",
+      "cross": false
+    },
+    {
+      "source": "m-g9s2-03",
+      "target": "m-g10s2-02",
+      "cross": false
+    },
+    {
+      "source": "m-g10s2-01",
+      "target": "m-g10s2-02",
+      "cross": false
+    },
+    {
+      "source": "m-g10s1-04",
+      "target": "m-g11s2-02",
+      "cross": false
+    },
+    {
+      "source": "m-g10s2-01",
+      "target": "m-g11s2-02",
+      "cross": false
+    },
+    {
+      "source": "p-g11s2-01",
+      "target": "p-g11s2-02",
+      "cross": false
+    },
+    {
+      "source": "p-g9s2-03",
+      "target": "p-g11s2-03",
+      "cross": false
+    },
+    {
+      "source": "p-g11s2-01",
+      "target": "p-g11s2-03",
+      "cross": false
+    },
+    {
+      "source": "c-g10s1-03",
+      "target": "c-g10s1-04",
+      "cross": false
+    },
+    {
+      "source": "c-g10s1-03",
+      "target": "c-g10s2-04",
+      "cross": false
+    },
+    {
+      "source": "p-g9s1-02",
+      "target": "c-g10s2-04",
+      "cross": true
+    },
+    {
+      "source": "m-g10s2-02",
+      "target": "m-g10s2-03",
+      "cross": false
+    },
+    {
+      "source": "m-g10s2-02",
+      "target": "m-g11s1-01",
+      "cross": false
+    },
+    {
+      "source": "m-g10s2-04",
+      "target": "m-g11s1-01",
+      "cross": false
+    },
+    {
+      "source": "m-g9s1-04",
+      "target": "m-g11s1-02",
+      "cross": false
+    },
+    {
+      "source": "m-g10s2-02",
+      "target": "m-g11s1-02",
+      "cross": false
+    },
+    {
+      "source": "p-g10s1-02",
+      "target": "p-g10s1-03",
+      "cross": false
+    },
+    {
+      "source": "m-g10s2-02",
+      "target": "p-g10s1-03",
+      "cross": true
+    },
+    {
+      "source": "m-g11s2-02",
+      "target": "m-g12s1-01",
+      "cross": false
+    },
+    {
+      "source": "p-g11s2-03",
+      "target": "p-g11s2-04",
+      "cross": false
+    },
+    {
+      "source": "m-g10s2-01",
+      "target": "p-g11s2-04",
+      "cross": true
+    },
+    {
+      "source": "c-g9s1-03",
+      "target": "c-g10s2-01",
+      "cross": false
+    },
+    {
+      "source": "c-g10s1-04",
+      "target": "c-g10s2-01",
+      "cross": false
+    },
+    {
+      "source": "c-g10s2-04",
+      "target": "c-g11s1-01",
+      "cross": false
+    },
+    {
+      "source": "m-g11s1-02",
+      "target": "m-g11s1-03",
+      "cross": false
+    },
+    {
+      "source": "p-g10s1-01",
+      "target": "p-g10s1-04",
+      "cross": false
+    },
+    {
+      "source": "p-g10s1-03",
+      "target": "p-g10s1-04",
+      "cross": false
+    },
+    {
+      "source": "p-g10s1-03",
+      "target": "p-g11s1-03",
+      "cross": false
+    },
+    {
+      "source": "m-g10s2-02",
+      "target": "p-g11s1-03",
+      "cross": true
+    },
+    {
+      "source": "m-g11s2-01",
+      "target": "m-g12s2-01",
+      "cross": false
+    },
+    {
+      "source": "m-g12s1-01",
+      "target": "m-g12s2-01",
+      "cross": false
+    },
+    {
+      "source": "p-g11s2-04",
+      "target": "p-g11s2-05",
+      "cross": false
+    },
+    {
+      "source": "c-g10s2-01",
+      "target": "c-g10s2-02",
+      "cross": false
+    },
+    {
+      "source": "c-g10s1-03",
+      "target": "c-g10s2-03",
+      "cross": false
+    },
+    {
+      "source": "c-g10s2-01",
+      "target": "c-g10s2-03",
+      "cross": false
+    },
+    {
+      "source": "c-g11s1-01",
+      "target": "c-g11s1-02",
+      "cross": false
+    },
+    {
+      "source": "m-g10s1-04",
+      "target": "c-g11s1-02",
+      "cross": true
+    },
+    {
+      "source": "m-g11s1-03",
+      "target": "m-g11s1-04",
+      "cross": false
+    },
+    {
+      "source": "p-g10s1-04",
+      "target": "p-g10s1-05",
+      "cross": false
+    },
+    {
+      "source": "p-g10s1-04",
+      "target": "p-g10s2-01",
+      "cross": false
+    },
+    {
+      "source": "m-g9s1-02",
+      "target": "p-g10s2-01",
+      "cross": true
+    },
+    {
+      "source": "p-g10s1-04",
+      "target": "p-g10s2-04",
+      "cross": false
+    },
+    {
+      "source": "m-g11s2-03",
+      "target": "m-g12s2-03",
+      "cross": false
+    },
+    {
+      "source": "m-g12s2-01",
+      "target": "m-g12s2-03",
+      "cross": false
+    },
+    {
+      "source": "c-g10s2-02",
+      "target": "c-g11s2-02",
+      "cross": false
+    },
+    {
+      "source": "c-g10s2-01",
+      "target": "c-g12s1-01",
+      "cross": false
+    },
+    {
+      "source": "c-g10s2-02",
+      "target": "c-g12s1-01",
+      "cross": false
+    },
+    {
+      "source": "c-g10s1-02",
+      "target": "c-g11s1-03",
+      "cross": false
+    },
+    {
+      "source": "c-g11s1-02",
+      "target": "c-g11s1-03",
+      "cross": false
+    },
+    {
+      "source": "c-g11s1-02",
+      "target": "c-g12s1-04",
+      "cross": false
+    },
+    {
+      "source": "c-g9s2-03",
+      "target": "c-g12s1-04",
+      "cross": false
+    },
+    {
+      "source": "m-g10s2-01",
+      "target": "m-g12s1-03",
+      "cross": false
+    },
+    {
+      "source": "m-g11s1-04",
+      "target": "m-g12s1-03",
+      "cross": false
+    },
+    {
+      "source": "p-g10s2-01",
+      "target": "p-g10s2-02",
+      "cross": false
+    },
+    {
+      "source": "m-g10s2-01",
+      "target": "p-g10s2-02",
+      "cross": true
+    },
+    {
+      "source": "p-g11s1-03",
+      "target": "p-g11s1-04",
+      "cross": false
+    },
+    {
+      "source": "p-g10s2-01",
+      "target": "p-g11s1-04",
+      "cross": false
+    },
+    {
+      "source": "p-g10s2-04",
+      "target": "p-g10s2-05",
+      "cross": false
+    },
+    {
+      "source": "p-g10s2-04",
+      "target": "p-g11s1-01",
+      "cross": false
+    },
+    {
+      "source": "c-g11s2-02",
+      "target": "c-g11s2-03",
+      "cross": false
+    },
+    {
+      "source": "c-g12s1-01",
+      "target": "c-g12s1-02",
+      "cross": false
+    },
+    {
+      "source": "m-g10s2-04",
+      "target": "c-g12s1-02",
+      "cross": true
+    },
+    {
+      "source": "c-g11s1-03",
+      "target": "c-g11s1-04",
+      "cross": false
+    },
+    {
+      "source": "c-g10s2-04",
+      "target": "c-g11s2-01",
+      "cross": false
+    },
+    {
+      "source": "c-g11s1-03",
+      "target": "c-g11s2-01",
+      "cross": false
+    },
+    {
+      "source": "m-g11s1-04",
+      "target": "m-g12s2-02",
+      "cross": false
+    },
+    {
+      "source": "m-g12s1-03",
+      "target": "m-g12s2-02",
+      "cross": false
+    },
+    {
+      "source": "p-g10s2-02",
+      "target": "p-g10s2-03",
+      "cross": false
+    },
+    {
+      "source": "p-g10s2-02",
+      "target": "p-g12s1-01",
+      "cross": false
+    },
+    {
+      "source": "m-g10s2-01",
+      "target": "p-g12s1-01",
+      "cross": true
+    },
+    {
+      "source": "p-g11s1-04",
+      "target": "p-g12s2-05",
+      "cross": false
+    },
+    {
+      "source": "p-g11s2-02",
+      "target": "p-g12s2-05",
+      "cross": false
+    },
+    {
+      "source": "p-g11s1-01",
+      "target": "p-g11s1-02",
+      "cross": false
+    },
+    {
+      "source": "c-g11s2-03",
+      "target": "c-g11s2-04",
+      "cross": false
+    },
+    {
+      "source": "c-g12s1-02",
+      "target": "c-g12s2-03",
+      "cross": false
+    },
+    {
+      "source": "c-g11s1-01",
+      "target": "c-g12s2-03",
+      "cross": false
+    },
+    {
+      "source": "c-g11s1-03",
+      "target": "c-g12s2-01",
+      "cross": false
+    },
+    {
+      "source": "c-g11s1-04",
+      "target": "c-g12s2-01",
+      "cross": false
+    },
+    {
+      "source": "c-g11s1-04",
+      "target": "c-g12s1-03",
+      "cross": false
+    },
+    {
+      "source": "c-g11s2-01",
+      "target": "c-g12s1-03",
+      "cross": false
+    },
+    {
+      "source": "p-g12s1-01",
+      "target": "p-g12s1-02",
+      "cross": false
+    },
+    {
+      "source": "p-g11s1-02",
+      "target": "p-g12s2-06",
+      "cross": false
+    },
+    {
+      "source": "p-g11s2-03",
+      "target": "p-g12s2-06",
+      "cross": false
+    },
+    {
+      "source": "c-g11s2-04",
+      "target": "c-g12s2-02",
+      "cross": false
+    },
+    {
+      "source": "c-g12s1-01",
+      "target": "c-g12s2-02",
+      "cross": false
+    },
+    {
+      "source": "p-g12s1-02",
+      "target": "p-g12s1-04",
+      "cross": false
+    },
+    {
+      "source": "p-g12s1-03",
+      "target": "p-g12s1-04",
+      "cross": false
+    },
+    {
+      "source": "p-g12s1-04",
+      "target": "p-g12s2-01",
+      "cross": false
+    },
+    {
+      "source": "p-g12s2-01",
+      "target": "p-g12s2-02",
+      "cross": false
+    },
+    {
+      "source": "p-g12s2-02",
+      "target": "p-g12s2-03",
+      "cross": false
+    },
+    {
+      "source": "p-g12s2-03",
+      "target": "p-g12s2-04",
+      "cross": false
+    }
+  ]
+}
