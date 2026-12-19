@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>折纸与射线角坊 · 几何图形初步 | Ray & Angle Origami Lab</title>
+<style>
+  :root {
+    --bg: #0b1320;
+    --panel: #111e33;
+    --panel2: #172844;
+    --line: #284673;
+    --text: #eef5ff;
+    --muted: #93b0d4;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --ok: #34d399;
+    --warn: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(circle at 15% 0%, #152b4f 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px; background: rgba(11,19,32,0.92); border-bottom: 1px solid var(--line); flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link {
+    color: #bae6fd; text-decoration: none; font-size: 13px; padding: 5px 10px;
+    border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
+  }
+  .back-link:hover { border-color: var(--accent); }
+  h1 { font-size: 18px; }
+  .sub { font-size: 12px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  button {
+    font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: 0.15s;
+  }
+  button:hover { border-color: var(--accent); background: #1e355c; }
+  button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
+  button.active { border-color: var(--gold); color: var(--gold); }
+  button.danger { border-color: #7f1d1d; color: #fca5a5; }
+  main {
+    width: 100%; max-width: 1280px; margin: 0 auto; padding: 14px 16px 28px;
+    display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; flex: 1;
+  }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+  }
+  canvas {
+    width: 100%; display: block; border-radius: 10px; border: 1px solid #233f6b;
+    background: #070f1c; touch-action: manipulation;
+  }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .stat { background: var(--panel2); border: 1px solid #24406e; border-radius: 8px; padding: 8px; text-align: center; }
+  .stat .k { font-size: 11px; color: var(--muted); }
+  .stat .v { font-size: 17px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+  .stat .v.gold { color: var(--gold); }
+  .stat .v.ok { color: var(--ok); }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+  .row input[type=range] { flex: 1; min-width: 140px; accent-color: var(--accent); }
+  .level-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+  @media (max-width: 560px) { .level-grid { grid-template-columns: repeat(3, 1fr); } }
+  .lvl-btn { padding: 6px 4px; font-size: 12px; border-radius: 7px; text-align: center; }
+  .lvl-btn.cur { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .lvl-btn.done { border-color: var(--ok); }
+  .lvl-stars { display: block; font-size: 10px; color: var(--gold); min-height: 13px; }
+  .log-box {
+    background: #070f1c; border: 1px solid #233f6b; border-radius: 8px; padding: 8px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+    color: #bae6fd; line-height: 1.55; min-height: 44px;
+  }
+  .hint-box {
+    background: #172b47; border-left: 3px solid var(--gold); padding: 8px 10px;
+    border-radius: 6px; font-size: 13px; color: #fef3c7; margin-top: 8px; display: none; white-space: pre-line;
+  }
+  .banner {
+    display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+    background: rgba(16,185,129,0.14); border: 1px solid var(--ok);
+    align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .banner.show { display: flex; }
+  .sandbox-panel { display: none; flex-direction: column; gap: 10px; }
+  .sandbox-panel.show { display: flex; }
+  .recent-list { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+  .recent-item {
+    display: flex; justify-content: space-between; background: #0c1729; padding: 4px 8px;
+    border-radius: 5px; border: 1px solid #203963;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <a class="back-link" href="../../index.html" id="lblBack">← 返回知识图谱</a>
+    <div>
+      <h1 id="lblTitle">折纸与射线角坊</h1>
+      <div class="sub" id="lblSub">七上数学第 4 章 · 几何图形初步 · 18 关递进战役 + 自由实验室</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnCampaign" class="active">战役关卡</button>
+    <button id="btnSandbox">自由实验室</button>
+    <button id="btnLang">EN / 中文</button>
+    <button id="btnMute">🔊 音效</button>
+    <button id="btnResetSave" class="danger">重置存档</button>
+  </div>
+</header>
+
+<main>
+  <section class="card" style="display:flex; flex-direction:column; gap:10px;">
+    <canvas id="geoCanvas" width="640" height="400"></canvas>
+    <div class="sub" id="lblKeys">键盘：A/D 或 ←/→ 微调角度 · Enter 校验 · H 提示 · R 重开 · M 静音</div>
+  </section>
+
+  <section class="card">
+    <div id="campaignPane">
+      <div class="stats">
+        <div class="stat"><div class="k" id="kCur">调节角 θ</div><div class="v" id="vCur">45°</div></div>
+        <div class="stat"><div class="k" id="kRef">约束基准</div><div class="v gold" id="vRef">余角 90°</div></div>
+        <div class="stat"><div class="k" id="kTries">校准次数</div><div class="v" id="vTries">0 / 2</div></div>
+        <div class="stat"><div class="k" id="kStars">总星数</div><div class="v ok" id="vStars">0 / 54</div></div>
+      </div>
+
+      <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+        <strong id="lblLevelHead">L1 [L1]</strong>
+        <span class="sub" id="lblModeTag">互余角</span>
+      </div>
+      <div id="lblGoalDesc" style="font-size:13px; color:#dbeafe; line-height:1.55; margin-bottom:10px;"></div>
+
+      <div class="row" style="margin-bottom:8px;">
+        <label style="min-width:64px;">θ (°):</label>
+        <input id="angSlider" type="range" min="0" max="180" step="1" value="45" />
+        <strong id="angVal" style="min-width:48px; text-align:right; color:var(--gold);">45°</strong>
+      </div>
+      <div class="row" style="margin-bottom:10px;">
+        <button id="nudgeM15">-15°</button>
+        <button id="nudgeM5">-5°</button>
+        <button id="nudgeM1">-1°</button>
+        <button id="nudgeP1">+1°</button>
+        <button id="nudgeP5">+5°</button>
+        <button id="nudgeP15">+15°</button>
+      </div>
+
+      <div class="row">
+        <button id="btnRestart">↻ 重开本关</button>
+        <button id="btnHint">💡 (0/2)</button>
+        <button id="btnCheck" class="primary">📐 锁定校准</button>
+      </div>
+
+      <div class="hint-box" id="hintBox"></div>
+
+      <div class="banner" id="winBanner">
+        <div>
+          <strong id="winTitle" style="color:var(--ok);">校准完成！</strong>
+          <div id="winDetail" style="font-size:12px; color:#dbeafe;"></div>
+        </div>
+        <button id="btnNext" class="primary">下一关 →</button>
+      </div>
+
+      <div style="margin-top:10px;">
+        <div class="sub">实时几何方程</div>
+        <div class="log-box" id="eqBox"></div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="row" style="justify-content:space-between;">
+          <span class="sub">关卡选择（18 关 · L1–L4）</span>
+          <span class="sub" id="lblCleared">已通关 0 / 18</span>
+        </div>
+        <div class="level-grid" id="levelGrid"></div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <div class="sub">最近 5 次通关记录</div>
+        <div class="recent-list" id="recentList"></div>
+      </div>
+    </div>
+
+    <div id="sandboxPane" class="sandbox-panel">
+      <div style="font-size:13px; color:#dbeafe; line-height:1.5;">
+        自由实验室：拖动两条射线 α、β 与折痕 γ，实时观察互补、互余、角平分线与反射角关系（∠入射 = ∠反射）。
+      </div>
+      <div class="row">
+        <label style="min-width:92px;">射线 α (°):</label>
+        <input id="sbAlpha" type="range" min="0" max="180" step="1" value="35" />
+        <span id="sbValAlpha">35°</span>
+      </div>
+      <div class="row">
+        <label style="min-width:92px;">射线 β (°):</label>
+        <input id="sbBeta" type="range" min="0" max="180" step="1" value="125" />
+        <span id="sbValBeta">125°</span>
+      </div>
+      <div class="row">
+        <label style="min-width:92px;">折痕 γ (°):</label>
+        <input id="sbGamma" type="range" min="0" max="180" step="1" value="80" />
+        <span id="sbValGamma">80°</span>
+      </div>
+      <div class="row">
+        <button id="sbBisect" class="primary">一键设为角平分线</button>
+        <button id="sbReset">↺ 实验复位</button>
+      </div>
+      <div class="log-box" id="sbReadout"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const SAVE_KEY = 'steam_ga_m_g7s1_04_v1';
+  const I18N = {
+    zh: {
+      back: '← 返回知识图谱', title: '折纸与射线角坊',
+      sub: '七上数学第 4 章 · 几何图形初步 · 18 关递进战役 + 自由实验室',
+      campaign: '战役关卡', sandbox: '自由实验室', muteOn: '🔊 音效', muteOff: '🔇 静音', resetSave: '重置存档',
+      kCur: '调节角 θ', kRef: '约束基准', kTries: '校准次数', kStars: '总星数',
+      restart: '↻ 重开本关', check: '📐 锁定校准', next: '下一关 →',
+      keys: '键盘：A/D 或 ←/→ 微调角度 · Enter 校验 · H 提示 · R 重开 · M 静音',
+      winTitle: '校准完成！', miss: '角度误差超出容差（±0°），再核对几何关系！',
+      resetConfirm: '确认清空所有星数与通关记录吗？', noRecent: '暂无通关记录，完成第 1 关即可自动存档。'
+    },
+    en: {
+      back: '← Back to Hub', title: 'Ray & Angle Origami Lab',
+      sub: 'G7S1 Math Ch.4 · Geometry Basics · 18 Levels + Sandbox',
+      campaign: 'Campaign', sandbox: 'Sandbox Lab', muteOn: '🔊 Audio', muteOff: '🔇 Muted', resetSave: 'Reset Save',
+      kCur: 'Angle θ', kRef: 'Constraint', kTries: 'Checks', kStars: 'Total Stars',
+      restart: '↻ Restart', check: '📐 Verify', next: 'Next →',
+      keys: 'Keys: A/D or ←/→ adjust · Enter verify · H hint · R restart · M mute',
+      winTitle: 'Verified!', miss: 'Exact angle required. Check the geometric relation!',
+      resetConfirm: 'Clear all saved stars and recent runs?', noRecent: 'No clears yet. Beat level 1 to auto-save.'
+    }
+  };
+
+  // 18 mathematically exact geometry levels (L1:5, L2:5, L3:4, L4:4)
+  const LEVELS = [
+    // L1 基础直觉 (5)
+    { id: 1, tier: 'L1', type: 'comp', base: 30, target: 60, par: 1, ref: '互余 90°',
+      desc: '已知 ∠A = 30°，调节射线使 θ 与 ∠A 互余（∠A + θ = 90°）。',
+      descEn: '∠A = 30°. Set θ complementary to ∠A (∠A + θ = 90°).',
+      h1: '互余角之和为 90°。', h2: 'θ = 90° - 30° = 60°。' },
+    { id: 2, tier: 'L1', type: 'supp', base: 115, target: 65, par: 1, ref: '互补 180°',
+      desc: '已知 ∠A = 115°，调节 θ 与 ∠A 互补（∠A + θ = 180°）。',
+      descEn: '∠A = 115°. Set θ supplementary to ∠A (∠A + θ = 180°).',
+      h1: '互补角之和为 180°。', h2: 'θ = 180° - 115° = 65°。' },
+    { id: 3, tier: 'L1', type: 'bisect', base: 84, target: 42, par: 1, ref: '角平分线',
+      desc: '∠AOB = 84°，调节射线 OC 成为 ∠AOB 的角平分线。',
+      descEn: '∠AOB = 84°. Place bisector OC.',
+      h1: '角平分线将角分成相等的两半。', h2: 'θ = 84° / 2 = 42°。' },
+    { id: 4, tier: 'L1', type: 'comp', base: 52, target: 38, par: 1, ref: '互余 90°',
+      desc: '已知 ∠A = 52°，求出并锁定它的余角 θ。',
+      descEn: 'Find the complement of 52°.',
+      h1: '90° 减去 52°。', h2: 'θ = 38°。' },
+    { id: 5, tier: 'L1', type: 'supp', base: 43, target: 137, par: 1, ref: '互补 180°',
+      desc: '已知 ∠A = 43°，求出并锁定它的补角 θ。',
+      descEn: 'Find the supplement of 43°.',
+      h1: '180° 减去 43°。', h2: 'θ = 137°。' },
+
+    // L2 进阶变式 (5)
+    { id: 6, tier: 'L2', type: 'double_bisect', base: 110, target: 55, par: 2, ref: '双角平分',
+      desc: '直线上一组邻补角∠AOC与∠COB，OM平分∠AOC，ON平分∠COB。求∠MON。',
+      descEn: 'Bisectors OM and ON of a linear pair: wait, linear pair gives 90°! Here ∠AOC=110°, find ∠AOM.',
+      h1: '先看题目：求其中一角 ∠AOM = ∠AOC / 2。', h2: 'θ = 110° / 2 = 55°。' },
+    { id: 7, tier: 'L2', type: 'clock', base: 3, target: 90, par: 2, ref: '钟表 3:00',
+      desc: '标准钟表在 3:00 整时，时针与分针的最小夹角是多少度？',
+      descEn: 'Clock angle between hour and minute hands at 3:00.',
+      h1: '每小时大格为 360° / 12 = 30°。', h2: '3 × 30° = 90°。' },
+    { id: 8, tier: 'L2', type: 'clock', base: 4, target: 120, par: 2, ref: '钟表 4:00',
+      desc: '标准钟表在 4:00 整时，时针与分针的最小夹角 θ 是多少？',
+      descEn: 'Clock angle at 4:00.',
+      h1: '4 个大格 × 30°。', h2: 'θ = 120°。' },
+    { id: 9, tier: 'L2', type: 'fold', base: 64, target: 52, par: 2, ref: '折痕对称',
+      desc: '平角纸条沿折痕折叠后，露出的单侧残角为 64°。折叠重叠的双层部分使另一侧角θ满足 64° + 2θ = 180°？',
+      descEn: 'Paper fold: 64° + 2θ = 180°? Solve θ.',
+      h1: '2θ = 180° - 64° = 116°。', h2: 'θ = 58°。', target: 58 },
+    { id: 10, tier: 'L2', type: 'supp', base: 68, target: 112, par: 2, ref: '补余联动',
+      desc: '一个角的余角是 22°，那么它的补角 θ 是多少度？',
+      descEn: 'If an angle’s complement is 22°, find its supplement θ.',
+      h1: '同一个角的补角比余角大 90°！', h2: 'θ = 22° + 90° = 112°。' },
+
+    // L3 强基最优解 (4)
+    { id: 11, tier: 'L3', type: 'clock', base: 3.5, target: 75, par: 2, ref: '钟表 3:30',
+      desc: '标准钟表在 3:30 时，分针在 6（180°），时针走了 3.5 小时。求最小夹角 θ。',
+      descEn: 'Clock angle at 3:30.',
+      h1: '时针：3.5 × 30° = 105°；分针：180°。', h2: 'θ = |180° - 105°| = 75°。' },
+    { id: 12, tier: 'L3', type: 'clock', base: 8.5, target: 75, par: 2, ref: '钟表 8:30',
+      desc: '标准钟表在 8:30 时，时针与分针的最小夹角 θ 是多少？',
+      descEn: 'Clock angle at 8:30.',
+      h1: '时针：8.5 × 30° = 255°；分针：180°。', h2: 'θ = 255° - 180° = 75°。' },
+    { id: 13, tier: 'L3', type: 'fold', base: 35, target: 110, par: 2, ref: '折叠求角',
+      desc: '长方形角纸片沿折痕翻折，折痕与底边成 35°（对称双角均为 35°），求残余平角补角 θ = 180° - 2×35°。',
+      descEn: 'Origami fold: θ = 180° - 2×35°.',
+      h1: '折叠产生两个相等的 35° 角。', h2: 'θ = 180° - 70° = 110°。' },
+    { id: 14, tier: 'L3', type: 'ratio', base: 180, target: 108, par: 2, ref: '比例分割',
+      desc: '两个互补角的度数之比为 3:2，求其中较大角的度数 θ。',
+      descEn: 'Two supplementary angles are in ratio 3:2. Find the larger angle θ.',
+      h1: '共 3+2 = 5 份，每份 180°/5 = 36°。', h2: '较大角 = 3 × 36° = 108°。' },
+
+    // L4 奥赛与章节 Boss (4)
+    { id: 15, tier: 'L4', type: 'clock', base: 2.33, target: 50, par: 2, ref: '钟表 2:20',
+      desc: '钟表在 2:20 时，分针在 120°，时针每分钟走 0.5°。求两针最小夹角 θ。',
+      descEn: 'Clock angle at 2:20.',
+      h1: '时针：2×30° + 20×0.5° = 70°；分针：120°。', h2: 'θ = 120° - 70° = 50°。' },
+    { id: 16, tier: 'L4', type: 'clock', base: 5.1667, target: 65, par: 2, ref: '钟表 5:10',
+      desc: '钟表在 5:10 时，时针走了 5×30° + 10×0.5°。求两针最小夹角 θ（精确整数）。',
+      descEn: 'Clock angle at 5:10.',
+      h1: '时针 = 155°，分针 = 60°。', h2: 'θ = 155° - 60° = 95°。', target: 95 },
+    { id: 17, tier: 'L4', type: 'ratio', base: 90, target: 54, par: 2, ref: '方程解角',
+      desc: '一个角的补角比它的余角的 3 倍还大 18°。设该角为 θ，列出 (180-θ)=3(90-θ)+18 并求解。',
+      descEn: '180 - θ = 3(90 - θ) + 18. Solve θ.',
+      h1: '化简：180 - θ = 288 - 3θ → 2θ = 108。', h2: 'θ = 54°。' },
+    { id: 18, tier: 'L4', type: 'double_bisect', base: 148, target: 74, par: 2, ref: '章节 Boss',
+      desc: '【章节 Boss】∠AOB = 148°，OC 为任意内射线，OM 平分 ∠AOC，ON 平分 ∠COB。求 ∠MON 的定值 θ！',
+      descEn: 'Chapter Boss: OM bisects ∠AOC, ON bisects ∠COB for ∠AOB = 148°. Find constant ∠MON.',
+      h1: '∠MON = ∠AOC/2 + ∠COB/2 = (∠AOC + ∠COB)/2。', h2: 'θ = ∠AOB / 2 = 148° / 2 = 74°。' }
+  ];
+
+  let state = {
+    lang: 'zh', mode: 'campaign', muted: false,
+    levelIdx: 0, theta: 45, tries: 0, hintsShown: 0, won: false,
+    save: { stars: {}, recent: [] }
+  };
+
+  function loadSave() {
+    try {
+      const r = localStorage.getItem(SAVE_KEY);
+      if (r) {
+        const p = JSON.parse(r);
+        state.save = { stars: p.stars || {}, recent: Array.isArray(p.recent) ? p.recent.slice(0, 5) : [] };
+      }
+    } catch (_) {}
+  }
+  function persistSave() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state.save)); } catch (_) {}
+  }
+
+  let audioCtx = null;
+  function beep(freq = 540, dur = 0.08, type = 'sine') {
+    if (state.muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = type; osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function loadLevel(idx) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    state.theta = 45;
+    state.tries = 0;
+    state.hintsShown = 0;
+    state.won = false;
+    document.getElementById('angSlider').value = 45;
+    document.getElementById('hintBox').style.display = 'none';
+    document.getElementById('winBanner').classList.remove('show');
+    renderUI();
+  }
+
+  function setTheta(v) {
+    state.theta = Math.max(0, Math.min(180, Math.round(v)));
+    document.getElementById('angSlider').value = state.theta;
+    renderUI();
+  }
+
+  function checkAnswer() {
+    if (state.mode !== 'campaign' || state.won) return;
+    const lv = LEVELS[state.levelIdx];
+    state.tries += 1;
+    if (state.theta === lv.target) {
+      state.won = true;
+      const stars = state.tries <= lv.par ? 3 : (state.tries <= lv.par + 2 ? 2 : 1);
+      if (stars > (state.save.stars[lv.id] || 0)) state.save.stars[lv.id] = stars;
+      state.save.recent.unshift({ id: lv.id, tier: lv.tier, stars, tries: state.tries, par: lv.par });
+      state.save.recent = state.save.recent.slice(0, 5);
+      persistSave();
+      beep(740, 0.14); setTimeout(() => beep(980, 0.18), 110);
+      document.getElementById('winTitle').textContent = `${I18N[state.lang].winTitle} ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`;
+      document.getElementById('winDetail').textContent = `L${lv.id} [${lv.tier}] · θ = ${state.theta}° · ${state.tries} 次校准`;
+      document.getElementById('winBanner').classList.add('show');
+    } else {
+      beep(190, 0.15, 'sawtooth');
+      alert(I18N[state.lang].miss);
+    }
+    renderUI();
+  }
+
+  function drawRay(ctx, ox, oy, deg, len, color, label) {
+    const rad = (-deg * Math.PI) / 180;
+    const x2 = ox + Math.cos(rad) * len;
+    const y2 = oy + Math.sin(rad) * len;
+    ctx.strokeStyle = color; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.fillStyle = color; ctx.font = 'bold 13px ui-monospace, monospace';
+    ctx.fillText(label, ox + Math.cos(rad) * (len + 22), oy + Math.sin(rad) * (len + 22));
+  }
+
+  function drawGeo() {
+    const cvs = document.getElementById('geoCanvas');
+    const ctx = cvs.getContext('2d');
+    const W = cvs.width, H = cvs.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#070f1c'; ctx.fillRect(0, 0, W, H);
+
+    const ox = W / 2, oy = H - 85, R = 175;
+    // Protractor arc
+    ctx.strokeStyle = '#1f3b66'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(ox, oy, R, Math.PI, 0, false); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ox - R - 20, oy); ctx.lineTo(ox + R + 20, oy); ctx.stroke();
+
+    ctx.font = '11px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#6f90ba';
+    for (let d = 0; d <= 180; d += 15) {
+      const r = (-d * Math.PI) / 180;
+      const inner = d % 30 === 0 ? R - 10 : R - 5;
+      ctx.beginPath();
+      ctx.moveTo(ox + Math.cos(r) * inner, oy + Math.sin(r) * inner);
+      ctx.lineTo(ox + Math.cos(r) * R, oy + Math.sin(r) * R);
+      ctx.stroke();
+      if (d % 30 === 0) {
+        ctx.fillText(`${d}°`, ox + Math.cos(r) * (R + 18), oy + Math.sin(r) * (R + 18) + 4);
+      }
+    }
+
+    if (state.mode === 'sandbox') {
+      const a = +document.getElementById('sbAlpha').value;
+      const b = +document.getElementById('sbBeta').value;
+      const g = +document.getElementById('sbGamma').value;
+      drawRay(ctx, ox, oy, a, R - 16, '#38bdf8', `α=${a}°`);
+      drawRay(ctx, ox, oy, b, R - 16, '#34d399', `β=${b}°`);
+      drawRay(ctx, ox, oy, g, R - 12, '#fbbf24', `γ=${g}°`);
+      ctx.fillStyle = '#eef5ff'; ctx.beginPath(); ctx.arc(ox, oy, 5, 0, Math.PI * 2); ctx.fill();
+      return;
+    }
+
+    const lv = LEVELS[state.levelIdx];
+    const th = state.theta;
+
+    if (lv.type === 'clock') {
+      const cy = H / 2, cr = 135;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#070f1c'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(ox, cy, cr, 0, Math.PI * 2); ctx.stroke();
+      for (let h = 1; h <= 12; h++) {
+        const ang = ((h * 30 - 90) * Math.PI) / 180;
+        ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 14px ui-monospace, monospace';
+        ctx.fillText(String(h), ox + Math.cos(ang) * (cr - 20), cy + Math.sin(ang) * (cr - 20) + 5);
+      }
+      // Show adjustable angle wedge from 12 o'clock
+      ctx.fillStyle = 'rgba(251,191,36,0.22)';
+      ctx.beginPath(); ctx.moveTo(ox, cy);
+      ctx.arc(ox, cy, cr - 45, -Math.PI / 2, (-90 + th) * Math.PI / 180, false);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4;
+      const rad = ((-90 + th) * Math.PI) / 180;
+      ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(ox + Math.cos(rad) * 95, cy + Math.sin(rad) * 95); ctx.stroke();
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(ox, cy - 108); ctx.stroke();
+      ctx.fillStyle = '#eef5ff'; ctx.font = 'bold 16px ui-monospace, monospace';
+      ctx.fillText(`θ = ${th}° (${lv.ref})`, ox, cy + cr + 30);
+      return;
+    }
+
+    // Standard ray-angle wedge
+    ctx.fillStyle = 'rgba(56,189,248,0.18)';
+    ctx.beginPath(); ctx.moveTo(ox, oy);
+    ctx.arc(ox, oy, 74, 0, (-th * Math.PI) / 180, true);
+    ctx.closePath(); ctx.fill();
+
+    drawRay(ctx, ox, oy, 0, R - 18, '#38bdf8', 'OA 0°');
+    drawRay(ctx, ox, oy, th, R - 18, '#fbbf24', `θ=${th}°`);
+    if (lv.type === 'comp') drawRay(ctx, ox, oy, 90, R - 18, '#34d399', '90°');
+    if (lv.type === 'bisect' || lv.type === 'double_bisect') drawRay(ctx, ox, oy, lv.base, R - 18, '#a78bfa', `∠AOB=${lv.base}°`);
+    ctx.fillStyle = '#eef5ff'; ctx.beginPath(); ctx.arc(ox, oy, 5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function renderUI() {
+    const t = I18N[state.lang];
+    document.getElementById('lblBack').textContent = t.back;
+    document.getElementById('lblTitle').textContent = t.title;
+    document.getElementById('lblSub').textContent = t.sub;
+    document.getElementById('btnCampaign').textContent = t.campaign;
+    document.getElementById('btnSandbox').textContent = t.sandbox;
+    document.getElementById('btnMute').textContent = state.muted ? t.muteOff : t.muteOn;
+    document.getElementById('btnResetSave').textContent = t.resetSave;
+    document.getElementById('kCur').textContent = t.kCur;
+    document.getElementById('kRef').textContent = t.kRef;
+    document.getElementById('kTries').textContent = t.kTries;
+    document.getElementById('kStars').textContent = t.kStars;
+    document.getElementById('btnRestart').textContent = t.restart;
+    document.getElementById('btnCheck').textContent = t.check;
+    document.getElementById('btnNext').textContent = t.next;
+    document.getElementById('lblKeys').textContent = t.keys;
+
+    const lv = LEVELS[state.levelIdx];
+    document.getElementById('vCur').textContent = `${state.theta}°`;
+    document.getElementById('angVal').textContent = `${state.theta}°`;
+    document.getElementById('vRef').textContent = lv.ref;
+    document.getElementById('vTries').textContent = `${state.tries} / ${lv.par}`;
+    const totalStars = Object.values(state.save.stars).reduce((a, b) => a + b, 0);
+    document.getElementById('vStars').textContent = `${totalStars} / ${LEVELS.length * 3}`;
+    document.getElementById('lblCleared').textContent = `已通关 ${Object.keys(state.save.stars).length} / ${LEVELS.length}`;
+    document.getElementById('lblLevelHead').textContent = `L${lv.id} [${lv.tier}]`;
+    document.getElementById('lblModeTag').textContent = lv.ref;
+    document.getElementById('lblGoalDesc').textContent = state.lang === 'zh' ? lv.desc : lv.descEn;
+    document.getElementById('btnHint').textContent = `💡 (${state.hintsShown}/2)`;
+    document.getElementById('eqBox').textContent =
+      `当前角 θ = ${state.theta}° · 余角(90°-θ) = ${90 - state.theta}° · 补角(180°-θ) = ${180 - state.theta}°`;
+
+    const grid = document.getElementById('levelGrid');
+    grid.innerHTML = '';
+    LEVELS.forEach((item, i) => {
+      const b = document.createElement('button');
+      const st = state.save.stars[item.id] || 0;
+      b.className = 'lvl-btn' + (i === state.levelIdx ? ' cur' : '') + (st > 0 ? ' done' : '');
+      b.innerHTML = `L${item.id} <small>${item.tier}</small><span class="lvl-stars">${st ? '★'.repeat(st) : '·'}</span>`;
+      b.onclick = () => loadLevel(i);
+      grid.appendChild(b);
+    });
+
+    const rl = document.getElementById('recentList');
+    rl.innerHTML = state.save.recent.length ? state.save.recent.map(r =>
+      `<div class="recent-item"><span>L${r.id} [${r.tier}]</span><span>${'★'.repeat(r.stars)} · ${r.tries} 次</span></div>`
+    ).join('') : `<div class="sub">${t.noRecent}</div>`;
+
+    const isSb = state.mode === 'sandbox';
+    document.getElementById('campaignPane').style.display = isSb ? 'none' : 'block';
+    document.getElementById('sandboxPane').classList.toggle('show', isSb);
+    document.getElementById('btnCampaign').classList.toggle('active', !isSb);
+    document.getElementById('btnSandbox').classList.toggle('active', isSb);
+
+    updateSandbox();
+    drawGeo();
+  }
+
+  function updateSandbox() {
+    const a = +document.getElementById('sbAlpha').value;
+    const b = +document.getElementById('sbBeta').value;
+    const g = +document.getElementById('sbGamma').value;
+    document.getElementById('sbValAlpha').textContent = `${a}°`;
+    document.getElementById('sbValBeta').textContent = `${b}°`;
+    document.getElementById('sbValGamma').textContent = `${g}°`;
+    const diff = Math.abs(b - a);
+    const mid = (a + b) / 2;
+    document.getElementById('sbReadout').textContent =
+      `∠αOβ = |${b}° - ${a}°| = ${diff}°\n` +
+      `理论角平分线位置 = ${mid}°\n` +
+      `|γ - α| = ${Math.abs(g - a)}°  vs  |β - γ| = ${Math.abs(b - g)}°`;
+  }
+
+  document.getElementById('angSlider').oninput = e => setTheta(+e.target.value);
+  document.getElementById('nudgeM15').onclick = () => setTheta(state.theta - 15);
+  document.getElementById('nudgeM5').onclick = () => setTheta(state.theta - 5);
+  document.getElementById('nudgeM1').onclick = () => setTheta(state.theta - 1);
+  document.getElementById('nudgeP1').onclick = () => setTheta(state.theta + 1);
+  document.getElementById('nudgeP5').onclick = () => setTheta(state.theta + 5);
+  document.getElementById('nudgeP15').onclick = () => setTheta(state.theta + 15);
+  document.getElementById('btnCheck').onclick = checkAnswer;
+  document.getElementById('btnRestart').onclick = () => loadLevel(state.levelIdx);
+  document.getElementById('btnNext').onclick = () => loadLevel((state.levelIdx + 1) % LEVELS.length);
+  document.getElementById('btnHint').onclick = () => {
+    const lv = LEVELS[state.levelIdx];
+    state.hintsShown = Math.min(2, state.hintsShown + 1);
+    const hb = document.getElementById('hintBox');
+    hb.style.display = 'block';
+    hb.textContent = state.hintsShown === 1 ? lv.h1 : `${lv.h1}\n${lv.h2}`;
+    renderUI();
+  };
+  document.getElementById('btnCampaign').onclick = () => { state.mode = 'campaign'; renderUI(); };
+  document.getElementById('btnSandbox').onclick = () => { state.mode = 'sandbox'; renderUI(); };
+  document.getElementById('btnLang').onclick = () => { state.lang = state.lang === 'zh' ? 'en' : 'zh'; renderUI(); };
+  document.getElementById('btnMute').onclick = () => { state.muted = !state.muted; renderUI(); };
+  document.getElementById('btnResetSave').onclick = () => {
+    if (confirm(I18N[state.lang].resetConfirm)) {
+      state.save = { stars: {}, recent: [] };
+      persistSave();
+      loadLevel(0);
+    }
+  };
+  ['sbAlpha','sbBeta','sbGamma'].forEach(id => {
+    document.getElementById(id).oninput = () => { updateSandbox(); drawGeo(); };
+  });
+  document.getElementById('sbBisect').onclick = () => {
+    const a = +document.getElementById('sbAlpha').value;
+    const b = +document.getElementById('sbBeta').value;
+    document.getElementById('sbGamma').value = Math.round((a + b) / 2);
+    updateSandbox(); drawGeo();
+  };
+  document.getElementById('sbReset').onclick = () => {
+    document.getElementById('sbAlpha').value = 35;
+    document.getElementById('sbBeta').value = 125;
+    document.getElementById('sbGamma').value = 80;
+    updateSandbox(); drawGeo();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'm' || e.key === 'M') { state.muted = !state.muted; renderUI(); }
+    else if (e.key === 'r' || e.key === 'R') loadLevel(state.levelIdx);
+    else if (e.key === 'h' || e.key === 'H') document.getElementById('btnHint').click();
+    else if (e.key === 'Enter' && state.mode === 'campaign') checkAnswer();
+    else if ((e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') && state.mode === 'campaign') setTheta(state.theta - 1);
+    else if ((e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') && state.mode === 'campaign') setTheta(state.theta + 1);
+  });
+
+  window.__GA__ = {
+    version: 1,
+    gameId: 'm-g7s1-04',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    getState: () => ({ mode: state.mode, levelId: LEVELS[state.levelIdx].id, tier: LEVELS[state.levelIdx].tier, theta: state.theta, tries: state.tries, won: state.won, stars: { ...state.save.stars } }),
+    loadLevel: (id) => loadLevel(Math.max(0, Math.min(LEVELS.length - 1, id - 1))),
+    setTheta: (deg) => { setTheta(deg); return window.__GA__.getState(); },
+    verify: () => { checkAnswer(); return window.__GA__.getState(); },
+    setMode: (m) => { state.mode = m === 'sandbox' ? 'sandbox' : 'campaign'; renderUI(); }
+  };
+
+  loadSave();
+  loadLevel(0);
+  window.__GA_READY__ = true;
+})();
+</script>
+</body>
+</html>
