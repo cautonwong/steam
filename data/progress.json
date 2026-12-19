@@ -1,15 +1,10 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-12-19T02:04:00Z",
+  "updatedAt": "2026-12-19T02:13:00Z",
   "completedNodes": [
     "m-g7s1-01",
     "m-g7s1-04",
-    "p-g9s1-02"
-  ],
-  "completedGames": 3,
-  "totalNodes": 135,
-  "totalGames": 135,
-  "nextQueue": [
+    "p-g9s1-02",
     "c-g9s1-01",
     "m-g7s1-02",
     "m-g7s1-05",
@@ -19,7 +14,32 @@
     "p-g9s1-03",
     "p-g9s2-02",
     "c-g9s1-02",
-    "c-g9s1-03"
+    "c-g9s1-03",
+    "m-g7s1-03",
+    "m-g8s1-04",
+    "m-g7s2-02",
+    "p-g8s1-03",
+    "p-g8s1-02",
+    "p-g8s2-02",
+    "m-g8s1-01",
+    "p-g9s2-03",
+    "m-g7s2-04",
+    "m-g7s2-05"
+  ],
+  "completedGames": 23,
+  "totalNodes": 135,
+  "totalGames": 135,
+  "nextQueue": [
+    "m-g8s2-05",
+    "m-g9s1-05",
+    "p-g8s2-01",
+    "c-g9s1-04",
+    "m-g8s1-05",
+    "m-g8s2-01",
+    "p-g9s1-01",
+    "p-g8s2-03",
+    "m-g8s1-02",
+    "m-g8s2-04"
   ],
   "history": [
     {
@@ -27,24 +47,161 @@
       "gameId": "m-g7s1-01",
       "title": "极地潜艇压载舱",
       "levels": 18,
-      "status": "ready",
-      "note": "18关递进战役 + 绝对值距离实时曲线 + 自由实验室"
+      "status": "ready"
     },
     {
       "nodeId": "m-g7s1-04",
       "gameId": "m-g7s1-04",
       "title": "折纸与射线角坊",
       "levels": 18,
-      "status": "ready",
-      "note": "18关递进战役 + 实时量角器/钟面画板 + 自由实验室"
+      "status": "ready"
     },
     {
       "nodeId": "p-g9s1-02",
       "gameId": "p-g9s1-02",
       "title": "极光电路调度站",
       "levels": 18,
-      "status": "ready",
-      "note": "18关递进战役 + 串并联/KCL/短路物理引擎 + 动态电流动画 + 自由实验室"
+      "status": "ready"
+    },
+    {
+      "nodeId": "c-g9s1-01",
+      "gameId": "c-g9s1-01",
+      "title": "安全实验室校准台",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "m-g7s1-02",
+      "gameId": "m-g7s1-02",
+      "title": "同类项合并工坊",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "m-g7s1-05",
+      "gameId": "m-g7s1-05",
+      "title": "幂次缩放跃迁仪",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "m-g7s2-03",
+      "gameId": "m-g7s2-03",
+      "title": "坐标向量导航舱",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "p-g8s1-01",
+      "gameId": "p-g8s1-01",
+      "title": "追及雷达调度器",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "m-g7s2-01",
+      "gameId": "m-g7s2-01",
+      "title": "平行光栅折转台",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "p-g9s1-03",
+      "gameId": "p-g9s1-03",
+      "title": "分压滑变控制室",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "p-g9s2-02",
+      "gameId": "p-g9s2-02",
+      "title": "螺线管磁场调谐",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "c-g9s1-02",
+      "gameId": "c-g9s1-02",
+      "title": "红磷测氧压强舱",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "c-g9s1-03",
+      "gameId": "c-g9s1-03",
+      "title": "原子核构筑工坊",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "m-g7s1-03",
+      "gameId": "m-g7s1-03",
+      "title": "等式天平求解器",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "m-g8s1-04",
+      "gameId": "m-g8s1-04",
+      "title": "面积拼图展开台",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "m-g7s2-02",
+      "gameId": "m-g7s2-02",
+      "title": "无理数逼近测距",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "p-g8s1-03",
+      "gameId": "p-g8s1-03",
+      "title": "潜热温控相变舱",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "p-g8s1-02",
+      "gameId": "p-g8s1-02",
+      "title": "声呐回声测距仪",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "p-g8s2-02",
+      "gameId": "p-g8s2-02",
+      "title": "弹簧测力与平衡",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "m-g8s1-01",
+      "gameId": "m-g8s1-01",
+      "title": "三角形角度传导台",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "p-g9s2-03",
+      "gameId": "p-g9s2-03",
+      "title": "电磁感应发电机",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "m-g7s2-04",
+      "gameId": "m-g7s2-04",
+      "title": "双线交点消元阵",
+      "levels": 18,
+      "status": "ready"
+    },
+    {
+      "nodeId": "m-g7s2-05",
+      "gameId": "m-g7s2-05",
+      "title": "可行域边界裁剪",
+      "levels": 18,
+      "status": "ready"
     }
   ]
 }

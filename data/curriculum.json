@@ -114,10 +114,10 @@
       "games": [
         {
           "id": "c-g9s1-01",
-          "title": "物质的变化与实验室基本操作实验室",
+          "title": "安全实验室校准台",
           "path": "games/c-g9s1-01/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -140,10 +140,10 @@
       "games": [
         {
           "id": "m-g7s1-02",
-          "title": "整式的加减实验室",
+          "title": "同类项合并工坊",
           "path": "games/m-g7s1-02/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -166,10 +166,10 @@
       "games": [
         {
           "id": "m-g7s1-05",
-          "title": "有理数乘方与科学记数法实验室",
+          "title": "幂次缩放跃迁仪",
           "path": "games/m-g7s1-05/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -192,10 +192,10 @@
       "games": [
         {
           "id": "m-g7s2-03",
-          "title": "平面直角坐标系实验室",
+          "title": "坐标向量导航舱",
           "path": "games/m-g7s2-03/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -218,10 +218,10 @@
       "games": [
         {
           "id": "p-g8s1-01",
-          "title": "机械运动与参照物实验室",
+          "title": "追及雷达调度器",
           "path": "games/p-g8s1-01/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -244,10 +244,10 @@
       "games": [
         {
           "id": "m-g7s2-01",
-          "title": "相交线与平行线实验室",
+          "title": "平行光栅折转台",
           "path": "games/m-g7s2-01/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -270,10 +270,10 @@
       "games": [
         {
           "id": "p-g9s1-03",
-          "title": "电压与电阻实验室",
+          "title": "分压滑变控制室",
           "path": "games/p-g9s1-03/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -296,10 +296,10 @@
       "games": [
         {
           "id": "p-g9s2-02",
-          "title": "电与磁实验室",
+          "title": "螺线管磁场调谐",
           "path": "games/p-g9s2-02/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -322,10 +322,10 @@
       "games": [
         {
           "id": "c-g9s1-02",
-          "title": "空气与氧气制取实验室",
+          "title": "红磷测氧压强舱",
           "path": "games/c-g9s1-02/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -348,10 +348,10 @@
       "games": [
         {
           "id": "c-g9s1-03",
-          "title": "物质构成的奥秘实验室",
+          "title": "原子核构筑工坊",
           "path": "games/c-g9s1-03/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -374,10 +374,10 @@
       "games": [
         {
           "id": "m-g7s1-03",
-          "title": "一元一次方程实验室",
+          "title": "等式天平求解器",
           "path": "games/m-g7s1-03/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -400,10 +400,10 @@
       "games": [
         {
           "id": "m-g8s1-04",
-          "title": "整式的乘法与因式分解实验室",
+          "title": "面积拼图展开台",
           "path": "games/m-g8s1-04/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -426,10 +426,10 @@
       "games": [
         {
           "id": "m-g7s2-02",
-          "title": "实数与平方根立方根实验室",
+          "title": "无理数逼近测距",
           "path": "games/m-g7s2-02/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -452,10 +452,10 @@
       "games": [
         {
           "id": "p-g8s1-03",
-          "title": "物态变化与熔沸曲线实验室",
+          "title": "潜热温控相变舱",
           "path": "games/p-g8s1-03/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -478,10 +478,10 @@
       "games": [
         {
           "id": "p-g8s1-02",
-          "title": "声现象与回声测距实验室",
+          "title": "声呐回声测距仪",
           "path": "games/p-g8s1-02/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -504,10 +504,10 @@
       "games": [
         {
           "id": "p-g8s2-02",
-          "title": "力与牛顿第一定律实验室",
+          "title": "弹簧测力与平衡",
           "path": "games/p-g8s2-02/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -530,10 +530,10 @@
       "games": [
         {
           "id": "m-g8s1-01",
-          "title": "三角形与内角和实验室",
+          "title": "三角形角度传导台",
           "path": "games/m-g8s1-01/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -556,10 +556,10 @@
       "games": [
         {
           "id": "p-g9s2-03",
-          "title": "电磁感应与能源转化实验室",
+          "title": "电磁感应发电机",
           "path": "games/p-g9s2-03/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -582,10 +582,10 @@
       "games": [
         {
           "id": "m-g7s2-04",
-          "title": "二元一次方程组实验室",
+          "title": "双线交点消元阵",
           "path": "games/m-g7s2-04/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -608,10 +608,10 @@
       "games": [
         {
           "id": "m-g7s2-05",
-          "title": "一元一次不等式与组实验室",
+          "title": "可行域边界裁剪",
           "path": "games/m-g7s2-05/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
