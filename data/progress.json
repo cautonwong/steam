@@ -1,0 +1,32 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-18T17:50:00Z",
+  "completedNodes": [
+    "m-g7s1-01"
+  ],
+  "completedGames": 1,
+  "totalNodes": 135,
+  "totalGames": 135,
+  "nextQueue": [
+    "m-g7s1-04",
+    "p-g9s1-02",
+    "c-g9s1-01",
+    "m-g7s1-02",
+    "m-g7s1-05",
+    "m-g7s2-03",
+    "p-g8s1-01",
+    "m-g7s2-01",
+    "p-g9s1-03",
+    "p-g9s2-02"
+  ],
+  "history": [
+    {
+      "nodeId": "m-g7s1-01",
+      "gameId": "m-g7s1-01",
+      "title": "极地潜艇压载舱",
+      "levels": 18,
+      "status": "ready",
+      "note": "重建基准版：18关递进战役 + 绝对值距离实时曲线 + 三引擎自由实验室 + localStorage 自动存档"
+    }
+  ]
+}
