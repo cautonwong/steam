@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>极地潜艇压载舱 · 有理数与数轴 | Polar Submarine Ballast Bay</title>
+<style>
+  :root {
+    --bg: #07131e;
+    --panel: #0d2234;
+    --panel2: #122d44;
+    --line: #234968;
+    --text: #e8f3fc;
+    --muted: #8db3cf;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --ok: #34d399;
+    --warn: #f87171;
+    --ice: #bae6fd;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(circle at 20% 0%, #0e2d47 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px; background: rgba(7,19,30,0.9); border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link {
+    color: var(--ice); text-decoration: none; font-size: 13px; padding: 5px 10px;
+    border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
+  }
+  .back-link:hover { border-color: var(--accent); }
+  h1 { font-size: 18px; letter-spacing: 0.3px; }
+  .sub { font-size: 12px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  button, select {
+    font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: 0.15s;
+  }
+  button:hover { border-color: var(--accent); background: #173a57; }
+  button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
+  button.primary:hover { background: #0369a1; }
+  button.active { border-color: var(--gold); color: var(--gold); }
+  button.danger { border-color: #7f1d1d; color: #fca5a5; }
+  main {
+    width: 100%; max-width: 1280px; margin: 0 auto; padding: 14px 16px 28px;
+    display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; flex: 1;
+  }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+  }
+  .canvas-wrap { display: flex; flex-direction: column; gap: 10px; }
+  canvas {
+    width: 100%; display: block; border-radius: 10px; border: 1px solid #1b3d59;
+    background: #06131f; touch-action: manipulation;
+  }
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px;
+  }
+  .stat {
+    background: var(--panel2); border: 1px solid #1d405d; border-radius: 8px; padding: 8px;
+    text-align: center;
+  }
+  .stat .k { font-size: 11px; color: var(--muted); }
+  .stat .v { font-size: 17px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+  .stat .v.gold { color: var(--gold); }
+  .stat .v.ok { color: var(--ok); }
+  .level-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px;
+  }
+  @media (max-width: 560px) { .level-grid { grid-template-columns: repeat(3, 1fr); } }
+  .lvl-btn {
+    padding: 6px 4px; font-size: 12px; border-radius: 7px; text-align: center;
+    background: var(--panel2); border: 1px solid var(--line);
+  }
+  .lvl-btn.cur { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .lvl-btn.done { border-color: var(--ok); }
+  .lvl-stars { display: block; font-size: 10px; color: var(--gold); min-height: 13px; }
+  .ops { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .op-btn {
+    min-width: 72px; padding: 9px 12px; font-weight: 700; font-size: 15px;
+    background: #10324e; border: 1px solid #2b638f;
+  }
+  .op-btn.neg { border-color: #9f1239; background: #2d1323; color: #fecdd3; }
+  .op-btn.flip { border-color: #a16207; background: #2a210f; color: #fde68a; }
+  .op-btn.pos { border-color: #065f46; background: #0e2c26; color: #a7f3d0; }
+  .log-box {
+    background: #06131f; border: 1px solid #1b3d59; border-radius: 8px; padding: 8px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+    color: var(--ice); min-height: 46px; max-height: 92px; overflow-y: auto; line-height: 1.5;
+  }
+  .hint-box {
+    background: #142a3e; border-left: 3px solid var(--gold); padding: 8px 10px;
+    border-radius: 6px; font-size: 13px; color: #fef3c7; margin-top: 8px; display: none;
+  }
+  .banner {
+    display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+    background: rgba(16, 185, 129, 0.14); border: 1px solid var(--ok);
+    align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .banner.show { display: flex; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+  .sandbox-panel { display: none; flex-direction: column; gap: 10px; }
+  .sandbox-panel.show { display: flex; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+  .row input[type=range] { flex: 1; min-width: 120px; accent-color: var(--accent); }
+  .recent-list { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+  .recent-item {
+    display: flex; justify-content: space-between; background: #0a1b29; padding: 4px 8px;
+    border-radius: 5px; border: 1px solid #183650;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <a class="back-link" href="../../index.html" id="lblBack">← 返回知识图谱</a>
+    <div>
+      <h1 id="lblTitle">极地潜艇压载舱</h1>
+      <div class="sub" id="lblSub">七上数学第 1 章 · 有理数与数轴 · 18 关深度战役 + 自由实验室</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnCampaign" class="active">战役关卡</button>
+    <button id="btnSandbox">自由实验室</button>
+    <button id="btnLang">EN / 中文</button>
+    <button id="btnMute">🔊 音效</button>
+    <button id="btnResetSave" class="danger">重置存档</button>
+  </div>
+</header>
+
+<main>
+  <section class="card canvas-wrap">
+    <canvas id="seaCanvas" width="640" height="330"></canvas>
+    <canvas id="curveCanvas" width="640" height="190"></canvas>
+    <div class="sub" id="lblKeys">键盘：A/D 或 ←/→ 微调 · 1-5 触发压载舱指令 · R 重开关卡 · H 提示 · M 静音</div>
+  </section>
+
+  <section class="card">
+    <div id="campaignPane">
+      <div class="stats">
+        <div class="stat"><div class="k" id="kCur">当前深度 x</div><div class="v" id="vCur">0</div></div>
+        <div class="stat"><div class="k" id="kTarget">目标</div><div class="v gold" id="vTarget">-4</div></div>
+        <div class="stat"><div class="k" id="kSteps">步数 / Par</div><div class="v" id="vSteps">0 / 2</div></div>
+        <div class="stat"><div class="k" id="kStars">总星数</div><div class="v ok" id="vStars">0 / 54</div></div>
+      </div>
+
+      <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+        <strong id="lblLevelHead">第 1 关 [L1]</strong>
+        <span class="sub" id="lblModeTag">精准停靠</span>
+      </div>
+      <div id="lblGoalDesc" style="font-size:13px; color:var(--ice); line-height:1.5; margin-bottom:6px;"></div>
+
+      <div class="ops" id="opsBar"></div>
+
+      <div class="row" style="margin-top:6px;">
+        <button id="btnUndo">↩ 撤销一步</button>
+        <button id="btnRestart">↻ 重开本关</button>
+        <button id="btnHint">💡 提示 (0/2)</button>
+        <button id="btnCheck" class="primary">⚓ 校验停靠</button>
+      </div>
+
+      <div class="hint-box" id="hintBox"></div>
+
+      <div class="banner" id="winBanner">
+        <div>
+          <strong id="winTitle" style="color:var(--ok);">任务完成！</strong>
+          <div id="winDetail" style="font-size:12px; color:var(--ice);"></div>
+        </div>
+        <button id="btnNext" class="primary">下一关 →</button>
+      </div>
+
+      <div style="margin-top:10px;">
+        <div class="sub" id="lblExpr">运算轨迹</div>
+        <div class="log-box" id="logBox">x = 0</div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="row" style="justify-content:space-between;">
+          <span class="sub" id="lblSelect">关卡选择（18 关 · L1–L4）</span>
+          <span class="sub" id="lblCleared">已通关 0 / 18</span>
+        </div>
+        <div class="level-grid" id="levelGrid"></div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <div class="sub" id="lblRecent">最近 5 次通关记录</div>
+        <div class="recent-list" id="recentList"></div>
+      </div>
+    </div>
+
+    <div id="sandboxPane" class="sandbox-panel">
+      <div class="tabs">
+        <button id="sbTab1" class="active">① 数轴位移</button>
+        <button id="sbTab2">② 绝对值最小化</button>
+        <button id="sbTab3">③ 相反数与加减</button>
+      </div>
+
+      <div id="sbDesc" style="font-size:13px; color:var(--ice); line-height:1.5;">
+        拖动滑块实时改变潜艇深度 x，观察下方绝对值距离和曲线 f(x) = Σ wᵢ|x - aᵢ| 如何找到全局最低点（加权中位数）。
+      </div>
+
+      <div class="row">
+        <label style="min-width:96px;" id="sbLblX">潜艇深度 x:</label>
+        <input id="sbSliderX" type="range" min="-12" max="12" step="0.5" value="0" />
+        <strong id="sbValX" style="min-width:44px; text-align:right; color:var(--accent);">0</strong>
+      </div>
+      <div class="row">
+        <label style="min-width:96px;">锚点 A (a₁):</label>
+        <input id="sbA1" type="range" min="-10" max="10" step="1" value="-5" />
+        <span id="sbValA1">-5</span>
+      </div>
+      <div class="row">
+        <label style="min-width:96px;">锚点 B (a₂):</label>
+        <input id="sbA2" type="range" min="-10" max="10" step="1" value="1" />
+        <span id="sbValA2">1</span>
+      </div>
+      <div class="row">
+        <label style="min-width:96px;">锚点 C (a₃):</label>
+        <input id="sbA3" type="range" min="-10" max="10" step="1" value="6" />
+        <span id="sbValA3">6</span>
+      </div>
+      <div class="row">
+        <button id="sbFlip">×(-1) 相反数镜像</button>
+        <button id="sbSnapMin" class="primary">自动吸附最小值</button>
+        <button id="sbReset">↺ 实验复位</button>
+      </div>
+      <div class="log-box" id="sbReadout"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const SAVE_KEY = 'steam_ga_m_g7s1_01_v1';
+  const I18N = {
+    zh: {
+      back: '← 返回知识图谱',
+      title: '极地潜艇压载舱',
+      sub: '七上数学第 1 章 · 有理数与数轴 · 18 关深度战役 + 自由实验室',
+      campaign: '战役关卡', sandbox: '自由实验室',
+      muteOn: '🔊 音效', muteOff: '🔇 静音', resetSave: '重置存档',
+      kCur: '当前深度 x', kTarget: '目标', kSteps: '步数 / Par', kStars: '总星数',
+      undo: '↩ 撤销一步', restart: '↻ 重开本关', check: '⚓ 校验停靠',
+      next: '下一关 →', expr: '运算轨迹', select: '关卡选择（18 关 · L1–L4）',
+      recent: '最近 5 次通关记录', cleared: (a,b)=>`已通关 ${a} / ${b}`,
+      modeDock: '精准停靠', modeMed: '极值寻优 Σ|x-aᵢ|',
+      keys: '键盘：A/D 或 ←/→ 微调 · 1-6 触发压载指令 · R 重开关卡 · H 提示 · M 静音',
+      resetConfirm: '确认清空所有关卡星数与记录吗？',
+      winTitle: '任务完成！', notYet: '尚未满足停靠条件，再算一步！',
+      noRecent: '暂无通关记录，完成第 1 关即可自动存档。'
+    },
+    en: {
+      back: '← Back to Hub',
+      title: 'Polar Submarine Ballast Bay',
+      sub: 'G7S1 Math Ch.1 · Rational Numbers & Number Line · 18 Levels + Sandbox',
+      campaign: 'Campaign', sandbox: 'Sandbox Lab',
+      muteOn: '🔊 Audio', muteOff: '🔇 Muted', resetSave: 'Reset Save',
+      kCur: 'Depth x', kTarget: 'Target', kSteps: 'Moves / Par', kStars: 'Total Stars',
+      undo: '↩ Undo', restart: '↻ Restart', check: '⚓ Verify Dock',
+      next: 'Next →', expr: 'Operation Log', select: 'Level Select (18 · L1–L4)',
+      recent: 'Recent 5 Clears', cleared: (a,b)=>`Cleared ${a} / ${b}`,
+      modeDock: 'Exact Dock', modeMed: 'Min Σ|x-aᵢ|',
+      keys: 'Keys: A/D or ←/→ nudge · 1-6 ballast ops · R restart · H hint · M mute',
+      resetConfirm: 'Clear all saved stars and recent runs?',
+      winTitle: 'Docked!', notYet: 'Target condition not met yet. Check your signed sum!',
+      noRecent: 'No clears yet. Beat level 1 to auto-save.'
+    }
+  };
+
+  const LEVELS = [
+    { id: 1, tier: 'L1', mode: 'dock', start: 0, target: -3, par: 1, ops: [{t:'-3',fn:x=>x-3},{t:'+2',fn:x=>x+2},{t:'-1',fn:x=>x-1}], anchors: [],
+      desc: '从海平面 0 出发，下潜至 -3 米。', descEn: 'Start at 0, dive to -3.',
+      h1: '向下为负方向，直接执行 -3。', h2: '0 + (-3) = -3。' },
+    { id: 2, tier: 'L1', mode: 'dock', start: -2, target: 4, par: 2, ops: [{t:'+3',fn:x=>x+3},{t:'-1',fn:x=>x-1},{t:'+5',fn:x=>x+5}], anchors: [],
+      desc: '从 -2 米上浮到 +4 米，位移量是多少？', descEn: 'Rise from -2 to +4.',
+      h1: '目标减起点：4 - (-2) = +6。', h2: '执行两次 +3 即可达到 4（2 步最优）。' },
+    { id: 3, tier: 'L1', mode: 'dock', start: 5, target: -4, par: 2, ops: [{t:'-6',fn:x=>x-6},{t:'-3',fn:x=>x-3},{t:'+2',fn:x=>x+2}], anchors: [],
+      desc: '从 +5 穿过海平面 0 下潜到 -4。', descEn: 'Cross sea level 0 from +5 to -4.',
+      h1: '总位移为 -4 - 5 = -9。', h2: '先 -6 到 -1，再 -3 到 -4。' },
+    { id: 4, tier: 'L1', mode: 'dock', start: 4, target: -4, par: 1, ops: [{t:'×(-1)',fn:x=>-x,flip:true},{t:'-2',fn:x=>x-2},{t:'+1',fn:x=>x+1}], anchors: [],
+      desc: '利用相反数镜像指令 ×(-1) 一次到达 -4。', descEn: 'Use opposite flip ×(-1) to reach -4.',
+      h1: '4 的相反数是 -4。', h2: '点击 ×(-1) 即可 1 步完成。' },
+    { id: 5, tier: 'L1', mode: 'dock', start: -6, target: 2, par: 2, ops: [{t:'×(-1)',fn:x=>-x,flip:true},{t:'-4',fn:x=>x-4},{t:'+3',fn:x=>x+3}], anchors: [],
+      desc: '结合相反数与有理数加减到达 +2。', descEn: 'Combine opposite flip and subtraction to reach +2.',
+      h1: '先将 -6 翻转为 +6。', h2: '再执行 -4：6 - 4 = 2。' },
+    { id: 6, tier: 'L2', mode: 'dock', start: 0, target: -7, par: 3, ops: [{t:'+3',fn:x=>x+3},{t:'-4',fn:x=>x-4},{t:'×(-1)',fn:x=>-x,flip:true}], anchors: [],
+      desc: '不能直接 -7，用最少步数到达 -7。', descEn: 'Reach -7 in minimal moves without a -7 button.',
+      h1: '先 +3 再翻号，再 -4。', h2: '+3 → 3，×(-1) → -3，-4 → -7（3步最优）。' },
+    { id: 7, tier: 'L2', mode: 'dock', start: 1, target: -8, par: 3, ops: [{t:'+2',fn:x=>x+2},{t:'×(-2)',fn:x=>x*(-2),flip:true},{t:'-1',fn:x=>x-1}], anchors: [],
+      desc: '有理数乘法定号：从 1 到达 -8。', descEn: 'Signed multiplication: reach -8 from 1.',
+      h1: '想让 ×(-2) 得到 -8，前一步应为 +4。', h2: '1 ×(-2) = -2 → -2 ×(-2) = 4 → 4 ×(-2) = -8（3步）。' },
+    { id: 8, tier: 'L2', mode: 'dock', start: -1.5, target: 3.5, par: 2, ops: [{t:'+2.5',fn:x=>+(x+2.5).toFixed(2)},{t:'-1',fn:x=>+(x-1).toFixed(2)},{t:'×(-1)',fn:x=>-x,flip:true}], anchors: [],
+      desc: '小数有理数位移：从 -1.5 精准上浮到 +3.5。', descEn: 'Decimal rational shift from -1.5 to +3.5.',
+      h1: '3.5 - (-1.5) = 5.0。', h2: '连续执行两次 +2.5 即可。' },
+    { id: 9, tier: 'L2', mode: 'dock', start: 2, target: -5.5, par: 3, ops: [{t:'+1.5',fn:x=>+(x+1.5).toFixed(2)},{t:'×(-1)',fn:x=>-x,flip:true},{t:'-2',fn:x=>+(x-2).toFixed(2)}], anchors: [],
+      desc: '结合小数加法与相反数停靠 -5.5。', descEn: 'Combine decimal shift and flip to reach -5.5.',
+      h1: '先凑出 +3.5，翻号后再 -2。', h2: '2 + 1.5 = 3.5 → ×(-1) = -3.5 → -2 = -5.5（3步）。' },
+    { id: 10, tier: 'L2', mode: 'dock', start: -3, target: 9, par: 3, ops: [{t:'×(-2)',fn:x=>x*(-2),flip:true},{t:'-3',fn:x=>x-3},{t:'+1',fn:x=>x+1}], anchors: [],
+      desc: '从 -3 出发，利用负数倍增达到 +9。', descEn: 'Use signed scaling from -3 to reach +9.',
+      h1: '先 -3 得 -6，再 ×(-2) 得 +12。', h2: '-3 - 3 = -6 → ×(-2) = 12 → -3 = 9（3步）。' },
+    { id: 11, tier: 'L3', mode: 'median', start: 0, targetSum: 6, anchors: [{a:-4,w:1},{a:2,w:1}], par: 2,
+      ops: [{t:'+2',fn:x=>x+2},{t:'-1',fn:x=>x-1},{t:'+1',fn:x=>x+1}],
+      desc: '两个声呐锚点在 -4 与 2。使总距离 f(x)=|x+4|+|x-2| 最小（≤6）。',
+      descEn: 'Minimize f(x)=|x+4|+|x-2| <= 6.',
+      h1: '两点之间任意位置距离和都等于 |2-(-4)|=6。', h2: '起点 0 已在 [-4, 2] 内，直接点击“校验停靠”即可。' },
+    { id: 12, tier: 'L3', mode: 'median', start: -5, targetSum: 8, anchors: [{a:-4,w:1},{a:0,w:1},{a:4,w:1}], par: 3,
+      ops: [{t:'+3',fn:x=>x+3},{t:'+2',fn:x=>x+2},{t:'-1',fn:x=>x-1}],
+      desc: '三锚点 -4, 0, 4。将潜艇停在使 f(x)=Σ|x-aᵢ| 最小的中位数点（≤8）。',
+      descEn: 'Dock at the median minimizing Σ|x-aᵢ| <= 8.',
+      h1: '奇数个等权锚点的最小值唯一在中间锚点（中位数）处。', h2: 'x = 0 时 f(0) = 4+0+4 = 8。路径：-5 +3 +2 = 0。' },
+    { id: 13, tier: 'L3', mode: 'median', start: 0, targetSum: 13, anchors: [{a:-6,w:1},{a:-1,w:1},{a:2,w:1},{a:4,w:1}], par: 2,
+      ops: [{t:'-1',fn:x=>x-1},{t:'+2',fn:x=>x+2},{t:'+3',fn:x=>x+3}],
+      desc: '四锚点 -6, -1, 2, 4。最小值位于中间区间 [-1, 2]，求最小和 ≤13。',
+      descEn: '4 anchors -6, -1, 2, 4. Dock in [-1, 2] for f(x) <= 13.',
+      h1: '偶数个锚点时，最小值出现在最中间两个锚点之间。', h2: '最小值为 (4-(-6))+(2-(-1))=13。' },
+    { id: 14, tier: 'L3', mode: 'median', start: -4, targetSum: 15, anchors: [{a:-5,w:2},{a:1,w:1},{a:4,w:1}], par: 1,
+      ops: [{t:'+1',fn:x=>x+1},{t:'+2',fn:x=>x+2},{t:'×(-1)',fn:x=>-x,flip:true}],
+      desc: '加权声呐：a=-5(权2), 1(权1), 4(权1)。总权重 4，停在加权中位数使 f(x) 最小（≤15）。',
+      descEn: 'Weighted median: -5(w=2), 1(w=1), 4(w=1). Find min f(x).',
+      h1: '相当于 4 个点：-5, -5, 1, 4。中间区间是 [-5, 1]。', h2: '最小值为 (1-(-5))+(4-(-5))=15。' },
+    { id: 15, tier: 'L4', mode: 'dock', start: 2, target: -11, par: 4,
+      ops: [{t:'×(-2)',fn:x=>x*(-2),flip:true},{t:'-3',fn:x=>x-3},{t:'+1',fn:x=>x+1}],
+      desc: '【高压洋流】不能直接 -11，用 4 步以内精准抵达 -11。',
+      descEn: 'Strong current: reach -11 from 2 in <=4 moves.',
+      h1: '试试连续三次 ×(-2)。', h2: '2 → -4 → 8 → -12(钳位)? Wait: 2→-4→8→-12；或者 2+1=3→4→-8→-11（4步）。' },
+    { id: 16, tier: 'L4', mode: 'median', start: 8, targetSum: 17, anchors: [{a:-6,w:1},{a:-2,w:2},{a:3,w:1},{a:6,w:1}], par: 2,
+      ops: [{t:'×(-1)',fn:x=>-x,flip:true},{t:'+6',fn:x=>x+6},{t:'-2',fn:x=>x-2}],
+      desc: '【冰穹声呐阵列】5 个等效点：-6, -2, -2, 3, 6。找到全局唯一最小点。',
+      descEn: '5 effective anchors: -6, -2, -2, 3, 6. Dock at global minimum.',
+      h1: '排序后第 3 个点是 -2，即唯一全局最优解。', h2: 'f(-2) = 17。路径：8 ×(-1)=-8 → +6=-2（2步）。' },
+    { id: 17, tier: 'L4', mode: 'dock', start: -5, target: 10, par: 1,
+      ops: [{t:'+1',fn:x=>x+1},{t:'×(-2)',fn:x=>x*(-2),flip:true},{t:'-4',fn:x=>x-4}],
+      desc: '【逆流突围】结合倍增与位移，从 -5 精准抵达 +10。',
+      descEn: 'From -5 reach +10 using signed scaling.',
+      h1: '直接思考 -5 × (-2) 的符号规律：负负得正。',
+      h2: '点击 ×(-2)：(-5) × (-2) = +10（1步）。' },
+    { id: 18, tier: 'L4', mode: 'median', start: 9, targetSum: 28, anchors: [{a:-7,w:1},{a:-3,w:2},{a:0,w:1},{a:4,w:2},{a:7,w:1}], par: 3,
+      ops: [{t:'×(-1)',fn:x=>-x,flip:true},{t:'+6',fn:x=>x+6},{t:'+3',fn:x=>x+3},{t:'-3',fn:x=>x-3}],
+      desc: '【章节 Boss · 极地主控舱】7 个等效点：-7,-3,-3,0,4,4,7。找到最小距离和并精准停靠！',
+      descEn: 'Chapter Boss: 7 effective points (-7,-3,-3,0,4,4,7). Dock at global minimum.',
+      h1: '总权 7，第 4 个点是 0（正中位置）。', h2: 'f(0) = 28。路径：9 ×(-1)=-9 → +6=-3 → +3=0（3步）。' }
+  ];
+
+  let state = {
+    lang: 'zh',
+    mode: 'campaign',
+    muted: false,
+    levelIdx: 0,
+    x: 0,
+    steps: 0,
+    history: [],
+    exprLog: [],
+    hintsShown: 0,
+    won: false,
+    sbTab: 1,
+    save: { stars: {}, recent: [] }
+  };
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state.save = { stars: parsed.stars || {}, recent: Array.isArray(parsed.recent) ? parsed.recent.slice(0, 5) : [] };
+        }
+      }
+    } catch (_) {}
+  }
+
+  function persistSave() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state.save)); } catch (_) {}
+  }
+
+  let audioCtx = null;
+  function beep(freq = 520, dur = 0.08, type = 'sine') {
+    if (state.muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function evalSum(x, anchors) {
+    let s = 0;
+    for (const pt of anchors) s += pt.w * Math.abs(x - pt.a);
+    return +s.toFixed(2);
+  }
+
+  function currentAnchors() {
+    if (state.mode === 'sandbox') {
+      return [
+        { a: +document.getElementById('sbA1').value, w: 1 },
+        { a: +document.getElementById('sbA2').value, w: 1 },
+        { a: +document.getElementById('sbA3').value, w: 1 }
+      ];
+    }
+    return LEVELS[state.levelIdx].anchors;
+  }
+
+  function roundHalf(v) { return Math.round(v * 2) / 2; }
+
+  function loadLevel(idx) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const lv = LEVELS[state.levelIdx];
+    state.x = lv.start;
+    state.steps = 0;
+    state.history = [];
+    state.exprLog = [`x₀ = ${lv.start}`];
+    state.hintsShown = 0;
+    state.won = false;
+    document.getElementById('hintBox').style.display = 'none';
+    document.getElementById('winBanner').classList.remove('show');
+    renderUI();
+  }
+
+  function applyOp(opIdx) {
+    if (state.mode !== 'campaign' || state.won) return;
+    const lv = LEVELS[state.levelIdx];
+    const op = lv.ops[opIdx];
+    if (!op) return;
+    state.history.push(state.x);
+    const prev = state.x;
+    const next = Math.max(-12, Math.min(12, +op.fn(prev).toFixed(2)));
+    state.x = next;
+    state.steps += 1;
+    state.exprLog.push(`(${prev}) ${op.t} → ${next}`);
+    beep(op.flip ? 420 : (next >= prev ? 580 : 330), 0.08, 'triangle');
+    renderUI();
+    if (lv.mode === 'dock' && Math.abs(state.x - lv.target) < 1e-6) {
+      completeLevel();
+    }
+  }
+
+  function verifyDock() {
+    if (state.mode !== 'campaign' || state.won) return;
+    const lv = LEVELS[state.levelIdx];
+    if (lv.mode === 'dock') {
+      if (Math.abs(state.x - lv.target) < 1e-6) completeLevel();
+      else { beep(180, 0.16, 'sawtooth'); alert(I18N[state.lang].notYet); }
+    } else {
+      const s = evalSum(state.x, lv.anchors);
+      if (s <= lv.targetSum + 1e-6) completeLevel();
+      else { beep(180, 0.16, 'sawtooth'); alert(`${I18N[state.lang].notYet} (f(${state.x}) = ${s} > ${lv.targetSum})`); }
+    }
+  }
+
+  function completeLevel() {
+    const lv = LEVELS[state.levelIdx];
+    state.won = true;
+    const stars = state.steps <= lv.par ? 3 : (state.steps <= lv.par + 2 ? 2 : 1);
+    const prev = state.save.stars[lv.id] || 0;
+    if (stars > prev) state.save.stars[lv.id] = stars;
+    state.save.recent.unshift({ id: lv.id, tier: lv.tier, stars, steps: state.steps, par: lv.par });
+    state.save.recent = state.save.recent.slice(0, 5);
+    persistSave();
+    beep(740, 0.14, 'sine');
+    setTimeout(() => beep(980, 0.18, 'sine'), 110);
+    document.getElementById('winTitle').textContent = `${I18N[state.lang].winTitle} ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`;
+    document.getElementById('winDetail').textContent = `L${lv.id} [${lv.tier}] · x = ${state.x} · ${state.steps}/${lv.par}`;
+    document.getElementById('winBanner').classList.add('show');
+    renderUI();
+  }
+
+  function drawSea() {
+    const cvs = document.getElementById('seaCanvas');
+    const ctx = cvs.getContext('2d');
+    const W = cvs.width, H = cvs.height;
+    ctx.clearRect(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0f3b5c');
+    g.addColorStop(0.5, '#09243a');
+    g.addColorStop(1, '#04101a');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    const xToPx = v => 54 + ((v + 12) / 24) * (W - 96);
+    const midY = 165;
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(xToPx(-12), midY); ctx.lineTo(xToPx(12), midY); ctx.stroke();
+
+    ctx.font = '12px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    for (let v = -12; v <= 12; v += 2) {
+      const px = xToPx(v);
+      ctx.strokeStyle = v === 0 ? '#fbbf24' : '#2b5f85';
+      ctx.lineWidth = v === 0 ? 2.5 : 1;
+      ctx.beginPath(); ctx.moveTo(px, midY - 12); ctx.lineTo(px, midY + 12); ctx.stroke();
+      ctx.fillStyle = v === 0 ? '#fbbf24' : '#8db3cf';
+      ctx.fillText(String(v), px, midY + 28);
+    }
+    ctx.fillStyle = '#bae6fd';
+    ctx.fillText('0 = 海平面', xToPx(0), midY - 22);
+
+    const lv = LEVELS[state.levelIdx];
+    const curX = state.mode === 'sandbox' ? +document.getElementById('sbSliderX').value : state.x;
+
+    if (state.mode === 'campaign' && lv.mode === 'dock') {
+      const tx = xToPx(lv.target);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(tx, 60); ctx.lineTo(tx, midY + 42); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(tx, midY, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillText(`TARGET ${lv.target}`, tx, 50);
+    } else {
+      const anchors = currentAnchors();
+      anchors.forEach((pt, i) => {
+        const ax = xToPx(pt.a);
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(ax, 95); ctx.lineTo(ax, midY); ctx.stroke();
+        ctx.fillStyle = '#34d399';
+        ctx.beginPath(); ctx.arc(ax, midY, 6 + pt.w * 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillText(`a${i+1}=${pt.a}(w${pt.w})`, ax, 86);
+        ctx.strokeStyle = 'rgba(248,113,113,0.75)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(ax, midY - 36 - i * 16);
+        ctx.lineTo(xToPx(curX), midY - 36 - i * 16);
+        ctx.stroke();
+      });
+    }
+
+    const sx = xToPx(curX);
+    const sy = 248;
+    ctx.strokeStyle = 'rgba(56,189,248,0.5)';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(sx, midY); ctx.lineTo(sx, sy - 22); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#0ea5e9';
+    ctx.beginPath(); ctx.ellipse(sx, sy, 34, 15, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#0369a1';
+    ctx.fillRect(sx - 8, sy - 26, 16, 14);
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath(); ctx.arc(sx + 10, sy - 2, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e8f3fc';
+    ctx.font = 'bold 14px ui-monospace, monospace';
+    ctx.fillText(`x = ${curX}`, sx, sy + 36);
+  }
+
+  function drawCurve() {
+    const cvs = document.getElementById('curveCanvas');
+    const ctx = cvs.getContext('2d');
+    const W = cvs.width, H = cvs.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#06131f';
+    ctx.fillRect(0, 0, W, H);
+
+    const anchors = currentAnchors();
+    const curX = state.mode === 'sandbox' ? +document.getElementById('sbSliderX').value : state.x;
+    const activeAnchors = anchors.length ? anchors : [{ a: LEVELS[state.levelIdx].target, w: 1 }];
+
+    const padL = 48, padR = 24, padT = 26, padB = 30;
+    const xs = [];
+    for (let v = -12; v <= 12; v += 0.5) xs.push(v);
+    const ys = xs.map(v => evalSum(v, activeAnchors));
+    const minY = Math.min(...ys), maxY = Math.max(...ys, minY + 1);
+
+    const px = v => padL + ((v + 12) / 24) * (W - padL - padR);
+    const py = y => H - padB - ((y - minY) / (maxY - minY)) * (H - padT - padB);
+
+    ctx.strokeStyle = '#1e425f';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
+
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    xs.forEach((v, i) => {
+      const cx = px(v), cy = py(ys[i]);
+      if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+    });
+    ctx.stroke();
+
+    const curY = evalSum(curX, activeAnchors);
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(px(curX), py(curY), 6, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = '12px ui-monospace, monospace';
+    const label = anchors.length ? `f(x) = Σ wᵢ|x-aᵢ|  当前=${curY}  最小=${minY}` : `|x - target| = ${curY}`;
+    ctx.fillText(label, padL + 6, 17);
+  }
+
+  function renderUI() {
+    const t = I18N[state.lang];
+    document.getElementById('lblBack').textContent = t.back;
+    document.getElementById('lblTitle').textContent = t.title;
+    document.getElementById('lblSub').textContent = t.sub;
+    document.getElementById('btnCampaign').textContent = t.campaign;
+    document.getElementById('btnSandbox').textContent = t.sandbox;
+    document.getElementById('btnMute').textContent = state.muted ? t.muteOff : t.muteOn;
+    document.getElementById('btnResetSave').textContent = t.resetSave;
+    document.getElementById('lblKeys').textContent = t.keys;
+    document.getElementById('kCur').textContent = t.kCur;
+    document.getElementById('kTarget').textContent = t.kTarget;
+    document.getElementById('kSteps').textContent = t.kSteps;
+    document.getElementById('kStars').textContent = t.kStars;
+    document.getElementById('btnUndo').textContent = t.undo;
+    document.getElementById('btnRestart').textContent = t.restart;
+    document.getElementById('btnCheck').textContent = t.check;
+    document.getElementById('btnNext').textContent = t.next;
+    document.getElementById('lblExpr').textContent = t.expr;
+    document.getElementById('lblSelect').textContent = t.select;
+    document.getElementById('lblRecent').textContent = t.recent;
+
+    const lv = LEVELS[state.levelIdx];
+    document.getElementById('vCur').textContent = state.x;
+    document.getElementById('vTarget').textContent = lv.mode === 'dock' ? lv.target : `≤${lv.targetSum}`;
+    document.getElementById('vSteps').textContent = `${state.steps} / ${lv.par}`;
+    const totalStars = Object.values(state.save.stars).reduce((a, b) => a + b, 0);
+    const clearedCnt = Object.keys(state.save.stars).length;
+    document.getElementById('vStars').textContent = `${totalStars} / ${LEVELS.length * 3}`;
+    document.getElementById('lblCleared').textContent = t.cleared(clearedCnt, LEVELS.length);
+    document.getElementById('lblLevelHead').textContent = `L${lv.id} [${lv.tier}]`;
+    document.getElementById('lblModeTag').textContent = lv.mode === 'dock' ? t.modeDock : t.modeMed;
+    document.getElementById('lblGoalDesc').textContent = state.lang === 'zh' ? lv.desc : lv.descEn;
+    document.getElementById('btnHint').textContent = `💡 (${state.hintsShown}/2)`;
+
+    const opsBar = document.getElementById('opsBar');
+    opsBar.innerHTML = '';
+    lv.ops.forEach((op, idx) => {
+      const b = document.createElement('button');
+      b.className = 'op-btn ' + (op.flip ? 'flip' : (op.t.startsWith('-') ? 'neg' : 'pos'));
+      b.textContent = `[${idx+1}] ${op.t}`;
+      b.onclick = () => applyOp(idx);
+      opsBar.appendChild(b);
+    });
+
+    document.getElementById('logBox').textContent = state.exprLog.join('  →  ');
+
+    const grid = document.getElementById('levelGrid');
+    grid.innerHTML = '';
+    LEVELS.forEach((item, i) => {
+      const b = document.createElement('button');
+      const st = state.save.stars[item.id] || 0;
+      b.className = 'lvl-btn' + (i === state.levelIdx ? ' cur' : '') + (st > 0 ? ' done' : '');
+      b.innerHTML = `L${item.id} <small>${item.tier}</small><span class="lvl-stars">${st ? '★'.repeat(st) : '·'}</span>`;
+      b.onclick = () => loadLevel(i);
+      grid.appendChild(b);
+    });
+
+    const rList = document.getElementById('recentList');
+    rList.innerHTML = '';
+    if (!state.save.recent.length) {
+      rList.innerHTML = `<div class="sub">${t.noRecent}</div>`;
+    } else {
+      state.save.recent.forEach(r => {
+        const div = document.createElement('div');
+        div.className = 'recent-item';
+        div.innerHTML = `<span>L${r.id} [${r.tier}]</span><span>${'★'.repeat(r.stars)} · ${r.steps}/${r.par}</span>`;
+        rList.appendChild(div);
+      });
+    }
+
+    const isSb = state.mode === 'sandbox';
+    document.getElementById('campaignPane').style.display = isSb ? 'none' : 'block';
+    document.getElementById('sandboxPane').classList.toggle('show', isSb);
+    document.getElementById('btnCampaign').classList.toggle('active', !isSb);
+    document.getElementById('btnSandbox').classList.toggle('active', isSb);
+
+    updateSandboxReadout();
+    drawSea();
+    drawCurve();
+  }
+
+  function updateSandboxReadout() {
+    const x = +document.getElementById('sbSliderX').value;
+    const a1 = +document.getElementById('sbA1').value;
+    const a2 = +document.getElementById('sbA2').value;
+    const a3 = +document.getElementById('sbA3').value;
+    document.getElementById('sbValX').textContent = x;
+    document.getElementById('sbValA1').textContent = a1;
+    document.getElementById('sbValA2').textContent = a2;
+    document.getElementById('sbValA3').textContent = a3;
+    const sorted = [a1, a2, a3].sort((p, q) => p - q);
+    const d = evalSum(x, [{a:a1,w:1},{a:a2,w:1},{a:a3,w:1}]);
+    document.getElementById('sbReadout').textContent =
+      `f(${x}) = |${x}-(${a1})| + |${x}-(${a2})| + |${x}-(${a3})| = ${d}\n` +
+      `理论最小值点（中位数）= ${sorted[1]}，最小距离和 = ${evalSum(sorted[1], [{a:a1,w:1},{a:a2,w:1},{a:a3,w:1}])}\n` +
+      `相反数 -x = ${-x}，绝对值 |x| = ${Math.abs(x)}`;
+  }
+
+  document.getElementById('btnCampaign').onclick = () => { state.mode = 'campaign'; renderUI(); };
+  document.getElementById('btnSandbox').onclick = () => { state.mode = 'sandbox'; renderUI(); };
+  document.getElementById('btnLang').onclick = () => { state.lang = state.lang === 'zh' ? 'en' : 'zh'; renderUI(); };
+  document.getElementById('btnMute').onclick = () => { state.muted = !state.muted; renderUI(); };
+  document.getElementById('btnResetSave').onclick = () => {
+    if (confirm(I18N[state.lang].resetConfirm)) {
+      state.save = { stars: {}, recent: [] };
+      persistSave();
+      loadLevel(0);
+    }
+  };
+  document.getElementById('btnUndo').onclick = () => {
+    if (state.history.length && !state.won) {
+      state.x = state.history.pop();
+      state.steps = Math.max(0, state.steps - 1);
+      state.exprLog.pop();
+      renderUI();
+    }
+  };
+  document.getElementById('btnRestart').onclick = () => loadLevel(state.levelIdx);
+  document.getElementById('btnCheck').onclick = verifyDock;
+  document.getElementById('btnNext').onclick = () => loadLevel((state.levelIdx + 1) % LEVELS.length);
+  document.getElementById('btnHint').onclick = () => {
+    const lv = LEVELS[state.levelIdx];
+    state.hintsShown = Math.min(2, state.hintsShown + 1);
+    const hb = document.getElementById('hintBox');
+    hb.style.display = 'block';
+    hb.textContent = state.hintsShown === 1 ? lv.h1 : `${lv.h1}\n${lv.h2}`;
+    renderUI();
+  };
+
+  ['sbSliderX','sbA1','sbA2','sbA3'].forEach(id => {
+    document.getElementById(id).oninput = () => { updateSandboxReadout(); drawSea(); drawCurve(); };
+  });
+  document.getElementById('sbFlip').onclick = () => {
+    const el = document.getElementById('sbSliderX');
+    el.value = -el.value;
+    updateSandboxReadout(); drawSea(); drawCurve();
+  };
+  document.getElementById('sbSnapMin').onclick = () => {
+    const s = [+document.getElementById('sbA1').value, +document.getElementById('sbA2').value, +document.getElementById('sbA3').value].sort((a,b)=>a-b);
+    document.getElementById('sbSliderX').value = s[1];
+    updateSandboxReadout(); drawSea(); drawCurve();
+  };
+  document.getElementById('sbReset').onclick = () => {
+    document.getElementById('sbSliderX').value = 0;
+    document.getElementById('sbA1').value = -5;
+    document.getElementById('sbA2').value = 1;
+    document.getElementById('sbA3').value = 6;
+    updateSandboxReadout(); drawSea(); drawCurve();
+  };
+  ['sbTab1','sbTab2','sbTab3'].forEach((id, i) => {
+    document.getElementById(id).onclick = () => {
+      ['sbTab1','sbTab2','sbTab3'].forEach(k => document.getElementById(k).classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    };
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'm' || e.key === 'M') { state.muted = !state.muted; renderUI(); return; }
+    if (e.key === 'r' || e.key === 'R') { loadLevel(state.levelIdx); return; }
+    if (e.key === 'h' || e.key === 'H') { document.getElementById('btnHint').click(); return; }
+    if (state.mode === 'campaign' && /^[1-6]$/.test(e.key)) {
+      applyOp(Number(e.key) - 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+      if (state.mode === 'sandbox') {
+        const el = document.getElementById('sbSliderX');
+        el.value = Math.max(-12, roundHalf(+el.value - 0.5));
+        updateSandboxReadout(); drawSea(); drawCurve();
+      }
+    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+      if (state.mode === 'sandbox') {
+        const el = document.getElementById('sbSliderX');
+        el.value = Math.min(12, roundHalf(+el.value + 0.5));
+        updateSandboxReadout(); drawSea(); drawCurve();
+      }
+    }
+  });
+
+  window.__GA__ = {
+    version: 1,
+    gameId: 'm-g7s1-01',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    getState: () => ({
+      mode: state.mode,
+      levelId: LEVELS[state.levelIdx].id,
+      tier: LEVELS[state.levelIdx].tier,
+      x: state.x,
+      steps: state.steps,
+      won: state.won,
+      stars: { ...state.save.stars }
+    }),
+    loadLevel: (id) => loadLevel(Math.max(0, Math.min(LEVELS.length - 1, id - 1))),
+    step: (opIdx) => { applyOp(opIdx); return window.__GA__.getState(); },
+    verify: () => { verifyDock(); return window.__GA__.getState(); },
+    setMode: (m) => { state.mode = m === 'sandbox' ? 'sandbox' : 'campaign'; renderUI(); }
+  };
+
+  loadSave();
+  loadLevel(0);
+  window.__GA_READY__ = true;
+})();
+</script>
+</body>
+</html>
