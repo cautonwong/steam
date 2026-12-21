@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>原子守恒天平与化学方程式工坊 | Stoichiometry Forge</title>
+<style>
+  :root {
+    --bg: #070e12;
+    --panel: #0d1c22;
+    --panel2: #132831;
+    --panel3: #1b3844;
+    --line: #244a59;
+    --text: #eef7f9;
+    --muted: #92b2be;
+    --cyan: #22d3ee;
+    --emerald: #34d399;
+    --gold: #fbbf24;
+    --violet: #a78bfa;
+    --coral: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { min-height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 16px; background: rgba(13,28,34,.95); border-bottom: 1px solid var(--line);
+    flex-wrap: wrap; position: sticky; top: 0; z-index: 20; backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link { color: var(--cyan); text-decoration: none; font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); }
+  .brand h1 { font-size: 17px; }
+  .brand .sub { font-size: 12px; color: var(--muted); }
+  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  button, select {
+    font: inherit; font-size: 13px; color: var(--text); background: var(--panel2);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px;
+    cursor: pointer; transition: all .14s; min-height: 36px;
+  }
+  button:hover:not(:disabled) { border-color: var(--cyan); background: var(--panel3); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary { background: var(--emerald); color: #031c14; border-color: var(--emerald); font-weight: 700; }
+  button.active { border-color: var(--gold); color: var(--gold); background: rgba(251,191,36,.12); }
+  button.danger { border-color: #7f1d1d; color: #fca5a5; }
+
+  main {
+    width: 100%; max-width: 1360px; margin: 0 auto; padding: 14px 16px 28px;
+    display: grid; grid-template-columns: 1.52fr 1fr; gap: 14px; flex: 1; align-items: start;
+  }
+  @media (max-width: 1020px) { main { grid-template-columns: 1fr; } }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: 0 10px 28px rgba(0,0,0,.3); }
+  .stage-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .stage-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .view-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .view-tabs button { font-size: 12px; padding: 5px 10px; min-height: 32px; }
+
+  .canvas-box { position: relative; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #050b0e; }
+  canvas { width: 100%; height: auto; display: block; }
+
+  .eq-bar {
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 10px;
+  }
+  .species-card {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 96px;
+  }
+  .species-card.rhs { border-color: rgba(52,211,153,.4); }
+  .formula-lbl { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; }
+  .formula-lbl sub { font-size: 11px; }
+  .stepper { display: flex; align-items: center; gap: 5px; }
+  .stepper button { min-width: 30px; min-height: 30px; padding: 2px 7px; font-weight: 800; }
+  .stepper .coef { min-width: 24px; text-align: center; font-family: ui-monospace, monospace; font-size: 16px; font-weight: 800; color: var(--gold); }
+  .eq-op { font-size: 20px; font-weight: 800; color: var(--cyan); padding: 0 2px; }
+
+  .diag-strip {
+    background: linear-gradient(90deg, rgba(34,211,238,.1), rgba(52,211,153,.08));
+    border: 1px solid var(--line); border-left: 3px solid var(--cyan);
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.55;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .diag-strip.solved { background: rgba(52,211,153,.13); border-left-color: var(--emerald); color: #d1fae5; }
+  .diag-strip.warn { background: rgba(251,191,36,.12); border-left-color: var(--gold); color: #fef3c7; }
+
+  .action-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ctrl-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 520px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+  .metric { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .metric .k { font-size: 11px; color: var(--muted); }
+  .metric .v { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .metric .subv { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .level-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .tier-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(34,211,238,.16); color: var(--cyan); border: 1px solid rgba(34,211,238,.35); }
+  .tier-badge.L2 { background: rgba(167,139,250,.16); color: var(--violet); border-color: rgba(167,139,250,.35); }
+  .tier-badge.L3 { background: rgba(251,191,36,.16); color: var(--gold); border-color: rgba(251,191,36,.35); }
+  .tier-badge.L4 { background: rgba(251,113,133,.16); color: var(--coral); border-color: rgba(251,113,133,.35); }
+
+  .story-box { font-size: 13px; color: #dcfce7; line-height: 1.6; margin-bottom: 10px; background: var(--panel2); padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line); }
+  .goal-chips { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .goal-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 9px; font-size: 13px; background: var(--panel2); border: 1px solid var(--line); }
+  .goal-chip.ok { border-color: var(--emerald); background: rgba(52,211,153,.12); color: #d1fae5; }
+  .goal-chip .delta { font-family: ui-monospace, monospace; font-size: 12px; color: var(--gold); }
+  .goal-chip.ok .delta { color: var(--emerald); font-weight: 700; }
+
+  .hint-box { display: none; margin-top: 8px; padding: 9px 11px; border-radius: 9px; background: rgba(251,191,36,.1); border-left: 3px solid var(--gold); font-size: 12.5px; line-height: 1.55; color: #fef3c7; white-space: pre-line; }
+  .hint-box.show { display: block; }
+
+  .section-title { font-size: 12px; color: var(--muted); letter-spacing: 0.4px; margin: 12px 0 6px; display: flex; justify-content: space-between; }
+  .level-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  @media (max-width: 520px) { .level-grid { grid-template-columns: repeat(3, 1fr); } }
+  .lvl-btn { padding: 5px 3px; font-size: 11.5px; text-align: center; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .lvl-btn.cur { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan) inset; background: rgba(34,211,238,.12); }
+  .lvl-btn.done { border-color: var(--emerald); }
+  .lvl-stars { font-size: 10px; color: var(--gold); min-height: 11px; }
+
+  .mastery-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  @media (max-width: 520px) { .mastery-list { grid-template-columns: 1fr; } }
+  .mastery-item { font-size: 11.5px; padding: 6px 8px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .mastery-item.unlocked { border-color: rgba(52,211,153,.5); color: #d1fae5; background: rgba(52,211,153,.08); }
+
+  .recent-list { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  .recent-item { display: flex; justify-content: space-between; padding: 5px 8px; border-radius: 6px; background: var(--panel2); }
+
+  .sandbox-pane { display: none; flex-direction: column; gap: 10px; }
+  .sandbox-pane.show { display: flex; }
+  .slider-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+  .slider-row input[type=range] { flex: 1; accent-color: var(--emerald); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(4,10,12,.85); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .overlay.show { display: flex; }
+  .modal { width: 100%; max-width: 550px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+  .modal h2 { font-size: 20px; margin-bottom: 8px; }
+  .modal p { font-size: 13.5px; color: #cbd5e1; line-height: 1.65; margin-bottom: 12px; }
+  .insight-card { background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.45); border-radius: 10px; padding: 12px; margin: 12px 0; font-size: 13.5px; line-height: 1.6; color: #ecfdf5; }
+  .insight-card strong { color: var(--emerald); display: block; margin-bottom: 4px; }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .pill { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); color: #e2e8f0; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <a class="back-link" href="../../index.html" id="lblBack">← 知识图谱</a>
+    <div>
+      <h1 id="lblTitle">原子守恒天平与化学方程式工坊</h1>
+      <div class="sub" id="lblSub">九年级上 · 质量守恒定律与化学方程式 · CPK 分子模型 × 逐元素原子天平 × 质量比与限量反应</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnCampaign" class="active">战役关卡</button>
+    <button id="btnSandbox">自由实验室</button>
+    <button id="btnPause">⏸ 暂停</button>
+    <button id="btnLang">EN / 中文</button>
+    <button id="btnMute">🔊 音效</button>
+    <button id="btnResetSave" class="danger">重置存档</button>
+  </div>
+</header>
+
+<main>
+  <!-- Left Stage -->
+  <section class="card stage-wrap">
+    <div class="stage-bar">
+      <div class="view-tabs">
+        <button id="tabAtoms" class="active">⚖ 逐元素原子天平</button>
+        <button id="tabMass">📊 质量守恒与质量比</button>
+        <button id="tabLimit">🔥 限量反应模拟槽</button>
+      </div>
+      <div class="ctrl-group">
+        <button id="btnSimplify" style="display:none; border-color:var(--gold); color:var(--gold);">÷ 约分为最简整数比</button>
+      </div>
+    </div>
+
+    <div class="canvas-box">
+      <canvas id="simCanvas" width="880" height="500"></canvas>
+    </div>
+
+    <!-- Interactive Stoichiometric Coefficient Bar -->
+    <div class="eq-bar" id="eqBar"></div>
+
+    <div class="diag-strip" id="diagStrip">
+      <span id="diagIcon" style="font-size:16px;">🧭</span>
+      <div id="diagText">调整各物质的化学计量数（系数），观察上方真实分子模型数量、逐元素原子天平以及左右总质量如何同步达到守恒！</div>
+    </div>
+
+    <div class="action-bar">
+      <div class="ctrl-group">
+        <button id="btnUndo">↶ 撤销 (Z)</button>
+        <button id="btnRestart">↻ 重开本关 (R)</button>
+        <button id="btnHint">💡 思路提示 (0/2)</button>
+      </div>
+      <div style="font-size:11.5px; color:var(--muted);">只改系数、绝不改下标 · 原子守恒 ⇒ 质量必然守恒</div>
+    </div>
+  </section>
+
+  <!-- Right Panel -->
+  <section class="card">
+    <div class="metrics-grid">
+      <div class="metric">
+        <div class="k">反应物总质量</div>
+        <div class="v" id="valMassL" style="color:var(--cyan);">0.0 g</div>
+        <div class="subv" id="subMassL">左侧分子合计</div>
+      </div>
+      <div class="metric">
+        <div class="k">生成物总质量</div>
+        <div class="v" id="valMassR" style="color:var(--emerald);">0.0 g</div>
+        <div class="subv" id="subMassR">右侧分子合计</div>
+      </div>
+      <div class="metric">
+        <div class="k">质量差 Δm</div>
+        <div class="v" id="valDeltaM" style="color:var(--gold);">0.0 g</div>
+        <div class="subv" id="subGcd">系数 GCD = 1</div>
+      </div>
+      <div class="metric">
+        <div class="k">已守恒元素</div>
+        <div class="v" id="valElOk" style="color:var(--violet);">0 / 2</div>
+        <div class="subv">全部一致即守恒</div>
+      </div>
+      <div class="metric">
+        <div class="k">配平方法</div>
+        <div class="v" id="valMethod" style="font-size:13px; color:#fb923c;">观察法</div>
+        <div class="subv">本关核心技法</div>
+      </div>
+      <div class="metric">
+        <div class="k">步数 / Par</div>
+        <div class="v" id="valMoves">0 / 4</div>
+        <div class="subv" id="subStars">0 / 54 ★</div>
+      </div>
+    </div>
+
+    <!-- Campaign Pane -->
+    <div id="campaignPane">
+      <div class="level-head">
+        <div>
+          <span class="tier-badge" id="tierBadge">L1</span>
+          <strong id="lblLevelTitle" style="margin-left:6px; font-size:15px;">L1-1 氢气燃烧</strong>
+        </div>
+        <span style="font-size:12px; color:var(--muted);" id="lblLevelCode">1 / 18</span>
+      </div>
+
+      <div class="story-box" id="lblStory"></div>
+      <div class="goal-chips" id="goalChips"></div>
+      <div class="hint-box" id="hintBox"></div>
+
+      <div class="section-title">
+        <span>18 关深度战役（L1基础 → L4奥赛Boss）</span>
+        <span id="lblClearedCount">0 / 18</span>
+      </div>
+      <div class="level-grid" id="levelGrid"></div>
+
+      <div class="section-title"><span>核心配平与守恒技法图谱</span></div>
+      <div class="mastery-list" id="masteryList"></div>
+
+      <div class="section-title"><span>最近 5 次结算</span></div>
+      <div class="recent-list" id="recentList"></div>
+    </div>
+
+    <!-- Sandbox Pane -->
+    <div id="sandboxPane" class="sandbox-pane">
+      <div class="story-box">
+        自由实验室：选择任意经典化学反应，既可以自由调系数验证质量守恒，也可以拖动下方投料质量滑块，在【🔥 限量反应模拟槽】里亲眼看哪一种反应物先耗尽（过量计算）！
+      </div>
+      <div class="ctrl-group">
+        <label style="font-size:12px; color:var(--muted);">选择反应:</label>
+        <select id="sbEqSelect" style="flex:1;"></select>
+      </div>
+      <div class="slider-row">
+        <span id="lblFeed1" style="min-width:96px;">反应物1投料:</span>
+        <input id="feed1" type="range" min="4" max="120" step="2" value="20" />
+        <strong id="feed1Val" style="min-width:48px; text-align:right; color:var(--cyan);">20 g</strong>
+      </div>
+      <div class="slider-row" id="feed2Row">
+        <span id="lblFeed2" style="min-width:96px;">反应物2投料:</span>
+        <input id="feed2" type="range" min="4" max="160" step="2" value="64" />
+        <strong id="feed2Val" style="min-width:48px; text-align:right; color:var(--gold);">64 g</strong>
+      </div>
+      <div class="story-box" id="sbReadout" style="font-family:ui-monospace,monospace; font-size:12px; white-space:pre-line;"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal">
+    <h2>⚗ 原子守恒天平与化学方程式工坊</h2>
+    <p>
+      化学方程式不是死记硬背的字符串，而是微观世界里的**原子重排账本**！在这里，每一个系数都会在托盘里生成真实的 CPK 分子模型，并实时驱动逐元素原子天平与质量天平：
+    </p>
+    <div class="pill-list">
+      <span class="pill">⚛ 微观本质：原子种类、数目、质量三不变</span>
+      <span class="pill">⚖ 质量天平：唯有全元素守恒，左右质量才相等</span>
+      <span class="pill">🔢 最简整数比：自动拦截未约分倍数（GCD &gt; 1）</span>
+      <span class="pill">🔥 限量反应槽：真实克数投料算过量与产率</span>
+    </div>
+    <p style="font-size:12.5px; color:var(--muted);">
+      18 关覆盖观察法、最小公倍数法、奇数配偶法、设一法、半整数翻倍法，一直打到高锰酸钾与浓盐酸制氯气 Boss！
+    </p>
+    <div class="modal-actions">
+      <button id="btnStartSandbox">先去限量反应实验室</button>
+      <button id="btnStartPlay" class="primary">开始第 1 关 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div class="overlay" id="pauseOverlay">
+  <div class="modal">
+    <h2>⏸ 实验已暂停</h2>
+    <p>当前配平系数与分子托盘状态已保留。</p>
+    <div class="modal-actions">
+      <button id="btnPauseRestart">↻ 重开本关</button>
+      <button id="btnResume" class="primary">▶ 继续实验</button>
+    </div>
+  </div>
+</div>
+
+<!-- Win Overlay -->
+<div class="overlay" id="winOverlay">
+  <div class="modal">
+    <h2 id="ovWinTitle">🎉 配平守恒达成！</h2>
+    <div id="ovWinStars" style="font-size:26px; color:var(--gold); letter-spacing:4px; margin-bottom:6px;">★★★</div>
+    <p id="ovWinSummary"></p>
+    <div class="insight-card">
+      <strong>🔓 本关亲手验证的化学规律</strong>
+      <div id="ovInsightText"></div>
+    </div>
+    <div class="modal-actions">
+      <button id="btnWinReplay">↻ 重玩刷三星</button>
+      <button id="btnWinNext" class="primary">下一关 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SAVE_KEY = 'steam_c_g9s1_04_v2';
+
+  const AW = { H: 1, C: 12, N: 14, O: 16, Mg: 24, Al: 27, P: 31, S: 32, Cl: 35.5, K: 39, Mn: 55, Fe: 56, Cu: 64 };
+  const EL_COLOR = {
+    H: '#f8fafc', O: '#ef4444', C: '#475569', N: '#3b82f6', S: '#eab308',
+    Cl: '#22c55e', Fe: '#c2410c', Cu: '#ea580c', Mn: '#a855f7', K: '#8b5cf6',
+    Al: '#cbd5e1', P: '#f97316', Mg: '#84cc16'
+  };
+
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; }
+  function arrGcd(arr) { return arr.reduce((a, b) => gcd(a, b)); }
+  function molarMass(atoms) { return Object.entries(atoms).reduce((s, [e, c]) => s + (AW[e] || 0) * c, 0); }
+
+  const THEOREMS = [
+    { id: 't_atom',   levels: [0, 1],    zh: '微观守恒：原子种类与数目反应前后不变', en: 'Atom count & identity strictly conserved' },
+    { id: 't_lcm',    levels: [3, 4],    zh: '最小公倍数法 & 奇数配偶法配平', en: 'LCM & Odd-to-Even balancing methods' },
+    { id: 't_gcd',    levels: [2, 5],    zh: '只改系数不改下标，系数化最简整数比', en: 'Never change subscripts; reduce GCD to 1' },
+    { id: 't_org',    levels: [6, 10],   zh: '设一法配平烃/醇燃烧（先C→再H→最后O）', en: 'Set-1 rule for combustion: C → H → O' },
+    { id: 't_redox1', levels: [7, 8, 9], zh: '金属置换与高炉炼铁质量比守恒', en: 'Displacement & blast-furnace mass ratios' },
+    { id: 't_half',   levels: [11, 14],  zh: '半整数翻倍法（处理 O₂ 出现分数系数）', en: 'Half-integer doubling for odd O₂' },
+    { id: 't_therm',  levels: [12, 13],  zh: '氨氧化与铝热反应高阶配平', en: 'Catalytic NH₃ oxidation & thermite' },
+    { id: 't_boss',   levels: [15, 16, 17], zh: '奥赛氧化还原配平（化合价升降守恒）', en: 'Olympiad redox electron-balance mastery' }
+  ];
+
+  // 18 Python-Verified Chemical Equations
+  const LEVELS = [
+    {
+      id: 'L1-1', tier: 'L1', par: 3, method: '观察法',
+      title: { zh: '氢气燃烧生成水', en: 'Hydrogen Combustion' },
+      story: { zh: '最经典的化学反应！调整系数使左右 H、O 原子完全守恒，观察 4g H₂ + 32g O₂ = 36g H₂O 的精确 1:8:9 质量比！', en: 'Balance H₂ + O₂ → H₂O and watch 4g + 32g = 36g lock the balance beam!' },
+      lhs: [{ f: 'H₂', a: { H: 2 } }, { f: 'O₂', a: { O: 2 } }],
+      rhs: [{ f: 'H₂O', a: { H: 2, O: 1 } }],
+      sol: [2, 1, 2],
+      hints: { zh: ['左侧 O₂ 有 2 个氧原子，右侧 H₂O 只有 1 个氧，先把 H₂O 系数调为 2！', '右侧变成 4 个 H，再把左侧 H₂ 调为 2 → 2 H₂ + O₂ → 2 H₂O！'], en: ['Set H₂O to 2 to balance O, then H₂ to 2!'] },
+      insight: { zh: '氢气燃烧质量比固定为 4 : 32 : 36 = 1 : 8 : 9——微观上每 2 个 H₂ 分子和 1 个 O₂ 分子拆成原子重组成 2 个 H₂O 分子！', en: 'H₂ + O₂ → H₂O always reacts in a 1 : 8 : 9 mass ratio because 2 H₂ + 1 O₂ recombine into 2 H₂O.' }
+    },
+    {
+      id: 'L1-2', tier: 'L1', par: 3, method: '观察法',
+      title: { zh: '镁带燃烧（化合反应）', en: 'Magnesium Combustion' },
+      story: { zh: '镁带在空气中发出耀眼白光生成氧化镁。有人疑惑“烧完变重了，违背质量守恒吗？”配平后看质量柱图就会恍然大悟：是氧气参与了反应！', en: 'Balance Mg + O₂ → MgO and see why ash weighs more than the original ribbon: oxygen mass joins!' },
+      lhs: [{ f: 'Mg', a: { Mg: 1 } }, { f: 'O₂', a: { O: 2 } }],
+      rhs: [{ f: 'MgO', a: { Mg: 1, O: 1 } }],
+      sol: [2, 1, 2],
+      hints: { zh: ['O₂ 含 2 个氧原子，先把 MgO 系数配成 2。', '再把 Mg 配成 2 → 2 Mg + O₂ → 2 MgO（48g Mg + 32g O₂ = 80g MgO）！'], en: ['2 Mg + O₂ → 2 MgO!'] },
+      insight: { zh: '固体燃烧变重绝不违背质量守恒——必须把参与反应的气体（O₂）也计入反应物总质量！', en: 'Mass gain during combustion obeys conservation once gaseous O₂ is counted!' }
+    },
+    {
+      id: 'L1-3', tier: 'L1', par: 3, method: '奇数配偶法',
+      title: { zh: '过氧化氢分解制氧', en: 'Hydrogen Peroxide Decomposition' },
+      story: { zh: '实验室用双氧水制氧气。右侧 H₂O 含奇数个氧（1个），O₂ 含偶数个氧（2个）——试试“奇数配偶法”让氧原子立刻偶数对齐！', en: 'Balance H₂O₂ → H₂O + O₂ using the odd-to-even trick on oxygen!' },
+      lhs: [{ f: 'H₂O₂', a: { H: 2, O: 2 } }],
+      rhs: [{ f: 'H₂O', a: { H: 2, O: 1 } }, { f: 'O₂', a: { O: 2 } }],
+      sol: [2, 2, 1],
+      hints: { zh: ['左侧每个 H₂O₂ 都有偶数个氧，所以右侧 H₂O 系数必须是偶数：先给 H₂O 配 2！', '右侧现有 4 个 H、4 个 O，左侧 H₂O₂ 配 2 即可全守恒！'], en: ['Set H₂O = 2 so O is even, then H₂O₂ = 2!'] },
+      insight: { zh: '奇数配偶法：某元素一侧恒为偶数、另一侧出现奇数时，先给奇数所在分子乘 2！', en: 'Odd-to-even rule: double the species causing an odd atom count on one side.' }
+    },
+    {
+      id: 'L1-4', tier: 'L1', par: 5, method: '最小公倍数法',
+      title: { zh: '氯酸钾加热制氧', en: 'Potassium Chlorate Decomposition' },
+      story: { zh: '左侧 KClO₃ 含 3 个氧，右侧 O₂ 含 2 个氧。3 和 2 的最小公倍数是 6——用最小公倍数法秒配！', en: 'Left has 3 O (KClO₃), right has 2 O (O₂). Use LCM(3, 2) = 6 to balance!' },
+      lhs: [{ f: 'KClO₃', a: { K: 1, Cl: 1, O: 3 } }],
+      rhs: [{ f: 'KCl', a: { K: 1, Cl: 1 } }, { f: 'O₂', a: { O: 2 } }],
+      sol: [2, 2, 3],
+      hints: { zh: ['氧原子左右分别是 3 和 2，最小公倍数为 6 → KClO₃ 配 2、O₂ 配 3！', '左侧现在有 2 个 K、2 个 Cl，右侧 KCl 配 2 搞定！'], en: ['2 KClO₃ → 2 KCl + 3 O₂!'] },
+      insight: { zh: '最小公倍数法：先找左右只出现一次且原子数不同的元素（如 O: 3 vs 2），取最小公倍数 6 一步定乾坤！', en: 'LCM method: target the element appearing once per side with coprime subscripts.' }
+    },
+    {
+      id: 'L1-5', tier: 'L1', par: 9, method: '最小公倍数法',
+      title: { zh: '红磷燃烧（测定空气含氧量）', en: 'Red Phosphorus Combustion' },
+      story: { zh: '红磷在氧气中产生大量白烟 P₂O₅。O₂（2个氧）与 P₂O₅（5个氧）的最小公倍数是 10！', en: 'Balance P + O₂ → P₂O₅ using LCM(2, 5) = 10 on oxygen!' },
+      lhs: [{ f: 'P', a: { P: 1 } }, { f: 'O₂', a: { O: 2 } }],
+      rhs: [{ f: 'P₂O₅', a: { P: 2, O: 5 } }],
+      sol: [4, 5, 2],
+      hints: { zh: ['氧原子 2 与 5 的最小公倍数是 10 → O₂ 配 5、P₂O₅ 配 2！', '右侧现在有 4 个 P，左侧红磷 P 配 4 → 4 P + 5 O₂ → 2 P₂O₅！'], en: ['4 P + 5 O₂ → 2 P₂O₅!'] },
+      insight: { zh: '单质（如 P、Fe、O₂）永远留到最后配平，因为调整单质系数不会牵动其他任何元素！', en: 'Always balance pure elements last — they adjust one element without disturbing others.' }
+    },
+    {
+      id: 'L2-1', tier: 'L2', par: 4, method: '观察法',
+      title: { zh: '铁丝在氧气中剧烈燃烧', en: 'Iron Combustion in Oxygen' },
+      story: { zh: '火星四射生成黑色固体 Fe₃O₄。先把最复杂的分子 Fe₃O₄ 系数定为 1，反推 Fe 和 O₂！', en: 'Fix the most complex formula Fe₃O₄ = 1, then balance Fe and O₂!' },
+      lhs: [{ f: 'Fe', a: { Fe: 1 } }, { f: 'O₂', a: { O: 2 } }],
+      rhs: [{ f: 'Fe₃O₄', a: { Fe: 3, O: 4 } }],
+      sol: [3, 2, 1],
+      hints: { zh: ['令 Fe₃O₄ 系数 = 1，右侧有 3 个 Fe 和 4 个 O。', '左侧 Fe 配 3、O₂ 配 2 → 3 Fe + 2 O₂ → Fe₃O₄！'], en: ['3 Fe + 2 O₂ → Fe₃O₄!'] },
+      insight: { zh: '“设一法”起手式：锁定原子种类最多或下标最复杂的分子为 1，其余系数顺藤摸瓜！', en: 'Set-1 strategy: anchor the most complex molecule at 1 and deduce the rest.' }
+    },
+    {
+      id: 'L2-2', tier: 'L2', par: 3, method: '设一法(C→H→O)',
+      title: { zh: '天然气（甲烷）完全燃烧', en: 'Methane Combustion' },
+      story: { zh: '烃类燃烧黄金口诀：先定 CH₄ = 1 → 先配 C → 再配 H → 最后配单质 O₂！', en: 'Golden hydrocarbon order: fix CH₄ = 1 → balance C → balance H → finish O₂!' },
+      lhs: [{ f: 'CH₄', a: { C: 1, H: 4 } }, { f: 'O₂', a: { O: 2 } }],
+      rhs: [{ f: 'CO₂', a: { C: 1, O: 2 } }, { f: 'H₂O', a: { H: 2, O: 1 } }],
+      sol: [1, 2, 1, 2],
+      hints: { zh: ['CH₄=1 → C 配 1 个 CO₂，4 个 H 配 2 个 H₂O。', '右侧共有 2 + 2 = 4 个 O，所以左侧 O₂ 配 2！'], en: ['CH₄ + 2 O₂ → CO₂ + 2 H₂O!'] },
+      insight: { zh: '有机物燃烧配平永远按 C → H → O 顺序，单质 O₂ 压轴收尾！', en: 'Always balance organic combustion in strict C → H → O order!' }
+    },
+    {
+      id: 'L2-3', tier: 'L2', par: 10, method: '最小公倍数法',
+      title: { zh: '金属铝与稀盐酸置换', en: 'Aluminum + Hydrochloric Acid' },
+      story: { zh: 'AlCl₃ 含 3 个 Cl，H₂ 含 2 个 H，而 HCl 同时提供 1 个 H 和 1 个 Cl——故 HCl 系数必须是 2 和 3 的公倍数 6！', en: 'HCl supplies both H (pairs in H₂) and Cl (triples in AlCl₃) → HCl must be a multiple of 6!' },
+      lhs: [{ f: 'Al', a: { Al: 1 } }, { f: 'HCl', a: { H: 1, Cl: 1 } }],
+      rhs: [{ f: 'AlCl₃', a: { Al: 1, Cl: 3 } }, { f: 'H₂', a: { H: 2 } }],
+      sol: [2, 6, 2, 3],
+      hints: { zh: ['HCl 里的 H 要凑偶数、Cl 要凑 3 的倍数 → HCl 直接配 6！', '6 HCl 提供 6 H（→ 3 H₂）和 6 Cl（→ 2 AlCl₃），最后 Al 配 2！'], en: ['2 Al + 6 HCl → 2 AlCl₃ + 3 H₂!'] },
+      insight: { zh: '双约束公倍数：当一个分子（HCl）同时受两种产物的下标约束（2 和 3）时，直接取最小公倍数 6！', en: 'When one reactant feeds two subscript constraints (2 and 3), jump straight to LCM = 6.' }
+    },
+    {
+      id: 'L2-4', tier: 'L2', par: 6, method: '得氧失氧法',
+      title: { zh: '高炉炼铁（CO 还原氧化铁）', en: 'Blast Furnace Iron Smelting' },
+      story: { zh: '1 个 Fe₂O₃ 分子含有 3 个氧原子；每 1 个 CO 夺走 1 个氧变成 CO₂——想一想，需要几个 CO 才能把 Fe₂O₃ 里的 3 个氧全部夺走？', en: 'Each CO steals 1 oxygen atom to become CO₂. How many CO molecules strip all 3 oxygens from Fe₂O₃?' },
+      lhs: [{ f: 'Fe₂O₃', a: { Fe: 2, O: 3 } }, { f: 'CO', a: { C: 1, O: 1 } }],
+      rhs: [{ f: 'Fe', a: { Fe: 1 } }, { f: 'CO₂', a: { C: 1, O: 2 } }],
+      sol: [1, 3, 2, 3],
+      hints: { zh: ['1 个 Fe₂O₃ 丢掉 3 个 O，每个 CO 刚好拿走 1 个 O 变成 CO₂ → CO 和 CO₂ 全配 3！', '左侧 Fe₂O₃ 含 2 个铁原子 → 右侧 Fe 配 2！'], en: ['Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂!'] },
+      insight: { zh: 'CO 还原金属氧化物的秒杀规律：氧化物有几个 O，就需要几个 CO，生成几个 CO₂！', en: 'CO reduction shortcut: x oxygens in the metal oxide require exactly x CO and yield x CO₂!' }
+    },
+    {
+      id: 'L2-5', tier: 'L2', par: 2, method: '观察法',
+      title: { zh: '高锰酸钾加热制氧', en: 'KMnO₄ Thermal Decomposition' },
+      story: { zh: '中考必背大方程！注意右侧 K₂MnO₄ 里有 2 个 K，左侧 KMnO₄ 只有 1 个 K——只需改 1 个系数就全守恒！', en: 'Look at K: K₂MnO₄ has 2 K while KMnO₄ has 1 K — watch one coefficient balance all 3 elements!' },
+      lhs: [{ f: 'KMnO₄', a: { K: 1, Mn: 1, O: 4 } }],
+      rhs: [{ f: 'K₂MnO₄', a: { K: 2, Mn: 1, O: 4 } }, { f: 'MnO₂', a: { Mn: 1, O: 2 } }, { f: 'O₂', a: { O: 2 } }],
+      sol: [2, 1, 1, 1],
+      hints: { zh: ['先看钾原子 K：右侧 2 个、左侧 1 个 → 把 KMnO₄ 调成 2！', '检查 Mn：左 2 = 右 1+1；检查 O：左 8 = 右 4+2+2，一步到位！'], en: ['Set KMnO₄ = 2 → 2 KMnO₄ → K₂MnO₄ + MnO₂ + O₂!'] },
+      insight: { zh: '配平先抓“只出现一次的金属元素”（如 K），往往一子落定满盘皆活！', en: 'Target elements appearing once per side (like K) first to collapse the puzzle!' }
+    },
+    {
+      id: 'L2-6', tier: 'L2', par: 6, method: '设一法(C→H→O)',
+      title: { zh: '酒精（乙醇）完全燃烧', en: 'Ethanol Combustion' },
+      story: { zh: '注意陷阱：乙醇 C₂H₅OH 分子自己就带了 1 个氧原子！先定 C₂H₅OH = 1，配完 C 和 H，算 O₂ 时千万别忘了减掉乙醇自带的那个氧！', en: 'Watch out: ethanol C₂H₅OH already contains 1 oxygen atom! Balance C → H → subtract 1 O → O₂!' },
+      lhs: [{ f: 'C₂H₅OH', a: { C: 2, H: 6, O: 1 } }, { f: 'O₂', a: { O: 2 } }],
+      rhs: [{ f: 'CO₂', a: { C: 1, O: 2 } }, { f: 'H₂O', a: { H: 2, O: 1 } }],
+      sol: [1, 3, 2, 3],
+      hints: { zh: ['C₂H₅OH = 1 → 2 个 C 配 2 CO₂，6 个 H 配 3 H₂O。', '右侧总氧 = 4 + 3 = 7；减去乙醇自带 1 个氧，还需 6 个氧 → O₂ 配 3！'], en: ['C₂H₅OH + 3 O₂ → 2 CO₂ + 3 H₂O!'] },
+      insight: { zh: '含氧有机物燃烧配平时，最后算 O₂ 系数必须先扣除反应物自带的氧原子！', en: 'Always subtract oxygen atoms already inside the organic fuel before dividing by 2 for O₂.' }
+    },
+    {
+      id: 'L3-1', tier: 'L3', par: 10, method: '半整数翻倍法',
+      title: { zh: '乙炔氧焊燃烧（半整数翻倍）', en: 'Acetylene Torch (Half-Integer Doubling)' },
+      story: { zh: '如果令 C₂H₂ = 1，会得到 2 CO₂ + 1 H₂O（共 5 个氧 → O₂ 需要 2.5 个！）。系数不能是小数，把全部系数同时翻倍 ×2！', en: 'Setting C₂H₂ = 1 demands 2.5 O₂! Double every coefficient to clear the half-integer!' },
+      lhs: [{ f: 'C₂H₂', a: { C: 2, H: 2 } }, { f: 'O₂', a: { O: 2 } }],
+      rhs: [{ f: 'CO₂', a: { C: 1, O: 2 } }, { f: 'H₂O', a: { H: 2, O: 1 } }],
+      sol: [2, 5, 4, 2],
+      hints: { zh: ['1 个 C₂H₂ 需 5/2 个 O₂ → 全体乘 2 消除分母 2！', '配成 2 C₂H₂ + 5 O₂ → 4 CO₂ + 2 H₂O！'], en: ['2 C₂H₂ + 5 O₂ → 4 CO₂ + 2 H₂O!'] },
+      insight: { zh: '半整数翻倍法：配到最后单质出现 n/2 系数时，不要慌，整条方程式全部 ×2 立刻得最简整数解！', en: 'Half-integer rule: whenever O₂ comes out as n/2, multiply the entire equation by 2.' }
+    },
+    {
+      id: 'L3-2', tier: 'L3', par: 16, method: '半整数翻倍法',
+      title: { zh: '工业制硝酸·氨气催化氧化', en: 'Ostwald Ammonia Oxidation' },
+      story: { zh: '高温铂铑催化下 NH₃ 氧化生成 NO 和 H₂O。先看 H（3 vs 2 → 最小公倍数 6），再看氧是否出现半整数！', en: 'Balance NH₃ + O₂ → NO + H₂O: balance H with LCM(3,2)=6, then double if O₂ is fractional!' },
+      lhs: [{ f: 'NH₃', a: { N: 1, H: 3 } }, { f: 'O₂', a: { O: 2 } }],
+      rhs: [{ f: 'NO', a: { N: 1, O: 1 } }, { f: 'H₂O', a: { H: 2, O: 1 } }],
+      sol: [4, 5, 4, 6],
+      hints: { zh: ['2 NH₃ → 2 NO + 3 H₂O 时，右侧总氧 = 2 + 3 = 5（奇数！O₂ 需 2.5）。', '全部 ×2 → 4 NH₃ + 5 O₂ → 4 NO + 6 H₂O！'], en: ['4 NH₃ + 5 O₂ → 4 NO + 6 H₂O!'] },
+      insight: { zh: '组合技：最小公倍数法配 H + 半整数翻倍法配 O₂，轻松拿下经典化工大方程！', en: 'Combine LCM on H with half-integer doubling on O₂ for industrial oxidation reactions.' }
+    },
+    {
+      id: 'L3-3', tier: 'L3', par: 22, method: '最小公倍数法',
+      title: { zh: '铝热反应（焊接铁轨）', en: 'Thermite Welding Reaction' },
+      story: { zh: '极高放热的铝热反应！抓氧原子：左侧 Fe₃O₄ 含 4 个氧，右侧 Al₂O₃ 含 3 个氧——最小公倍数 12！', en: 'Target Oxygen first: Fe₃O₄ (4 O) vs Al₂O₃ (3 O) → LCM = 12!' },
+      lhs: [{ f: 'Al', a: { Al: 1 } }, { f: 'Fe₃O₄', a: { Fe: 3, O: 4 } }],
+      rhs: [{ f: 'Al₂O₃', a: { Al: 2, O: 3 } }, { f: 'Fe', a: { Fe: 1 } }],
+      sol: [8, 3, 4, 9],
+      hints: { zh: ['氧 4 和 3 的最小公倍数是 12 → Fe₃O₄ 配 3、Al₂O₃ 配 4！', '最后配两种金属单质：Al 配 4×2 = 8，Fe 配 3×3 = 9！'], en: ['8 Al + 3 Fe₃O₄ → 4 Al₂O₃ + 9 Fe!'] },
+      insight: { zh: '金属氧化物置换反应：抓“氧”的最小公倍数定两种氧化物，再配两种金属单质，四步必杀！', en: 'For metal-oxide displacements, lock the oxides via Oxygen LCM first, then finish the pure metals.' }
+    },
+    {
+      id: 'L3-4', tier: 'L3', par: 30, method: '半整数翻倍法',
+      title: { zh: '打火机燃料·丁烷燃烧', en: 'Butane Combustion' },
+      story: { zh: '打火机里的丁烷 C₄H₁₀ 完全燃烧。先定 C₄H₁₀ = 1，算出右侧氧是 13 个（奇数！），再整体翻倍！', en: 'Balance C₄H₁₀ + O₂ → CO₂ + H₂O using C→H→O and half-integer doubling!' },
+      lhs: [{ f: 'C₄H₁₀', a: { C: 4, H: 10 } }, { f: 'O₂', a: { O: 2 } }],
+      rhs: [{ f: 'CO₂', a: { C: 1, O: 2 } }, { f: 'H₂O', a: { H: 2, O: 1 } }],
+      sol: [2, 13, 8, 10],
+      hints: { zh: ['1 个 C₄H₁₀ 生成 4 CO₂ + 5 H₂O，共需 8 + 5 = 13 个 O → O₂ 需 13/2。', '全部 ×2 → 2 C₄H₁₀ + 13 O₂ → 8 CO₂ + 10 H₂O！'], en: ['2 C₄H₁₀ + 13 O₂ → 8 CO₂ + 10 H₂O!'] },
+      insight: { zh: '烷烃燃烧通式：CₙH₂ₙ₊₂ 消耗 (3n+1)/2 个 O₂；n 为偶数时系数必然翻倍！', en: 'Alkane combustion uses (3n+1)/2 O₂ — whenever n is even, doubling clears the fraction!' }
+    },
+    {
+      id: 'L4-1', tier: 'L4', par: 24, method: '设一+翻倍法',
+      title: { zh: '奥赛·黄铁矿焙烧（制硫酸）', en: 'Olympiad: Pyrite Roasting' },
+      story: { zh: '工业制硫酸第一步：黄铁矿 FeS₂ 在空气中高温焙烧！从 Fe₂O₃ = 1 起手（FeS₂ = 2 → SO₂ = 4），看右侧氧总数为奇数 11 → 整体翻倍！', en: 'Roast FeS₂ + O₂ → Fe₂O₃ + SO₂: start with Fe₂O₃ = 1, deduce S, then double to clear odd oxygen!' },
+      lhs: [{ f: 'FeS₂', a: { Fe: 1, S: 2 } }, { f: 'O₂', a: { O: 2 } }],
+      rhs: [{ f: 'Fe₂O₃', a: { Fe: 2, O: 3 } }, { f: 'SO₂', a: { S: 1, O: 2 } }],
+      sol: [4, 11, 2, 8],
+      hints: { zh: ['令 Fe₂O₃ = 1 → FeS₂ = 2 → SO₂ = 4。此时右侧总氧 = 3 + 8 = 11（奇数！）。', '全部 ×2：4 FeS₂ + 11 O₂ → 2 Fe₂O₃ + 8 SO₂！'], en: ['4 FeS₂ + 11 O₂ → 2 Fe₂O₃ + 8 SO₂!'] },
+      insight: { zh: '即使遇到复杂硫化物矿石，抓住“锚定 Fe₂O₃ → 顺推 S → 翻倍清 O₂”三板斧照样一气呵成！', en: 'Anchor Fe₂O₃ → balance S → double for odd O₂ solves industrial ore roasting effortlessly.' }
+    },
+    {
+      id: 'L4-2', tier: 'L4', par: 18, method: '化合价升降法',
+      title: { zh: '奥赛·铜与稀硝酸（经典氧化还原）', en: 'Olympiad: Copper + Dilute HNO₃' },
+      story: { zh: '高中衔接王者题！Cu(0→+2，失2e⁻)，N(+5→+2，得3e⁻)——电子得失最小公倍数 6：Cu 配 3、NO 配 2，再用原子守恒补齐未变价的 HNO₃！', en: 'Redox classic! Cu loses 2e⁻, N(+5→+2) gains 3e⁻ → LCM = 6: set 3 Cu and 2 NO, then balance total N & H!' },
+      lhs: [{ f: 'Cu', a: { Cu: 1 } }, { f: 'HNO₃', a: { H: 1, N: 1, O: 3 } }],
+      rhs: [{ f: 'Cu(NO₃)₂', a: { Cu: 1, N: 2, O: 6 } }, { f: 'NO', a: { N: 1, O: 1 } }, { f: 'H₂O', a: { H: 2, O: 1 } }],
+      sol: [3, 8, 3, 2, 4],
+      hints: { zh: ['Cu 与 Cu(NO₃)₂ 配 3，NO 配 2（满足 3×2e⁻ = 2×3e⁻）。', '右侧总 N = 3×2 + 2 = 8 → HNO₃ 配 8 → 8 个 H 配 4 H₂O！最后验氧：左 24 = 右 18+2+4！'], en: ['3 Cu + 8 HNO₃ → 3 Cu(NO₃)₂ + 2 NO + 4 H₂O!'] },
+      insight: { zh: '硝酸兼具氧化性与酸性：8 份 HNO₃ 中只有 2 份被还原成 NO，另 6 份以 NO₃⁻ 留在盐中！', en: 'Nitric acid plays dual roles: 2 HNO₃ oxidize Cu while 6 HNO₃ provide nitrate anions!' }
+    },
+    {
+      id: 'L4-3', tier: 'L4', par: 32, method: '电子守恒 Boss',
+      title: { zh: '章节 Boss · 实验室制氯气', en: 'Chapter Boss: KMnO₄ + HCl' },
+      story: { zh: '终极 Boss！Mn(+7→+2，得5e⁻)，Cl₂(2×(-1→0)，失2e⁻) → 最小公倍数 10：先定 KMnO₄ = 2、Cl₂ = 5，再用 K、Mn、Cl、H、O 逐项封锁！', en: 'Final Boss! Mn(+7→+2, 5e⁻) vs Cl₂(2e⁻) → LCM = 10: lock 2 KMnO₄ & 5 Cl₂, then cascade K, Mn, Cl, H!' },
+      lhs: [{ f: 'KMnO₄', a: { K: 1, Mn: 1, O: 4 } }, { f: 'HCl', a: { H: 1, Cl: 1 } }],
+      rhs: [{ f: 'KCl', a: { K: 1, Cl: 1 } }, { f: 'MnCl₂', a: { Mn: 1, Cl: 2 } }, { f: 'Cl₂', a: { Cl: 2 } }, { f: 'H₂O', a: { H: 2, O: 1 } }],
+      sol: [2, 16, 2, 2, 5, 8],
+      hints: { zh: ['KMnO₄ = 2 → KCl = 2、MnCl₂ = 2、O 有 8 个 → H₂O = 8！', '8 H₂O 需 16 个 H → HCl = 16！右侧盐里用了 2+4 = 6 个 Cl，剩 10 个 Cl → Cl₂ = 5！'], en: ['2 KMnO₄ + 16 HCl → 2 KCl + 2 MnCl₂ + 5 Cl₂ + 8 H₂O!'] },
+      insight: { zh: '恭喜通关《质量守恒与化学方程式》全章！你已用原子守恒、质量守恒与电子守恒彻底攻克从初中燃烧到高中奥赛氧化还原的全部配平！', en: 'Chapter Mastered! You now command atom, mass, and redox electron conservation from basic combustion to Olympiad reactions!' }
+    }
+  ];
+
+  // App State
+  const state = {
+    lang: 'zh',
+    mode: 'campaign',
+    phase: 'start',
+    view: 'atoms',   // 'atoms' | 'mass' | 'limit'
+    muted: false,
+    levelIdx: 0,
+    coeffs: [],
+    moves: 0,
+    hintTier: 0,
+    undoStack: [],
+    winTriggered: false,
+    sbEqIdx: 0,
+    feed1: 20,
+    feed2: 64,
+    save: { stars: {}, recent: [] }
+  };
+
+  let audioCtx = null;
+  function playTone(freq = 500, dur = 0.07, type = 'sine', vol = 0.07) {
+    if (state.muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  function playChord() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'triangle', 0.08), i * 65));
+  }
+
+  function loadSave() {
+    try {
+      const r = localStorage.getItem(SAVE_KEY);
+      if (r) { const p = JSON.parse(r); state.save = { stars: p.stars || {}, recent: Array.isArray(p.recent) ? p.recent.slice(0, 5) : [] }; }
+    } catch (_) {}
+  }
+  function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state.save)); } catch (_) {} }
+
+  function activeEq() { return LEVELS[state.mode === 'campaign' ? state.levelIdx : state.sbEqIdx]; }
+
+  function computeChem() {
+    const eq = activeEq();
+    const nL = eq.lhs.length;
+    const els = [];
+    const seen = new Set();
+    [...eq.lhs, ...eq.rhs].forEach(sp => Object.keys(sp.a).forEach(e => { if (!seen.has(e)) { seen.add(e); els.push(e); } }));
+
+    const counts = {};
+    els.forEach(e => { counts[e] = { l: 0, r: 0 }; });
+    let massL = 0, massR = 0;
+    const spMasses = [];
+
+    eq.lhs.forEach((sp, i) => {
+      const c = state.coeffs[i] || 1;
+      const m = molarMass(sp.a) * c;
+      massL += m; spMasses.push({ f: sp.f, m, side: 'L' });
+      Object.entries(sp.a).forEach(([e, cnt]) => { counts[e].l += cnt * c; });
+    });
+    eq.rhs.forEach((sp, j) => {
+      const c = state.coeffs[nL + j] || 1;
+      const m = molarMass(sp.a) * c;
+      massR += m; spMasses.push({ f: sp.f, m, side: 'R' });
+      Object.entries(sp.a).forEach(([e, cnt]) => { counts[e].r += cnt * c; });
+    });
+
+    const elOk = els.filter(e => counts[e].l === counts[e].r).length;
+    const allAtomsBalanced = elOk === els.length;
+    const g = arrGcd(state.coeffs);
+    const isMinimal = g === 1;
+    const solved = allAtomsBalanced && isMinimal;
+    return { eq, els, counts, elOk, allAtomsBalanced, g, isMinimal, solved, massL, massR, spMasses };
+  }
+
+  function loadLevel(idx, keepPhase = false) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const eq = LEVELS[state.levelIdx];
+    state.coeffs = new Array(eq.lhs.length + eq.rhs.length).fill(1);
+    state.moves = 0;
+    state.hintTier = 0;
+    state.undoStack = [];
+    state.winTriggered = false;
+    if (!keepPhase && state.phase !== 'start') state.phase = 'playing';
+    renderUI();
+    drawScene();
+  }
+
+  function pushUndo() {
+    state.undoStack.push([...state.coeffs]);
+    if (state.undoStack.length > 50) state.undoStack.shift();
+  }
+
+  function adjustCoeff(idx, delta) {
+    const next = (state.coeffs[idx] || 1) + delta;
+    if (next < 1 || next > 20) { playTone(170, 0.08, 'sawtooth', 0.05); return false; }
+    pushUndo();
+    state.coeffs[idx] = next;
+    state.moves++;
+    playTone(delta > 0 ? 520 : 380, 0.05);
+    checkWin();
+    renderUI();
+    drawScene();
+    return true;
+  }
+
+  function simplifyCoeffs() {
+    const g = arrGcd(state.coeffs);
+    if (g <= 1) return;
+    pushUndo();
+    state.coeffs = state.coeffs.map(c => c / g);
+    state.moves++;
+    playTone(660, 0.09, 'triangle', 0.07);
+    checkWin();
+    renderUI();
+    drawScene();
+  }
+
+  function undoMove() {
+    if (!state.undoStack.length) return;
+    state.coeffs = state.undoStack.pop();
+    if (state.moves > 0) state.moves--;
+    playTone(300, 0.06);
+    renderUI();
+    drawScene();
+  }
+
+  function checkWin() {
+    if (state.mode !== 'campaign' || state.phase !== 'playing') return;
+    const ch = computeChem();
+    if (ch.solved && !state.winTriggered) {
+      state.winTriggered = true;
+      const lvl = LEVELS[state.levelIdx];
+      const stars = state.moves <= lvl.par ? 3 : (state.moves <= lvl.par + 5 ? 2 : 1);
+      if (stars > (state.save.stars[lvl.id] || 0)) state.save.stars[lvl.id] = stars;
+      state.save.recent.unshift({
+        levelId: lvl.id, title: lvl.title.zh, stars, moves: state.moves, par: lvl.par,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      state.save.recent = state.save.recent.slice(0, 5);
+      persistSave();
+      playChord();
+      state.phase = 'won';
+      const eqStr = lvl.lhs.map((s, i) => `${state.coeffs[i] > 1 ? state.coeffs[i] : ''}${s.f}`).join(' + ') + ' → ' +
+                    lvl.rhs.map((s, j) => `${state.coeffs[lvl.lhs.length + j] > 1 ? state.coeffs[lvl.lhs.length + j] : ''}${s.f}`).join(' + ');
+      document.getElementById('ovWinTitle').textContent = `🎉 ${lvl.id} ${lvl.title.zh} · 守恒达成！`;
+      document.getElementById('ovWinStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      document.getElementById('ovWinSummary').textContent = `${eqStr} · 总质量 ${ch.massL.toFixed(1)} g = ${ch.massR.toFixed(1)} g（用时 ${state.moves} 步，三星标准 ${lvl.par} 步）`;
+      document.getElementById('ovInsightText').textContent = lvl.insight[state.lang];
+      document.getElementById('btnWinNext').textContent = state.levelIdx < LEVELS.length - 1 ? '下一关 →' : '进入限量反应实验室 →';
+      document.getElementById('winOverlay').classList.add('show');
+    }
+  }
+
+  // Canvas Rendering
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 880, H = 500;
+
+  function drawMoleculeCluster(cx, cy, atoms, scale = 1) {
+    const flat = [];
+    Object.entries(atoms).forEach(([el, cnt]) => { for (let k = 0; k < Math.min(cnt, 6); k++) flat.push(el); });
+    const r = 7.5 * scale;
+    const n = flat.length;
+    flat.forEach((el, idx) => {
+      const ang = (Math.PI * 2 * idx) / Math.max(1, n);
+      const rad = n === 1 ? 0 : (n <= 3 ? r * 0.95 : r * 1.25);
+      const ax = cx + Math.cos(ang) * rad;
+      const ay = cy + Math.sin(ang) * rad;
+      ctx.fillStyle = EL_COLOR[el] || '#94a3b8';
+      ctx.beginPath(); ctx.arc(ax, ay, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#050b0e'; ctx.lineWidth = 1.2; ctx.stroke();
+      if (r >= 6.5) {
+        ctx.fillStyle = el === 'H' || el === 'Al' || el === 'S' ? '#050b0e' : '#ffffff';
+        ctx.font = `bold ${Math.round(r * 1.05)}px sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(el, ax, ay);
+        ctx.textBaseline = 'alphabetic';
+      }
+    });
+  }
+
+  function drawScene() {
+    const ch = computeChem();
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#050b0e';
+    ctx.fillRect(0, 0, W, H);
+
+    // Upper Reaction Trays + Live Mass Balance (y: 12..210)
+    const tilt = Math.max(-0.1, Math.min(0.1, (ch.massR - ch.massL) / Math.max(40, ch.massL + ch.massR) * 0.35));
+
+    // Left Tray (Reactants)
+    ctx.fillStyle = '#0c1a20'; ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(22, 16, 376, 174, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#22d3ee'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`反应物托盘（总质量 ${ch.massL.toFixed(1)} g）`, 34, 36);
+
+    const nL = ch.eq.lhs.length;
+    ch.eq.lhs.forEach((sp, i) => {
+      const c = state.coeffs[i];
+      const slotW = 356 / nL;
+      const sx = 32 + i * slotW;
+      ctx.fillStyle = '#92b2be'; ctx.font = 'bold 11.5px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`${c} × ${sp.f}`, sx + slotW / 2, 178);
+      const showN = Math.min(c, 8);
+      for (let k = 0; k < showN; k++) {
+        const col = k % 4, row = Math.floor(k / 4);
+        const colsInRow = Math.min(4, showN - row * 4);
+        const mx = sx + slotW / 2 + (col - (colsInRow - 1) / 2) * (showN > 4 ? 34 : 42);
+        const my = 86 + row * 46;
+        drawMoleculeCluster(mx, my, sp.a, showN > 4 ? 0.78 : 0.95);
+      }
+      if (c > 8) {
+        ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px ui-monospace, monospace';
+        ctx.fillText(`+${c - 8} 分子`, sx + slotW / 2, 160);
+      }
+    });
+
+    // Center Balance Indicator
+    ctx.save();
+    ctx.translate(440, 102);
+    ctx.rotate(tilt);
+    ctx.strokeStyle = ch.solved ? '#34d399' : '#fbbf24'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-28, 0); ctx.lineTo(28, 0); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = ch.solved ? '#34d399' : '#fbbf24';
+    ctx.beginPath(); ctx.moveTo(440, 106); ctx.lineTo(428, 128); ctx.lineTo(452, 128); ctx.closePath(); ctx.fill();
+    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(ch.solved ? '⚖ 守恒' : '→', 440, 84);
+
+    // Right Tray (Products)
+    ctx.fillStyle = '#0c1a20'; ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(482, 16, 376, 174, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#34d399'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`生成物托盘（总质量 ${ch.massR.toFixed(1)} g）`, 494, 36);
+
+    const nR = ch.eq.rhs.length;
+    ch.eq.rhs.forEach((sp, j) => {
+      const c = state.coeffs[nL + j];
+      const slotW = 356 / nR;
+      const sx = 492 + j * slotW;
+      ctx.fillStyle = '#92b2be'; ctx.font = 'bold 11.5px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`${c} × ${sp.f}`, sx + slotW / 2, 178);
+      const showN = Math.min(c, 8);
+      for (let k = 0; k < showN; k++) {
+        const col = k % 4, row = Math.floor(k / 4);
+        const colsInRow = Math.min(4, showN - row * 4);
+        const mx = sx + slotW / 2 + (col - (colsInRow - 1) / 2) * (showN > 4 ? 26 : 34);
+        const my = 86 + row * 46;
+        drawMoleculeCluster(mx, my, sp.a, showN > 4 ? 0.72 : 0.88);
+      }
+      if (c > 8) {
+        ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px ui-monospace, monospace';
+        ctx.fillText(`+${c - 8}`, sx + slotW / 2, 160);
+      }
+    });
+
+    // Divider
+    ctx.strokeStyle = 'rgba(34,211,238,0.25)'; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(20, 204); ctx.lineTo(W - 20, 204); ctx.stroke(); ctx.setLineDash([]);
+
+    if (state.view === 'atoms') drawAtomScales(ch);
+    else if (state.view === 'mass') drawMassChart(ch);
+    else drawLimitingReactor(ch);
+  }
+
+  function drawAtomScales(ch) {
+    ctx.fillStyle = '#92b2be'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`⚖ 逐元素原子守恒天平（已守恒 ${ch.elOk} / ${ch.els.length} 种元素 · 系数最大公约数 GCD = ${ch.g}）`, 24, 224);
+
+    const rowH = Math.min(54, 246 / Math.max(1, ch.els.length));
+    const maxCnt = Math.max(4, ...ch.els.map(e => Math.max(ch.counts[e].l, ch.counts[e].r)));
+    const midX = W / 2, maxBarW = 300;
+
+    ch.els.forEach((el, idx) => {
+      const y = 248 + idx * rowH;
+      const { l, r } = ch.counts[el];
+      const ok = l === r;
+      const lw = (l / maxCnt) * maxBarW;
+      const rw = (r / maxCnt) * maxBarW;
+
+      // Left bar (extends left from midX - 42)
+      ctx.fillStyle = ok ? 'rgba(52,211,153,0.45)' : 'rgba(34,211,238,0.45)';
+      ctx.strokeStyle = ok ? '#34d399' : '#22d3ee'; ctx.lineWidth = 1.5;
+      ctx.fillRect(midX - 46 - lw, y, lw, rowH - 14);
+      ctx.strokeRect(midX - 46 - lw, y, lw, rowH - 14);
+
+      // Right bar (extends right from midX + 46)
+      ctx.fillStyle = ok ? 'rgba(52,211,153,0.45)' : 'rgba(251,191,36,0.45)';
+      ctx.strokeStyle = ok ? '#34d399' : '#fbbf24';
+      ctx.fillRect(midX + 46, y, rw, rowH - 14);
+      ctx.strokeRect(midX + 46, y, rw, rowH - 14);
+
+      // Center element badge
+      ctx.fillStyle = EL_COLOR[el] || '#94a3b8';
+      ctx.beginPath(); ctx.arc(midX, y + (rowH - 14) / 2, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = el === 'H' || el === 'Al' || el === 'S' ? '#050b0e' : '#ffffff';
+      ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(el, midX, y + (rowH - 14) / 2);
+      ctx.textBaseline = 'alphabetic';
+
+      // Counts
+      ctx.fillStyle = '#eef7f9'; ctx.font = 'bold 13px ui-monospace, monospace';
+      ctx.textAlign = 'right'; ctx.fillText(`左 ${l}`, midX - 52 - lw, y + (rowH - 14) / 2 + 5);
+      ctx.textAlign = 'left'; ctx.fillText(`右 ${r} ${ok ? '✓' : (l > r ? '(右缺)' : '(左缺)')}`, midX + 52 + rw, y + (rowH - 14) / 2 + 5);
+    });
+  }
+
+  function drawMassChart(ch) {
+    ctx.fillStyle = '#92b2be'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    const ratioStr = ch.spMasses.map(s => `${s.f}(${s.m.toFixed(1)}g)`).join(' : ');
+    ctx.fillText(`📊 质量守恒柱图：${ratioStr}`, 24, 224);
+
+    const maxM = Math.max(40, ch.massL, ch.massR) * 1.15;
+    const baseY = 456, maxH = 195;
+    const bars = [
+      ...ch.spMasses.map(s => ({ lbl: s.f, val: s.m, col: s.side === 'L' ? '#22d3ee' : '#34d399' })),
+      { lbl: '左总质量', val: ch.massL, col: '#a78bfa' },
+      { lbl: '右总质量', val: ch.massR, col: ch.solved ? '#34d399' : '#fbbf24' }
+    ];
+    const bw = Math.min(72, (W - 90) / bars.length - 12);
+    const startX = (W - bars.length * (bw + 12)) / 2;
+
+    bars.forEach((b, i) => {
+      const x = startX + i * (bw + 12);
+      const h = (b.val / maxM) * maxH;
+      ctx.fillStyle = b.col; ctx.globalAlpha = 0.72;
+      ctx.fillRect(x, baseY - h, bw, h);
+      ctx.globalAlpha = 1; ctx.strokeStyle = b.col; ctx.strokeRect(x, baseY - h, bw, h);
+      ctx.fillStyle = '#eef7f9'; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`${b.val.toFixed(1)}g`, x + bw / 2, baseY - h - 6);
+      ctx.fillStyle = '#92b2be'; ctx.fillText(b.lbl, x + bw / 2, baseY + 18);
+    });
+  }
+
+  function drawLimitingReactor(ch) {
+    const eq = ch.eq;
+    ctx.fillStyle = '#92b2be'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('🔥 限量反应模拟槽：按真实化学计量比投料，观察哪种反应物先耗尽（过量计算）', 24, 224);
+
+    const sol = eq.sol;
+    const m1Unit = molarMass(eq.lhs[0].a) * sol[0];
+    const has2 = eq.lhs.length >= 2;
+    const m2Unit = has2 ? molarMass(eq.lhs[1].a) * sol[1] : 0;
+
+    const k1 = state.feed1 / m1Unit;
+    const k2 = has2 ? state.feed2 / m2Unit : Infinity;
+    const k = Math.min(k1, k2);
+    const used1 = k * m1Unit, rem1 = state.feed1 - used1;
+    const used2 = has2 ? k * m2Unit : 0, rem2 = has2 ? state.feed2 - used2 : 0;
+
+    const rows = [
+      { name: `投入 ${eq.lhs[0].f}`, total: state.feed1, used: used1, rem: rem1, col: '#22d3ee' }
+    ];
+    if (has2) rows.push({ name: `投入 ${eq.lhs[1].f}`, total: state.feed2, used: used2, rem: rem2, col: '#fbbf24' });
+    eq.rhs.forEach((sp, j) => {
+      const prodM = k * molarMass(sp.a) * sol[eq.lhs.length + j];
+      rows.push({ name: `生成 ${sp.f}`, total: prodM, used: prodM, rem: 0, col: '#34d399', isProd: true });
+    });
+
+    const maxV = Math.max(20, ...rows.map(r => r.total));
+    rows.forEach((r, idx) => {
+      const y = 252 + idx * 46;
+      ctx.fillStyle = '#eef7f9'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(r.name, 30, y + 18);
+      const bw = 490;
+      const uW = (r.used / maxV) * bw;
+      const rW = (r.rem / maxV) * bw;
+      ctx.fillStyle = r.col; ctx.fillRect(150, y + 4, uW, 22);
+      if (r.rem > 0.05) {
+        ctx.fillStyle = 'rgba(251,113,133,0.45)'; ctx.fillRect(150 + uW, y + 4, rW, 22);
+        ctx.strokeStyle = '#fb7185'; ctx.strokeRect(150 + uW, y + 4, rW, 22);
+      }
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '11.5px ui-monospace, monospace';
+      const info = r.isProd ? `产出 ${r.used.toFixed(1)} g` : (r.rem < 0.05 ? `耗尽 ${r.used.toFixed(1)} g (限量物!)` : `消耗 ${r.used.toFixed(1)} g · 剩余 ${r.rem.toFixed(1)} g`);
+      ctx.fillText(info, 650, y + 19);
+    });
+  }
+
+  function buildEqBar(ch) {
+    const bar = document.getElementById('eqBar');
+    bar.innerHTML = '';
+    const eq = ch.eq;
+    const nL = eq.lhs.length;
+
+    const addSpecies = (sp, idx, isRhs) => {
+      const card = document.createElement('div');
+      card.className = `species-card ${isRhs ? 'rhs' : ''}`;
+      const fHtml = sp.f.replace(/([₀-₉]+)/g, '<sub>$1</sub>');
+      card.innerHTML = `<div class="formula-lbl">${fHtml}</div>`;
+      const stp = document.createElement('div');
+      stp.className = 'stepper';
+      const bm = document.createElement('button'); bm.textContent = '−'; bm.onclick = () => adjustCoeff(idx, -1);
+      const cf = document.createElement('span'); cf.className = 'coef'; cf.textContent = String(state.coeffs[idx]);
+      const bp = document.createElement('button'); bp.textContent = '+'; bp.onclick = () => adjustCoeff(idx, 1);
+      stp.append(bm, cf, bp);
+      card.appendChild(stp);
+      bar.appendChild(card);
+    };
+
+    eq.lhs.forEach((sp, i) => {
+      if (i > 0) { const op = document.createElement('span'); op.className = 'eq-op'; op.textContent = '+'; bar.appendChild(op); }
+      addSpecies(sp, i, false);
+    });
+    const arr = document.createElement('span'); arr.className = 'eq-op'; arr.textContent = '→'; bar.appendChild(arr);
+    eq.rhs.forEach((sp, j) => {
+      if (j > 0) { const op = document.createElement('span'); op.className = 'eq-op'; op.textContent = '+'; bar.appendChild(op); }
+      addSpecies(sp, nL + j, true);
+    });
+  }
+
+  function renderUI() {
+    const ch = computeChem();
+    buildEqBar(ch);
+
+    document.getElementById('valMassL').textContent = `${ch.massL.toFixed(1)} g`;
+    document.getElementById('valMassR').textContent = `${ch.massR.toFixed(1)} g`;
+    const dm = Math.abs(ch.massL - ch.massR);
+    document.getElementById('valDeltaM').textContent = `${dm.toFixed(1)} g`;
+    document.getElementById('subGcd').textContent = `系数 GCD = ${ch.g}`;
+    document.getElementById('valElOk').textContent = `${ch.elOk} / ${ch.els.length}`;
+    document.getElementById('valMethod').textContent = ch.eq.method;
+
+    const simpBtn = document.getElementById('btnSimplify');
+    simpBtn.style.display = (ch.allAtomsBalanced && !ch.isMinimal) ? 'inline-block' : 'none';
+    simpBtn.textContent = `÷${ch.g} 约分为最简整数比`;
+
+    document.getElementById('btnCampaign').classList.toggle('active', state.mode === 'campaign');
+    document.getElementById('btnSandbox').classList.toggle('active', state.mode === 'sandbox');
+    document.getElementById('campaignPane').style.display = state.mode === 'campaign' ? 'block' : 'none';
+    document.getElementById('sandboxPane').classList.toggle('show', state.mode === 'sandbox');
+    document.getElementById('tabAtoms').classList.toggle('active', state.view === 'atoms');
+    document.getElementById('tabMass').classList.toggle('active', state.view === 'mass');
+    document.getElementById('tabLimit').classList.toggle('active', state.view === 'limit');
+    document.getElementById('btnMute').textContent = state.muted ? '🔇 静音' : '🔊 音效';
+    document.getElementById('btnHint').textContent = `💡 思路提示 (${state.hintTier}/2)`;
+
+    const dStrip = document.getElementById('diagStrip');
+    const dText = document.getElementById('diagText');
+    dStrip.classList.remove('solved', 'warn');
+    if (ch.solved) {
+      dStrip.classList.add('solved');
+      document.getElementById('diagIcon').textContent = '✅';
+      dText.textContent = `全部 ${ch.els.length} 种元素原子守恒且为最简整数比！质量 ${ch.massL.toFixed(1)} g = ${ch.massR.toFixed(1)} g 严格守恒！`;
+    } else if (ch.allAtomsBalanced && !ch.isMinimal) {
+      dStrip.classList.add('warn');
+      document.getElementById('diagIcon').textContent = '⚠️';
+      dText.textContent = `原子已经全部守恒，但所有系数存在公约数 ${ch.g}！化学方程式要求最简整数比，请点击上方「÷${ch.g} 约分」或手动缩小系数。`;
+    } else {
+      document.getElementById('diagIcon').textContent = '🧭';
+      const bad = ch.els.find(e => ch.counts[e].l !== ch.counts[e].r);
+      const { l, r } = ch.counts[bad];
+      dText.textContent = `元素【${bad}】未守恒：左侧 ${l} 个 vs 右侧 ${r} 个（${l > r ? '右侧偏少，需增大右侧含 ' + bad + ' 物质的系数' : '左侧偏少，需增大左侧含 ' + bad + ' 物质的系数'}）。`;
+    }
+
+    const totalStars = Object.values(state.save.stars).reduce((a, b) => a + b, 0);
+    const clearedCnt = Object.keys(state.save.stars).length;
+
+    if (state.mode === 'campaign') {
+      const lvl = LEVELS[state.levelIdx];
+      document.getElementById('valMoves').textContent = `${state.moves} / ${lvl.par}`;
+      document.getElementById('subStars').textContent = `${totalStars} / ${LEVELS.length * 3} ★`;
+      const tb = document.getElementById('tierBadge'); tb.textContent = lvl.tier; tb.className = `tier-badge ${lvl.tier}`;
+      document.getElementById('lblLevelTitle').textContent = `${lvl.id} ${lvl.title[state.lang]}`;
+      document.getElementById('lblLevelCode').textContent = `${state.levelIdx + 1} / ${LEVELS.length}`;
+      document.getElementById('lblStory').textContent = lvl.story[state.lang];
+
+      const gWrap = document.getElementById('goalChips'); gWrap.innerHTML = '';
+      ch.els.forEach(e => {
+        const { l, r } = ch.counts[e];
+        const ok = l === r;
+        const div = document.createElement('div');
+        div.className = `goal-chip ${ok ? 'ok' : ''}`;
+        div.innerHTML = `<span>${ok ? '✅' : '🎯'} ${e} 原子守恒</span><span class="delta">左 ${l} vs 右 ${r}</span>`;
+        gWrap.appendChild(div);
+      });
+      const gDiv = document.createElement('div');
+      gDiv.className = `goal-chip ${ch.isMinimal ? 'ok' : ''}`;
+      gDiv.innerHTML = `<span>${ch.isMinimal ? '✅' : '🎯'} 最简整数比 (GCD = 1)</span><span class="delta">GCD = ${ch.g}</span>`;
+      gWrap.appendChild(gDiv);
+
+      const hb = document.getElementById('hintBox');
+      if (state.hintTier > 0) {
+        hb.classList.add('show');
+        hb.textContent = lvl.hints[state.lang].slice(0, state.hintTier).map((h, i) => `提示 ${i + 1}: ${h}`).join('\n');
+      } else hb.classList.remove('show');
+
+      document.getElementById('lblClearedCount').textContent = `${clearedCnt} / ${LEVELS.length}`;
+      const lg = document.getElementById('levelGrid'); lg.innerHTML = '';
+      LEVELS.forEach((L, i) => {
+        const s = state.save.stars[L.id] || 0;
+        const b = document.createElement('button');
+        b.className = `lvl-btn ${i === state.levelIdx ? 'cur' : ''} ${s > 0 ? 'done' : ''}`;
+        b.innerHTML = `<span>${L.id}</span><span class="lvl-stars">${s ? '★'.repeat(s) : L.tier}</span>`;
+        b.onclick = () => { document.getElementById('winOverlay').classList.remove('show'); loadLevel(i); };
+        lg.appendChild(b);
+      });
+
+      const ml = document.getElementById('masteryList'); ml.innerHTML = '';
+      THEOREMS.forEach(th => {
+        const u = th.levels.some(li => (state.save.stars[LEVELS[li].id] || 0) > 0);
+        const d = document.createElement('div');
+        d.className = `mastery-item ${u ? 'unlocked' : ''}`;
+        d.textContent = `${u ? '🔓' : '🔒'} ${th[state.lang]}`;
+        ml.appendChild(d);
+      });
+
+      const rl = document.getElementById('recentList');
+      rl.innerHTML = state.save.recent.length ? '' : `<div class="recent-item"><span>暂无通关记录</span></div>`;
+      state.save.recent.forEach(r => {
+        const d = document.createElement('div'); d.className = 'recent-item';
+        d.innerHTML = `<span>${r.levelId} ${r.title} (${r.moves}/${r.par})</span><span style="color:var(--gold);">${'★'.repeat(r.stars)} · ${r.time}</span>`;
+        rl.appendChild(d);
+      });
+    } else {
+      const eq = ch.eq;
+      document.getElementById('lblFeed1').textContent = `${eq.lhs[0].f} 投料:`;
+      document.getElementById('feed1Val').textContent = `${state.feed1} g`;
+      document.getElementById('feed2Row').style.display = eq.lhs.length >= 2 ? 'flex' : 'none';
+      if (eq.lhs.length >= 2) {
+        document.getElementById('lblFeed2').textContent = `${eq.lhs[1].f} 投料:`;
+        document.getElementById('feed2Val').textContent = `${state.feed2} g`;
+      }
+      const solStr = eq.lhs.map((s, i) => `${eq.sol[i]}${s.f}`).join(' + ') + ' → ' + eq.rhs.map((s, j) => `${eq.sol[eq.lhs.length + j]}${s.f}`).join(' + ');
+      document.getElementById('sbReadout').textContent =
+        `理论最简方程: ${solStr}\n` +
+        `当前系数: [${state.coeffs.join(', ')}] | GCD = ${ch.g}\n` +
+        `左侧总质量 ${ch.massL.toFixed(1)} g vs 右侧总质量 ${ch.massR.toFixed(1)} g`;
+    }
+  }
+
+  // Sandbox selector init
+  const sbSel = document.getElementById('sbEqSelect');
+  LEVELS.forEach((L, i) => {
+    const o = document.createElement('option');
+    o.value = String(i);
+    o.textContent = `${L.id} ${L.title.zh}`;
+    sbSel.appendChild(o);
+  });
+  sbSel.onchange = () => {
+    state.sbEqIdx = Number(sbSel.value);
+    const eq = LEVELS[state.sbEqIdx];
+    state.coeffs = [...eq.sol];
+    renderUI(); drawScene();
+  };
+  document.getElementById('feed1').oninput = (e) => { state.feed1 = Number(e.target.value); state.view = 'limit'; renderUI(); drawScene(); };
+  document.getElementById('feed2').oninput = (e) => { state.feed2 = Number(e.target.value); state.view = 'limit'; renderUI(); drawScene(); };
+
+  function openSandbox() {
+    state.mode = 'sandbox'; state.phase = 'playing'; state.view = 'limit';
+    document.getElementById('startOverlay').classList.remove('show');
+    state.coeffs = [...LEVELS[state.sbEqIdx].sol];
+    renderUI(); drawScene();
+  }
+
+  // Event Bindings
+  document.getElementById('btnStartPlay').onclick = () => { document.getElementById('startOverlay').classList.remove('show'); state.mode = 'campaign'; state.phase = 'playing'; playTone(580, 0.1); renderUI(); drawScene(); };
+  document.getElementById('btnStartSandbox').onclick = openSandbox;
+  document.getElementById('btnCampaign').onclick = () => { state.mode = 'campaign'; state.phase = 'playing'; document.getElementById('startOverlay').classList.remove('show'); loadLevel(state.levelIdx); };
+  document.getElementById('btnSandbox').onclick = openSandbox;
+  document.getElementById('btnPause').onclick = () => {
+    if (state.phase === 'playing') { state.phase = 'paused'; document.getElementById('pauseOverlay').classList.add('show'); }
+    else if (state.phase === 'paused') { state.phase = 'playing'; document.getElementById('pauseOverlay').classList.remove('show'); }
+  };
+  document.getElementById('btnResume').onclick = () => { state.phase = 'playing'; document.getElementById('pauseOverlay').classList.remove('show'); };
+  document.getElementById('btnPauseRestart').onclick = () => { document.getElementById('pauseOverlay').classList.remove('show'); state.phase = 'playing'; loadLevel(state.levelIdx); };
+  document.getElementById('btnWinReplay').onclick = () => { document.getElementById('winOverlay').classList.remove('show'); state.phase = 'playing'; loadLevel(state.levelIdx); };
+  document.getElementById('btnWinNext').onclick = () => {
+    document.getElementById('winOverlay').classList.remove('show');
+    if (state.levelIdx < LEVELS.length - 1) { state.phase = 'playing'; loadLevel(state.levelIdx + 1); }
+    else openSandbox();
+  };
+  document.getElementById('btnLang').onclick = () => { state.lang = state.lang === 'zh' ? 'en' : 'zh'; renderUI(); drawScene(); };
+  document.getElementById('btnMute').onclick = () => { state.muted = !state.muted; renderUI(); };
+  document.getElementById('btnResetSave').onclick = () => { state.save = { stars: {}, recent: [] }; persistSave(); renderUI(); };
+  document.getElementById('btnSimplify').onclick = simplifyCoeffs;
+  document.getElementById('btnUndo').onclick = undoMove;
+  document.getElementById('btnRestart').onclick = () => { if (state.mode === 'campaign') loadLevel(state.levelIdx); else openSandbox(); };
+  document.getElementById('btnHint').onclick = () => { if (state.mode === 'campaign' && state.hintTier < 2) { state.hintTier++; playTone(660, 0.08); renderUI(); } };
+  document.getElementById('tabAtoms').onclick = () => { state.view = 'atoms'; renderUI(); drawScene(); };
+  document.getElementById('tabMass').onclick = () => { state.view = 'mass'; renderUI(); drawScene(); };
+  document.getElementById('tabLimit').onclick = () => { state.view = 'limit'; renderUI(); drawScene(); };
+
+  window.addEventListener('keydown', (e) => {
+    if (state.phase === 'start' && (e.key === 'Enter' || e.key === ' ')) { document.getElementById('btnStartPlay').click(); return; }
+    if (e.key === 'm' || e.key === 'M') { state.muted = !state.muted; renderUI(); return; }
+    if (e.key === ' ') { e.preventDefault(); document.getElementById('btnPause').click(); return; }
+    if (state.phase !== 'playing') return;
+    if (e.key === 'z' || e.key === 'Z') undoMove();
+    else if (e.key === 'r' || e.key === 'R') document.getElementById('btnRestart').click();
+    else if (e.key === 'h' || e.key === 'H') document.getElementById('btnHint').click();
+  });
+
+  // Deterministic window.__GA__ v1 Contract
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'c-g9s1-04',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    reset(seed = 0) {
+      const idx = Math.abs(Math.floor(seed)) % LEVELS.length;
+      state.mode = 'campaign'; state.phase = 'playing';
+      document.getElementById('startOverlay').classList.remove('show');
+      document.getElementById('winOverlay').classList.remove('show');
+      loadLevel(idx, true);
+      return this.state();
+    },
+    state() {
+      const ch = computeChem();
+      return {
+        mode: state.mode, phase: state.phase, levelIndex: state.levelIdx, levelId: ch.eq.id,
+        coeffs: [...state.coeffs], massL: Number(ch.massL.toFixed(2)), massR: Number(ch.massR.toFixed(2)),
+        gcd: ch.g, balanced: ch.allAtomsBalanced, solved: ch.solved, moves: state.moves, par: ch.eq.par
+      };
+    },
+    status() {
+      const ch = computeChem();
+      if (state.mode === 'campaign' && ch.solved) return 'won';
+      return state.phase === 'paused' ? 'paused' : 'playing';
+    },
+    phase() { return state.phase; },
+    legalActions() {
+      const acts = [];
+      state.coeffs.forEach((c, idx) => {
+        if (c < 20) acts.push({ type: 'adjust', idx, delta: 1 });
+        if (c > 1) acts.push({ type: 'adjust', idx, delta: -1 });
+      });
+      if (arrGcd(state.coeffs) > 1) acts.push({ type: 'simplify' });
+      return acts;
+    },
+    step(action) {
+      if (!action) return this.state();
+      if (action.type === 'adjust') adjustCoeff(action.idx, action.delta);
+      else if (action.type === 'simplify') simplifyCoeffs();
+      else if (action.type === 'loadLevel') loadLevel(action.index, true);
+      return this.state();
+    },
+    progress() {
+      return { cleared: Object.keys(state.save.stars).length, total: LEVELS.length, stars: Object.values(state.save.stars).reduce((a, b) => a + b, 0) };
+    },
+    snapshot() { return JSON.parse(JSON.stringify({ levelIdx: state.levelIdx, coeffs: state.coeffs, moves: state.moves })); },
+    restore(snap) {
+      if (!snap) return;
+      state.levelIdx = snap.levelIdx ?? 0; state.coeffs = snap.coeffs || [1,1,1]; state.moves = snap.moves || 0;
+      renderUI(); drawScene();
+    },
+    actionTags(action) { return action ? [action.type] : []; }
+  };
+  window.__GA_READY__ = true;
+
+  loadSave();
+  loadLevel(0, true);
+})();
+</script>
+</body>
+</html>

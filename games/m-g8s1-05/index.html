@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>分式水闸与增根排查局 | Rational Locks Lab</title>
+<style>
+  :root {
+    --bg: #08121f;
+    --bg-panel: #0e1d31;
+    --bg-card: #142740;
+    --bg-hover: #1b3456;
+    --border: #24456c;
+    --text: #e6f1ff;
+    --muted: #8ea9c9;
+    --cyan: #38bdf8;
+    --cyan-dim: rgba(56, 189, 248, 0.16);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251, 191, 36, 0.16);
+    --emerald: #34d399;
+    --emerald-dim: rgba(52, 211, 153, 0.16);
+    --crimson: #fb7185;
+    --crimson-dim: rgba(251, 113, 133, 0.18);
+    --violet: #a78bfa;
+    --radius: 14px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: radial-gradient(circle at 18% 12%, #0f2544 0%, var(--bg) 56%); color: var(--text); font-family: var(--font-sans); min-height: 100vh; }
+  button, input, select { font-family: inherit; }
+
+  /* Topbar */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 16px; background: rgba(8,18,31,0.92); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 30; backdrop-filter: blur(8px); flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px;
+    border-radius: 9px; border: 1px solid var(--border); background: var(--bg-card);
+    color: var(--cyan); text-decoration: none; font-size: 13px; font-weight: 600;
+  }
+  .back-link:hover { background: var(--bg-hover); }
+  .title-wrap h1 { margin: 0; font-size: 16px; letter-spacing: 0.3px; }
+  .title-wrap p { margin: 0; font-size: 11px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--border); background: var(--bg-card); color: var(--text);
+    padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: all 0.14s ease; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--cyan); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #0ea5e9); border-color: #38bdf8; color: #04101d; }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn-emerald { background: linear-gradient(135deg, #059669, #34d399); border-color: #6ee7b7; color: #031912; }
+  .btn-crimson { background: rgba(251,113,133,0.16); border-color: var(--crimson); color: #fecdd3; }
+  .btn-amber { background: var(--amber-dim); border-color: var(--amber); color: #fde68a; }
+  .btn-active { background: var(--cyan-dim); border-color: var(--cyan); color: var(--cyan); }
+
+  /* Main Shell */
+  .shell { max-width: 1320px; margin: 0 auto; padding: 14px 16px 32px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; }
+  @media (max-width: 980px) { .shell { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.32);
+  }
+  .panel-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .panel-title { font-size: 13.5px; font-weight: 700; color: var(--cyan); letter-spacing: 0.3px; display: flex; align-items: center; gap: 6px; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg-card); color: var(--muted);
+  }
+  .badge-L1 { color: #6ee7b7; border-color: #059669; background: rgba(16,185,129,0.14); }
+  .badge-L2 { color: #7dd3fc; border-color: #0284c7; background: rgba(14,165,233,0.14); }
+  .badge-L3 { color: #fde68a; border-color: #d97706; background: rgba(245,158,11,0.14); }
+  .badge-L4 { color: #fca5a5; border-color: #dc2626; background: rgba(239,68,68,0.16); }
+
+  /* Start Screen */
+  .hero {
+    max-width: 820px; margin: 36px auto; background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  }
+  .hero h2 { margin: 8px 0 10px; font-size: 28px; background: linear-gradient(90deg, #7dd3fc, #34d399, #fbbf24); -webkit-background-clip: text; color: transparent; }
+  .hero p { color: var(--muted); line-height: 1.65; max-width: 650px; margin: 0 auto 20px; font-size: 14.5px; }
+  .hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0 24px; text-align: left; }
+  @media (max-width: 640px) { .hero-grid { grid-template-columns: 1fr; } }
+  .hero-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .hero-card strong { color: var(--cyan); font-size: 13px; display: block; margin-bottom: 4px; }
+  .hero-card span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+  /* Equation Display */
+  .eq-stage {
+    background: linear-gradient(180deg, #0b182a, #0e2138);
+    border: 1px solid #2b5485; border-radius: 12px; padding: 16px 14px; text-align: center; margin-bottom: 12px;
+  }
+  .eq-story { font-size: 12.5px; color: var(--amber); margin-bottom: 8px; line-height: 1.5; }
+  .eq-main {
+    font-family: var(--font-mono); font-size: clamp(19px, 2.8vw, 27px); font-weight: 700;
+    color: #f8fafc; letter-spacing: 0.4px; margin: 6px 0; line-height: 1.5;
+  }
+  .eq-sub { font-size: 12px; color: var(--muted); }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; line-height: 1.15; }
+  .frac .num { border-bottom: 2px solid #cbd5e1; padding: 0 5px 2px; }
+  .frac .den { padding: 2px 5px 0; color: #7dd3fc; }
+  .frac .den.danger { color: var(--crimson); }
+
+  /* Pipeline Steps */
+  .step-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .step-tab {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; font-size: 12px; color: var(--muted); text-align: center; transition: all 0.15s;
+  }
+  .step-tab strong { display: block; font-size: 11px; margin-bottom: 2px; color: var(--text); }
+  .step-tab.active { border-color: var(--cyan); background: var(--cyan-dim); color: var(--cyan); }
+  .step-tab.done { border-color: var(--emerald); background: var(--emerald-dim); color: var(--emerald); }
+
+  .workbench {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 12px;
+  }
+  .workbench h4 { margin: 0 0 8px; font-size: 13px; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
+  .chip-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    border: 1px solid var(--border); background: #0e1d31; color: var(--text);
+    padding: 7px 11px; border-radius: 9px; font-family: var(--font-mono); font-size: 13px;
+    font-weight: 700; cursor: pointer; transition: all 0.12s;
+  }
+  .chip:hover { border-color: var(--cyan); background: var(--bg-hover); }
+  .chip.selected { border-color: var(--crimson); background: var(--crimson-dim); color: #fecdd3; }
+  .chip.safe-selected { border-color: var(--emerald); background: var(--emerald-dim); color: #a7f3d0; }
+
+  .action-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 600px) { .action-list { grid-template-columns: 1fr; } }
+  .action-card {
+    text-align: left; background: #0d1c30; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 11px; color: var(--text); cursor: pointer; transition: all 0.14s;
+  }
+  .action-card:hover { border-color: var(--cyan); background: var(--bg-hover); }
+  .action-card .code { font-family: var(--font-mono); font-size: 13px; color: #7dd3fc; font-weight: 700; display: block; margin-bottom: 3px; }
+  .action-card .desc { font-size: 11.5px; color: var(--muted); }
+  .action-card.wrong-flash { border-color: var(--crimson); background: var(--crimson-dim); animation: shake 0.3s; }
+  .action-card.right-pick { border-color: var(--emerald); background: var(--emerald-dim); }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  /* Gate Tubes */
+  .gate-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 10px; }
+  .gate-card {
+    background: #0b182a; border: 1px solid var(--border); border-radius: 11px; padding: 10px;
+  }
+  .gate-card .root-val { font-family: var(--font-mono); font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+  .gate-card .den-check { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); margin-bottom: 8px; line-height: 1.5; }
+  .gate-card.ok { border-color: var(--emerald); background: rgba(16,185,129,0.08); }
+  .gate-card.bad { border-color: var(--crimson); background: rgba(251,113,133,0.1); }
+  .gate-btns { display: flex; gap: 6px; }
+  .gate-btns .btn { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12px; }
+
+  /* Feedback / Proof Banner */
+  .feedback {
+    border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.55; margin-top: 10px;
+    border: 1px solid var(--border); background: #0c192b; color: var(--text);
+  }
+  .feedback.err { border-color: var(--crimson); background: var(--crimson-dim); color: #ffe4e6; }
+  .feedback.ok { border-color: var(--emerald); background: var(--emerald-dim); color: #d1fae5; }
+  .feedback.hint { border-color: var(--amber); background: var(--amber-dim); color: #fef3c7; }
+
+  /* Canvas Chart */
+  .chart-wrap {
+    position: relative; background: #07111e; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: 290px; cursor: crosshair; touch-action: none; }
+  .chart-legend {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 7px 10px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--border); background: #0a1626;
+  }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+
+  /* HUD Metrics */
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .metric { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+  .metric .k { font-size: 10.5px; color: var(--muted); }
+  .metric .v { font-family: var(--font-mono); font-size: 15px; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+  /* Sandbox controls */
+  .slider-row { display: grid; grid-template-columns: 78px 1fr 48px; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12.5px; }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--cyan); }
+  .slider-val { font-family: var(--font-mono); text-align: right; color: var(--amber); font-weight: 700; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(3,8,15,0.78); z-index: 60;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px;
+    max-width: 720px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 20px;
+  }
+  .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-top: 12px; }
+  .lvl-tile {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px;
+    text-align: center; cursor: pointer; transition: all 0.12s;
+  }
+  .lvl-tile:hover { border-color: var(--cyan); background: var(--bg-hover); }
+  .lvl-tile.current { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+  .lvl-tile.cleared { border-color: var(--emerald); }
+  .lvl-tile .id { font-family: var(--font-mono); font-size: 12.5px; font-weight: 800; }
+  .lvl-tile .nm { font-size: 11px; color: var(--muted); margin: 3px 0; }
+  .lvl-tile .st { color: var(--amber); font-size: 12px; letter-spacing: 1px; }
+
+  .theorem-item {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+  }
+  .theorem-item.locked { opacity: 0.45; }
+  .theorem-item strong { color: var(--cyan); font-size: 13px; }
+  .theorem-item p { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .hidden { display: none !important; }
+  .history-list { font-size: 11.5px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .history-row { display: flex; justify-content: space-between; background: var(--bg-card); padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="back-link" href="../../index.html" data-i18n="back">← 返回图谱</a>
+    <div class="title-wrap">
+      <h1 data-i18n="appTitle">分式水闸与增根排查局</h1>
+      <p data-i18n="appSub">初二上·数学 m-g8s1-05 · 通分约分 × 渐近线禁区 × 增根验算</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn" id="btnLevels" onclick="openLevels()">📋 <span data-i18n="levelsBtn">选关</span></button>
+    <button class="btn" id="btnSandbox" onclick="toggleSandbox()">🧪 <span data-i18n="sandboxBtn">自由实验室</span></button>
+    <button class="btn" id="btnTheorems" onclick="openTheorems()">📘 <span data-i18n="thmBtn">定理库</span></button>
+    <button class="btn" id="btnHint" onclick="useHint()">💡 <span data-i18n="hintBtn">提示</span></button>
+    <button class="btn" id="btnPause" onclick="togglePause()">⏸</button>
+    <button class="btn" id="btnLang" onclick="toggleLang()">EN</button>
+    <button class="btn" id="btnMute" onclick="toggleMute()">🔊</button>
+  </div>
+</header>
+
+<!-- Start View -->
+<section id="startView" class="hero">
+  <div class="badge badge-L2">G8S1 · MATH · NODE #28 · 18 LEVELS</div>
+  <h2 data-i18n="heroTitle">掌控分式定义域，亲手拦下每一个增根</h2>
+  <p data-i18n="heroDesc">
+    在分式水闸工程中，每个分母都是一道承压闸门。一旦 <code>Q(x) = 0</code>，闸门瞬间爆裂（垂直渐近线）！你需要先标记禁区、完成合法的因式分解与最简公分母通分，再通过验算闸门剔除致命的“增根”。
+  </p>
+  <div class="hero-grid">
+    <div class="hero-card">
+      <strong data-i18n="feat1t">① 反例爆破纠错</strong>
+      <span data-i18n="feat1d">尝试非法约分（如划掉 (x+2)/x 中的 x）会立刻弹出数值反例，眼见为实纠正误区。</span>
+    </div>
+    <div class="hero-card">
+      <strong data-i18n="feat2t">② 实时渐近线函数图</strong>
+      <span data-i18n="feat2d">左右函数曲线随操作同步绘制，红色虚线标出分母为 0 的禁区，支持鼠标/触屏探针查值。</span>
+    </div>
+    <div class="hero-card">
+      <strong data-i18n="feat3t">③ 增根验算闸门</strong>
+      <span data-i18n="feat3d">去分母得到候选根后必须逐一代回原分母加压检验，安全放行真根、拦截增根并判定无解。</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+    <button class="btn btn-primary" style="padding:11px 24px;font-size:15px;" onclick="startGame()" data-i18n="startPlay">▶ 开始战役（18 关）</button>
+    <button class="btn btn-amber" style="padding:11px 20px;font-size:14px;" onclick="startSandbox()" data-i18n="openSandbox">🧪 直接进入自由实验室</button>
+  </div>
+</section>
+
+<!-- Campaign View -->
+<main id="gameView" class="shell hidden">
+  <section class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">
+        <span id="lvlBadge" class="badge badge-L1">L1</span>
+        <span id="lvlTitle">L1-1</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span id="parBadge" class="badge">Par: 3</span>
+        <button class="btn" onclick="resetLevel()">↻ <span data-i18n="retry">重玩</span></button>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="k" data-i18n="mMoves">操作步数</div><div class="v" id="mMoves">0</div></div>
+      <div class="metric"><div class="k" data-i18n="mErr">失误/反例</div><div class="v" id="mErr">0</div></div>
+      <div class="metric"><div class="k" data-i18n="mStars">本关星级</div><div class="v" id="mStars">☆☆☆</div></div>
+      <div class="metric"><div class="k" data-i18n="mProg">战役进度</div><div class="v" id="mProg">0/18</div></div>
+    </div>
+
+    <div class="eq-stage">
+      <div class="eq-story" id="eqStory"></div>
+      <div class="eq-main" id="eqMain"></div>
+      <div class="eq-sub" id="eqSub"></div>
+    </div>
+
+    <div class="step-tabs">
+      <div class="step-tab active" id="st1"><strong>STEP 1</strong><span data-i18n="step1">标记分母禁区</span></div>
+      <div class="step-tab" id="st2"><strong>STEP 2</strong><span data-i18n="step2">通分/消元决策</span></div>
+      <div class="step-tab" id="st3"><strong>STEP 3</strong><span data-i18n="step3">增根验算闸门</span></div>
+    </div>
+
+    <!-- Step 1: Domain -->
+    <div class="workbench" id="wb1">
+      <h4><span data-i18n="wb1Title">点击所有会让原方程任一分母等于 0 的 x 值（禁区）：</span><span id="wb1Count" class="badge">0/?</span></h4>
+      <div class="chip-grid" id="domainChips"></div>
+      <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+        <button class="btn btn-primary" onclick="checkDomain()" data-i18n="btnCheckDomain">封锁禁区并继续 →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Algebra Action -->
+    <div class="workbench hidden" id="wb2">
+      <h4><span data-i18n="wb2Title">选择正确的代数变形 / 最简公分母（小心非法约分陷阱！）：</span></h4>
+      <div class="action-list" id="actionList"></div>
+    </div>
+
+    <!-- Step 3: Gate Verification -->
+    <div class="workbench hidden" id="wb3">
+      <h4><span data-i18n="wb3Title">将去分母得到的候选根代回原分母，判定真根或增根：</span></h4>
+      <div id="clearedSummary" class="eq-sub" style="margin-bottom:8px;font-family:var(--font-mono);color:#fde68a;"></div>
+      <div class="gate-row" id="gateRow"></div>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span id="gateHint" style="font-size:12px;color:var(--muted);" data-i18n="gateNote">提示：全部候选根判定完毕后，点击右侧开闸结算。</span>
+        <button class="btn btn-emerald" id="btnFinalize" onclick="finalizeLevel()" data-i18n="btnFinalize">⚡ 开闸结算</button>
+      </div>
+    </div>
+
+    <div id="feedbackBox" class="feedback hidden"></div>
+  </section>
+
+  <aside class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">📈 <span data-i18n="chartTitle">实时函数曲线与垂直渐近线</span></div>
+      <span id="probeReadout" class="badge" style="font-family:var(--font-mono);">x = —</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="plotCanvas" width="560" height="310"></canvas>
+      <div class="chart-legend">
+        <span><i class="dot" style="background:var(--cyan);"></i>LHS(x)</span>
+        <span><i class="dot" style="background:var(--amber);"></i>RHS(x)</span>
+        <span><i class="dot" style="background:var(--crimson);"></i><span data-i18n="legAsym">渐近线 Q(x)=0</span></span>
+        <span><i class="dot" style="background:var(--emerald);"></i><span data-i18n="legRoot">真根交点</span></span>
+      </div>
+    </div>
+
+    <div class="panel-hdr" style="margin-top:14px;margin-bottom:6px;">
+      <div class="panel-title">🧾 <span data-i18n="histTitle">最近 5 次结算记录</span></div>
+      <button class="btn btn-crimson" style="padding:3px 8px;font-size:11px;" onclick="clearSave()" data-i18n="clearSave">清空存档</button>
+    </div>
+    <div id="historyBox" class="history-list"></div>
+  </aside>
+</main>
+
+<!-- Sandbox View -->
+<main id="sandboxView" class="shell hidden">
+  <section class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">🧪 <span data-i18n="sbTitle">自由实验室：含参分式方程与增根制造器</span></div>
+      <button class="btn" onclick="toggleSandbox()" data-i18n="backCampaign">← 返回战役</button>
+    </div>
+    <div class="eq-stage">
+      <div class="eq-main" id="sbEqMain"></div>
+      <div class="eq-sub" id="sbAnalysis"></div>
+    </div>
+    <div class="workbench">
+      <h4><span data-i18n="sbParams">调节参数，观察渐近线与增根何时重合：</span></h4>
+      <div class="slider-row"><span>a (分子1)</span><input type="range" id="sbA" min="-6" max="6" step="1" value="2" oninput="renderSandbox()"><span class="slider-val" id="sbAv">2</span></div>
+      <div class="slider-row"><span>b (分母1)</span><input type="range" id="sbB" min="-4" max="4" step="1" value="1" oninput="renderSandbox()"><span class="slider-val" id="sbBv">1</span></div>
+      <div class="slider-row"><span>c (分子2)</span><input type="range" id="sbC" min="-6" max="6" step="1" value="1" oninput="renderSandbox()"><span class="slider-val" id="sbCv">1</span></div>
+      <div class="slider-row"><span>d (分母2)</span><input type="range" id="sbD" min="-4" max="4" step="1" value="-1" oninput="renderSandbox()"><span class="slider-val" id="sbDv">-1</span></div>
+      <div class="slider-row"><span>k (常数RHS)</span><input type="range" id="sbK" min="-3" max="4" step="0.5" value="1" oninput="renderSandbox()"><span class="slider-val" id="sbKv">1</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+        <button class="btn" onclick="sbPreset(2,1,1,-1,1)" data-i18n="preTwo">预设：双真根</button>
+        <button class="btn btn-amber" onclick="sbPreset(2,1,-2,1,0)" data-i18n="preSame">预设：同分母恒等/禁区</button>
+        <button class="btn btn-crimson" onclick="sbPreset(1,2,3,0,2)" data-i18n="preDual">预设：经典双根</button>
+        <button class="btn" onclick="sbPreset(3,1,-1,-1,0)" data-i18n="preZero">预设：单真根</button>
+      </div>
+    </div>
+    <div id="sbSummary" class="feedback"></div>
+  </section>
+  <aside class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">📈 <span data-i18n="sbChart">沙盒实时曲线（拖动探针）</span></div>
+      <span id="sbProbe" class="badge" style="font-family:var(--font-mono);">x = —</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="sbCanvas" width="560" height="330"></canvas>
+      <div class="chart-legend">
+        <span><i class="dot" style="background:var(--cyan);"></i>LHS(x)</span>
+        <span><i class="dot" style="background:var(--amber);"></i>k (RHS)</span>
+        <span><i class="dot" style="background:var(--crimson);"></i><span data-i18n="legAsym">垂直渐近线</span></span>
+        <span><i class="dot" style="background:var(--emerald);"></i><span data-i18n="legRoot">交点实根</span></span>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- Modals -->
+<div class="modal-bg" id="levelsModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="panel-hdr">
+      <div class="panel-title">📋 <span data-i18n="levelsModalTitle">18 关递进战役总览（L1→L4）</span></div>
+      <button class="btn" onclick="closeModals()">✕</button>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="theoremsModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="panel-hdr">
+      <div class="panel-title">📘 <span data-i18n="thmModalTitle">分式核心定理与避坑图鉴</span></div>
+      <button class="btn" onclick="closeModals()">✕</button>
+    </div>
+    <div id="theoremList"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="pauseModal" onclick="if(event.target===this)togglePause()">
+  <div class="modal" style="max-width:380px;text-align:center;">
+    <h3 style="margin-top:0;" data-i18n="pausedTitle">⏸ 游戏已暂停</h3>
+    <p style="color:var(--muted);font-size:13px;" data-i18n="pausedDesc">进度与星级已自动保存到本地。</p>
+    <div style="display:flex;gap:8px;justify-content:center;">
+      <button class="btn btn-primary" onclick="togglePause()" data-i18n="resume">继续</button>
+      <button class="btn" onclick="togglePause();openLevels();" data-i18n="levelsBtn">选关</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="winModal">
+  <div class="modal" style="max-width:460px;text-align:center;">
+    <div id="winStars" style="font-size:34px;color:var(--amber);letter-spacing:6px;">★★★</div>
+    <h3 id="winTitle" style="margin:8px 0;">通关成功！</h3>
+    <p id="winDesc" style="color:var(--muted);font-size:13px;line-height:1.6;"></p>
+    <div id="winTheorem" class="feedback ok hidden" style="text-align:left;margin-bottom:14px;"></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn" onclick="closeModals();resetLevel();" data-i18n="retry">重玩本关</button>
+      <button class="btn btn-emerald" id="btnNextLvl" onclick="nextLevel()" data-i18n="nextLvl">下一关 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAVE_KEY = 'steam_ga_m_g8s1_05_v1';
+
+const I18N = {
+  zh: {
+    back: '← 返回图谱',
+    appTitle: '分式水闸与增根排查局',
+    appSub: '初二上·数学 m-g8s1-05 · 通分约分 × 渐近线禁区 × 增根验算',
+    levelsBtn: '选关', sandboxBtn: '自由实验室', thmBtn: '定理库', hintBtn: '提示',
+    heroTitle: '掌控分式定义域，亲手拦下每一个增根',
+    heroDesc: '在分式水闸工程中，每个分母都是一道承压闸门。一旦 Q(x) = 0，闸门瞬间爆裂（垂直渐近线）！先标记禁区、完成合法的因式分解与最简公分母通分，再通过验算闸门剔除致命的“增根”。',
+    feat1t: '① 反例爆破纠错', feat1d: '尝试非法约分（如划掉 (x+2)/x 中的 x）会立刻弹出数值反例，眼见为实纠正误区。',
+    feat2t: '② 实时渐近线函数图', feat2d: '左右函数曲线随操作同步绘制，红色虚线标出分母为 0 的禁区，支持鼠标/触屏探针查值。',
+    feat3t: '③ 增根验算闸门', feat3d: '去分母得到候选根后必须逐一代回原分母加压检验，安全放行真根、拦截增根并判定无解。',
+    startPlay: '▶ 开始战役（18 关）', openSandbox: '🧪 直接进入自由实验室',
+    retry: '重玩', mMoves: '操作步数', mErr: '失误/反例', mStars: '本关星级', mProg: '战役进度',
+    step1: '标记分母禁区', step2: '通分/消元决策', step3: '增根验算闸门',
+    wb1Title: '点击所有会让原方程任一分母等于 0 的 x 值（禁区）：',
+    btnCheckDomain: '封锁禁区并继续 →',
+    wb2Title: '选择正确的代数变形 / 最简公分母（小心非法约分陷阱！）：',
+    wb3Title: '将去分母得到的候选根代回原分母，判定真根或增根：',
+    gateNote: '提示：全部候选根判定完毕后，点击右侧开闸结算。',
+    btnFinalize: '⚡ 开闸结算',
+    chartTitle: '实时函数曲线与垂直渐近线',
+    legAsym: '渐近线 Q(x)=0', legRoot: '真根交点',
+    histTitle: '最近 5 次结算记录', clearSave: '清空存档',
+    sbTitle: '自由实验室：含参分式方程与增根制造器', backCampaign: '← 返回战役',
+    sbParams: '调节参数，观察渐近线与增根何时重合：',
+    preTwo: '预设：双真根', preSame: '预设：同分母禁区', preDual: '预设：经典双根', preZero: '预设：单真根',
+    sbChart: '沙盒实时曲线（拖动探针）',
+    levelsModalTitle: '18 关递进战役总览（L1→L4）', thmModalTitle: '分式核心定理与避坑图鉴',
+    pausedTitle: '⏸ 游戏已暂停', pausedDesc: '进度与星级已自动保存到本地。', resume: '继续', nextLvl: '下一关 →'
+  },
+  en: {
+    back: '← Graph Hub',
+    appTitle: 'Rational Locks & Extraneous Root Lab',
+    appSub: 'G8S1 Math m-g8s1-05 · LCD & Factoring × Asymptotes × Root Check',
+    levelsBtn: 'Levels', sandboxBtn: 'Sandbox', thmBtn: 'Theorems', hintBtn: 'Hint',
+    heroTitle: 'Guard Every Denominator. Catch Every Extraneous Root.',
+    heroDesc: 'Every denominator is a pressurized water gate. Whenever Q(x)=0, the gate ruptures (vertical asymptote)! Mark excluded domain values, pick the legal LCD/factoring move, and verify every candidate root.',
+    feat1t: '① Counterexample Proofs', feat1d: 'Illegal term-cancellation triggers an instant numeric counterexample.',
+    feat2t: '② Live Asymptote Graph', feat2d: 'Watch LHS/RHS curves, red asymptotes, and true intersections update live.',
+    feat3t: '③ Extraneous Root Gate', feat3d: 'Test every candidate root back in original denominators to accept or reject.',
+    startPlay: '▶ Start Campaign (18 Levels)', openSandbox: '🧪 Open Sandbox Lab',
+    retry: 'Retry', mMoves: 'Moves', mErr: 'Errors', mStars: 'Stars', mProg: 'Progress',
+    step1: 'Mark Domain', step2: 'LCD & Simplify', step3: 'Verify Roots',
+    wb1Title: 'Select ALL x-values that make any original denominator equal 0:',
+    btnCheckDomain: 'Lock Domain & Next →',
+    wb2Title: 'Choose the legal algebraic move / LCD (avoid illegal cancellations!):',
+    wb3Title: 'Substitute each candidate root back into the original denominators:',
+    gateNote: 'Tip: Classify all candidates, then click Finalize.',
+    btnFinalize: '⚡ Finalize Check',
+    chartTitle: 'Live Function Curves & Asymptotes',
+    legAsym: 'Asymptote Q(x)=0', legRoot: 'True Root',
+    histTitle: 'Last 5 Runs', clearSave: 'Reset Save',
+    sbTitle: 'Sandbox: Rational Equation & Extraneous Root Explorer', backCampaign: '← Campaign',
+    sbParams: 'Tune parameters to watch asymptotes and roots interact:',
+    preTwo: 'Preset: 2 Roots', preSame: 'Preset: Same Denom Trap', preDual: 'Preset: Classic Pair', preZero: 'Preset: Single Root',
+    sbChart: 'Sandbox Live Plot (Drag Probe)',
+    levelsModalTitle: '18-Level Campaign (L1→L4)', thmModalTitle: 'Core Rational Theorems',
+    pausedTitle: '⏸ Paused', pausedDesc: 'Progress is auto-saved locally.', resume: 'Resume', nextLvl: 'Next →'
+  }
+};
+
+const THEOREMS = [
+  { id: 'T1', unlockAt: 0, title: '分式有意义条件', body: '分式 P(x)/Q(x) 有意义的充要条件是分母 Q(x) ≠ 0；在函数图像上表现为垂直渐近线或空心间断点。' },
+  { id: 'T2', unlockAt: 2, title: '公因式约分铁律', body: '只能约去分子与分母的公共【因式】，绝不能约去【加减项】（如 (x+2)/x ≠ 2）。' },
+  { id: 'T3', unlockAt: 4, title: '最简公分母（LCD）', body: '去分母前先对各分母因式分解，取各因式的最高次幂之积，避免过度乘项带来高次计算。' },
+  { id: 'T4', unlockAt: 6, title: '增根的几何本质', body: '同乘 LCD 等价于放大了定义域；若整式方程的根落在被排除的渐近线上，就是增根，原方程在该点无意义。' },
+  { id: 'T5', unlockAt: 9, title: '相反数分母变号术', body: '2 - x = -(x - 2)，遇互为相反数的分母只需提取负号即可秒变同分母，大幅减少通分步数。' },
+  { id: 'T6', unlockAt: 12, title: '含参方程造增根法', body: '若含参分式方程有增根，先把方程化为整式方程，再将使最简公分母为 0 的 x 值代入整式方程反求参数。' },
+  { id: 'T7', unlockAt: 15, title: '工程问题倒数和模型', body: '工作效率之和等于总效率：1/t₁ + 1/t₂ = 1/t_total；求出解后还需结合实际意义舍去负时间。' },
+  { id: 'T8', unlockAt: 17, title: '双根混合鉴别术', body: '高次分式方程可能同时产生“真根”与“增根”。必须逐一代回检验，不能一棍子打死判“无解”。' }
+];
+
+// All 18 levels mathematically verified with Python fractions.Fraction
+const LEVELS = [
+  // L1 (5)
+  {
+    id: 'L1-1', tier: 'L1', title: '单闸初试', par: 3,
+    story: '基础分式闸门：先找出分母为 0 的禁区，再去分母求根。',
+    eqHtml: `<span class="frac"><span class="num">2</span><span class="den">x − 1</span></span> = 1`,
+    eqText: '2/(x-1) = 1',
+    domainChoices: [-1, 0, 1, 2, 3], domainExcl: [1],
+    actions: [
+      { label: '同乘 (x − 1)', desc: '去分母得 2 = x − 1', ok: true },
+      { label: '划掉 x 得 2/(−1)=1', desc: '非法删去变量项', ok: false, proof: '反例 x=3：左边=2/(3−1)=1，而 2/(−1)=−2，完全不等！' }
+    ],
+    clearedText: '去分母后：2 = x − 1  ⇒  候选根 x = 3',
+    candidates: [{ val: 3, label: 'x = 3', isExt: false, checks: 'x−1 = 2 ≠ 0（安全）' }],
+    lhs: x => 2 / (x - 1), rhs: () => 1, xRange: [-4, 6],
+    hints: ['分母是 x−1，令 x−1=0 得禁区。', 'x=3 代入原分母得 2≠0，属于真根。']
+  },
+  {
+    id: 'L1-2', tier: 'L1', title: '双闸齐鸣', par: 3,
+    story: '左右各有一个分母，记得把所有禁区都封锁！',
+    eqHtml: `<span class="frac"><span class="num">3</span><span class="den">x + 2</span></span> = <span class="frac"><span class="num">1</span><span class="den">x</span></span>`,
+    eqText: '3/(x+2) = 1/x',
+    domainChoices: [-2, -1, 0, 1, 2], domainExcl: [-2, 0],
+    actions: [
+      { label: '同乘 x(x + 2)', desc: '去分母得 3x = x + 2', ok: true },
+      { label: '只乘 x', desc: '未覆盖左边分母', ok: false, proof: '只乘 x 后左边仍为 3x/(x+2)，并未消除分式。' },
+      { label: '约掉两边 x 得 3/2 = 1', desc: '非法跨加号约分', ok: false, proof: '反例 x=1：左边=3/3=1，右边=1/1=1，但 3/2≠1。' }
+    ],
+    clearedText: '去分母后：3x = x + 2  ⇒  候选根 x = 1',
+    candidates: [{ val: 1, label: 'x = 1', isExt: false, checks: 'x+2=3≠0, x=1≠0（安全）' }],
+    lhs: x => 3 / (x + 2), rhs: x => 1 / x, xRange: [-5, 5],
+    hints: ['两个分母 x+2 和 x 分别在 x=−2、x=0 为 0。', '交叉相乘 3x=x+2 得 x=1，不在禁区内。']
+  },
+  {
+    id: 'L1-3', tier: 'L1', title: '初遇增根', par: 3,
+    story: '经典陷阱！去分母算出来的 x，真的能让原闸门完好吗？',
+    eqHtml: `<span class="frac"><span class="num">x</span><span class="den">x − 2</span></span> = <span class="frac"><span class="num">2</span><span class="den">x − 2</span></span>`,
+    eqText: 'x/(x-2) = 2/(x-2)',
+    domainChoices: [-2, 0, 1, 2, 4], domainExcl: [2],
+    actions: [
+      { label: '同乘 (x − 2)', desc: '去分母得候选 x = 2', ok: true },
+      { label: '直接约掉 x 得 1/(−2)=2/(−2)', desc: '非法分子分母乱消', ok: false, proof: '分母含减法项 (x−2)，不能单独划掉 x。' }
+    ],
+    clearedText: '去分母后：x = 2  ⇒  候选根 x = 2（高危！立刻验算）',
+    candidates: [{ val: 2, label: 'x = 2', isExt: true, checks: 'x−2 = 0（闸门爆裂！增根）' }],
+    lhs: x => x / (x - 2), rhs: x => 2 / (x - 2), xRange: [-3, 6],
+    hints: ['禁区是 x=2。', 'x=2 代入分母得到 0，必须判为【增根】，原方程无解！']
+  },
+  {
+    id: 'L1-4', tier: 'L1', title: '对称双闸', par: 3,
+    story: '交叉相乘前先锁定正负两个对称禁区。',
+    eqHtml: `<span class="frac"><span class="num">4</span><span class="den">x + 1</span></span> = <span class="frac"><span class="num">2</span><span class="den">x − 1</span></span>`,
+    eqText: '4/(x+1) = 2/(x-1)',
+    domainChoices: [-2, -1, 0, 1, 3], domainExcl: [-1, 1],
+    actions: [
+      { label: '同乘 (x + 1)(x − 1)', desc: '得 4(x−1) = 2(x+1)', ok: true },
+      { label: '直接移项得 2/2 = 0', desc: '分子分母不能直接相减', ok: false, proof: '异分母分式不能直接分子减分子、分母减分母。' }
+    ],
+    clearedText: '4x − 4 = 2x + 2  ⇒  2x = 6  ⇒  候选根 x = 3',
+    candidates: [{ val: 3, label: 'x = 3', isExt: false, checks: 'x+1=4≠0, x−1=2≠0（安全）' }],
+    lhs: x => 4 / (x + 1), rhs: x => 2 / (x - 1), xRange: [-4, 6],
+    hints: ['禁区为 x=−1 和 x=1。', 'x=3 使 LHS=1, RHS=1，是真根。']
+  },
+  {
+    id: 'L1-5', tier: 'L1', title: '别漏常数项', par: 3,
+    story: '同乘最简公分母时，常数项 1 也必须一起乘！',
+    eqHtml: `<span class="frac"><span class="num">1</span><span class="den">x − 3</span></span> + 1 = <span class="frac"><span class="num">4</span><span class="den">x − 3</span></span>`,
+    eqText: '1/(x-3) + 1 = 4/(x-3)',
+    domainChoices: [0, 1, 3, 4, 6], domainExcl: [3],
+    actions: [
+      { label: '每项同乘 (x − 3)', desc: '得 1 + (x−3) = 4', ok: true },
+      { label: '常数项漏乘：1 + 1 = 4', desc: '最常见粗心错误', ok: false, proof: '漏乘常数项 1 后得到 2=4 的荒谬矛盾！' }
+    ],
+    clearedText: '1 + x − 3 = 4  ⇒  候选根 x = 6',
+    candidates: [{ val: 6, label: 'x = 6', isExt: false, checks: 'x−3 = 3 ≠ 0（安全）' }],
+    lhs: x => 1 / (x - 3) + 1, rhs: x => 4 / (x - 3), xRange: [-1, 9],
+    hints: ['1 也要乘以 (x−3)。', '1 + x − 3 = 4 解得 x = 6，代回分母为 3≠0。']
+  },
+
+  // L2 (5)
+  {
+    id: 'L2-1', tier: 'L2', title: '平方差分解', par: 3,
+    story: '先用平方差公式把 x²−1 拆开，才能找到最简公分母！',
+    eqHtml: `<span class="frac"><span class="num">2</span><span class="den">x − 1</span></span> + <span class="frac"><span class="num">1</span><span class="den">x + 1</span></span> = <span class="frac"><span class="num">4</span><span class="den">x² − 1</span></span>`,
+    eqText: '2/(x-1)+1/(x+1)=4/(x²-1)',
+    domainChoices: [-2, -1, 0, 1, 2], domainExcl: [-1, 1],
+    actions: [
+      { label: 'LCD = (x−1)(x+1)', desc: '平方差分解后同乘去分母', ok: true },
+      { label: 'LCD = (x−1)(x+1)(x²−1)', desc: '重复相乘变成4次方程', ok: false, proof: 'x²−1 本身就是 (x−1)(x+1)，不需要再额外乘一次！' }
+    ],
+    clearedText: '2(x+1) + (x−1) = 4  ⇒  3x = 3  ⇒  候选根 x = 1',
+    candidates: [{ val: 1, label: 'x = 1', isExt: true, checks: 'x−1=0 且 x²−1=0（增根！）' }],
+    lhs: x => 2 / (x - 1) + 1 / (x + 1), rhs: x => 4 / (x * x - 1), xRange: [-4, 4],
+    hints: ['x²−1 = (x−1)(x+1)，故禁区为 −1 和 1。', '解得 x=1 恰好踩中禁区，判为增根！']
+  },
+  {
+    id: 'L2-2', tier: 'L2', title: '复合因式LCD', par: 3,
+    story: '分母含 (x−1)(x+2)，警惕别把常数项 −1 漏乘。',
+    eqHtml: `<span class="frac"><span class="num">x</span><span class="den">x − 1</span></span> − 1 = <span class="frac"><span class="num">3</span><span class="den">(x−1)(x+2)</span></span>`,
+    eqText: 'x/(x-1)-1 = 3/((x-1)(x+2))',
+    domainChoices: [-2, -1, 0, 1, 2], domainExcl: [-2, 1],
+    actions: [
+      { label: '同乘 (x−1)(x+2)', desc: '化简为 x+2 = 3', ok: true },
+      { label: '把 −1 误看成除以 (x−1)', desc: '项与项之间不可随意合并', ok: false, proof: 'x/(x−1) − 1 = (x − (x−1))/(x−1) = 1/(x−1)。' }
+    ],
+    clearedText: 'x(x+2) − (x−1)(x+2) = 3  ⇒  x + 2 = 3  ⇒  候选根 x = 1',
+    candidates: [{ val: 1, label: 'x = 1', isExt: true, checks: 'x−1 = 0（增根！）' }],
+    lhs: x => x / (x - 1) - 1, rhs: x => 3 / ((x - 1) * (x + 2)), xRange: [-5, 4],
+    hints: ['分母为 0 的点是 −2 与 1。', '候选根 x=1 会让两个分母同时爆裂，判为增根。']
+  },
+  {
+    id: 'L2-3', tier: 'L2', title: '相反数变号术', par: 3,
+    story: '2−x 与 x−2 互为相反数！提取一个负号即可秒变同分母。',
+    eqHtml: `<span class="frac"><span class="num">2x</span><span class="den">x − 2</span></span> + <span class="frac"><span class="num">2</span><span class="den">2 − x</span></span> = 1`,
+    eqText: '2x/(x-2)+2/(2-x)=1',
+    domainChoices: [-2, 0, 1, 2, 4], domainExcl: [2],
+    actions: [
+      { label: '变号：+2/(2−x) → −2/(x−2)', desc: '化为同分母 (2x−2)/(x−2)=1', ok: true },
+      { label: '保留加号得 (2x+2)/(x−2)=1', desc: '符号错误', ok: false, proof: '反例 x=0：2/(2−0)=+1，而 +2/(0−2)=−1，符号完全相反！' }
+    ],
+    clearedText: '2x − 2 = x − 2  ⇒  候选根 x = 0',
+    candidates: [{ val: 0, label: 'x = 0', isExt: false, checks: 'x−2=−2≠0, 2−x=2≠0（安全）' }],
+    lhs: x => (2 * x) / (x - 2) + 2 / (2 - x), rhs: () => 1, xRange: [-3, 6],
+    hints: ['2−x=−(x−2)，只有 x=2 是禁区。', 'x=0 是安全真根！不要误杀零根。']
+  },
+  {
+    id: 'L2-4', tier: 'L2', title: '二次双真根', par: 4,
+    story: '去分母后升为二次方程，可能会同时出现两个合法真根！',
+    eqHtml: `<span class="frac"><span class="num">1</span><span class="den">x − 2</span></span> + <span class="frac"><span class="num">3</span><span class="den">x</span></span> = 2`,
+    eqText: '1/(x-2)+3/x=2',
+    domainChoices: [-1, 0, 1, 2, 3], domainExcl: [0, 2],
+    actions: [
+      { label: '同乘 x(x − 2)', desc: '整理得 x² − 4x + 3 = 0', ok: true },
+      { label: '只解得 x = 3 漏掉另一个', desc: '二次方程通常有两个根', ok: false, proof: '(x−1)(x−3)=0 有 x=1 和 x=3 两个候选根。' }
+    ],
+    clearedText: 'x² − 4x + 3 = 0  ⇒  (x−1)(x−3)=0  ⇒  候选根 x=1, 3',
+    candidates: [
+      { val: 1, label: 'x = 1', isExt: false, checks: 'x−2=−1≠0, x=1≠0（安全）' },
+      { val: 3, label: 'x = 3', isExt: false, checks: 'x−2=1≠0, x=3≠0（安全）' }
+    ],
+    lhs: x => 1 / (x - 2) + 3 / x, rhs: () => 2, xRange: [-2, 6],
+    hints: ['禁区是 0 和 2。', 'x=1 与 x=3 都不在禁区内，两个都是真根！']
+  },
+  {
+    id: 'L2-5', tier: 'L2', title: '平方差伪装', par: 3,
+    story: '别被看似复杂的分子吓到，展开后二次项自动抵消！',
+    eqHtml: `<span class="frac"><span class="num">x + 1</span><span class="den">x − 1</span></span> − <span class="frac"><span class="num">4</span><span class="den">x² − 1</span></span> = 1`,
+    eqText: '(x+1)/(x-1)-4/(x²-1)=1',
+    domainChoices: [-2, -1, 0, 1, 4], domainExcl: [-1, 1],
+    actions: [
+      { label: 'LCD = (x−1)(x+1)', desc: '得 (x+1)² − 4 = x² − 1', ok: true },
+      { label: '非法约分 (x+1)/(x−1) → −1', desc: '项不可直接相消', ok: false, proof: '反例 x=3：(3+1)/(3−1)=2 ≠ −1。' }
+    ],
+    clearedText: 'x² + 2x − 3 = x² − 1  ⇒  2x = 2  ⇒  候选根 x = 1',
+    candidates: [{ val: 1, label: 'x = 1', isExt: true, checks: 'x−1=0, x²−1=0（增根！）' }],
+    lhs: x => (x + 1) / (x - 1) - 4 / (x * x - 1), rhs: () => 1, xRange: [-4, 4],
+    hints: ['x²−1=(x−1)(x+1)。', '展开后 x² 抵消只剩 x=1，恰好撞上禁区！']
+  },
+
+  // L3 (4)
+  {
+    id: 'L3-1', tier: 'L3', title: '三闸联动', par: 3,
+    story: '三个分母共用两个因式，精准挑选最简公分母。',
+    eqHtml: `<span class="frac"><span class="num">3</span><span class="den">x − 2</span></span> − <span class="frac"><span class="num">1</span><span class="den">x</span></span> = <span class="frac"><span class="num">4</span><span class="den">x(x−2)</span></span>`,
+    eqText: '3/(x-2)-1/x=4/(x(x-2))',
+    domainChoices: [-2, 0, 1, 2, 4], domainExcl: [0, 2],
+    actions: [
+      { label: 'LCD = x(x − 2)', desc: '得 3x − (x−2) = 4', ok: true },
+      { label: '去括号漏变号：3x−x−2=4', desc: '经典符号陷阱', ok: false, proof: '−(x−2) 展开应为 −x + 2，而不是 −x − 2！' }
+    ],
+    clearedText: '3x − x + 2 = 4  ⇒  2x = 2  ⇒  候选根 x = 1',
+    candidates: [{ val: 1, label: 'x = 1', isExt: false, checks: 'x=1≠0, x−2=−1≠0（安全）' }],
+    lhs: x => 3 / (x - 2) - 1 / x, rhs: x => 4 / (x * (x - 2)), xRange: [-3, 5],
+    hints: ['注意 −(x−2) = −x + 2。', '解得 x=1，代回检验两侧均等于 −4。']
+  },
+  {
+    id: 'L3-2', tier: 'L3', title: '含参造增根', par: 3,
+    story: '当 m = −4 时，方程的候选根恰好被推到 x = 2 的悬崖上！',
+    eqHtml: `<span class="frac"><span class="num">2</span><span class="den">x − 2</span></span> + <span class="frac"><span class="num">−4x</span><span class="den">x² − 4</span></span> = <span class="frac"><span class="num">3</span><span class="den">x + 2</span></span>`,
+    eqText: '2/(x-2)-4x/(x²-4)=3/(x+2)',
+    domainChoices: [-2, -1, 0, 2, 4], domainExcl: [-2, 2],
+    actions: [
+      { label: 'LCD = (x−2)(x+2)', desc: '化为 −5x = −10 ⇒ x = 2', ok: true },
+      { label: '忽略 −4x 中的负号', desc: '导致整式方程错误', ok: false, proof: '2(x+2)−4x=3(x−2) ⇒ −2x+4=3x−6 ⇒ −5x=−10 ⇒ x=2。' }
+    ],
+    clearedText: '−5x = −10  ⇒  候选根 x = 2（检验是否踩中禁区！）',
+    candidates: [{ val: 2, label: 'x = 2', isExt: true, checks: 'x−2=0, x²−4=0（增根！）' }],
+    lhs: x => 2 / (x - 2) - (4 * x) / (x * x - 4), rhs: x => 3 / (x + 2), xRange: [-5, 5],
+    hints: ['x²−4=(x−2)(x+2)，禁区为 −2 和 2。', '这正是“参数 m=−4 造出增根 x=2”的标准强基模型！']
+  },
+  {
+    id: 'L3-3', tier: 'L3', title: '工程协作模型', par: 4,
+    story: '甲单干需 x 天，乙需 x+6 天，合作 4 天完工：1/x + 1/(x+6) = 1/4。',
+    eqHtml: `<span class="frac"><span class="num">1</span><span class="den">x</span></span> + <span class="frac"><span class="num">1</span><span class="den">x + 6</span></span> = <span class="frac"><span class="num">1</span><span class="den">4</span></span>`,
+    eqText: '1/x + 1/(x+6) = 1/4',
+    domainChoices: [-6, -4, 0, 4, 6], domainExcl: [-6, 0],
+    actions: [
+      { label: 'LCD = 4x(x + 6)', desc: '整理得 x² − 2x − 24 = 0', ok: true },
+      { label: '写成 x + (x+6) = 4', desc: '工期不能直接相加！', ok: false, proof: '合作工期更短，应该相加【工作效率】1/x + 1/(x+6)。' }
+    ],
+    clearedText: 'x² − 2x − 24 = 0  ⇒  候选根 x = −4, 6（注意方程本身两根皆有效）',
+    candidates: [
+      { val: -4, label: 'x = −4', isExt: false, checks: '代数分母均≠0（实际工期须取正数 6）' },
+      { val: 6, label: 'x = 6', isExt: false, checks: 'x=6≠0, x+6=12≠0（安全真根）' }
+    ],
+    lhs: x => 1 / x + 1 / (x + 6), rhs: () => 0.25, xRange: [-8, 10],
+    hints: ['分式方程本身的禁区只有 x=−6 与 x=0。', '−4 与 6 在代数上均使分母非零（应用题中再按意义取 x=6）。']
+  },
+  {
+    id: 'L3-4', tier: 'L3', title: '顺逆流航速', par: 3,
+    story: '静水船速 15 km/h，顺水 36 km 与逆水 24 km 用时相同，求水速 x。',
+    eqHtml: `<span class="frac"><span class="num">36</span><span class="den">15 + x</span></span> = <span class="frac"><span class="num">24</span><span class="den">15 − x</span></span>`,
+    eqText: '36/(15+x) = 24/(15-x)',
+    domainChoices: [-15, 0, 3, 12, 15], domainExcl: [-15, 15],
+    actions: [
+      { label: '先约公因数12再交叉相乘', desc: '得 3(15−x) = 2(15+x)', ok: true },
+      { label: '顺水用 15−x', desc: '水流方向弄反', ok: false, proof: '顺水速度=船速+水速，逆水速度=船速−水速。' }
+    ],
+    clearedText: '45 − 3x = 30 + 2x  ⇒  5x = 15  ⇒  候选根 x = 3',
+    candidates: [{ val: 3, label: 'x = 3', isExt: false, checks: '15+3=18≠0, 15−3=12≠0（安全）' }],
+    lhs: x => 36 / (15 + x), rhs: x => 24 / (15 - x), xRange: [-2, 10],
+    hints: ['分母禁区为 ±15。', '两边同除以 12 可大幅简化运算，解得 x=3 km/h。']
+  },
+
+  // L4 (4)
+  {
+    id: 'L4-1', tier: 'L4', title: '倒数差对称', par: 4,
+    story: '奥赛常见倒数结构：一个数减去它的倒数等于 3/2。',
+    eqHtml: `x − <span class="frac"><span class="num">1</span><span class="den">x</span></span> = <span class="frac"><span class="num">3</span><span class="den">2</span></span>`,
+    eqText: 'x - 1/x = 3/2',
+    domainChoices: [-2, -0.5, 0, 1, 2], domainExcl: [0],
+    actions: [
+      { label: '同乘 2x', desc: '得 2x² − 3x − 2 = 0', ok: true },
+      { label: '猜测只有 x = 2', desc: '忽略了负倒数解', ok: false, proof: '若 t 是解，则 −1/t 也是解！故 −1/2 同样满足。' }
+    ],
+    clearedText: '(2x + 1)(x − 2) = 0  ⇒  候选根 x = −1/2, 2',
+    candidates: [
+      { val: -0.5, label: 'x = −1/2', isExt: false, checks: 'x=−0.5≠0（安全真根）' },
+      { val: 2, label: 'x = 2', isExt: false, checks: 'x=2≠0（安全真根）' }
+    ],
+    lhs: x => x - 1 / x, rhs: () => 1.5, xRange: [-3, 4],
+    hints: ['只有 x=0 是禁区。', '−1/2 − (−2) = 3/2，与 2 − 1/2 = 3/2 都是真根！']
+  },
+  {
+    id: 'L4-2', tier: 'L4', title: '完美零解陷阱', par: 3,
+    story: '表面看起来是对称优美的分式恒等式，实际却把唯一的根押在了悬崖上！',
+    eqHtml: `<span class="frac"><span class="num">1</span><span class="den">x − 1</span></span> + <span class="frac"><span class="num">1</span><span class="den">x + 1</span></span> = <span class="frac"><span class="num">2</span><span class="den">x² − 1</span></span>`,
+    eqText: '1/(x-1)+1/(x+1)=2/(x²-1)',
+    domainChoices: [-2, -1, 0, 1, 2], domainExcl: [-1, 1],
+    actions: [
+      { label: 'LCD = (x−1)(x+1)', desc: '化为 2x = 2 ⇒ x = 1', ok: true },
+      { label: '错误合并分母为 2x', desc: '分母不可直接相加', ok: false, proof: '(x−1)+(x+1)=2x，但异分母分式相加应先通分。' }
+    ],
+    clearedText: '(x+1) + (x−1) = 2  ⇒  2x = 2  ⇒  候选根 x = 1',
+    candidates: [{ val: 1, label: 'x = 1', isExt: true, checks: 'x−1=0, x²−1=0（增根！无解）' }],
+    lhs: x => 1 / (x - 1) + 1 / (x + 1), rhs: x => 2 / (x * x - 1), xRange: [-4, 4],
+    hints: ['两边分子加起来刚好是 2x=2，看似干净利落。', '别忘了 x=1 让原分母等于 0！']
+  },
+  {
+    id: 'L4-3', tier: 'L4', title: '左舷爆破陷阱', par: 3,
+    story: '负号方向的增根往往更容易被忽略：这一次爆裂的是 x = −1！',
+    eqHtml: `<span class="frac"><span class="num">3</span><span class="den">x − 1</span></span> − <span class="frac"><span class="num">1</span><span class="den">x + 1</span></span> = <span class="frac"><span class="num">2</span><span class="den">x² − 1</span></span>`,
+    eqText: '3/(x-1)-1/(x+1)=2/(x²-1)',
+    domainChoices: [-2, -1, 0, 1, 2], domainExcl: [-1, 1],
+    actions: [
+      { label: 'LCD = (x−1)(x+1)', desc: '得 3(x+1)−(x−1)=2', ok: true },
+      { label: '忘变号得 2x+2=2 ⇒ x=0', desc: '关键符号错误', ok: false, proof: '−(x−1) 展开是 −x+1，所以常数项是 3+1=4 而不是 2。' }
+    ],
+    clearedText: '2x + 4 = 2  ⇒  候选根 x = −1',
+    candidates: [{ val: -1, label: 'x = −1', isExt: true, checks: 'x+1=0, x²−1=0（增根！无解）' }],
+    lhs: x => 3 / (x - 1) - 1 / (x + 1), rhs: x => 2 / (x * x - 1), xRange: [-4, 4],
+    hints: ['展开时务必注意 −(x−1) = −x+1。', '解得 x=−1 恰好踩中左边禁区，判为增根！']
+  },
+  {
+    id: 'L4-4', tier: 'L4', title: '章节Boss：真伪双生', par: 4,
+    story: '终极闸门 Boss！候选根中【一真一伪】并存，既要保住真根，又要拦截增根！',
+    eqHtml: `<span class="frac"><span class="num">2</span><span class="den">x − 1</span></span> + <span class="frac"><span class="num">x</span><span class="den">x + 1</span></span> = <span class="frac"><span class="num">2</span><span class="den">x² − 1</span></span>`,
+    eqText: '2/(x-1)+x/(x+1)=2/(x²-1)',
+    domainChoices: [-2, -1, 0, 1, 2], domainExcl: [-1, 1],
+    actions: [
+      { label: 'LCD = (x−1)(x+1)', desc: '整理得 x² + x = 0', ok: true },
+      { label: '直接判“无解”', desc: '一棍子打死误杀真根', ok: false, proof: 'x²+x=0 有 x=−1 与 x=0 两个候选根，不能看到增根就漏掉 x=0！' }
+    ],
+    clearedText: 'x² + x = 0  ⇒  x(x+1)=0  ⇒  候选根 x = −1, 0',
+    candidates: [
+      { val: -1, label: 'x = −1', isExt: true, checks: 'x+1=0, x²−1=0（增根！必须舍去）' },
+      { val: 0, label: 'x = 0', isExt: false, checks: 'x−1=−1≠0, x+1=1≠0（真根！保留）' }
+    ],
+    lhs: x => 2 / (x - 1) + x / (x + 1), rhs: x => 2 / (x * x - 1), xRange: [-4, 4],
+    hints: ['x=−1 会引爆 x+1 与 x²−1，必须舍去。', 'x=0 时 LHS=−2，RHS=−2，是唯一真根！']
+  }
+];
+
+// State
+let state = {
+  lang: 'zh',
+  muted: false,
+  mode: 'start', // start | game | sandbox
+  levelIdx: 0,
+  step: 1, // 1=domain, 2=action, 3=gate
+  moves: 0,
+  errors: 0,
+  hintsUsed: 0,
+  selectedDomain: [],
+  gateDecisions: {}, // val -> 'keep' | 'reject'
+  paused: false,
+  probeX: null,
+  sbProbeX: null,
+  progress: {} // levelId -> stars
+};
+let historyRuns = [];
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (data.progress) state.progress = data.progress;
+      if (Array.isArray(data.history)) historyRuns = data.history.slice(0, 5);
+      if (data.lang) state.lang = data.lang;
+      if (typeof data.muted === 'boolean') state.muted = data.muted;
+    }
+  } catch (e) {}
+}
+function persistSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      progress: state.progress,
+      history: historyRuns.slice(0, 5),
+      lang: state.lang,
+      muted: state.muted
+    }));
+  } catch (e) {}
+}
+function clearSave() {
+  state.progress = {};
+  historyRuns = [];
+  persistSave();
+  renderHistory();
+  updateHUD();
+  beep(300, 0.08, 'sawtooth');
+}
+
+// Web Audio
+let audioCtx = null;
+function beep(freq = 520, dur = 0.09, type = 'sine', vol = 0.06) {
+  if (state.muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+function fanfare() {
+  beep(523, 0.1, 'triangle');
+  setTimeout(() => beep(659, 0.1, 'triangle'), 90);
+  setTimeout(() => beep(784, 0.2, 'triangle'), 180);
+}
+
+// I18N apply
+function applyI18n() {
+  const dict = I18N[state.lang] || I18N.zh;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (dict[k]) el.textContent = dict[k];
+  });
+  document.getElementById('btnLang').textContent = state.lang === 'zh' ? 'EN' : '中文';
+  document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊';
+}
+function toggleLang() { state.lang = state.lang === 'zh' ? 'en' : 'zh'; applyI18n(); persistSave(); }
+function toggleMute() { state.muted = !state.muted; applyI18n(); persistSave(); }
+
+// Navigation
+function showView(mode) {
+  state.mode = mode;
+  document.getElementById('startView').classList.toggle('hidden', mode !== 'start');
+  document.getElementById('gameView').classList.toggle('hidden', mode !== 'game');
+  document.getElementById('sandboxView').classList.toggle('hidden', mode !== 'sandbox');
+  document.getElementById('btnSandbox').classList.toggle('btn-active', mode === 'sandbox');
+  if (mode === 'sandbox') renderSandbox();
+  if (mode === 'game') drawLevelChart();
+}
+function startGame() { showView('game'); loadLevel(state.levelIdx); beep(580, 0.08, 'triangle'); }
+function startSandbox() { showView('sandbox'); beep(460, 0.08, 'triangle'); }
+function toggleSandbox() {
+  if (state.mode === 'sandbox') showView('game');
+  else showView('sandbox');
+}
+function togglePause() {
+  if (state.mode !== 'game') return;
+  state.paused = !state.paused;
+  document.getElementById('pauseModal').classList.toggle('open', state.paused);
+}
+function closeModals() {
+  ['levelsModal', 'theoremsModal', 'pauseModal', 'winModal'].forEach(id => document.getElementById(id).classList.remove('open'));
+  state.paused = false;
+}
+
+// Level loading
+function loadLevel(idx) {
+  state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const L = LEVELS[state.levelIdx];
+  state.step = 1;
+  state.moves = 0;
+  state.errors = 0;
+  state.hintsUsed = 0;
+  state.selectedDomain = [];
+  state.gateDecisions = {};
+  state.probeX = null;
+
+  document.getElementById('lvlBadge').textContent = L.tier;
+  document.getElementById('lvlBadge').className = 'badge badge-' + L.tier;
+  document.getElementById('lvlTitle').textContent = `${L.id} · ${L.title}`;
+  document.getElementById('parBadge').textContent = `Par: ${L.par}`;
+  document.getElementById('eqStory').textContent = L.story;
+  document.getElementById('eqMain').innerHTML = L.eqHtml;
+  document.getElementById('eqSub').textContent = `定义域未标记 · 请先封锁所有令分母 Q(x)=0 的点`;
+  setFeedback('', '');
+
+  // Step 1 chips
+  const dc = document.getElementById('domainChips');
+  dc.innerHTML = '';
+  L.domainChoices.forEach(val => {
+    const btn = document.createElement('button');
+    btn.className = 'chip';
+    btn.textContent = `x = ${val}`;
+    btn.onclick = () => toggleDomainChoice(val, btn);
+    dc.appendChild(btn);
+  });
+  document.getElementById('wb1Count').textContent = `0/${L.domainExcl.length}`;
+
+  // Step 2 actions
+  const al = document.getElementById('actionList');
+  al.innerHTML = '';
+  L.actions.forEach(act => {
+    const card = document.createElement('button');
+    card.className = 'action-card';
+    card.innerHTML = `<span class="code">${act.label}</span><span class="desc">${act.desc}</span>`;
+    card.onclick = () => pickAction(act, card);
+    al.appendChild(card);
+  });
+
+  // Step 3 gates
+  document.getElementById('clearedSummary').textContent = L.clearedText;
+  const gr = document.getElementById('gateRow');
+  gr.innerHTML = '';
+  L.candidates.forEach(c => {
+    const box = document.createElement('div');
+    box.className = 'gate-card';
+    box.id = 'gate_' + String(c.val).replace('-', 'm').replace('.', '_');
+    box.innerHTML = `
+      <div class="root-val">${c.label}</div>
+      <div class="den-check">代回原分母：${c.checks}</div>
+      <div class="gate-btns">
+        <button class="btn" id="keep_${box.id}" onclick="setGate(${c.val}, 'keep')">✓ 保留真根</button>
+        <button class="btn" id="rej_${box.id}" onclick="setGate(${c.val}, 'reject')">✕ 增根舍去</button>
+      </div>
+    `;
+    gr.appendChild(box);
+  });
+
+  syncStepUI();
+  updateHUD();
+  renderHistory();
+  drawLevelChart();
+}
+
+function resetLevel() { loadLevel(state.levelIdx); }
+function nextLevel() { closeModals(); loadLevel((state.levelIdx + 1) % LEVELS.length); }
+
+function syncStepUI() {
+  [1,2,3].forEach(s => {
+    document.getElementById('wb' + s).classList.toggle('hidden', state.step !== s);
+    const tab = document.getElementById('st' + s);
+    tab.classList.toggle('active', state.step === s);
+    tab.classList.toggle('done', state.step > s);
+  });
+}
+
+function toggleDomainChoice(val, btn) {
+  beep(420, 0.04);
+  const idx = state.selectedDomain.indexOf(val);
+  if (idx >= 0) { state.selectedDomain.splice(idx, 1); btn.classList.remove('selected'); }
+  else { state.selectedDomain.push(val); btn.classList.add('selected'); }
+  const L = LEVELS[state.levelIdx];
+  document.getElementById('wb1Count').textContent = `${state.selectedDomain.length}/${L.domainExcl.length}`;
+  drawLevelChart();
+}
+
+function checkDomain() {
+  const L = LEVELS[state.levelIdx];
+  state.moves++;
+  const sel = [...state.selectedDomain].sort((a,b)=>a-b);
+  const exp = [...L.domainExcl].sort((a,b)=>a-b);
+  const ok = sel.length === exp.length && sel.every((v,i)=>v===exp[i]);
+  if (ok) {
+    beep(660, 0.09, 'triangle');
+    setFeedback('ok', `✓ 禁区封锁完成！已排除 x ∈ {${exp.join(', ')}}，图中红线已立起垂直渐近线。`);
+    document.getElementById('eqSub').textContent = `已封锁禁区：x ≠ ${exp.join(', ')}`;
+    state.step = 2;
+    syncStepUI();
+  } else {
+    state.errors++;
+    beep(190, 0.14, 'sawtooth');
+    setFeedback('err', `禁区不完整或误选了安全点！请令原方程每个分母分别等于 0（共 ${exp.length} 个禁区点）。`);
+  }
+  updateHUD();
+  drawLevelChart();
+}
+
+function pickAction(act, card) {
+  state.moves++;
+  if (act.ok) {
+    card.classList.add('right-pick');
+    beep(700, 0.1, 'triangle');
+    setFeedback('ok', `✓ 变形正确：${act.desc}。进入 Step 3，把候选根代回原分母验算！`);
+    state.step = 3;
+    syncStepUI();
+  } else {
+    state.errors++;
+    card.classList.add('wrong-flash');
+    setTimeout(() => card.classList.remove('wrong-flash'), 400);
+    beep(180, 0.16, 'sawtooth');
+    setFeedback('err', `⚠ 非法变形/误区反例：${act.proof}`);
+  }
+  updateHUD();
+  drawLevelChart();
+}
+
+function setGate(val, choice) {
+  state.gateDecisions[val] = choice;
+  beep(choice === 'keep' ? 540 : 380, 0.05);
+  const id = 'gate_' + String(val).replace('-', 'm').replace('.', '_');
+  const box = document.getElementById(id);
+  box.classList.toggle('ok', choice === 'keep');
+  box.classList.toggle('bad', choice === 'reject');
+  document.getElementById('keep_' + id).classList.toggle('btn-emerald', choice === 'keep');
+  document.getElementById('rej_' + id).classList.toggle('btn-crimson', choice === 'reject');
+}
+
+function finalizeLevel() {
+  const L = LEVELS[state.levelIdx];
+  const allPicked = L.candidates.every(c => state.gateDecisions[c.val]);
+  if (!allPicked) {
+    beep(240, 0.1, 'sawtooth');
+    setFeedback('hint', '请先为每一个候选根选择「保留真根」或「增根舍去」。');
+    return;
+  }
+  state.moves++;
+  let wrong = null;
+  for (const c of L.candidates) {
+    const want = c.isExt ? 'reject' : 'keep';
+    if (state.gateDecisions[c.val] !== want) { wrong = c; break; }
+  }
+  if (wrong) {
+    state.errors++;
+    beep(170, 0.2, 'sawtooth');
+    const msg = wrong.isExt
+      ? `⚠ 增根漏网！${wrong.label} 会令原分母为 0（${wrong.checks}），必须点击【增根舍去】！`
+      : `⚠ 误杀真根！${wrong.label} 代回原分母安全（${wrong.checks}），应该【保留真根】！`;
+    setFeedback('err', msg);
+    updateHUD();
+    return;
+  }
+
+  // Victory!
+  const stars = computeStars(L);
+  const prev = state.progress[L.id] || 0;
+  if (stars > prev) state.progress[L.id] = stars;
+  historyRuns.unshift({
+    id: L.id, title: L.title, stars, moves: state.moves, errors: state.errors,
+    at: new Date().toLocaleTimeString()
+  });
+  historyRuns = historyRuns.slice(0, 5);
+  persistSave();
+  fanfare();
+  updateHUD();
+  renderHistory();
+
+  document.getElementById('winStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  document.getElementById('winTitle').textContent = `${L.id} ${L.title} · 通关！`;
+  const hasExt = L.candidates.some(c => c.isExt);
+  const trueList = L.candidates.filter(c => !c.isExt).map(c => c.label).join('，');
+  document.getElementById('winDesc').textContent =
+    `用时步数 ${state.moves}（Par ${L.par}），失误 ${state.errors} 次。最终结论：` +
+    (trueList ? `真根为 ${trueList}` + (hasExt ? '（已成功拦截增根）' : '') : '原方程无解（唯一候选根均为增根）') + '。';
+
+  const unlocked = THEOREMS.find(t => t.unlockAt === state.levelIdx);
+  const wt = document.getElementById('winTheorem');
+  if (unlocked) {
+    wt.classList.remove('hidden');
+    wt.innerHTML = `📘 解锁定理【${unlocked.title}】：${unlocked.body}`;
+  } else wt.classList.add('hidden');
+
+  document.getElementById('btnNextLvl').textContent = state.levelIdx === LEVELS.length - 1 ? '重回第 1 关' : '下一关 →';
+  document.getElementById('winModal').classList.add('open');
+  drawLevelChart();
+}
+
+function computeStars(L) {
+  if (state.errors === 0 && state.moves <= L.par) return 3;
+  if (state.errors <= 1) return 2;
+  return 1;
+}
+
+function useHint() {
+  const L = LEVELS[state.levelIdx];
+  const h = L.hints[Math.min(state.hintsUsed, L.hints.length - 1)];
+  state.hintsUsed++;
+  setFeedback('hint', `💡 提示 ${Math.min(state.hintsUsed, 2)}/2：${h}`);
+  beep(500, 0.06, 'sine');
+}
+
+function setFeedback(kind, text) {
+  const box = document.getElementById('feedbackBox');
+  if (!text) { box.classList.add('hidden'); return; }
+  box.className = 'feedback ' + kind;
+  box.textContent = text;
+}
+
+function updateHUD() {
+  const L = LEVELS[state.levelIdx];
+  document.getElementById('mMoves').textContent = state.moves;
+  document.getElementById('mErr').textContent = state.errors;
+  const s = state.progress[L.id] || 0;
+  document.getElementById('mStars').textContent = '★'.repeat(s) + '☆'.repeat(3 - s);
+  const done = Object.keys(state.progress).length;
+  document.getElementById('mProg').textContent = `${done}/${LEVELS.length}`;
+}
+
+function renderHistory() {
+  const box = document.getElementById('historyBox');
+  if (!historyRuns.length) {
+    box.innerHTML = `<div class="history-row"><span>暂无结算记录</span><span>—</span></div>`;
+    return;
+  }
+  box.innerHTML = historyRuns.map(r =>
+    `<div class="history-row"><span>${r.id} ${r.title} (${r.at})</span><span style="color:var(--amber);">${'★'.repeat(r.stars)} · ${r.moves}步</span></div>`
+  ).join('');
+}
+
+function openLevels() {
+  const g = document.getElementById('levelGrid');
+  g.innerHTML = '';
+  LEVELS.forEach((L, i) => {
+    const st = state.progress[L.id] || 0;
+    const t = document.createElement('div');
+    t.className = 'lvl-tile' + (i === state.levelIdx ? ' current' : '') + (st ? ' cleared' : '');
+    t.innerHTML = `<div class="id">${L.id}</div><div class="nm">${L.title}</div><div class="st">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>`;
+    t.onclick = () => { closeModals(); showView('game'); loadLevel(i); };
+    g.appendChild(t);
+  });
+  document.getElementById('levelsModal').classList.add('open');
+}
+
+function openTheorems() {
+  const done = Object.keys(state.progress).length;
+  const el = document.getElementById('theoremList');
+  el.innerHTML = THEOREMS.map(t => {
+    const unlocked = done >= t.unlockAt || t.unlockAt === 0;
+    return `<div class="theorem-item ${unlocked ? '' : 'locked'}">
+      <strong>${unlocked ? '✅' : '🔒'} ${t.title}</strong>
+      <p>${unlocked ? t.body : `通关第 ${t.unlockAt} 关后解锁此定理`}</p>
+    </div>`;
+  }).join('');
+  document.getElementById('theoremsModal').classList.add('open');
+}
+
+// Canvas Plotter
+function drawGraph(canvasId, lhsFn, rhsFn, xRange, asymList, rootsList, probeX, yMax = 8) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#07111e';
+  ctx.fillRect(0, 0, W, H);
+
+  const [xMin, xMax] = xRange;
+  const yMin = -yMax;
+  const toX = x => ((x - xMin) / (xMax - xMin)) * W;
+  const toY = y => H - ((y - yMin) / (yMax - yMin)) * H;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(56,189,248,0.08)';
+  ctx.lineWidth = 1;
+  for (let x = Math.ceil(xMin); x <= xMax; x++) {
+    ctx.beginPath(); ctx.moveTo(toX(x), 0); ctx.lineTo(toX(x), H); ctx.stroke();
+  }
+  for (let y = Math.ceil(yMin); y <= yMax; y += 2) {
+    ctx.beginPath(); ctx.moveTo(0, toY(y)); ctx.lineTo(W, toY(y)); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = '#335a8a'; ctx.lineWidth = 1.6;
+  if (yMin <= 0 && yMax >= 0) { ctx.beginPath(); ctx.moveTo(0, toY(0)); ctx.lineTo(W, toY(0)); ctx.stroke(); }
+  if (xMin <= 0 && xMax >= 0) { ctx.beginPath(); ctx.moveTo(toX(0), 0); ctx.lineTo(toX(0), H); ctx.stroke(); }
+
+  // Asymptotes
+  asymList.forEach(a => {
+    const px = toX(a);
+    ctx.save();
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#fda4af';
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText(`x=${a}`, px + 4, 16);
+    ctx.restore();
+  });
+
+  // Plot curve helper
+  function plotFn(fn, color) {
+    ctx.strokeStyle = color; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    let started = false, prevY = null;
+    const steps = 420;
+    for (let i = 0; i <= steps; i++) {
+      const x = xMin + (i / steps) * (xMax - xMin);
+      let y;
+      try { y = fn(x); } catch (e) { y = NaN; }
+      const bad = !isFinite(y) || Math.abs(y) > yMax * 1.4 || asymList.some(a => Math.abs(x - a) < 0.035);
+      if (bad || (prevY !== null && Math.abs(y - prevY) > yMax * 0.9)) {
+        started = false; prevY = null; continue;
+      }
+      const px = toX(x), py = toY(y);
+      if (!started) { ctx.moveTo(px, py); started = true; }
+      else ctx.lineTo(px, py);
+      prevY = y;
+    }
+    ctx.stroke();
+  }
+  plotFn(lhsFn, '#38bdf8');
+  plotFn(rhsFn, '#fbbf24');
+
+  // True roots
+  rootsList.forEach(r => {
+    const y = lhsFn(r);
+    if (!isFinite(y)) return;
+    const px = toX(r), py = toY(y);
+    ctx.fillStyle = '#34d399';
+    ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#031912'; ctx.lineWidth = 2; ctx.stroke();
+  });
+
+  // Probe line
+  if (probeX !== null) {
+    const px = toX(probeX);
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
+  }
+}
+
+function drawLevelChart() {
+  const L = LEVELS[state.levelIdx];
+  const asym = state.step >= 2 ? L.domainExcl : state.selectedDomain;
+  const roots = state.step >= 3 ? L.candidates.filter(c => !c.isExt).map(c => c.val) : [];
+  drawGraph('plotCanvas', L.lhs, L.rhs, L.xRange, asym, roots, state.probeX, L.id === 'L3-4' ? 10 : 8);
+}
+
+// Probe handlers
+function bindProbe(canvasId, readoutId, isSandbox) {
+  const c = document.getElementById(canvasId);
+  const handle = ev => {
+    const rect = c.getBoundingClientRect();
+    const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    if (isSandbox) {
+      const x = -5 + frac * 10;
+      state.sbProbeX = x;
+      const a = +sbA.value, b = +sbB.value, cv = +sbC.value, d = +sbD.value, k = +sbK.value;
+      const lv = a / (x - b) + cv / (x - d);
+      document.getElementById(readoutId).textContent = `x=${x.toFixed(2)} | LHS=${isFinite(lv)?lv.toFixed(2):'∞'} vs ${k}`;
+      renderSandbox();
+    } else {
+      const L = LEVELS[state.levelIdx];
+      const x = L.xRange[0] + frac * (L.xRange[1] - L.xRange[0]);
+      state.probeX = x;
+      const lv = L.lhs(x), rv = L.rhs(x);
+      document.getElementById(readoutId).textContent = `x=${x.toFixed(2)} | L=${isFinite(lv)?lv.toFixed(2):'∞'} R=${isFinite(rv)?rv.toFixed(2):'∞'}`;
+      drawLevelChart();
+    }
+  };
+  c.addEventListener('mousemove', handle);
+  c.addEventListener('touchmove', handle, { passive: true });
+}
+
+// Sandbox
+function sbPreset(a,b,c,d,k) {
+  sbA.value=a; sbB.value=b; sbC.value=c; sbD.value=d; sbK.value=k;
+  renderSandbox();
+  beep(500, 0.05);
+}
+function renderSandbox() {
+  const a=+sbA.value, b=+sbB.value, c=+sbC.value, d=+sbD.value, k=+sbK.value;
+  sbAv.textContent=a; sbBv.textContent=b; sbCv.textContent=c; sbDv.textContent=d; sbKv.textContent=k;
+  document.getElementById('sbEqMain').innerHTML =
+    `<span class="frac"><span class="num">${a}</span><span class="den">x ${b>=0?'− '+b:'+ '+(-b)}</span></span> + ` +
+    `<span class="frac"><span class="num">${c}</span><span class="den">x ${d>=0?'− '+d:'+ '+(-d)}</span></span> = ${k}`;
+
+  // Solve a(x-d) + c(x-b) = k(x-b)(x-d)
+  // => k x^2 - (k(b+d)+a+c) x + (kbd + ad + cb) = 0
+  const asym = [...new Set([b, d])].sort((m,n)=>m-n);
+  const A = k, B = -(k*(b+d) + a + c), C = k*b*d + a*d + c*b;
+  let roots = [], ext = [];
+  if (Math.abs(A) < 1e-9) {
+    if (Math.abs(B) > 1e-9) {
+      const r = -C / B;
+      if (asym.some(v => Math.abs(v - r) < 1e-6)) ext.push(r);
+      else roots.push(r);
+    }
+  } else {
+    const disc = B*B - 4*A*C;
+    if (disc >= 0) {
+      [(-B - Math.sqrt(disc))/(2*A), (-B + Math.sqrt(disc))/(2*A)].forEach(r => {
+        if (asym.some(v => Math.abs(v - r) < 1e-5)) ext.push(r);
+        else if (!roots.some(prev => Math.abs(prev - r) < 1e-5)) roots.push(r);
+      });
+    }
+  }
+  const polyTxt = `整式方程：${A}x² ${B>=0?'+':''}${B}x ${C>=0?'+':''}${C} = 0`;
+  document.getElementById('sbAnalysis').textContent = `${polyTxt} ｜ 垂直渐近线：x = ${asym.join(', ')}`;
+  const sum = document.getElementById('sbSummary');
+  if (ext.length) {
+    sum.className = 'feedback err';
+    sum.textContent = `⚠ 触发增根！候选根 x=${ext.map(v=>v.toFixed(2)).join(', ')} 落在分母为 0 的渐近线上。真根：${roots.length?roots.map(v=>v.toFixed(2)).join(', '):'无'}`;
+  } else if (roots.length) {
+    sum.className = 'feedback ok';
+    sum.textContent = `✓ 安全真根：x = ${roots.map(v=>v.toFixed(2)).join(', ')}（所有原分母均非零）`;
+  } else {
+    sum.className = 'feedback hint';
+    sum.textContent = `当前参数下无实数交点（判别式 Δ < 0 或系数退化），原方程无实根。`;
+  }
+  drawGraph('sbCanvas', x => a/(x-b) + c/(x-d), () => k, [-5, 5], asym, roots, state.sbProbeX, 8);
+}
+
+// Keyboard shortcuts
+window.addEventListener('keydown', e => {
+  if (state.mode !== 'game') return;
+  if (e.key === 'h' || e.key === 'H') useHint();
+  else if (e.key === 'r' || e.key === 'R') resetLevel();
+  else if (e.key === 'p' || e.key === 'P') togglePause();
+});
+
+// Deterministic GA contract v1
+window.__GA__ = {
+  version: '1.0',
+  id: 'm-g8s1-05',
+  title: '分式水闸与增根排查局',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  getState: () => ({
+    mode: state.mode, levelIdx: state.levelIdx, levelId: LEVELS[state.levelIdx].id,
+    step: state.step, moves: state.moves, errors: state.errors,
+    cleared: Object.keys(state.progress).length
+  }),
+  loadLevel: idx => { showView('game'); loadLevel(idx); },
+  setMode: m => showView(m),
+  reset: () => resetLevel()
+};
+window.__GA_READY__ = true;
+
+// Init
+loadSave();
+applyI18n();
+bindProbe('plotCanvas', 'probeReadout', false);
+bindProbe('sbCanvas', 'sbProbe', true);
+renderHistory();
+updateHUD();
+</script>
+</body>
+</html>

@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>溶解度曲线与结晶提纯调度台 · 溶液化学实验室</title>
+<style>
+:root{
+  --bg:#061114;
+  --panel:#0d1e24;
+  --panel2:#132a32;
+  --border:#214652;
+  --text:#e6f7f5;
+  --muted:#87b3b8;
+  --accent:#10b981;
+  --accent2:#f59e0b;
+  --cyan:#38bdf8;
+  --good:#22c55e;
+  --bad:#ef4444;
+  --purple:#a78bfa;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden}
+button,input,select{font-family:inherit;color:inherit}
+a{color:var(--cyan);text-decoration:none}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:10px 14px;background:linear-gradient(180deg,#10262e,#09171c);
+  border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.back-btn{
+  display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;
+  background:#142f38;border:1px solid var(--border);font-size:13px;color:var(--text);
+  min-height:36px;white-space:nowrap;
+}
+.back-btn:hover{border-color:var(--accent);background:#1b3e4a}
+.title-wrap{min-width:0}
+.title-main{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title-sub{font-size:11px;color:var(--muted)}
+.top-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill-btn{
+  padding:6px 11px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);
+  color:var(--text);font-size:12px;font-weight:600;cursor:pointer;min-height:36px;
+  display:inline-flex;align-items:center;gap:5px;transition:.15s;
+}
+.pill-btn:hover{border-color:var(--accent);background:#1a3a45}
+.pill-btn.active{background:var(--accent);color:#031811;border-color:var(--accent)}
+.pill-btn.warn{border-color:#7f1d1d;color:#fca5a5}
+.pill-btn.warn:hover{background:#450a0a}
+.stat-badge{
+  padding:5px 10px;border-radius:999px;background:#08161a;border:1px solid var(--border);
+  font-size:12px;font-family:var(--mono);color:var(--accent2);white-space:nowrap;
+}
+
+.app-shell{
+  display:grid;grid-template-columns:245px 1fr 345px;gap:12px;
+  padding:12px;max-width:1600px;margin:0 auto;min-height:calc(100vh - 60px);
+}
+@media(max-width:1180px){
+  .app-shell{grid-template-columns:1fr 345px}
+  .sidebar{display:none}
+  .sidebar.mobile-open{display:flex;position:fixed;inset:58px 0 0 0;z-index:40;background:var(--bg);padding:12px;overflow:auto}
+}
+@media(max-width:860px){
+  .app-shell{grid-template-columns:1fr;padding:8px;gap:10px}
+}
+.card{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.card-head{
+  padding:10px 12px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.card-title{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.3px}
+.card-body{padding:12px;flex:1;overflow:auto}
+
+.tier-group{margin-bottom:12px}
+.tier-label{
+  font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;
+  margin-bottom:6px;display:flex;justify-content:space-between;
+}
+.lvl-item{
+  width:100%;text-align:left;padding:8px 10px;margin-bottom:5px;border-radius:8px;
+  border:1px solid transparent;background:#09171c;cursor:pointer;display:flex;
+  align-items:center;justify-content:space-between;gap:6px;transition:.14s;min-height:40px;
+}
+.lvl-item:hover{border-color:var(--border);background:#10252d}
+.lvl-item.active{border-color:var(--accent);background:#0c2e28}
+.lvl-item.done{border-left:3px solid var(--good)}
+.lvl-code{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:700;min-width:34px}
+.lvl-name{font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvl-stars{font-size:11px;color:var(--accent2);letter-spacing:-1px}
+
+.stage-card{min-height:520px}
+.stage-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 12px;border-bottom:1px solid var(--border);background:#0a191f;
+}
+.canvas-wrap{
+  position:relative;flex:1;min-height:390px;background:#050f12;
+  display:flex;align-items:center;justify-content:center;touch-action:none;
+}
+canvas#mainCanvas{width:100%;height:100%;display:block}
+.canvas-hud{
+  position:absolute;top:10px;left:10px;pointer-events:none;
+  display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px);
+}
+.hud-chip{
+  background:rgba(6,17,20,.88);border:1px solid var(--border);border-radius:8px;
+  padding:5px 9px;font-size:12px;font-family:var(--mono);backdrop-filter:blur(4px);
+}
+.hud-chip b{color:var(--accent2)}
+.drag-banner{
+  position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+  background:rgba(13,30,36,.92);border:1px solid var(--accent);border-radius:999px;
+  padding:5px 12px;font-size:11px;color:var(--text);pointer-events:none;white-space:nowrap;
+}
+.slider-dock{
+  padding:10px 12px;border-top:1px solid var(--border);background:#0a191f;
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+}
+.slider-group{flex:1;min-width:145px;display:flex;flex-direction:column;gap:4px}
+.slider-row{display:flex;justify-content:space-between;font-size:12px}
+.slider-row span:last-child{font-family:var(--mono);color:var(--accent2);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--accent);height:6px;cursor:pointer}
+
+.mission-brief{
+  background:#09171c;border:1px solid var(--border);border-radius:10px;padding:11px;
+  font-size:13px;line-height:1.6;margin-bottom:10px;
+}
+.formula{
+  display:inline-block;padding:1px 6px;border-radius:5px;background:#122a32;
+  font-family:var(--mono);color:var(--cyan);font-weight:700;font-size:12px;
+}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{
+  font-size:11px;padding:3px 8px;border-radius:999px;background:#11262e;
+  border:1px solid var(--border);color:var(--muted);font-family:var(--mono);
+}
+.tag.boss{border-color:var(--accent2);color:var(--accent2);background:#2b1f09}
+.input-block{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.field{
+  background:#09171c;border:1px solid var(--border);border-radius:9px;padding:9px 10px;
+  display:flex;flex-direction:column;gap:5px;
+}
+.field label{font-size:12px;color:var(--muted);font-weight:600}
+.field input[type=number]{
+  width:100%;padding:9px 10px;border-radius:7px;border:1px solid #26505e;
+  background:#050e11;color:var(--text);font-family:var(--mono);font-size:14px;min-height:42px;
+}
+.field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(16,185,129,.22)}
+.choice-grid{display:grid;grid-template-columns:1fr;gap:6px}
+.choice-btn{
+  padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:#0c1e24;
+  text-align:left;font-size:13px;font-family:var(--mono);cursor:pointer;min-height:44px;transition:.15s;
+}
+.choice-btn:hover{border-color:var(--accent);background:#132e36}
+.choice-btn.selected{border-color:var(--accent2);background:#29200c;color:#fde68a}
+
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.primary-btn{
+  flex:1;min-width:120px;min-height:44px;border-radius:9px;border:none;
+  background:linear-gradient(135deg,#059669,#10b981);color:#031811;font-weight:800;
+  font-size:14px;cursor:pointer;transition:.15s;
+}
+.primary-btn:hover{filter:brightness(1.08)}
+.primary-btn:disabled{opacity:.45;cursor:not-allowed}
+.sec-btn{
+  min-height:44px;padding:0 12px;border-radius:9px;border:1px solid var(--border);
+  background:var(--panel2);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;
+}
+.sec-btn:hover{border-color:var(--accent)}
+
+.feedback-box{
+  margin-top:10px;padding:10px 12px;border-radius:9px;font-size:12.5px;line-height:1.55;display:none;
+}
+.feedback-box.show{display:block}
+.feedback-box.good{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.45);color:#bbf7d0}
+.feedback-box.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.45);color:#fecaca}
+.feedback-box.info{background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4);color:#bae6fd}
+
+.hint-box{
+  margin-top:8px;padding:9px 11px;border-radius:8px;background:#1a2413;
+  border:1px solid #4d6b2a;font-size:12px;color:#d9f99d;line-height:1.5;display:none;
+}
+.hint-box.show{display:block}
+
+.telemetry-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.tel-cell{background:#08161a;border:1px solid var(--border);border-radius:8px;padding:7px 9px}
+.tel-label{font-size:10.5px;color:var(--muted)}
+.tel-val{font-size:14px;font-family:var(--mono);font-weight:700;color:var(--text);margin-top:2px}
+
+.overlay{
+  position:fixed;inset:0;z-index:60;background:rgba(4,10,12,.85);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.overlay.show{display:flex}
+.modal{
+  width:100%;max-width:640px;max-height:90vh;overflow:auto;
+  background:linear-gradient(180deg,#11262e,#09171c);border:1px solid var(--accent);
+  border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.65);
+}
+.modal h2{font-size:20px;margin-bottom:8px;color:var(--accent)}
+.modal p{font-size:13.5px;line-height:1.65;color:#cfeae6;margin-bottom:10px}
+.rule-list{list-style:none;display:grid;gap:7px;margin:12px 0 16px}
+.rule-list li{
+  padding:8px 10px;border-radius:8px;background:#08161a;border:1px solid var(--border);
+  font-size:12.5px;line-height:1.5;
+}
+.rule-list b{color:var(--accent2)}
+.runs-list{display:grid;gap:6px;margin-top:8px}
+.run-row{
+  display:flex;justify-content:space-between;font-size:12px;font-family:var(--mono);
+  padding:6px 9px;border-radius:7px;background:#061114;border:1px solid var(--border);
+}
+.codex-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media(max-width:600px){.codex-grid{grid-template-columns:1fr}}
+.codex-item{background:#08161a;border:1px solid var(--border);border-radius:10px;padding:10px}
+.codex-item h4{font-size:13px;color:var(--accent2);margin-bottom:4px}
+.codex-item .eq{font-family:var(--mono);font-size:12px;color:var(--cyan);margin-bottom:4px}
+.codex-item p{font-size:12px;color:var(--muted);margin:0;line-height:1.45}
+
+.mobile-only{display:none}
+@media(max-width:1180px){.mobile-only{display:inline-flex}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="back-btn" href="../../index.html" data-i18n="backHome">← 返回图谱</a>
+    <div class="title-wrap">
+      <div class="title-main" data-i18n="gameTitle">溶解度曲线与结晶提纯调度台</div>
+      <div class="title-sub" data-i18n="gameSub">九年级下 · 饱和溶解度 S(T) · 降温/蒸发结晶 · 溶质质量分数与提纯</div>
+    </div>
+  </div>
+  <div class="top-controls">
+    <span class="stat-badge" id="starSummary">★ 0 / 54</span>
+    <button class="pill-btn mobile-only" id="btnToggleLevels" data-i18n="levelsBtn">关卡目录</button>
+    <button class="pill-btn active" id="btnModeCampaign" data-i18n="modeCampaign">闯关 (18)</button>
+    <button class="pill-btn" id="btnModeSandbox" data-i18n="modeSandbox">自由沙盒</button>
+    <button class="pill-btn" id="btnCodex" data-i18n="codexBtn">溶液图鉴</button>
+    <button class="pill-btn" id="btnPause" data-i18n="pauseBtn">暂停</button>
+    <button class="pill-btn" id="btnMute">🔊</button>
+    <button class="pill-btn" id="btnLang">EN</button>
+  </div>
+</header>
+
+<main class="app-shell">
+  <aside class="card sidebar" id="sidebar">
+    <div class="card-head">
+      <span class="card-title" data-i18n="curriculumNav">化学关卡 (L1–L4)</span>
+      <button class="pill-btn warn" id="btnClearSave" style="padding:3px 7px;min-height:28px;font-size:11px" data-i18n="clearSave">清档</button>
+    </div>
+    <div class="card-body" id="levelList"></div>
+  </aside>
+
+  <section class="card stage-card">
+    <div class="stage-toolbar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="card-title" id="stageHeading">L1-1 · 溶质质量分数配液</span>
+        <span class="tag" id="stageEngineTag">DILUTE-ENGINE</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="pill-btn" id="btnResetView" style="min-height:30px;padding:4px 9px" data-i18n="resetProbe">重置烧杯</button>
+        <button class="pill-btn" id="btnPrevLvl" style="min-height:30px;padding:4px 9px">◀</button>
+        <button class="pill-btn" id="btnNextLvl" style="min-height:30px;padding:4px 9px">▶</button>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="mainCanvas"></canvas>
+      <div class="canvas-hud" id="canvasHud"></div>
+      <div class="drag-banner" id="dragBanner">提示：拖动下方温度或配液滑块，实时观察 S-T 曲线状态点与烧杯结晶析出</div>
+    </div>
+    <div class="slider-dock" id="sliderDock"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title" id="rightHeading" data-i18n="missionPanel">化验任务台</span>
+      <span class="stat-badge" id="parBadge">Par: 1 步</span>
+    </div>
+    <div class="card-body" id="rightBody"></div>
+  </section>
+</main>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal">
+    <h2 data-i18n="startTitle">溶解度曲线与结晶提纯调度台</h2>
+    <p data-i18n="startDesc">欢迎来到化学溶液与重结晶实验室！在这里，真实 <b>S-T 溶解度曲线</b>（KNO₃ 陡升、NaCl 平缓、Ca(OH)₂ 反常下降）与 <b>溶质质量守恒</b> 实时驱动烧杯结晶、稀释混合与量筒误差。</p>
+    <ul class="rule-list">
+      <li data-i18n="rule1"><b>饱和极限铁律</b>：100 g 水中最多溶解 S g 溶质，饱和质量分数 w = S/(100+S)（绝不是 S%！）；未溶解固体不计入溶液质量。</li>
+      <li data-i18n="rule2"><b>熟石灰反常溶解度</b>：Ca(OH)₂ 溶解度随温度升高而减小——升温析晶、降温变不饱和！</li>
+      <li data-i18n="rule3"><b>重结晶提纯工艺</b>：KNO₃ 含少量 NaCl 时用降温结晶，只析出纯 KNO₃；恒温蒸发饱和溶液时，剩余溶液 w% 保持不变。</li>
+      <li data-i18n="rule4"><b>18 关 L1–L4 + 双模沙盒</b>：含 3 星 Par 评分、2 级提示、高频错因诊断与自动存档。</li>
+    </ul>
+    <div id="recentRunsStart"></div>
+    <div class="action-row" style="margin-top:14px">
+      <button class="primary-btn" id="btnStartGame" data-i18n="startBtn">进入化验室</button>
+      <button class="sec-btn" id="btnStartSandbox" data-i18n="startSandboxBtn">直接进入自由沙盒</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div class="overlay" id="pauseOverlay">
+  <div class="modal">
+    <h2 data-i18n="pauseTitle">化验室已暂停</h2>
+    <p data-i18n="pauseDesc">所有关卡星级与最近 5 次化验记录已自动保存。</p>
+    <div id="recentRunsPause"></div>
+    <div class="action-row" style="margin-top:14px">
+      <button class="primary-btn" id="btnResume" data-i18n="resumeBtn">继续实验</button>
+      <button class="sec-btn" id="btnRetryFromPause" data-i18n="retryBtn">重做本关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Overlay -->
+<div class="overlay" id="codexOverlay">
+  <div class="modal" style="max-width:780px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h2 style="margin:0" data-i18n="codexTitle">溶液与溶解度 · 8 大核心规律图鉴</h2>
+      <button class="pill-btn" id="btnCloseCodex">✕</button>
+    </div>
+    <div class="codex-grid" id="codexGrid"></div>
+  </div>
+</div>
+
+<!-- Result Overlay -->
+<div class="overlay" id="resultOverlay">
+  <div class="modal">
+    <h2 id="resTitle">化验验收通过</h2>
+    <p id="resBody"></p>
+    <div class="action-row">
+      <button class="primary-btn" id="btnResNext" data-i18n="nextLvlBtn">下一关 →</button>
+      <button class="sec-btn" id="btnResRetry" data-i18n="retryBtn">再做一次</button>
+      <button class="sec-btn" id="btnResClose" data-i18n="stayBtn">留在画布</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================
+// 1. I18N & CODEX
+// ============================================================
+const I18N = {
+  'zh-CN': {
+    backHome: '← 返回图谱',
+    gameTitle: '溶解度曲线与结晶提纯调度台',
+    gameSub: '九年级下 · 饱和溶解度 S(T) · 降温/蒸发结晶 · 溶质质量分数与提纯',
+    levelsBtn: '关卡目录',
+    modeCampaign: '闯关 (18)',
+    modeSandbox: '自由沙盒',
+    codexBtn: '溶液图鉴',
+    pauseBtn: '暂停',
+    curriculumNav: '化学关卡 (L1–L4)',
+    clearSave: '清档',
+    resetProbe: '重置烧杯',
+    missionPanel: '化验任务台',
+    sandboxPanel: '自由沙盒控制台',
+    startTitle: '溶解度曲线与结晶提纯调度台',
+    startDesc: '欢迎来到化学溶液与重结晶实验室！在这里，真实 S-T 溶解度曲线（KNO₃ 陡升、NaCl 平缓、Ca(OH)₂ 反常下降）与溶质质量守恒实时驱动烧杯结晶、稀释混合与量筒误差。',
+    rule1: '<b>饱和极限铁律</b>：100 g 水中最多溶解 S g 溶质，饱和质量分数 w = S/(100+S)（绝不是 S%！）；未溶解固体不计入溶液质量。',
+    rule2: '<b>熟石灰反常溶解度</b>：Ca(OH)₂ 溶解度随温度升高而减小——升温析晶、降温变不饱和！',
+    rule3: '<b>重结晶提纯工艺</b>：KNO₃ 含少量 NaCl 时用降温结晶，只析出纯 KNO₃；恒温蒸发饱和溶液时，剩余溶液 w% 保持不变。',
+    rule4: '<b>18 关 L1–L4 + 双模沙盒</b>：含 3 星 Par 评分、2 级提示、高频错因诊断与自动存档。',
+    startBtn: '进入化验室',
+    startSandboxBtn: '直接进入自由沙盒',
+    pauseTitle: '化验室已暂停',
+    pauseDesc: '所有关卡星级与最近 5 次化验记录已自动保存。',
+    resumeBtn: '继续实验',
+    retryBtn: '重做本关',
+    codexTitle: '溶液与溶解度 · 8 大核心规律图鉴',
+    nextLvlBtn: '下一关 →',
+    stayBtn: '留在画布',
+    verifyBtn: '化验提交',
+    hintBtn: '获取提示',
+    hintUsedAll: '已显示全部提示',
+    recentRunsTitle: '最近 5 次化验记录',
+    noRuns: '尚无完成记录。',
+    parLabel: 'Par',
+    attemptsLabel: '尝试',
+    clearConfirm: '确定清空所有关卡星级与化验记录吗？',
+    tierNames: { L1: 'L1 · 质量分数与饱和极限', L2: 'L2 · 降温/蒸发结晶与熟石灰', L3: 'L3 · 定质量溶液与提纯误差', L4: 'L4 · 连续蒸发与工业重结晶 BOSS' }
+  },
+  'en': {
+    backHome: '← Map',
+    gameTitle: 'Solubility Curve & Crystallization Bench',
+    gameSub: 'Grade 9 · S-T Curves · Cooling/Evap Crystallization · Mass Fraction',
+    levelsBtn: 'Levels',
+    modeCampaign: 'Campaign (18)',
+    modeSandbox: 'Sandbox',
+    codexBtn: 'Codex',
+    pauseBtn: 'Pause',
+    curriculumNav: 'Levels (L1–L4)',
+    clearSave: 'Reset',
+    resetProbe: 'Reset Beaker',
+    missionPanel: 'Lab Mission',
+    sandboxPanel: 'Free Sandbox Console',
+    startTitle: 'Solubility Curve & Crystallization Purification Bench',
+    startDesc: 'Welcome to the Solutions & Crystallization Lab! Real S-T solubility curves (steep KNO₃, flat NaCl, retrograde Ca(OH)₂) and solute mass conservation drive live crystal precipitation, dilution, and meniscus errors.',
+    rule1: '<b>Saturation Limit</b>: Max solute in 100 g water is S g; saturated w = S/(100+S) (never S%!); undissolved solid is excluded from solution mass.',
+    rule2: '<b>Retrograde Ca(OH)₂</b>: Solubility drops with heating—heating precipitates crystals while cooling makes it unsaturated!',
+    rule3: '<b>Recrystallization</b>: Cool KNO₃ + minor NaCl to yield pure KNO₃; constant-T evaporation of a saturated solution leaves w% unchanged.',
+    rule4: '<b>18 Levels (L1–L4) + Dual Sandbox</b>: 3-star Par, 2-tier hints, misconception diagnostics & auto-save.',
+    startBtn: 'Enter Lab',
+    startSandboxBtn: 'Open Free Sandbox',
+    pauseTitle: 'Lab Paused',
+    pauseDesc: 'All stars and recent 5 runs are auto-saved in localStorage.',
+    resumeBtn: 'Resume',
+    retryBtn: 'Retry Level',
+    codexTitle: 'Solutions & Solubility · 8 Core Laws',
+    nextLvlBtn: 'Next Level →',
+    stayBtn: 'Stay Here',
+    verifyBtn: 'Verify Assay',
+    hintBtn: 'Hint',
+    hintUsedAll: 'All Hints Shown',
+    recentRunsTitle: 'Recent 5 Runs',
+    noRuns: 'No completed runs yet.',
+    parLabel: 'Par',
+    attemptsLabel: 'Tries',
+    clearConfirm: 'Clear all saved stars and recent runs?',
+    tierNames: { L1: 'L1 · Mass Fraction & Saturation', L2: 'L2 · Cooling, Evap & Ca(OH)₂', L3: 'L3 · Given-Mass Cooling & Errors', L4: 'L4 · Sequential Evap & Boss Plant' }
+  }
+};
+
+const CODEX_LAWS = [
+  { title: '① 溶质质量分数定义', enTitle: '① Mass Fraction', eq: 'w = m_溶质 / (m_溶质 + m_溶剂) × 100%', desc: '只有“已溶解”的溶质才计入溶液质量，烧杯底部未溶解的晶体绝不能算进分母！', enDesc: 'Only dissolved solute counts toward solution mass; undissolved crystals are excluded.' },
+  { title: '② 饱和溶液质量分数公式', enTitle: '② Saturated w%', eq: 'w_饱和 = S / (100 + S) × 100%', desc: '某温度下溶解度为 S g 时，饱和质量分数恒为 S/(100+S)，一定小于 S%！', enDesc: 'At solubility S g/100g H₂O, saturated mass fraction is S/(100+S), strictly less than S%.' },
+  { title: '③ 稀释与混合溶质守恒', enTitle: '③ Dilution Conservation', eq: 'm₁w₁ = m₂w₂ | m_加水 = m₂ - m₁', desc: '加水稀释前后，溶质质量保持绝对守恒；混合两溶液时溶质与总质量各自相加。', enDesc: 'Solute mass stays constant during dilution; mixing sums solutes and total masses.' },
+  { title: '④ 降温结晶与蒸发结晶', enTitle: '④ Cooling vs Evaporation', eq: 'KNO₃ 陡升→降温结晶 | NaCl 平缓→蒸发结晶', desc: '溶解度受温度影响大的用降温结晶（冷却热饱和溶液），平缓的用蒸发结晶。', enDesc: 'Steep S(T) salts use cooling crystallization; flat S(T) salts use evaporation.' },
+  { title: '⑤ 熟石灰反常溶解度', enTitle: '⑤ Retrograde Ca(OH)₂', eq: 'T↑ ⇒ S(Ca(OH)₂)↓', desc: 'Ca(OH)₂ 饱和溶液升温变浑浊（析晶、w% 减小），降温变不饱和（不析晶、w% 不变）。', enDesc: 'Heating saturated Ca(OH)₂ precipitates solid (w% drops); cooling makes it unsaturated.' },
+  { title: '⑥ 恒温蒸发析晶守恒', enTitle: '⑥ Constant-T Evaporation', eq: 'm_析 = m_蒸水 × (S / 100)，w% 不变', desc: '饱和溶液恒温蒸发水后仍是同温饱和溶液，析出晶体与蒸出水的比例严格等于 S : 100。', enDesc: 'Evaporating water from saturated solution at constant T precipitates m_w·S/100 and keeps w% unchanged.' },
+  { title: '⑦ 量筒仰俯视配液误差', enTitle: '⑦ Meniscus Parallax Error', eq: '俯视读数偏大→水偏少→w%偏大', desc: '量水时俯视刻度导致实际量取的水偏少，溶液变浓（w% 偏大）；仰视则水偏多（w% 偏小）。', enDesc: 'Reading from above pours LESS water than target, making concentration too HIGH.' },
+  { title: '⑧ 连续蒸发测溶解度', enTitle: '⑧ Sequential Evaporation', eq: '第二阶段从饱和起步 ⇒ S = (m_析₂ / m_水₂) × 100', desc: '连续恒温蒸发中，只要前一步已有晶体析出，后一步就是从饱和溶液出发，直接由析晶/蒸水比求 S！', enDesc: 'Once crystals appear in step 1, step 2 starts saturated so S = 100·m_cryst2 / m_evap2.' }
+];
+
+// ============================================================
+// 2. SOLUBILITY MODELS (g / 100g H2O)
+// ============================================================
+function S_KNO3(T) {
+  // Smooth curve passing cleanly through (20,30), (40,60), (60,110), (70,140)
+  if (T <= 20) return 14 + (T / 20) * 16;
+  if (T <= 40) return 30 + ((T - 20) / 20) * 30;
+  if (T <= 60) return 60 + ((T - 40) / 20) * 50;
+  return 110 + ((T - 60) / 10) * 30;
+}
+function S_NaCl(T) { return 35.6 + 0.025 * T; }
+function S_CaOH2(T) { return Math.max(0.06, 0.185 - 0.0014 * T); } // scaled ×100 visually in curve
+
+// ============================================================
+// 3. 18 PYTHON-VERIFIED LEVELS (L1:5, L2:5, L3:4, L4:4)
+// ============================================================
+const LEVELS = [
+  // ---------- L1 (5) ----------
+  {
+    id: 'L1-1', tier: 'L1', engine: 'dilute', par: 1,
+    title: '溶质质量分数基础配液', enTitle: 'Basic Mass Fraction',
+    brief: '将 <span class="formula">20 g</span> 食盐（NaCl）完全溶解在 <span class="formula">80 g</span> 水中。求所得溶液的总质量 <span class="formula">m_液</span> 与溶质质量分数 <span class="formula">w (%)</span>。',
+    enBrief: 'Dissolve <span class="formula">20 g</span> NaCl completely in <span class="formula">80 g</span> water. Find total solution mass <span class="formula">m_sol</span> (g) and mass fraction <span class="formula">w (%)</span>.',
+    cfg: { m1: 20, w1: 100, addWater: 80, mode: 'make' },
+    inputs: [
+      { key: 'msol', label: '溶液总质量 m_液 (g) =', enLabel: 'Solution Mass (g) =', type: 'number', ans: 100, tol: 0.1 },
+      { key: 'w', label: '溶质质量分数 w (%) =', enLabel: 'Mass Fraction w (%) =', type: 'number', ans: 20, tol: 0.1 }
+    ],
+    hints: [
+      '溶液质量 = 溶质质量 + 溶剂质量 = 20 + 80。',
+      'm_液 = 100 g，w = 20 / 100 × 100% = 20%。'
+    ]
+  },
+  {
+    id: 'L1-2', tier: 'L1', engine: 'curve', par: 1,
+    title: '饱和极限与未溶晶体陷阱', enTitle: 'Saturation Limit & Undissolved Trap',
+    brief: '20°C 时 NaCl 溶解度为 <span class="formula">S = 36 g</span>。向 <span class="formula">100 g</span> 水中加入 <span class="formula">45 g</span> NaCl 充分搅拌。观察烧杯底部的未溶晶体，写出最终<b>溶液质量</b>与<b>杯底未溶晶体质量</b>！',
+    enBrief: 'At 20°C, <span class="formula">S(NaCl) = 36 g</span>. Add <span class="formula">45 g</span> NaCl to <span class="formula">100 g</span> water. Find final <b>solution mass</b> and <b>undissolved solid mass</b>!',
+    cfg: { salt: 'NaCl', T: 20, mWater: 100, mSolute: 45, Sfixed: 36 },
+    inputs: [
+      { key: 'msol', label: '实际溶液质量 (g) =', enLabel: 'Solution Mass (g) =', type: 'number', ans: 136, tol: 0.2 },
+      { key: 'cryst', label: '未溶解固体质量 (g) =', enLabel: 'Undissolved Solid (g) =', type: 'number', ans: 9, tol: 0.2 }
+    ],
+    hints: [
+      '100 g 水在 20°C 最多只能溶解 36 g NaCl，多出来的 9 g 沉在杯底不计入溶液质量！',
+      '溶液质量 = 100 + 36 = 136 g，未溶固体 = 45 - 36 = 9 g。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.msol - 145) < 0.2) return '踩中饱和极限陷阱！未溶解的 9 g 固体不属于溶液，溶液总质量只能是 100 + 36 = 136 g（不是 145 g）！';
+      return null;
+    }
+  },
+  {
+    id: 'L1-3', tier: 'L1', engine: 'curve', par: 1,
+    title: '饱和溶液质量分数 S/(100+S)', enTitle: 'Saturated Mass Fraction Trap',
+    brief: '某盐在 20°C 时的溶解度为 <span class="formula">S = 25 g</span>。求该温度下其饱和溶液的溶质质量分数 <span class="formula">w (%)</span>！（切勿直接填 25%！）',
+    enBrief: 'A salt has solubility <span class="formula">S = 25 g</span> at 20°C. What is the mass fraction <span class="formula">w (%)</span> of its saturated solution?',
+    cfg: { salt: 'KNO3', T: 15, mWater: 100, mSolute: 25, Sfixed: 25 },
+    inputs: [
+      { key: 'w', label: '饱和质量分数 w (%) =', enLabel: 'Saturated w (%) =', type: 'number', ans: 20, tol: 0.1 }
+    ],
+    hints: [
+      'S = 25 g 指的是 100 g 水中最多溶 25 g 溶质，此时溶液总质量是 100 + 25 = 125 g！',
+      'w = 25 / (100 + 25) × 100% = 20%。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.w - 25) < 0.1) return '踩中经典分母陷阱！100 g 是水的质量而非溶液质量，分母应为 100 + 25 = 125 g，故 w = 20%！';
+      return null;
+    }
+  },
+  {
+    id: 'L1-4', tier: 'L1', engine: 'dilute', par: 1,
+    title: '配制目标浓度食盐水', enTitle: 'Target Solution Preparation',
+    brief: '实验室需要配制 <span class="formula">200 g</span> 溶质质量分数为 <span class="formula">15%</span> 的 NaCl 溶液。计算需要称取 NaCl 固体质量 <span class="formula">m_盐</span> 与量取蒸馏水质量 <span class="formula">m_水</span>。',
+    enBrief: 'Prepare <span class="formula">200 g</span> of <span class="formula">15%</span> NaCl solution. Find required NaCl mass <span class="formula">m_salt</span> (g) and water mass <span class="formula">m_water</span> (g).',
+    cfg: { m1: 30, w1: 100, addWater: 170, mode: 'make' },
+    inputs: [
+      { key: 'msalt', label: '需称取 NaCl (g) =', enLabel: 'NaCl Mass (g) =', type: 'number', ans: 30, tol: 0.1 },
+      { key: 'mwater', label: '需量取水 (g) =', enLabel: 'Water Mass (g) =', type: 'number', ans: 170, tol: 0.2 }
+    ],
+    hints: [
+      'm_盐 = 200 × 15%，m_水 = 200 - m_盐。',
+      '需 NaCl 30 g，水 170 g。'
+    ]
+  },
+  {
+    id: 'L1-5', tier: 'L1', engine: 'dilute', par: 1,
+    title: '加水稀释溶质守恒', enTitle: 'Dilution Solute Conservation',
+    brief: '将 <span class="formula">100 g</span> 浓度为 <span class="formula">20%</span> 的浓盐水稀释成 <span class="formula">5%</span> 的稀盐水，需要向其中加入多少克水 <span class="formula">m_加水</span>？',
+    enBrief: 'Dilute <span class="formula">100 g</span> of <span class="formula">20%</span> brine down to <span class="formula">5%</span>. How many grams of water <span class="formula">m_add</span> must be added?',
+    cfg: { m1: 100, w1: 20, addWater: 300, mode: 'dilute' },
+    inputs: [
+      { key: 'madd', label: '需加水质量 m_加水 (g) =', enLabel: 'Water to Add (g) =', type: 'number', ans: 300, tol: 0.5 }
+    ],
+    hints: [
+      '稀释前后溶质质量不变：m_溶质 = 100 × 20% = 20 g。',
+      '稀释后总质量 = 20 / 5% = 400 g，故需加水 400 - 100 = 300 g。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.madd - 400) < 0.5) return '400 g 是稀释后的溶液总质量，减去原有的 100 g，只需加水 300 g！';
+      return null;
+    }
+  },
+
+  // ---------- L2 (5) ----------
+  {
+    id: 'L2-1', tier: 'L2', engine: 'curve', par: 1,
+    title: '非 100g 水的饱和换算', enTitle: 'Scaling Solvent Mass',
+    brief: '40°C 时 KNO₃ 溶解度 <span class="formula">S = 60 g</span>。若在 <span class="formula">50 g</span> 水中已加入 <span class="formula">20 g</span> KNO₃，还需再加入多少克 KNO₃ 才能恰好达到饱和？',
+    enBrief: 'At 40°C, <span class="formula">S(KNO₃) = 60 g</span>. If <span class="formula">20 g</span> KNO₃ is in <span class="formula">50 g</span> water, how many more grams are needed to saturate?',
+    cfg: { salt: 'KNO3', T: 40, mWater: 50, mSolute: 20, Sfixed: 60 },
+    inputs: [
+      { key: 'need', label: '还需加入 KNO₃ (g) =', enLabel: 'Additional KNO₃ (g) =', type: 'number', ans: 10, tol: 0.1 }
+    ],
+    hints: [
+      '100 g 水最多溶 60 g，那么 50 g 水最多只能溶 30 g！',
+      '已溶 20 g，还差 30 - 20 = 10 g 饱和。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.need - 40) < 0.2) return '注意题目给的是 50 g 水（不是 100 g 水），最多溶 30 g，只需再加 10 g！';
+      return null;
+    }
+  },
+  {
+    id: 'L2-2', tier: 'L2', engine: 'crystal', par: 1,
+    title: 'KNO₃ 降温结晶析出量', enTitle: 'KNO₃ Cooling Crystallization',
+    brief: '已知 KNO₃ 在 <span class="formula">60°C</span> 时溶解度为 <span class="formula">110 g</span>，在 <span class="formula">20°C</span> 时为 <span class="formula">30 g</span>。拖动温度滑块将含 <span class="formula">100 g 水</span> 的 60°C 饱和 KNO₃ 溶液冷却至 20°C，求析出晶体质量 <span class="formula">m_析</span>。',
+    enBrief: 'KNO₃ has <span class="formula">S(60°C)=110 g</span> and <span class="formula">S(20°C)=30 g</span>. Cool a saturated solution (100 g water) from 60°C to 20°C. Find crystal yield <span class="formula">m_cryst</span> (g).',
+    cfg: { salt: 'KNO3', T1: 60, T2: 20, mWater: 100, mSolute: 110, mode: 'cool' },
+    inputs: [
+      { key: 'cryst', label: '析出 KNO₃ 晶体 (g) =', enLabel: 'KNO₃ Crystals (g) =', type: 'number', ans: 80, tol: 0.2 }
+    ],
+    hints: [
+      '100 g 水降温前后质量不变，溶解上限从 110 g 降至 30 g。',
+      'm_析 = 110 - 30 = 80 g。'
+    ]
+  },
+  {
+    id: 'L2-3', tier: 'L2', engine: 'crystal', par: 1,
+    title: '恒温蒸发饱和溶液析晶', enTitle: 'Constant-T Evaporation Crystallization',
+    brief: '某温度下饱和溶液对应溶解度 <span class="formula">S = 40 g</span>。保持温度不变，从足量该饱和溶液中蒸发掉 <span class="formula">50 g</span> 水，求析出晶体质量 <span class="formula">m_析</span>，并判断剩余溶液质量分数变化。',
+    enBrief: 'At constant T (<span class="formula">S = 40 g</span>), evaporate <span class="formula">50 g</span> water from a saturated solution. Find precipitated crystals <span class="formula">m_cryst</span> (g) and change in remaining <span class="formula">w%</span>.',
+    cfg: { salt: 'KNO3', T1: 30, T2: 30, mWater: 100, evapW: 50, Sfixed: 40, mode: 'evap' },
+    inputs: [
+      { key: 'cryst', label: '析出晶体质量 (g) =', enLabel: 'Crystals Precipitated (g) =', type: 'number', ans: 20, tol: 0.2 },
+      {
+        key: 'wchg', label: '剩余饱和溶液的 w% 变化：', enLabel: 'Remaining solution w%:',
+        type: 'choice', ans: 'same',
+        options: [
+          { val: 'same', text: '保持不变（同温饱和溶液 w% 恒定）' },
+          { val: 'inc', text: '变大（水变少了）' },
+          { val: 'dec', text: '变小（晶体析出了）' }
+        ]
+      }
+    ],
+    hints: [
+      '100 g 水对应 40 g 溶质，蒸走 50 g 水必然析出 50 × (40/100) = 20 g 晶体。',
+      '温度不变且仍为饱和溶液，w = S/(100+S) 严格不变！'
+    ]
+  },
+  {
+    id: 'L2-4', tier: 'L2', engine: 'curve', par: 1,
+    title: '熟石灰 Ca(OH)₂ 反常溶解度陷阱', enTitle: 'Retrograde Ca(OH)₂ Trap',
+    brief: '观察画布中向下倾斜的 <span class="formula">Ca(OH)₂</span> 溶解度曲线。将一杯 <span class="formula">50°C 的饱和澄清石灰水</span> 降温至 <span class="formula">20°C</span>（无水分蒸发），请选择完全正确的现象与浓度变化！',
+    enBrief: 'Observe the downward <span class="formula">Ca(OH)₂</span> curve. Cool a saturated <span class="formula">50°C</span> limewater to <span class="formula">20°C</span> (no evaporation). What happens?',
+    cfg: { salt: 'CaOH2', T: 50, Ttarget: 20, mWater: 100, mSolute: 0.115 },
+    inputs: [
+      {
+        key: 'res', label: '降温至 20°C 后的状态与 w%：', enLabel: 'State & w% after cooling to 20°C:',
+        type: 'choice', ans: 'unsat_same',
+        options: [
+          { val: 'unsat_same', text: '变为不饱和溶液，无晶体析出，w% 保持不变' },
+          { val: 'cryst_dec', text: '析出白色浑浊晶体，w% 减小' },
+          { val: 'unsat_inc', text: '变为不饱和溶液，溶解度增大所以 w% 变大' }
+        ]
+      }
+    ],
+    hints: [
+      'Ca(OH)₂ 降温时溶解度 S 反而增大！原溶液溶质没增加、也没析出。',
+      '溶质和溶剂都没变，所以变成不饱和溶液且 w% 保持不变！'
+    ],
+    diagnose(vals) {
+      if (vals.res === 'cryst_dec') return '刚好搞反啦！Ca(OH)₂ 是升温析晶，降温时溶解度增大，溶液会变成不饱和澄清状态！';
+      if (vals.res === 'unsat_inc') return '虽然溶解度上限变大了，但杯子里没有额外加入 Ca(OH)₂ 固体，溶质没变所以 w% 保持不变！';
+      return null;
+    }
+  },
+  {
+    id: 'L2-5', tier: 'L2', engine: 'dilute', par: 1,
+    title: '双液混合质量分数计算', enTitle: 'Two-Solution Mixing',
+    brief: '将 <span class="formula">100 g 10%</span> 的盐水与 <span class="formula">100 g 30%</span> 的盐水充分混合，求混合后溶液的溶质质量分数 <span class="formula">w_混 (%)</span>。',
+    enBrief: 'Mix <span class="formula">100 g of 10%</span> brine with <span class="formula">100 g of 30%</span> brine. Find final mass fraction <span class="formula">w_mix (%)</span>.',
+    cfg: { m1: 100, w1: 10, m2: 100, w2: 30, mode: 'mix' },
+    inputs: [
+      { key: 'wmix', label: '混合后质量分数 w_混 (%) =', enLabel: 'Mixed w (%) =', type: 'number', ans: 20, tol: 0.1 }
+    ],
+    hints: [
+      '总溶质 = 100×10% + 100×30% = 40 g，总溶液 = 200 g。',
+      'w_混 = 40 / 200 × 100% = 20%。'
+    ]
+  },
+
+  // ---------- L3 (4) ----------
+  {
+    id: 'L3-1', tier: 'L3', engine: 'crystal', par: 2,
+    title: '定质量饱和溶液降温（先拆水！）', enTitle: 'Cooling Given Mass of Saturated Solution',
+    brief: '60°C 时 KNO₃ 溶解度取 <span class="formula">S = 100 g</span>，20°C 时 <span class="formula">S = 30 g</span>。现有 <b>150 g</b> 的 60°C 饱和 KNO₃ 溶液（注意不是 100 g 水！），冷却至 20°C，求析出晶体质量 <span class="formula">m_析</span>！',
+    enBrief: 'At 60°C, <span class="formula">S = 100 g</span>; at 20°C, <span class="formula">S = 30 g</span>. Cool <b>150 g</b> of saturated 60°C solution to 20°C. Find crystal yield <span class="formula">m_cryst</span> (g).',
+    cfg: { salt: 'KNO3', T1: 60, T2: 20, mWater: 75, mSolute: 75, S1fixed: 100, S2fixed: 30, mode: 'cool' },
+    inputs: [
+      { key: 'cryst', label: '析出晶体质量 m_析 (g) =', enLabel: 'Crystals Yield (g) =', type: 'number', ans: 52.5, tol: 0.2 }
+    ],
+    hints: [
+      '60°C 时 S = 100 g，说明饱和溶液里水与溶质质量比是 100 : 100 = 1 : 1！所以 150 g 溶液含 75 g 水 + 75 g 溶质。',
+      '20°C 时 75 g 水最多溶 75 × 0.30 = 22.5 g，故析出 75 - 22.5 = 52.5 g！'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.cryst - 70) < 0.5) return '70 g 是含 100 g 水（共 200 g 饱和溶液）时的析出量！本题溶液只有 150 g，含水 75 g，析出 70 × 0.75 = 52.5 g！';
+      return null;
+    }
+  },
+  {
+    id: 'L3-2', tier: 'L3', engine: 'dilute', par: 2,
+    title: '浓缩双方案：蒸发水 vs 加溶质', enTitle: 'Concentration: Evaporate vs Add Solute',
+    brief: '要把 <span class="formula">100 g 10%</span> 的盐水浓缩成 <span class="formula">20%</span>（未达饱和），有两种方案：① 恒温蒸发水 <span class="formula">m_蒸水</span>；② 直接补加 NaCl 固体 <span class="formula">m_加盐</span>。分别算出两方案用量！',
+    enBrief: 'Concentrate <span class="formula">100 g of 10%</span> brine to <span class="formula">20%</span> via: ① evaporating water <span class="formula">m_evap</span>; ② adding solid NaCl <span class="formula">m_add</span>. Find both!',
+    cfg: { m1: 100, w1: 10, targetW: 20, mode: 'conc' },
+    inputs: [
+      { key: 'mevap', label: '方案① 需蒸发水 (g) =', enLabel: '① Water to Evaporate (g) =', type: 'number', ans: 50, tol: 0.2 },
+      { key: 'madd', label: '方案② 需补加盐 (g) =', enLabel: '② NaCl to Add (g) =', type: 'number', ans: 12.5, tol: 0.1 }
+    ],
+    hints: [
+      '方案①：10 / (100 - x) = 20% ⇒ x = 50 g；方案②：加盐时分子分母同时增加 y！',
+      '(10 + y) / (100 + y) = 0.2 ⇒ 10 + y = 20 + 0.2y ⇒ 0.8y = 10 ⇒ y = 12.5 g！'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.madd - 10) < 0.2) return '加盐时溶液总质量（分母）也增大了！加 10 g 盐后浓度只有 20/110 = 18.2%，必须加 12.5 g 才能达到 22.5/112.5 = 20%！';
+      return null;
+    }
+  },
+  {
+    id: 'L3-3', tier: 'L3', engine: 'prep', par: 1,
+    title: '量筒俯视视差与配液误差', enTitle: 'Graduated Cylinder Parallax Error',
+    brief: '配制 10% NaCl 溶液时，称量食盐准确无误，但量取蒸馏水时<b>俯视</b>量筒凹液面最低处读数。观察画布中视线折射路径，判断所配溶液的实际质量分数偏差。',
+    enBrief: 'While preparing 10% NaCl, salt mass is exact, but water is measured by reading the cylinder from <b>ABOVE (俯视)</b>. How does actual <span class="formula">w%</span> deviate?',
+    cfg: { eyeMode: 'high' },
+    inputs: [
+      {
+        key: 'err', label: '量水俯视导致的最终 w% 误差：', enLabel: 'Effect on final w%:',
+        type: 'choice', ans: 'high',
+        options: [
+          { val: 'high', text: '偏大（俯视读数虚高 ⇒ 实际倒水偏少 ⇒ 溶液偏浓）' },
+          { val: 'low', text: '偏小（俯视导致倒水偏多 ⇒ 溶液偏稀）' },
+          { val: 'none', text: '无影响' }
+        ]
+      }
+    ],
+    hints: [
+      '记住口诀“羊小虎大”（仰视读数偏小、俯视读数偏大）。',
+      '俯视时刻度还没到目标值你就以为够了，所以实际水偏少，溶液变浓（w% 偏大）！'
+    ]
+  },
+  {
+    id: 'L3-4', tier: 'L3', engine: 'crystal', par: 2,
+    title: 'KNO₃ 含少量 NaCl 降温提纯', enTitle: 'Purifying KNO₃ from NaCl Impurity',
+    brief: '60°C 时将 <span class="formula">80 g KNO₃ + 10 g NaCl</span> 全部溶于 <span class="formula">100 g</span> 水中，随后冷却至 <span class="formula">20°C</span>（此时 <span class="formula">S_KNO3 = 30 g, S_NaCl = 36 g</span>）。过滤后可得到多少克<b>纯净 KNO₃ 晶体</b>？',
+    enBrief: 'Dissolve <span class="formula">80 g KNO₃ + 10 g NaCl</span> in <span class="formula">100 g</span> water at 60°C, then cool to 20°C (<span class="formula">S_KNO3=30 g, S_NaCl=36 g</span>). Find pure KNO₃ crystal yield (g).',
+    cfg: { salt: 'mix', T1: 60, T2: 20, mWater: 100, mK: 80, mN: 10, mode: 'purify' },
+    inputs: [
+      { key: 'pure', label: '纯净 KNO₃ 晶体产量 (g) =', enLabel: 'Pure KNO₃ Crystals (g) =', type: 'number', ans: 50, tol: 0.2 }
+    ],
+    hints: [
+      '20°C 时 100 g 水可溶 36 g NaCl，杯中只有 10 g NaCl，完全不析出！',
+      '只有 KNO₃ 超过 30 g 上限，析出纯净 KNO₃ = 80 - 30 = 50 g。'
+    ]
+  },
+
+  // ---------- L4 (4) ----------
+  {
+    id: 'L4-1', tier: 'L4', engine: 'crystal', par: 2,
+    title: '不饱和热溶液降温折线析晶', enTitle: 'Cooling an Unsaturated Hot Solution',
+    brief: '60°C 时（<span class="formula">S = 110 g</span>），在 <span class="formula">100 g</span> 水中仅溶有 <span class="formula">70 g KNO₃</span>（不饱和！）。将其降温至 20°C（<span class="formula">S = 30 g</span>），求实际析出晶体质量 <span class="formula">m_析</span>！',
+    enBrief: 'At 60°C (<span class="formula">S=110 g</span>), <span class="formula">100 g</span> water holds only <span class="formula">70 g KNO₃</span> (unsaturated). Cool to 20°C (<span class="formula">S=30 g</span>). Find actual crystals <span class="formula">m_cryst</span> (g).',
+    cfg: { salt: 'KNO3', T1: 60, T2: 20, mWater: 100, mSolute: 70, mode: 'cool' },
+    inputs: [
+      { key: 'cryst', label: '实际析出晶体 m_析 (g) =', enLabel: 'Actual Crystals (g) =', type: 'number', ans: 40, tol: 0.2 }
+    ],
+    hints: [
+      '起始并非饱和溶液！降温初期先从不饱和变饱和（不析晶），总溶质只有 70 g。',
+      '20°C 最多保留 30 g，实际析出 = 70 - 30 = 40 g（绝不是 110 - 30 = 80 g！）。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.cryst - 80) < 0.5) return '80 g 是从 60°C 饱和溶液（110 g）降温的结果！本题杯中原本只有 70 g KNO₃，最多只能析出 70 - 30 = 40 g！';
+      return null;
+    }
+  },
+  {
+    id: 'L4-2', tier: 'L4', engine: 'dilute', par: 2,
+    title: '十字交叉法精准配比混合', enTitle: 'Cross-Method Target Blending',
+    brief: '现用 <span class="formula">10%</span> 与 <span class="formula">50%</span> 两种溶液混合配制 <span class="formula">200 g</span> 浓度为 <span class="formula">20%</span> 的目标溶液。求所需 10% 溶液质量 <span class="formula">m₁</span> 与 50% 溶液质量 <span class="formula">m₂</span>。',
+    enBrief: 'Blend <span class="formula">10%</span> and <span class="formula">50%</span> solutions to obtain <span class="formula">200 g</span> of <span class="formula">20%</span> solution. Find <span class="formula">m₁</span> (10%) and <span class="formula">m₂</span> (50%).',
+    cfg: { m1: 150, w1: 10, m2: 50, w2: 50, mode: 'mix' },
+    inputs: [
+      { key: 'm1', label: '需 10% 溶液 m₁ (g) =', enLabel: '10% Solution m₁ (g) =', type: 'number', ans: 150, tol: 0.5 },
+      { key: 'm2', label: '需 50% 溶液 m₂ (g) =', enLabel: '50% Solution m₂ (g) =', type: 'number', ans: 50, tol: 0.5 }
+    ],
+    hints: [
+      '十字交叉法：m₁ : m₂ = (50 - 20) : (20 - 10) = 3 : 1！',
+      '200 g 按 3 : 1 分配 ⇒ m₁ = 150 g，m₂ = 50 g。'
+    ]
+  },
+  {
+    id: 'L4-3', tier: 'L4', engine: 'crystal', par: 2,
+    title: '两步恒温蒸发反推溶解度 S', enTitle: 'Two-Step Sequential Evaporation',
+    brief: '恒温下对一杯不饱和溶液分两步蒸发：① 先蒸发 <span class="formula">20 g</span> 水，析出 <span class="formula">4 g</span> 晶体；② 再继续蒸发 <span class="formula">20 g</span> 水，又析出 <span class="formula">8 g</span> 晶体！求该温度下溶质的溶解度 <span class="formula">S (g)</span>！',
+    enBrief: 'Constant-T sequential evaporation: ① evaporate <span class="formula">20 g</span> water → <span class="formula">4 g</span> crystals; ② evaporate another <span class="formula">20 g</span> water → <span class="formula">8 g</span> crystals! Find solubility <span class="formula">S</span> (g/100g H₂O).',
+    cfg: { salt: 'KNO3', T1: 30, T2: 30, mWater: 100, evapW: 40, Sfixed: 40, mode: 'evap' },
+    inputs: [
+      { key: 'S', label: '该温度溶解度 S (g) =', enLabel: 'Solubility S (g) =', type: 'number', ans: 40, tol: 0.2 }
+    ],
+    hints: [
+      '第一步已经析出晶体，说明第一步结束后溶液已达饱和！因此第二步纯粹是“饱和溶液恒温蒸发 20 g 水析出 8 g 晶体”！',
+      '20 g 水饱和溶 8 g ⇒ 100 g 水饱和溶 8 × 5 = 40 g，故 S = 40 g！'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.S - 30) < 0.5) return '不能把两步加起来算 (12/40=30g)！第一步起初是不饱和溶液，只有第二步才严格反映饱和比例 8g / 20g 水 ⇒ S = 40 g！';
+      return null;
+    }
+  },
+  {
+    id: 'L4-4', tier: 'L4', engine: 'crystal', par: 2, boss: true,
+    title: 'BOSS · 工业重结晶提纯车间总验收', enTitle: 'BOSS · Industrial Recrystallization Plant',
+    brief: '【章节压轴】将粗盐 <span class="formula">110 g KNO₃ + 20 g NaCl</span> 全溶于 <span class="formula">100 g</span> 70°C 热水中（<span class="formula">S_KNO3=140 g, S_NaCl=38 g</span>），冷却至 20°C（<span class="formula">S_KNO3=30 g, S_NaCl=36 g</span>）后过滤。一次性验收三项指标：① 析出纯净 KNO₃ 晶体质量；② 剩余滤液总质量；③ 滤液中 KNO₃ 的质量分数 <span class="formula">w (%)</span>！',
+    enBrief: '[BOSS] Dissolve <span class="formula">110 g KNO₃ + 20 g NaCl</span> in <span class="formula">100 g</span> water at 70°C, cool to 20°C (<span class="formula">S_K=30 g, S_N=36 g</span>) and filter. Find: ① pure KNO₃ crystals (g), ② filtrate mass (g), ③ KNO₃ <span class="formula">w (%)</span> in filtrate!',
+    cfg: { salt: 'mix', T1: 70, T2: 20, mWater: 100, mK: 110, mN: 20, mode: 'purify' },
+    inputs: [
+      { key: 'cryst', label: '① 纯净 KNO₃ 晶体 (g) =', enLabel: '① Pure KNO₃ (g) =', type: 'number', ans: 80, tol: 0.2 },
+      { key: 'mfilt', label: '② 20°C 滤液总质量 (g) =', enLabel: '② Filtrate Mass (g) =', type: 'number', ans: 150, tol: 0.5 },
+      { key: 'wfilt', label: '③ 滤液中 KNO₃ 质量分数 (%) =', enLabel: '③ Filtrate KNO₃ w (%) =', type: 'number', ans: 20, tol: 0.2 }
+    ],
+    hints: [
+      '20°C 时 NaCl（20 g < 36 g）不析出；KNO₃ 析出 110 - 30 = 80 g。',
+      '滤液含 100 g 水 + 30 g 剩余 KNO₃ + 20 g NaCl = 150 g；滤液中 KNO₃ 质量分数 = 30 / 150 × 100% = 20%！'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.mfilt - 130) < 0.5) return '别忘了滤液里还溶解着 20 g NaCl！滤液总质量 = 100(水) + 30(KNO₃) + 20(NaCl) = 150 g！';
+      return null;
+    }
+  }
+];
+
+// ============================================================
+// 4. STATE, STORAGE & AUDIO
+// ============================================================
+const SAVE_KEY = 'steam_ga_c_g9s2_02_v1';
+const state = {
+  lang: 'zh-CN',
+  phase: 'start',
+  mode: 'campaign',
+  levelIdx: 0,
+  seed: 42,
+  muted: false,
+  attempts: 0,
+  hintsShown: 0,
+  curTemp: 20,
+  eyeAngle: 1, // -1 low, 0 level, 1 high
+  fieldVals: {},
+  feedback: null,
+  completed: {},
+  recentRuns: [],
+  sandbox: {
+    sub: 'curve', // curve | dilute
+    salt: 'KNO3', T: 40, mWater: 100, mSolute: 80,
+    m1: 100, w1: 20, addW: 100
+  }
+};
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.completed) state.completed = d.completed;
+    if (Array.isArray(d.recentRuns)) state.recentRuns = d.recentRuns.slice(0, 5);
+    if (typeof d.levelIdx === 'number' && d.levelIdx >= 0 && d.levelIdx < LEVELS.length) state.levelIdx = d.levelIdx;
+    if (d.lang === 'en' || d.lang === 'zh-CN') state.lang = d.lang;
+  } catch (_) {}
+}
+function persistSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      completed: state.completed,
+      recentRuns: state.recentRuns.slice(0, 5),
+      levelIdx: state.levelIdx,
+      lang: state.lang
+    }));
+  } catch (_) {}
+}
+
+let audioCtx = null;
+function beep(freq = 520, dur = 0.08, type = 'sine', gain = 0.08) {
+  if (state.muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    g.gain.setValueAtTime(gain, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch (_) {}
+}
+function playSuccess() { beep(523, 0.1, 'triangle', 0.09); setTimeout(() => beep(659, 0.1, 'triangle', 0.09), 90); setTimeout(() => beep(784, 0.18, 'triangle', 0.1), 180); }
+function playError() { beep(210, 0.14, 'sawtooth', 0.07); setTimeout(() => beep(165, 0.18, 'sawtooth', 0.07), 110); }
+
+function currentLevel() { return LEVELS[state.levelIdx]; }
+
+function initLevel(idx, keepPhase = false) {
+  state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const lvl = currentLevel();
+  state.attempts = 0;
+  state.hintsShown = 0;
+  state.feedback = null;
+  state.fieldVals = {};
+  state.curTemp = lvl.cfg.T2 !== undefined ? lvl.cfg.T2 : (lvl.cfg.T !== undefined ? lvl.cfg.T : 20);
+  state.eyeAngle = lvl.cfg.eyeMode === 'high' ? 1 : 0;
+  if (!keepPhase) {
+    state.mode = 'campaign';
+    if (state.phase !== 'start') state.phase = 'playing';
+  }
+  persistSave();
+  renderAll();
+}
+
+function submitAnswer(overrideVals = null) {
+  const lvl = currentLevel();
+  const vals = {};
+  for (const inp of lvl.inputs) {
+    const raw = overrideVals ? overrideVals[inp.key] : state.fieldVals[inp.key];
+    if (inp.type === 'number') {
+      const num = Number(raw);
+      if (raw === undefined || raw === '' || Number.isNaN(num)) {
+        state.feedback = { type: 'info', msg: state.lang === 'zh-CN' ? `请先填写「${inp.label}」。` : `Please enter "${inp.enLabel}".` };
+        renderRightPanel();
+        return { ok: false, reason: 'missing' };
+      }
+      vals[inp.key] = num;
+    } else {
+      if (!raw) {
+        state.feedback = { type: 'info', msg: state.lang === 'zh-CN' ? '请先选择一个选项。' : 'Select an option first.' };
+        renderRightPanel();
+        return { ok: false, reason: 'missing' };
+      }
+      vals[inp.key] = String(raw);
+    }
+  }
+
+  state.attempts++;
+  let ok = true;
+  for (const inp of lvl.inputs) {
+    if (inp.type === 'number') {
+      if (Math.abs(vals[inp.key] - inp.ans) > (inp.tol || 0.1)) ok = false;
+    } else {
+      if (vals[inp.key] !== inp.ans) ok = false;
+    }
+  }
+
+  if (ok) {
+    const stars = (state.attempts <= lvl.par && state.hintsShown === 0) ? 3
+      : (state.attempts <= lvl.par + 1 && state.hintsShown <= 1) ? 2 : 1;
+    const prev = state.completed[lvl.id];
+    if (!prev || stars > prev.stars) state.completed[lvl.id] = { stars, attempts: state.attempts };
+    state.recentRuns.unshift({
+      levelId: lvl.id, stars, attempts: state.attempts,
+      ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+    state.recentRuns = state.recentRuns.slice(0, 5);
+    persistSave();
+    playSuccess();
+    state.feedback = { type: 'good', msg: state.lang === 'zh-CN' ? `化验验收通过！获得 ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}。` : `Assay verified! Earned ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}.` };
+    state.phase = 'result';
+    showResultModal(lvl, stars);
+    renderAll();
+    return { ok: true, stars };
+  } else {
+    playError();
+    const diag = lvl.diagnose ? lvl.diagnose(vals) : null;
+    state.feedback = {
+      type: 'bad',
+      msg: diag || (state.lang === 'zh-CN' ? '计算结果与溶解度规律不符，请检查分母是否包含溶质或是否按实际水量折算。' : 'Does not match solubility laws. Check solvent mass or saturation cap.')
+    };
+    renderRightPanel();
+    return { ok: false, reason: 'wrong' };
+  }
+}
+
+function showResultModal(lvl, stars) {
+  const ov = document.getElementById('resultOverlay');
+  const isLast = state.levelIdx === LEVELS.length - 1;
+  document.getElementById('resTitle').textContent = `${lvl.id} · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`;
+  document.getElementById('resBody').textContent = isLast
+    ? (state.lang === 'zh-CN' ? '恭喜通关全部 18 关溶液与溶解度曲线实验！' : 'All 18 Solutions & Solubility levels cleared!')
+    : (state.lang === 'zh-CN' ? `「${lvl.title}」验收通过（尝试 ${state.attempts} 次，Par ${lvl.par}）。` : `"${lvl.enTitle}" verified in ${state.attempts} tries (Par ${lvl.par}).`);
+  document.getElementById('btnResNext').style.display = isLast ? 'none' : 'inline-flex';
+  ov.classList.add('show');
+}
+
+// ============================================================
+// 5. CANVAS RENDERERS (CURVE / CRYSTAL / DILUTE / PREP)
+// ============================================================
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+let W = 640, H = 400;
+
+function resizeCanvas() {
+  const wrap = document.getElementById('canvasWrap');
+  const rect = wrap.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.max(300, Math.floor(rect.width));
+  H = Math.max(320, Math.floor(rect.height));
+  if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawCanvas();
+}
+
+function clearBg() { ctx.fillStyle = '#050f12'; ctx.fillRect(0, 0, W, H); }
+function setHud(items) { document.getElementById('canvasHud').innerHTML = items.map(h => `<div class="hud-chip">${h}</div>`).join(''); }
+
+function drawBeaker(bx, by, bw, bh, fillFrac, crystalFrac, liquidColor, label) {
+  // Liquid
+  const liqH = Math.max(18, fillFrac * (bh - 16));
+  ctx.fillStyle = liquidColor;
+  ctx.fillRect(bx + 3, by + bh - liqH - 3, bw - 6, liqH);
+  // Crystal bed at bottom
+  if (crystalFrac > 0.005) {
+    const ch = Math.min(liqH * 0.6, Math.max(8, crystalFrac * 64));
+    ctx.fillStyle = '#fde68a';
+    ctx.fillRect(bx + 4, by + bh - ch - 3, bw - 8, ch);
+    ctx.fillStyle = '#f59e0b';
+    for (let i = 0; i < 8; i++) {
+      ctx.fillRect(bx + 10 + (i * (bw - 26) / 7), by + bh - ch + 2, 5, 5);
+    }
+  }
+  // Glass walls
+  ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(bx, by); ctx.lineTo(bx, by + bh); ctx.lineTo(bx + bw, by + bh); ctx.lineTo(bx + bw, by);
+  ctx.stroke();
+  ctx.fillStyle = '#e6f7f5'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(label, bx + bw / 2, by + bh + 18);
+}
+
+function drawCurveAndBeaker(salt, T, mWater, mSolute, Sfixed = null, extraNaCl = 0) {
+  clearBg();
+  const leftW = W * 0.62;
+  const padL = 50, padR = 16, padT = 50, padB = 42;
+  const pw = leftW - padL - padR, ph = H - padT - padB;
+  const maxT = 80, maxS = 150;
+  const tx = t => padL + (t / maxT) * pw;
+  const sy = s => padT + ph - (Math.min(maxS, s) / maxS) * ph;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(16,185,129,0.10)'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const gy = padT + (i / 5) * ph;
+    ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + pw, gy); ctx.stroke();
+  }
+  ctx.strokeStyle = '#5f9ea0'; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+  ctx.fillStyle = '#9cc9cf'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+  ctx.fillText('温度 T (°C)', padL + pw / 2, H - 10);
+  ctx.save(); ctx.translate(15, padT + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('溶解度 S (g/100g水)', 0, 0); ctx.restore();
+
+  // Plot KNO3, NaCl, Ca(OH)2 (×400 scaled for visual clarity when CaOH2 active)
+  const plotCurve = (fn, col, lbl, lw = 2.4) => {
+    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+    for (let t = 0; t <= 75; t += 2) {
+      const px = tx(t), py = sy(fn(t));
+      if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.fillStyle = col; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
+    ctx.fillText(lbl, tx(68) - 24, sy(fn(68)) - 6);
+  };
+
+  if (salt === 'CaOH2') {
+    plotCurve(t => S_CaOH2(t) * 600, '#f472b6', 'Ca(OH)₂ (反常↓)', 3);
+  } else {
+    plotCurve(S_KNO3, '#f59e0b', 'KNO₃', salt === 'KNO3' || salt === 'mix' ? 3 : 1.6);
+    plotCurve(S_NaCl, '#38bdf8', 'NaCl', salt === 'NaCl' || salt === 'mix' ? 3 : 1.6);
+  }
+
+  const Scur = Sfixed !== null ? Sfixed : (salt === 'NaCl' ? S_NaCl(T) : salt === 'CaOH2' ? S_CaOH2(T) : S_KNO3(T));
+  const maxDis = (mWater / 100) * Scur;
+  const dissolved = Math.min(mSolute, maxDis);
+  const cryst = Math.max(0, mSolute - maxDis);
+  const sat = mSolute >= maxDis - 1e-4;
+  const wPct = (dissolved / (mWater + dissolved + extraNaCl)) * 100;
+
+  // Plot active point on curve
+  const equivPer100 = (mSolute / mWater) * 100;
+  const plotS = salt === 'CaOH2' ? equivPer100 * 600 : equivPer100;
+  ctx.fillStyle = sat ? '#f59e0b' : '#22c55e';
+  ctx.beginPath(); ctx.arc(tx(T), sy(plotS), 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+  // Right: Animated Beaker
+  const bx = leftW + 24, bw = Math.min(150, W - leftW - 44), bh = 180, by = H * 0.34;
+  drawBeaker(bx, by, bw, bh, 0.72, cryst / Math.max(20, mSolute), sat ? 'rgba(16,185,129,0.34)' : 'rgba(56,189,248,0.26)',
+    cryst > 0.01 ? `析晶 ${cryst.toFixed(1)} g` : (sat ? '恰好饱和' : '不饱和溶液'));
+
+  setHud([
+    `T = <b>${T.toFixed(0)}°C</b>`,
+    `S = <b>${salt === 'CaOH2' ? Scur.toFixed(3) : Scur.toFixed(1)} g</b>`,
+    `已溶 = <b>${dissolved.toFixed(1)} g</b>`,
+    `析出 = <b>${cryst.toFixed(1)} g</b>`,
+    `w = <b>${wPct.toFixed(1)}%</b>`
+  ]);
+}
+
+function drawDiluteScene(cfg) {
+  clearBg();
+  const bx1 = W * 0.14, bx2 = W * 0.56, bw = Math.min(140, W * 0.28), bh = 175, by = H * 0.34;
+  if (cfg.mode === 'mix') {
+    const sol1 = cfg.m1 * cfg.w1 / 100, sol2 = cfg.m2 * cfg.w2 / 100;
+    const wMix = ((sol1 + sol2) / (cfg.m1 + cfg.m2)) * 100;
+    drawBeaker(bx1, by, bw, bh, 0.55, 0, 'rgba(56,189,248,0.32)', `A: ${cfg.m1}g (${cfg.w1}%)`);
+    drawBeaker(bx2, by, bw, bh, 0.85, 0, 'rgba(16,185,129,0.38)', `混合: ${cfg.m1 + cfg.m2}g`);
+    ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 20px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`+ B(${cfg.m2}g,${cfg.w2}%) →`, (bx1 + bw + bx2) / 2, by + bh / 2);
+    setHud([`总溶质 = <b>${(sol1 + sol2).toFixed(1)} g</b>`, `总质量 = <b>${cfg.m1 + cfg.m2} g</b>`, `混合 w = <b>${wMix.toFixed(1)}%</b>`]);
+  } else if (cfg.mode === 'conc') {
+    drawBeaker(bx1, by, bw, bh, 0.72, 0, 'rgba(56,189,248,0.28)', `原液: ${cfg.m1}g (${cfg.w1}%)`);
+    drawBeaker(bx2, by, bw, bh, 0.45, 0, 'rgba(16,185,129,0.42)', `目标: ${cfg.targetW}%`);
+    ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('蒸发水 / 加溶质 →', (bx1 + bw + bx2) / 2, by + bh / 2);
+    setHud([`原溶质 = <b>${(cfg.m1 * cfg.w1 / 100).toFixed(1)} g</b>`, `目标浓度 = <b>${cfg.targetW}%</b>`]);
+  } else {
+    const sol = cfg.m1 * cfg.w1 / 100;
+    const tot = cfg.m1 + cfg.addWater;
+    const wNew = (sol / tot) * 100;
+    drawBeaker(bx1, by, bw, bh, 0.42, 0, 'rgba(245,158,11,0.35)', `原液/溶质: ${cfg.m1}g`);
+    drawBeaker(bx2, by, bw, bh, 0.82, 0, 'rgba(16,185,129,0.34)', `最终: ${tot}g`);
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 15px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`+ 水 ${cfg.addWater}g →`, (bx1 + bw + bx2) / 2, by + bh / 2);
+    setHud([`溶质守恒 = <b>${sol.toFixed(1)} g</b>`, `加水 = <b>${cfg.addWater} g</b>`, `最终 w = <b>${wNew.toFixed(1)}%</b>`]);
+  }
+}
+
+function drawPrepScene() {
+  clearBg();
+  // Graduated cylinder + meniscus + eye parallax ray
+  const cx = W * 0.36, cy = 74, cw = 64, ch = H - 135;
+  ctx.fillStyle = 'rgba(56,189,248,0.28)';
+  const waterY = cy + ch * 0.45;
+  ctx.fillRect(cx + 3, waterY, cw - 6, cy + ch - waterY - 3);
+  // Concave meniscus
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(cx + 3, waterY - 6); ctx.quadraticCurveTo(cx + cw / 2, waterY + 6, cx + cw - 3, waterY - 6); ctx.stroke();
+  // Cylinder outline & ticks
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.6;
+  ctx.strokeRect(cx, cy, cw, ch);
+  for (let i = 1; i <= 9; i++) {
+    const ty = cy + (i / 10) * ch;
+    ctx.beginPath(); ctx.moveTo(cx + cw - 14, ty); ctx.lineTo(cx + cw, ty); ctx.stroke();
+  }
+  // Eye position
+  const eyeX = cx + cw + 115;
+  const eyeY = waterY - state.eyeAngle * 56;
+  ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(eyeX, eyeY, 9, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(eyeX, eyeY); ctx.lineTo(cx + cw / 2, waterY); ctx.stroke();
+  ctx.setLineDash([]);
+  const modeLbl = state.eyeAngle > 0 ? '俯视（读数偏大→水偏少→w%偏大）' : state.eyeAngle < 0 ? '仰视（读数偏小→水偏多→w%偏小）' : '平视（读数准确）';
+  ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(modeLbl, cx + cw + 20, eyeY - 16);
+  setHud([`视线模式: <b>${state.eyeAngle > 0 ? '俯视' : state.eyeAngle < 0 ? '仰视' : '平视'}</b>`, `口诀: <b>俯大仰小</b>`]);
+}
+
+function drawCanvas() {
+  if (state.mode === 'sandbox') {
+    const sb = state.sandbox;
+    if (sb.sub === 'curve') drawCurveAndBeaker(sb.salt, sb.T, sb.mWater, sb.mSolute);
+    else drawDiluteScene({ m1: sb.m1, w1: sb.w1, addWater: sb.addW, mode: 'dilute' });
+    return;
+  }
+  const lvl = currentLevel();
+  const c = lvl.cfg;
+  if (lvl.engine === 'curve') {
+    drawCurveAndBeaker(c.salt, state.curTemp, c.mWater, c.mSolute, c.Sfixed !== undefined ? c.Sfixed : null);
+  } else if (lvl.engine === 'crystal') {
+    if (c.mode === 'purify') {
+      drawCurveAndBeaker('mix', state.curTemp, c.mWater, c.mK, null, c.mN);
+    } else if (c.mode === 'evap') {
+      drawCurveAndBeaker('KNO3', 30, Math.max(10, c.mWater - c.evapW), c.mWater * c.Sfixed / 100, c.Sfixed);
+    } else {
+      const sFixed = c.S1fixed && state.curTemp === c.T1 ? c.S1fixed : (c.S2fixed && state.curTemp === c.T2 ? c.S2fixed : null);
+      drawCurveAndBeaker(c.salt, state.curTemp, c.mWater, c.mSolute, sFixed);
+    }
+  } else if (lvl.engine === 'dilute') {
+    drawDiluteScene(c);
+  } else if (lvl.engine === 'prep') {
+    drawPrepScene();
+  }
+}
+
+// ============================================================
+// 6. UI RENDERERS
+// ============================================================
+function t(key) { return I18N[state.lang][key] || key; }
+
+function renderAll() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (I18N[state.lang][k]) el.innerHTML = I18N[state.lang][k];
+  });
+  document.getElementById('btnLang').textContent = state.lang === 'zh-CN' ? 'EN' : '中文';
+  document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊';
+  document.getElementById('btnModeCampaign').classList.toggle('active', state.mode === 'campaign');
+  document.getElementById('btnModeSandbox').classList.toggle('active', state.mode === 'sandbox');
+  const totalStars = Object.values(state.completed).reduce((a, b) => a + (b.stars || 0), 0);
+  document.getElementById('starSummary').textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
+
+  renderLevelList();
+  renderStageHeader();
+  renderSliderDock();
+  renderRightPanel();
+  renderRecentRuns();
+  drawCanvas();
+}
+
+function renderLevelList() {
+  const box = document.getElementById('levelList');
+  let html = '';
+  for (const tr of ['L1', 'L2', 'L3', 'L4']) {
+    const list = LEVELS.map((l, i) => ({ l, i })).filter(x => x.l.tier === tr);
+    const doneCnt = list.filter(x => state.completed[x.l.id]).length;
+    html += `<div class="tier-group"><div class="tier-label"><span>${t('tierNames')[tr]}</span><span>${doneCnt}/${list.length}</span></div>`;
+    for (const { l, i } of list) {
+      const c = state.completed[l.id];
+      const active = state.mode === 'campaign' && state.levelIdx === i;
+      const starsStr = c ? '★'.repeat(c.stars) + '☆'.repeat(3 - c.stars) : '☆☆☆';
+      html += `<button class="lvl-item ${active ? 'active' : ''} ${c ? 'done' : ''}" data-idx="${i}">
+        <span class="lvl-code">${l.id}</span>
+        <span class="lvl-name">${state.lang === 'zh-CN' ? l.title : l.enTitle}</span>
+        <span class="lvl-stars">${starsStr}</span>
+      </button>`;
+    }
+    html += `</div>`;
+  }
+  box.innerHTML = html;
+  box.querySelectorAll('.lvl-item').forEach(btn => {
+    btn.onclick = () => {
+      initLevel(Number(btn.dataset.idx));
+      document.getElementById('sidebar').classList.remove('mobile-open');
+    };
+  });
+}
+
+function renderStageHeader() {
+  const h = document.getElementById('stageHeading');
+  const tag = document.getElementById('stageEngineTag');
+  if (state.mode === 'sandbox') {
+    h.textContent = state.lang === 'zh-CN' ? '自由沙盒 · 溶解度与配液实验室' : 'Free Sandbox · Solubility Lab';
+    tag.textContent = state.sandbox.sub === 'curve' ? 'SANDBOX · CURVE' : 'SANDBOX · DILUTE';
+    return;
+  }
+  const lvl = currentLevel();
+  h.textContent = `${lvl.id} · ${state.lang === 'zh-CN' ? lvl.title : lvl.enTitle}`;
+  tag.textContent = lvl.engine.toUpperCase() + '-ENGINE';
+}
+
+function renderSliderDock() {
+  const dock = document.getElementById('sliderDock');
+  if (state.mode === 'sandbox') {
+    const sb = state.sandbox;
+    if (sb.sub === 'curve') {
+      dock.innerHTML = `
+        <div class="slider-group"><div class="slider-row"><span>温度 T (°C)</span><span>${sb.T}°C</span></div><input type="range" id="sbT" min="10" max="70" step="2" value="${sb.T}"></div>
+        <div class="slider-group"><div class="slider-row"><span>溶质质量 (g)</span><span>${sb.mSolute} g</span></div><input type="range" id="sbS" min="10" max="150" step="5" value="${sb.mSolute}"></div>
+        <div class="slider-group"><div class="slider-row"><span>溶剂水 (g)</span><span>${sb.mWater} g</span></div><input type="range" id="sbW" min="50" max="200" step="10" value="${sb.mWater}"></div>`;
+      dock.querySelector('#sbT').oninput = e => { sb.T = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+      dock.querySelector('#sbS').oninput = e => { sb.mSolute = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+      dock.querySelector('#sbW').oninput = e => { sb.mWater = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+    } else {
+      dock.innerHTML = `
+        <div class="slider-group"><div class="slider-row"><span>原液质量 m₁ (g)</span><span>${sb.m1}</span></div><input type="range" id="sbM1" min="50" max="300" step="10" value="${sb.m1}"></div>
+        <div class="slider-group"><div class="slider-row"><span>原液浓度 w₁ (%)</span><span>${sb.w1}%</span></div><input type="range" id="sbW1" min="5" max="40" step="5" value="${sb.w1}"></div>
+        <div class="slider-group"><div class="slider-row"><span>加水量 (g)</span><span>${sb.addW} g</span></div><input type="range" id="sbAw" min="0" max="400" step="10" value="${sb.addW}"></div>`;
+      dock.querySelector('#sbM1').oninput = e => { sb.m1 = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+      dock.querySelector('#sbW1').oninput = e => { sb.w1 = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+      dock.querySelector('#sbAw').oninput = e => { sb.addW = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+    }
+    return;
+  }
+
+  const lvl = currentLevel();
+  if (lvl.engine === 'curve' || (lvl.engine === 'crystal' && lvl.cfg.mode !== 'evap')) {
+    dock.innerHTML = `<div class="slider-group">
+      <div class="slider-row"><span>调节烧杯温度 T (°C)</span><span>${state.curTemp}°C</span></div>
+      <input type="range" id="slTemp" min="10" max="70" step="2" value="${state.curTemp}">
+    </div>`;
+    dock.querySelector('#slTemp').oninput = e => {
+      state.curTemp = Number(e.target.value);
+      drawCanvas();
+      dock.querySelector('.slider-row span:last-child').textContent = `${state.curTemp}°C`;
+    };
+  } else if (lvl.engine === 'prep') {
+    dock.innerHTML = `<div class="slider-group">
+      <div class="slider-row"><span>调节量筒视线（-1仰视 / 0平视 / +1俯视）</span><span>${state.eyeAngle > 0 ? '俯视' : state.eyeAngle < 0 ? '仰视' : '平视'}</span></div>
+      <input type="range" id="slEye" min="-1" max="1" step="1" value="${state.eyeAngle}">
+    </div>`;
+    dock.querySelector('#slEye').oninput = e => {
+      state.eyeAngle = Number(e.target.value);
+      drawCanvas();
+      dock.querySelector('.slider-row span:last-child').textContent = state.eyeAngle > 0 ? '俯视' : state.eyeAngle < 0 ? '仰视' : '平视';
+    };
+  } else {
+    dock.innerHTML = `<div style="font-size:12px;color:var(--muted)">观察画布中烧杯质量守恒读数，在右侧任务台提交你的化验推导。</div>`;
+  }
+}
+
+function renderRightPanel() {
+  const head = document.getElementById('rightHeading');
+  const parBadge = document.getElementById('parBadge');
+  const body = document.getElementById('rightBody');
+
+  if (state.mode === 'sandbox') {
+    head.textContent = t('sandboxPanel');
+    parBadge.textContent = 'FREE LAB';
+    const sb = state.sandbox;
+    const Scur = sb.salt === 'NaCl' ? S_NaCl(sb.T) : S_KNO3(sb.T);
+    const maxD = sb.mWater * Scur / 100;
+    const dis = Math.min(sb.mSolute, maxD);
+    const cry = Math.max(0, sb.mSolute - maxD);
+    const wDil = ((sb.m1 * sb.w1 / 100) / (sb.m1 + sb.addW)) * 100;
+    body.innerHTML = `
+      <div class="action-row" style="margin-top:0;margin-bottom:10px">
+        <button class="pill-btn ${sb.sub === 'curve' ? 'active' : ''}" id="sbCurve" style="flex:1;justify-content:center">S-T 结晶沙盒</button>
+        <button class="pill-btn ${sb.sub === 'dilute' ? 'active' : ''}" id="sbDil" style="flex:1;justify-content:center">稀释配液沙盒</button>
+      </div>
+      ${sb.sub === 'curve' ? `
+      <div class="action-row" style="margin-top:0;margin-bottom:10px">
+        <button class="sec-btn" id="sbSaltK" style="flex:1;min-height:34px">KNO₃ (陡升)</button>
+        <button class="sec-btn" id="sbSaltN" style="flex:1;min-height:34px">NaCl (平缓)</button>
+      </div>` : ''}
+      <div class="telemetry-grid">
+        ${sb.sub === 'curve'
+          ? `<div class="tel-cell"><div class="tel-label">当前溶解度 S</div><div class="tel-val">${Scur.toFixed(1)} g</div></div>
+             <div class="tel-cell"><div class="tel-label">最大可溶量</div><div class="tel-val">${maxD.toFixed(1)} g</div></div>
+             <div class="tel-cell"><div class="tel-label">析出晶体</div><div class="tel-val">${cry.toFixed(1)} g</div></div>
+             <div class="tel-cell"><div class="tel-label">溶液 w%</div><div class="tel-val">${(dis / (sb.mWater + dis) * 100).toFixed(1)}%</div></div>`
+          : `<div class="tel-cell"><div class="tel-label">守恒溶质</div><div class="tel-val">${(sb.m1 * sb.w1 / 100).toFixed(1)} g</div></div>
+             <div class="tel-cell"><div class="tel-label">稀释后总重</div><div class="tel-val">${sb.m1 + sb.addW} g</div></div>
+             <div class="tel-cell"><div class="tel-label">稀释后 w%</div><div class="tel-val">${wDil.toFixed(1)}%</div></div>
+             <div class="tel-cell"><div class="tel-label">稀释倍数</div><div class="tel-val">${((sb.m1 + sb.addW) / sb.m1).toFixed(2)}×</div></div>`}
+      </div>`;
+    body.querySelector('#sbCurve').onclick = () => { sb.sub = 'curve'; renderAll(); };
+    body.querySelector('#sbDil').onclick = () => { sb.sub = 'dilute'; renderAll(); };
+    if (body.querySelector('#sbSaltK')) body.querySelector('#sbSaltK').onclick = () => { sb.salt = 'KNO3'; renderAll(); };
+    if (body.querySelector('#sbSaltN')) body.querySelector('#sbSaltN').onclick = () => { sb.salt = 'NaCl'; renderAll(); };
+    return;
+  }
+
+  const lvl = currentLevel();
+  head.textContent = t('missionPanel');
+  parBadge.textContent = `${t('parLabel')}: ${lvl.par} | ${t('attemptsLabel')}: ${state.attempts}`;
+
+  let fieldsHtml = '';
+  for (const inp of lvl.inputs) {
+    const lbl = state.lang === 'zh-CN' ? inp.label : inp.enLabel;
+    if (inp.type === 'number') {
+      const val = state.fieldVals[inp.key] !== undefined ? state.fieldVals[inp.key] : '';
+      fieldsHtml += `<div class="field"><label>${lbl}</label>
+        <input type="number" step="any" data-key="${inp.key}" value="${val}" placeholder="${state.lang === 'zh-CN' ? '输入数值...' : 'Enter number...'}"></div>`;
+    } else {
+      const cur = state.fieldVals[inp.key] || '';
+      fieldsHtml += `<div class="field"><label>${lbl}</label><div class="choice-grid">`;
+      for (const opt of inp.options) {
+        fieldsHtml += `<button type="button" class="choice-btn ${cur === opt.val ? 'selected' : ''}" data-key="${inp.key}" data-val="${opt.val}">${opt.text}</button>`;
+      }
+      fieldsHtml += `</div></div>`;
+    }
+  }
+
+  let hintsHtml = '';
+  for (let i = 0; i < state.hintsShown && i < lvl.hints.length; i++) {
+    hintsHtml += `<div class="hint-box show"><b>提示 ${i + 1}：</b>${lvl.hints[i]}</div>`;
+  }
+  const fb = state.feedback;
+  const fbHtml = fb ? `<div class="feedback-box show ${fb.type}">${fb.msg}</div>` : '';
+
+  body.innerHTML = `
+    <div class="tag-row">
+      <span class="tag">${lvl.id}</span>
+      <span class="tag">${lvl.tier}</span>
+      ${lvl.boss ? '<span class="tag boss">★ BOSS 工业提纯</span>' : ''}
+    </div>
+    <div class="mission-brief">${state.lang === 'zh-CN' ? lvl.brief : lvl.enBrief}</div>
+    <div class="input-block">${fieldsHtml}</div>
+    <div class="action-row">
+      <button class="primary-btn" id="btnVerify">${t('verifyBtn')}</button>
+      <button class="sec-btn" id="btnHint" ${state.hintsShown >= lvl.hints.length ? 'disabled' : ''}>${state.hintsShown >= lvl.hints.length ? t('hintUsedAll') : `${t('hintBtn')} (${state.hintsShown}/${lvl.hints.length})`}</button>
+    </div>
+    ${fbHtml}
+    ${hintsHtml}
+  `;
+
+  body.querySelectorAll('input[data-key]').forEach(el => {
+    el.oninput = e => { state.fieldVals[el.dataset.key] = e.target.value; };
+    el.onkeydown = e => { if (e.key === 'Enter') submitAnswer(); };
+  });
+  body.querySelectorAll('.choice-btn').forEach(btn => {
+    btn.onclick = () => { state.fieldVals[btn.dataset.key] = btn.dataset.val; beep(460, 0.04); renderRightPanel(); };
+  });
+  body.querySelector('#btnVerify').onclick = () => submitAnswer();
+  body.querySelector('#btnHint').onclick = () => {
+    if (state.hintsShown < lvl.hints.length) { state.hintsShown++; beep(380, 0.06, 'triangle'); renderRightPanel(); }
+  };
+}
+
+function renderRecentRuns() {
+  const mk = () => {
+    if (!state.recentRuns.length) return `<div style="font-size:12px;color:var(--muted)">${t('noRuns')}</div>`;
+    return `<div style="font-size:12px;color:var(--accent);font-weight:700;margin-bottom:6px">${t('recentRunsTitle')}</div>
+      <div class="runs-list">${state.recentRuns.map(r => `<div class="run-row"><span>${r.levelId}</span><span style="color:var(--accent2)">${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</span><span>${r.attempts} tries · ${r.ts}</span></div>`).join('')}</div>`;
+  };
+  document.getElementById('recentRunsStart').innerHTML = mk();
+  document.getElementById('recentRunsPause').innerHTML = mk();
+}
+
+function renderCodex() {
+  document.getElementById('codexGrid').innerHTML = CODEX_LAWS.map(law => `
+    <div class="codex-item">
+      <h4>${state.lang === 'zh-CN' ? law.title : law.enTitle}</h4>
+      <div class="eq">${law.eq}</div>
+      <p>${state.lang === 'zh-CN' ? law.desc : law.enDesc}</p>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// 7. EVENTS & KEYBOARD
+// ============================================================
+document.getElementById('btnStartGame').onclick = () => { document.getElementById('startOverlay').classList.remove('show'); state.mode = 'campaign'; state.phase = 'playing'; beep(520, 0.07); renderAll(); };
+document.getElementById('btnStartSandbox').onclick = () => { document.getElementById('startOverlay').classList.remove('show'); state.mode = 'sandbox'; state.phase = 'sandbox'; beep(520, 0.07); renderAll(); };
+document.getElementById('btnModeCampaign').onclick = () => { state.mode = 'campaign'; state.phase = 'playing'; renderAll(); };
+document.getElementById('btnModeSandbox').onclick = () => { state.mode = 'sandbox'; state.phase = 'sandbox'; renderAll(); };
+document.getElementById('btnPause').onclick = () => { state.phase = 'paused'; renderRecentRuns(); document.getElementById('pauseOverlay').classList.add('show'); };
+document.getElementById('btnResume').onclick = () => { document.getElementById('pauseOverlay').classList.remove('show'); state.phase = state.mode === 'sandbox' ? 'sandbox' : 'playing'; };
+document.getElementById('btnRetryFromPause').onclick = () => { document.getElementById('pauseOverlay').classList.remove('show'); initLevel(state.levelIdx); };
+document.getElementById('btnCodex').onclick = () => { renderCodex(); document.getElementById('codexOverlay').classList.add('show'); };
+document.getElementById('btnCloseCodex').onclick = () => { document.getElementById('codexOverlay').classList.remove('show'); };
+document.getElementById('btnResNext').onclick = () => { document.getElementById('resultOverlay').classList.remove('show'); initLevel(state.levelIdx + 1); };
+document.getElementById('btnResRetry').onclick = () => { document.getElementById('resultOverlay').classList.remove('show'); initLevel(state.levelIdx); };
+document.getElementById('btnResClose').onclick = () => { document.getElementById('resultOverlay').classList.remove('show'); state.phase = 'playing'; };
+document.getElementById('btnMute').onclick = () => { state.muted = !state.muted; renderAll(); };
+document.getElementById('btnLang').onclick = () => { state.lang = state.lang === 'zh-CN' ? 'en' : 'zh-CN'; persistSave(); renderAll(); };
+document.getElementById('btnToggleLevels').onclick = () => { document.getElementById('sidebar').classList.toggle('mobile-open'); };
+document.getElementById('btnResetView').onclick = () => {
+  if (state.mode === 'sandbox') { state.sandbox = { sub: state.sandbox.sub, salt: 'KNO3', T: 40, mWater: 100, mSolute: 80, m1: 100, w1: 20, addW: 100 }; renderAll(); }
+  else initLevel(state.levelIdx);
+};
+document.getElementById('btnPrevLvl').onclick = () => { if (state.levelIdx > 0) initLevel(state.levelIdx - 1); };
+document.getElementById('btnNextLvl').onclick = () => { if (state.levelIdx < LEVELS.length - 1) initLevel(state.levelIdx + 1); };
+document.getElementById('btnClearSave').onclick = () => {
+  if (confirm(t('clearConfirm'))) { state.completed = {}; state.recentRuns = []; localStorage.removeItem(SAVE_KEY); initLevel(0); }
+};
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { document.getElementById('codexOverlay').classList.remove('show'); document.getElementById('resultOverlay').classList.remove('show'); }
+});
+window.addEventListener('resize', resizeCanvas);
+
+// ============================================================
+// 8. DETERMINISTIC AGENT CONTRACT (window.__GA__ v1)
+// ============================================================
+window.__GA__ = {
+  version: '1.0',
+  gameId: 'c-g9s2-02',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  reset(seed = 42) {
+    state.seed = seed; state.completed = {}; state.recentRuns = [];
+    state.mode = 'campaign'; state.phase = 'playing';
+    document.getElementById('startOverlay').classList.remove('show');
+    document.getElementById('resultOverlay').classList.remove('show');
+    initLevel(0, true);
+    return this.state();
+  },
+  state() {
+    const lvl = currentLevel();
+    return {
+      seed: state.seed, phase: state.phase, mode: state.mode,
+      levelIdx: state.levelIdx, levelId: lvl.id, tier: lvl.tier, engine: lvl.engine,
+      attempts: state.attempts, hintsShown: state.hintsShown, curTemp: state.curTemp,
+      completedCount: Object.keys(state.completed).length,
+      totalStars: Object.values(state.completed).reduce((a, b) => a + (b.stars || 0), 0),
+      sandbox: { ...state.sandbox }
+    };
+  },
+  status() { return Object.keys(state.completed).length >= LEVELS.length ? 'won' : state.phase; },
+  phase() { return state.phase; },
+  progress() {
+    return { completed: Object.keys(state.completed).length, total: LEVELS.length, ratio: Number((Object.keys(state.completed).length / LEVELS.length).toFixed(4)) };
+  },
+  legalActions() {
+    return [
+      { type: 'select_level', index: '0..17' },
+      { type: 'set_temp', T: 'number' },
+      { type: 'submit', values: 'object' },
+      { type: 'hint' },
+      { type: 'sandbox', sub: 'curve|dilute' }
+    ];
+  },
+  actionTags(action) { return !action || !action.type ? ['unknown'] : [action.type, currentLevel().tier, currentLevel().engine]; },
+  step(action) {
+    if (!action || !action.type) return { ok: false, state: this.state() };
+    if (action.type === 'select_level') { initLevel(Number(action.index) || 0, true); state.phase = 'playing'; return { ok: true, state: this.state() }; }
+    if (action.type === 'set_temp') { state.curTemp = Number(action.T) || 20; drawCanvas(); return { ok: true, state: this.state() }; }
+    if (action.type === 'hint') { if (state.hintsShown < currentLevel().hints.length) state.hintsShown++; renderRightPanel(); return { ok: true, state: this.state() }; }
+    if (action.type === 'sandbox') { state.mode = 'sandbox'; state.phase = 'sandbox'; if (action.sub) state.sandbox.sub = action.sub; renderAll(); return { ok: true, state: this.state() }; }
+    if (action.type === 'submit') { const res = submitAnswer(action.values || {}); return { ...res, state: this.state() }; }
+    return { ok: false, state: this.state() };
+  },
+  snapshot() {
+    return JSON.stringify({
+      seed: state.seed, phase: state.phase, mode: state.mode, levelIdx: state.levelIdx,
+      attempts: state.attempts, hintsShown: state.hintsShown, curTemp: state.curTemp,
+      completed: state.completed, recentRuns: state.recentRuns, sandbox: state.sandbox
+    });
+  },
+  restore(snap) {
+    const d = typeof snap === 'string' ? JSON.parse(snap) : snap;
+    Object.assign(state, d);
+    renderAll();
+    return this.state();
+  }
+};
+window.__GA_READY__ = true;
+
+loadSave();
+initLevel(state.levelIdx, true);
+resizeCanvas();
+})();
+</script>
+</body>
+</html>

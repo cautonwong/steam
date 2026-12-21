@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>斯涅尔折射、全反射与光纤通信工坊 | Snell's Law, TIR & Fiber Optics Lab</title>
+<style>
+  :root {
+    --bg: #0b1120; --panel: #111827; --panel2: #1e293b; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8;
+    --cyan: #38bdf8; --emerald: #34d399; --pink: #f472b6;
+    --amber: #fbbf24; --red: #f87171; --violet: #a78bfa; --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh; overflow-x: hidden;
+  }
+  button, input, select { font-family: inherit; }
+  a { color: var(--cyan); text-decoration: none; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; background: rgba(17,24,39,0.96); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; flex-wrap: wrap; }
+  .top-left, .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; min-height: 44px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--border); color: var(--text); font-size: 13px; font-weight: 600; }
+  .back-link:hover { border-color: var(--cyan); color: var(--cyan); }
+  .brand-title { font-size: 16px; font-weight: 700; line-height: 1.2; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+  .mode-tabs { display: flex; gap: 6px; background: #0f172a; padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+  .tab-btn { min-height: 38px; padding: 6px 12px; border-radius: 8px; border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .tab-btn.active { background: var(--cyan); color: #0b1120; }
+  .icon-btn { min-width: 44px; min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .pill { padding: 6px 10px; border-radius: 999px; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); color: var(--cyan); font-size: 12px; font-weight: 700; }
+  .pill.star { background: rgba(251,191,36,0.14); border-color: rgba(251,191,36,0.4); color: var(--amber); }
+  .container { max-width: 1420px; margin: 0 auto; padding: 14px 16px 28px; }
+  .hidden { display: none !important; }
+  .play-grid, .sandbox-grid { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(320px, 0.9fr); gap: 16px; align-items: start; }
+  @media (max-width: 960px) { .play-grid, .sandbox-grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .card-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+  .badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: rgba(56,189,248,0.16); color: var(--cyan); }
+  .badge.L1 { background: rgba(52,211,153,0.18); color: var(--emerald); }
+  .badge.L2 { background: rgba(56,189,248,0.18); color: var(--cyan); }
+  .badge.L3 { background: rgba(167,139,250,0.2); color: var(--violet); }
+  .badge.L4 { background: rgba(244,114,182,0.2); color: var(--pink); }
+  .canvas-stack { display: flex; flex-direction: column; gap: 12px; }
+  .canvas-wrap { background: #070d19; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: auto; touch-action: none; }
+  .legend-bar { display: flex; flex-wrap: wrap; gap: 12px; padding: 8px 12px; background: rgba(15,23,42,0.85); border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
+  .formula-box { background: #070d19; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-family: "Cambria Math", "Times New Roman", Consolas, monospace; font-size: 14.5px; color: var(--cyan); line-height: 1.45; }
+  .mission-text { font-size: 13.5px; color: #e2e8f0; line-height: 1.55; margin: 0 0 12px; }
+  .telemetry { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .metric { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+  .metric-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .metric-val { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .metric-val.ok { color: var(--emerald); }
+  .metric-val.warn { color: var(--amber); }
+  .metric-val.bad { color: var(--red); }
+  .controls-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+  .ctrl-row { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .ctrl-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+  .ctrl-name { font-weight: 700; }
+  .ctrl-val { font-family: Consolas, monospace; font-weight: 700; color: var(--amber); font-size: 14px; }
+  .slider-line { display: flex; align-items: center; gap: 8px; }
+  .step-btn { min-width: 44px; min-height: 44px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 18px; font-weight: 700; cursor: pointer; }
+  input[type="range"] { flex: 1; height: 8px; accent-color: var(--cyan); cursor: pointer; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .btn { min-height: 44px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; color: #fff; }
+  .btn.danger { background: rgba(248,113,113,0.15); border-color: rgba(248,113,113,0.45); color: var(--red); }
+  .hint-box { background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.35); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #fde68a; line-height: 1.5; margin-top: 8px; }
+  .feedback-box { border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.5; margin-top: 10px; border: 1px solid var(--border); background: #0f172a; }
+  .feedback-box.ok { background: rgba(16,185,129,0.12); border-color: rgba(52,211,153,0.5); color: #a7f3d0; }
+  .feedback-box.bad { background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.5); color: #fecaca; }
+  .level-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-top: 12px; }
+  .lvl-chip { min-height: 52px; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: var(--text); cursor: pointer; text-align: left; display: flex; flex-direction: column; justify-content: space-between; }
+  .lvl-chip.active { border-color: var(--cyan); background: rgba(56,189,248,0.14); }
+  .lvl-chip.done { border-color: rgba(52,211,153,0.55); }
+  .lvl-chip-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; }
+  .lvl-chip-name { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .codex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .codex-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .codex-card h3 { margin: 0 0 6px; font-size: 15px; color: var(--cyan); }
+  .codex-card .eq { font-family: Consolas, monospace; font-size: 13px; color: var(--amber); background: #070d19; padding: 6px 8px; border-radius: 8px; margin-bottom: 8px; }
+  .codex-card p { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.55; }
+  .overlay { position: fixed; inset: 0; background: rgba(2,6,23,0.84); backdrop-filter: blur(6px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal { width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+  .modal h1, .modal h2 { margin: 0 0 10px; font-size: 22px; }
+  .modal p { color: #cbd5e1; font-size: 14px; line-height: 1.6; }
+  .rule-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 14px 0; }
+  .rule-item { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 12.5px; color: #cbd5e1; }
+  .rule-item strong { display: block; color: var(--cyan); margin-bottom: 4px; font-size: 13px; }
+  .runs-list { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .run-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed rgba(51,65,85,0.6); }
+  .kbd-hint { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="top-left">
+    <a class="back-link" href="../../index.html" id="backLink">← 返回总览</a>
+    <div class="brand">
+      <div class="brand-title" id="brandTitle">斯涅尔折射、全反射与光纤通信工坊</div>
+      <div class="brand-sub" id="brandSub">高二上 · 物理 #63 · n₁sinθ₁ = n₂sinθ₂ 与光纤全反射</div>
+    </div>
+  </div>
+  <div class="mode-tabs">
+    <button class="tab-btn active" id="tabCampaign" data-mode="campaign">战役关卡</button>
+    <button class="tab-btn" id="tabSandbox" data-mode="sandbox">自由沙盒</button>
+    <button class="tab-btn" id="tabCodex" data-mode="codex">光学图鉴</button>
+  </div>
+  <div class="top-right">
+    <span class="pill" id="pillProgress">0 / 18</span>
+    <span class="pill star" id="pillStars">★ 0 / 54</span>
+    <button class="icon-btn" id="btnMute">🔊</button>
+    <button class="icon-btn" id="btnLang">EN</button>
+    <button class="icon-btn" id="btnPause">⏸</button>
+  </div>
+</header>
+
+<main class="container">
+  <section id="viewCampaign">
+    <div class="play-grid">
+      <div class="canvas-stack">
+        <div class="card" style="padding:10px;">
+          <div class="card-title">
+            <span id="stageTitle">实时折射与全反射光路台 · 入射/反射/折射与光纤波导</span>
+            <span class="badge" id="tierBadge">L1</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="mainCanvas" width="760" height="410"></canvas>
+            <div class="legend-bar" id="mainLegend"></div>
+          </div>
+        </div>
+        <div class="card" style="padding:10px;">
+          <div class="card-title">
+            <span id="diagTitle">实时折射角曲线 θ₂(θ₁) 与临界角 C 边界</span>
+            <span class="badge" id="parBadge">Par 3</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="diagCanvas" width="760" height="205"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span id="lvlTitle">L1-1 空气入玻璃折射</span>
+          <span id="lvlMoveBadge" class="pill">步数 0 / Par 3</span>
+        </div>
+        <div class="formula-box" id="formulaBox">...</div>
+        <p class="mission-text" id="missionText"></p>
+        <div class="telemetry" id="telemetryGrid"></div>
+        <div class="controls-list" id="controlsList"></div>
+        <div class="btn-row">
+          <button class="btn primary" id="btnVerify">提交验证 (Enter)</button>
+          <button class="btn" id="btnReset">重置 (R)</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btnHint1">提示 1 · 物理直觉</button>
+          <button class="btn" id="btnHint2">提示 2 · 定律计算</button>
+          <button class="btn" id="btnLevels">选关目录</button>
+        </div>
+        <div class="hint-box hidden" id="hintBox"></div>
+        <div class="feedback-box hidden" id="feedbackBox"></div>
+        <div class="kbd-hint" id="kbdHint">快捷键：←/→ 微调当前参数 · Enter 提交验证 · H 提示 · R 重置 · P 暂停</div>
+      </div>
+    </div>
+    <div class="card hidden" id="levelDrawer" style="margin-top:14px;">
+      <div class="card-title">
+        <span id="drawerTitle">全部 18 关战役目录 (L1–L4)</span>
+        <button class="icon-btn" id="btnCloseDrawer" style="min-height:36px;">✕</button>
+      </div>
+      <div class="level-strip" id="levelStrip"></div>
+    </div>
+  </section>
+
+  <section id="viewSandbox" class="hidden">
+    <div class="sandbox-grid">
+      <div class="canvas-stack">
+        <div class="card" style="padding:10px;">
+          <div class="card-title">
+            <span id="sbStageTitle">自由折射与光纤波导沙盒</span>
+            <div style="display:flex;gap:6px;">
+              <button class="tab-btn active" id="sbModeInt" style="border:1px solid var(--border);">界面折射/TIR</button>
+              <button class="tab-btn" id="sbModeFiber" style="border:1px solid var(--border);">光纤全反射</button>
+            </div>
+          </div>
+          <div class="canvas-wrap"><canvas id="sbCanvas" width="760" height="410"></canvas></div>
+        </div>
+        <div class="card" style="padding:10px;">
+          <div class="card-title"><span id="sbDiagTitle">折射角曲线 θ₂(θ₁) 与临界角</span></div>
+          <div class="canvas-wrap"><canvas id="sbDiagCanvas" width="760" height="200"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span id="sbPanelTitle">光学介质控制台</span>
+          <button class="icon-btn" id="sbResetBtn" style="min-height:36px;">重置</button>
+        </div>
+        <div class="telemetry" id="sbTelemetry"></div>
+        <div class="controls-list" id="sbControls"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewCodex" class="hidden">
+    <div class="card" style="margin-bottom:12px;">
+      <div class="card-title" style="margin-bottom:4px;"><span id="codexHeader">几何光学与全反射 · 八大核心定律图鉴</span></div>
+      <p style="margin:0;color:var(--muted);font-size:13px;" id="codexSub">全部光路追踪与关卡判定均严格遵循斯涅尔定律与全反射判据。</p>
+    </div>
+    <div class="codex-grid" id="codexGrid"></div>
+  </section>
+</main>
+
+<div class="overlay" id="startOverlay">
+  <div class="modal">
+    <h1 id="startTitle">斯涅尔折射、全反射与光纤通信工坊</h1>
+    <p id="startDesc">亲手调节介质折射率与入射角，在实时光路台与 θ₂(θ₁) 曲线上体验从空气/水/玻璃折射、临界角全反射到布儒斯特角、三棱镜最小偏向角与阶跃光纤数值孔径的全链路几何光学。</p>
+    <div class="rule-list">
+      <div class="rule-item"><strong>1. 斯涅尔定律</strong>n₁ sinθ₁ = n₂ sinθ₂；光疏入光密偏向法线，光密入光疏偏离法线。</div>
+      <div class="rule-item"><strong>2. 全反射判据</strong>n₁ > n₂ 且 θ₁ ≥ C = arcsin(n₂/n₁) 时折射光消失，能量 100% 反射。</div>
+      <div class="rule-item"><strong>3. 光纤数值孔径</strong>NA = √(n₁² - n₂²) = sinθ_max，决定光纤能捕获的最大入射光锥。</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" id="btnStartPlay">开始 / 继续战役</button>
+      <button class="btn" id="btnStartSandbox">进入自由沙盒</button>
+      <button class="btn danger" id="btnClearSave">清空存档</button>
+    </div>
+    <div class="runs-list" id="recentRunsBox"></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pauseOverlay">
+  <div class="modal" style="max-width:460px;">
+    <h2 id="pauseTitle">游戏已暂停</h2>
+    <p id="pauseDesc">当前光路与参数已冻结。</p>
+    <div class="btn-row">
+      <button class="btn primary" id="btnResume">继续游戏 (P)</button>
+      <button class="btn" id="btnPauseReset">重置本关</button>
+      <button class="btn" id="btnPauseHome">返回封面</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="resultOverlay">
+  <div class="modal" style="max-width:520px;">
+    <h2 id="resTitle">关卡达成！</h2>
+    <div style="font-size:28px;color:var(--amber);margin:6px 0;" id="resStars">★★★</div>
+    <p id="resDesc"></p>
+    <div class="telemetry" id="resMetrics"></div>
+    <div class="btn-row">
+      <button class="btn primary" id="btnNextLevel">下一关 →</button>
+      <button class="btn" id="btnRetryLevel">再试一次</button>
+      <button class="btn" id="btnResLevels">选关</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'ga_p_g12s1_03_v1';
+  const rad = d => d * Math.PI / 180;
+  const deg = r => r * 180 / Math.PI;
+  const snell = (n1, n2, iDeg) => {
+    const s = n1 * Math.sin(rad(iDeg)) / n2;
+    return s > 1 ? null : deg(Math.asin(s));
+  };
+
+  const I18N = {
+    'zh-CN': {
+      back: '← 返回总览', brandTitle: '斯涅尔折射、全反射与光纤通信工坊', brandSub: '高二上 · 物理 #63 · n₁sinθ₁ = n₂sinθ₂ 与光纤全反射',
+      tabCampaign: '战役关卡', tabSandbox: '自由沙盒', tabCodex: '光学图鉴',
+      stageTitle: '实时折射与全反射光路台 · 入射/反射/折射与光纤波导', diagTitle: '实时折射角曲线 θ₂(θ₁) 与临界角 C 边界',
+      verify: '提交验证 (Enter)', reset: '重置 (R)', hint1: '提示 1 · 物理直觉', hint2: '提示 2 · 定律计算', levels: '选关目录',
+      drawerTitle: '全部 18 关战役目录 (L1–L4)', kbdHint: '快捷键：←/→ 微调当前参数 · Enter 提交验证 · H 提示 · R 重置 · P 暂停', moves: '步数',
+      startTitle: '斯涅尔折射、全反射与光纤通信工坊', startDesc: '亲手调节介质折射率与入射角，体验从空气/水/玻璃折射、临界角全反射到布儒斯特角、三棱镜最小偏向角与光纤数值孔径的全链路几何光学。',
+      startPlay: '开始 / 继续战役', startSandbox: '进入自由沙盒', clearSave: '清空存档', clearConfirm: '确定清空所有进度与最近记录吗？',
+      recentHeader: '最近 5 次结算记录', noRuns: '暂无结算记录，开始第一关吧。',
+      pauseTitle: '游戏已暂停', pauseDesc: '当前光路与参数已冻结。', resume: '继续游戏 (P)', pauseReset: '重置本关', pauseHome: '返回封面',
+      winTitle: '关卡达成！', nextLevel: '下一关 →', allDone: '全部 18 关通关！', retry: '再试一次',
+      sbStageTitle: '自由折射与光纤波导沙盒', sbDiagTitle: '折射角曲线 θ₂(θ₁) 与临界角', sbPanelTitle: '光学介质控制台',
+      codexHeader: '几何光学与全反射 · 八大核心定律图鉴', codexSub: '全部光路追踪与关卡判定均严格遵循斯涅尔定律与全反射判据。',
+      langBtn: 'EN', passMsg: '光路指标精确达成！', failPrefix: '未通过：',
+      legendIn: '入射光', legendRef: '反射光 / 全反射', legendTrans: '折射光'
+    },
+    'en': {
+      back: '← Back to Hub', brandTitle: "Snell's Law, TIR & Fiber Optics Lab", brandSub: 'Grade 12 Physics #63 · n₁sinθ₁ = n₂sinθ₂ & Total Internal Reflection',
+      tabCampaign: 'Campaign', tabSandbox: 'Sandbox', tabCodex: 'Codex',
+      stageTitle: 'Live Refraction & TIR Bench · Interface & Optical Fiber', diagTitle: 'Refraction Curve θ₂(θ₁) & Critical Angle C',
+      verify: 'Verify (Enter)', reset: 'Reset (R)', hint1: 'Hint 1 · Intuition', hint2: 'Hint 2 · Calculation', levels: 'Levels',
+      drawerTitle: 'All 18 Campaign Levels (L1–L4)', kbdHint: 'Keys: ←/→ Nudge · Enter Verify · H Hint · R Reset · P Pause', moves: 'Moves',
+      startTitle: "Snell's Law, TIR & Fiber Optics Lab", startDesc: 'Tune refractive indices and incidence angles across interfaces, prisms, and step-index fibers to master Snell’s law, critical angles, Brewster’s angle, and numerical aperture.',
+      startPlay: 'Start / Resume Campaign', startSandbox: 'Open Free Sandbox', clearSave: 'Clear Save', clearConfirm: 'Clear all saved progress?',
+      recentHeader: 'Recent 5 Runs', noRuns: 'No runs yet. Start Level 1!',
+      pauseTitle: 'Paused', pauseDesc: 'Ray tracing paused.', resume: 'Resume (P)', pauseReset: 'Reset Level', pauseHome: 'Title Screen',
+      winTitle: 'Level Cleared!', nextLevel: 'Next Level →', allDone: 'All 18 Levels Cleared!', retry: 'Try Again',
+      sbStageTitle: 'Free Interface & Optical Fiber Sandbox', sbDiagTitle: 'θ₂(θ₁) Curve & Critical Angle', sbPanelTitle: 'Media Controls',
+      codexHeader: 'Geometric Optics & TIR · 8 Core Laws', codexSub: 'Every ray trace and check strictly obeys Snell’s law and TIR.',
+      langBtn: '中', passMsg: 'Optical target met!', failPrefix: 'Not met: ',
+      legendIn: 'Incident Ray', legendRef: 'Reflected / TIR', legendTrans: 'Refracted Ray'
+    }
+  };
+
+  let audioCtx = null;
+  function playTone(f, d, type = 'sine', v = 0.07) {
+    if (state.muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, audioCtx.currentTime);
+      g.gain.setValueAtTime(v, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+    } catch (e) {}
+  }
+  const sfxTick = () => playTone(580, 0.04, 'triangle', 0.04);
+  const sfxWin = () => { playTone(523, 0.12, 'triangle', 0.09); setTimeout(() => playTone(659, 0.12, 'triangle', 0.09), 90); setTimeout(() => playTone(784, 0.22, 'triangle', 0.1), 180); };
+  const sfxFail = () => playTone(200, 0.16, 'sawtooth', 0.06);
+
+  const CODEX = [
+    { t: { 'zh-CN': '1. 斯涅尔折射定律', en: "1. Snell's Law" }, eq: 'n₁ · sin θ₁ = n₂ · sin θ₂', d: { 'zh-CN': '光在不同介质界面处改变传播方向，折射率越大光线越贴近法线。', en: 'Rays bend toward the normal when entering a higher-index medium.' } },
+    { t: { 'zh-CN': '2. 光速与介质波长', en: '2. Speed & Wavelength in Media' }, eq: 'v = c / n  |  λ = λ₀ / n  (频率 f 不变)', d: { 'zh-CN': '光进入折射率为 n 的介质时频率保持不变，光速与波长均按 1/n 比例缩短。', en: 'Frequency stays constant; speed and wavelength both shrink by factor 1/n.' } },
+    { t: { 'zh-CN': '3. 全反射临界角', en: '3. Total Internal Reflection' }, eq: 'sin C = n₂ / n₁  (要求 n₁ > n₂)', d: { 'zh-CN': '光由光密介质射向光疏介质且入射角 ≥ 临界角 C 时，折射光消失，发生 100% 全反射。', en: 'For n₁ > n₂ and θ₁ ≥ C, 100% of light reflects back into the denser medium.' } },
+    { t: { 'zh-CN': '4. 视深公式', en: '4. Apparent Depth' }, eq: "h' = h / n  (垂直俯视)", d: { 'zh-CN': '从空气垂直观察水中物体时，折射光线反向延长会使其看起来比实际位置更浅。', en: 'Viewed vertically from air, underwater objects appear shallower by factor 1/n.' } },
+    { t: { 'zh-CN': '5. 光纤数值孔径 NA', en: '5. Fiber Numerical Aperture' }, eq: 'NA = √(n₁² - n₂²) = sin θ_max', d: { 'zh-CN': '阶跃型光纤利用纤芯(n₁)与包层(n₂)间的全反射长距离传输信号。', en: 'NA sets the maximum acceptance cone half-angle for guided fiber propagation.' } },
+    { t: { 'zh-CN': '6. 布儒斯特偏振角', en: "6. Brewster's Angle" }, eq: 'tan i_B = n₂ / n₁', d: { 'zh-CN': '当入射角等于布儒斯特角时，反射光与折射光恰好垂直（i_B + r = 90°），反射光为纯线偏振光。', en: 'At Brewster’s angle, reflected and refracted rays meet at 90°.' } },
+    { t: { 'zh-CN': '7. 平行玻璃砖侧移', en: '7. Slab Lateral Shift' }, eq: 'Δx = d · sin(i - r) / cos r', d: { 'zh-CN': '光线穿过两面平行的玻璃砖后传播方向不变，但产生横向平移 Δx。', en: 'Emerging ray stays parallel to the incident ray with lateral shift Δx.' } },
+    { t: { 'zh-CN': '8. 三棱镜最小偏向角', en: '8. Prism Minimum Deviation' }, eq: 'n = sin((A + δ_m)/2) / sin(A/2)', d: { 'zh-CN': '当光线对称通过顶角为 A 的三棱镜时，总偏向角达到最小值 δ_m。', en: 'Symmetric traversal through a prism of apex A yields minimum deviation δ_m.' } }
+  ];
+
+  const LEVELS = [
+    // L1 (5)
+    { id: 'L1-1', tier: 'L1', par: 3, n1: 1.0, n2: 1.414, i: 45, title: { 'zh-CN': 'L1-1 空气入玻璃折射', en: 'L1-1 Air to Glass' }, formula: p => `n₁=1.0, n₂=√2≈1.414, θ₁=45° ⇒ θ₂=${fmt(p.r)}°`, mission: { 'zh-CN': '光从空气(n₁=1.0)以 θ₁=45° 射入玻璃(n₂=√2)。调节折射角 θ₂ 使其精确满足斯涅尔定律。', en: 'Light enters glass (n₂=√2) from air at θ₁=45°. Set refracted angle θ₂.' }, hint1: { 'zh-CN': 'sin θ₂ = sin 45° / √2 = (√2/2) / √2 = 0.5。', en: 'sin θ₂ = sin 45° / √2 = 0.5.' }, hint2: { 'zh-CN': 'θ₂ = 30°。', en: 'θ₂ = 30°.' }, params: [{ key: 'r', label: { 'zh-CN': '折射角 θ₂ (°)', en: 'Refracted θ₂ (°)' }, min: 15, max: 50, step: 5, init: 45 }], check: p => ({ pass: Math.abs(p.r - 30) < 1e-4, metrics: [{ l: { 'zh-CN': 'n₂·sinθ₂', en: 'n₂·sinθ₂' }, v: fmt(1.4142 * Math.sin(rad(p.r))), c: Math.abs(p.r-30)<1e-4?'ok':'warn' }, { l: { 'zh-CN': 'n₁·sinθ₁', en: 'n₁·sinθ₁' }, v: '0.707', c: 'ok' }], reason: { 'zh-CN': `θ₂=${fmt(p.r)}° ≠ 30°`, en: 'θ₂ must be 30°' } }) },
+    { id: 'L1-2', tier: 'L1', par: 3, n1: 1.0, n2: 1.732, i: 60, title: { 'zh-CN': 'L1-2 高折射率玻璃折射', en: 'L1-2 Flint Glass Refraction' }, formula: p => `n₁=1.0, n₂=√3≈1.732, θ₁=60° ⇒ θ₂=${fmt(p.r)}°`, mission: { 'zh-CN': '光从空气以 θ₁=60° 射入高折射率介质(n₂=√3)。锁定折射角 θ₂。', en: 'From air at θ₁=60° into flint glass (n₂=√3). Find θ₂.' }, hint1: { 'zh-CN': 'sin θ₂ = sin 60° / √3 = (√3/2)/√3 = 0.5。', en: 'sin θ₂ = (√3/2)/√3 = 0.5.' }, hint2: { 'zh-CN': 'θ₂ = 30°。', en: 'θ₂ = 30°.' }, params: [{ key: 'r', label: { 'zh-CN': '折射角 θ₂ (°)', en: 'θ₂ (°)' }, min: 15, max: 50, step: 5, init: 45 }], check: p => ({ pass: Math.abs(p.r - 30) < 1e-4, metrics: [{ l: { 'zh-CN': '当前 θ₂', en: 'Current θ₂' }, v: `${fmt(p.r)}°`, c: Math.abs(p.r-30)<1e-4?'ok':'warn' }, { l: { 'zh-CN': '理论值', en: 'Exact' }, v: '30°', c: 'ok' }], reason: { 'zh-CN': 'θ₂ 应等于 30°', en: 'θ₂ must be 30°' } }) },
+    { id: 'L1-3', tier: 'L1', par: 3, n1: 2.0, n2: 1.0, title: { 'zh-CN': 'L1-3 全反射临界角 (n=2)', en: 'L1-3 Critical Angle (n=2)' }, formula: p => `光密 n₁=2.0 → 空气 n₂=1.0  |  入射角 θ₁ = ${fmt(p.i)}°`, mission: { 'zh-CN': '光从 n₁=2.0 介质射向空气。慢慢增大入射角 θ₁，精确停在全反射刚刚发生的临界角 C！', en: 'From n₁=2.0 to air. Raise θ₁ to stop exactly at the critical angle C!' }, hint1: { 'zh-CN': 'sin C = n₂ / n₁ = 1 / 2 = 0.5。', en: 'sin C = 1/2 = 0.5.' }, hint2: { 'zh-CN': 'C = 30°。', en: 'C = 30°.' }, params: [{ key: 'i', label: { 'zh-CN': '入射角 θ₁ (°)', en: 'Incidence θ₁ (°)' }, min: 10, max: 60, step: 5, init: 15 }], check: p => ({ pass: Math.abs(p.i - 30) < 1e-4, metrics: [{ l: { 'zh-CN': 'sin θ₁', en: 'sin θ₁' }, v: fmt(Math.sin(rad(p.i))), c: Math.abs(p.i-30)<1e-4?'ok':'warn' }, { l: { 'zh-CN': '状态', en: 'State' }, v: p.i >= 30 ? '全反射 ✓' : '折射中', c: p.i>=30?'ok':'warn' }], reason: { 'zh-CN': '请精确停在临界角 C=30°', en: 'Stop exactly at C=30°' } }) },
+    { id: 'L1-4', tier: 'L1', par: 3, n1: 1.414, n2: 1.0, title: { 'zh-CN': 'L1-4 等腰直角棱镜临界角', en: 'L1-4 45° Prism Critical Angle' }, formula: p => `n₁=√2 → n₂=1.0  |  入射角 θ₁ = ${fmt(p.i)}°`, mission: { 'zh-CN': '光从玻璃(n₁=√2)射向空气，锁定全反射临界角 C。', en: 'Glass (n₁=√2) to air. Lock the exact critical angle C.' }, hint1: { 'zh-CN': 'sin C = 1 / √2 ≈ 0.707。', en: 'sin C = 1/√2.' }, hint2: { 'zh-CN': 'C = 45°。', en: 'C = 45°.' }, params: [{ key: 'i', label: { 'zh-CN': '入射角 θ₁ (°)', en: 'Incidence θ₁ (°)' }, min: 20, max: 70, step: 5, init: 25 }], check: p => ({ pass: Math.abs(p.i - 45) < 1e-4, metrics: [{ l: { 'zh-CN': '当前 θ₁', en: 'θ₁' }, v: `${fmt(p.i)}°`, c: Math.abs(p.i-45)<1e-4?'ok':'warn' }, { l: { 'zh-CN': '临界角', en: 'Critical C' }, v: '45°', c: 'ok' }], reason: { 'zh-CN': '临界角为 45°', en: 'C = 45°' } }) },
+    { id: 'L1-5', tier: 'L1', par: 3, n1: 1.0, n2: 1.5, i: 30, title: { 'zh-CN': 'L1-5 介质中的光速', en: 'L1-5 Light Speed in Glass' }, formula: p => `c = 3×10⁸ m/s, n = 1.5  ⇒  v = ${fmt(p.v)} ×10⁸ m/s`, mission: { 'zh-CN': '已知玻璃折射率 n=1.5，调节并锁定光在玻璃中的传播速度 v（单位：10⁸ m/s）。', en: 'Glass has n=1.5. Set light speed v inside glass (×10⁸ m/s).' }, hint1: { 'zh-CN': 'v = c / n。', en: 'v = c / n.' }, hint2: { 'zh-CN': 'v = 3.0 / 1.5 = 2.0 ×10⁸ m/s。', en: 'v = 2.0 ×10⁸ m/s.' }, params: [{ key: 'v', label: { 'zh-CN': '光速 v (×10⁸ m/s)', en: 'Speed v' }, min: 1.0, max: 3.0, step: 0.25, init: 3.0 }], check: p => ({ pass: Math.abs(p.v - 2.0) < 1e-4, metrics: [{ l: { 'zh-CN': 'c / v', en: 'c / v' }, v: fmt(3 / p.v), c: Math.abs(p.v-2)<1e-4?'ok':'warn' }, { l: { 'zh-CN': '折射率 n', en: 'n' }, v: '1.5', c: 'ok' }], reason: { 'zh-CN': 'v 应等于 2.0 ×10⁸ m/s', en: 'v = 2.0' } }) },
+
+    // L2 (5)
+    { id: 'L2-1', tier: 'L2', par: 3, n1: 2.5, n2: 1.0, title: { 'zh-CN': 'L2-1 钻石璀璨全反射角', en: 'L2-1 Diamond Critical Angle' }, formula: p => `钻石 n₁=2.5 → 空气 n₂=1.0  |  sin C = ${fmt(Math.sin(rad(p.i)))}`, mission: { 'zh-CN': '钻石折射率高达 2.5！调整入射角 θ₁ 逼近其极小的临界角（取最接近整数 24°）。', en: 'Diamond has n=2.5! Lock θ₁ to its tiny critical angle (nearest integer 24°).' }, hint1: { 'zh-CN': 'sin C = 1 / 2.5 = 0.4。', en: 'sin C = 0.4.' }, hint2: { 'zh-CN': 'arcsin(0.4) ≈ 23.58° ≈ 24°。', en: '24°.' }, params: [{ key: 'i', label: { 'zh-CN': '临界角 C (°)', en: 'C (°)' }, min: 14, max: 40, step: 2, init: 36 }], check: p => ({ pass: Math.abs(p.i - 24) < 1e-4, metrics: [{ l: { 'zh-CN': 'sin θ₁', en: 'sin θ₁' }, v: fmt(Math.sin(rad(p.i))), c: Math.abs(p.i-24)<1e-4?'ok':'warn' }, { l: { 'zh-CN': '理论 sin C', en: 'n₂/n₁' }, v: '0.40', c: 'ok' }], reason: { 'zh-CN': '请调至 24°', en: 'Set to 24°' } }) },
+    { id: 'L2-2', tier: 'L2', par: 3, n1: 1.0, n2: 1.5, i: 30, title: { 'zh-CN': 'L2-2 介质中的波长压缩', en: 'L2-2 Wavelength in Glass' }, formula: p => `λ₀ = 600 nm, n = 1.5  ⇒  λ = ${fmt(p.lam)} nm`, mission: { 'zh-CN': '真空中波长 600nm 的橙光进入 n=1.5 玻璃，锁定玻璃中的波长 λ。', en: '600nm light enters glass (n=1.5). Find wavelength λ in glass.' }, hint1: { 'zh-CN': '频率不变，波长按 λ = λ₀ / n 压缩。', en: 'λ = λ₀ / n.' }, hint2: { 'zh-CN': 'λ = 600 / 1.5 = 400 nm。', en: '400 nm.' }, params: [{ key: 'lam', label: { 'zh-CN': '介质波长 λ (nm)', en: 'λ (nm)' }, min: 250, max: 600, step: 25, init: 550 }], check: p => ({ pass: Math.abs(p.lam - 400) < 1e-4, metrics: [{ l: { 'zh-CN': 'λ₀/λ', en: 'λ₀/λ' }, v: fmt(600 / p.lam), c: Math.abs(p.lam-400)<1e-4?'ok':'warn' }, { l: { 'zh-CN': '目标 n', en: 'Target n' }, v: '1.5', c: 'ok' }], reason: { 'zh-CN': 'λ = 400 nm', en: 'λ = 400 nm' } }) },
+    { id: 'L2-3', tier: 'L2', par: 3, n1: 1.5, n2: 1.2, title: { 'zh-CN': 'L2-3 玻璃→水界面临界角', en: 'L2-3 Glass-Water Critical Angle' }, formula: p => `n₁=1.5 → n₂=1.2  |  sin C = ${fmt(1.2/1.5)}`, mission: { 'zh-CN': '光从 n₁=1.5 介质射向 n₂=1.2 介质，调节临界角 C（取最接近整数 53°）。', en: 'From n₁=1.5 to n₂=1.2, lock the critical angle (nearest integer 53°).' }, hint1: { 'zh-CN': 'sin C = 1.2 / 1.5 = 0.8 (3-4-5 直角三角形)。', en: 'sin C = 0.8.' }, hint2: { 'zh-CN': 'arcsin(0.8) ≈ 53.13° ≈ 53°。', en: '53°.' }, params: [{ key: 'i', label: { 'zh-CN': '临界角 C (°)', en: 'C (°)' }, min: 35, max: 68, step: 1, init: 45 }], check: p => ({ pass: Math.abs(p.i - 53) < 1e-4, metrics: [{ l: { 'zh-CN': 'sin θ₁', en: 'sin θ₁' }, v: fmt(Math.sin(rad(p.i))), c: Math.abs(p.i-53)<1e-4?'ok':'warn' }, { l: { 'zh-CN': 'n₂/n₁', en: 'n₂/n₁' }, v: '0.80', c: 'ok' }], reason: { 'zh-CN': '请调至 53°', en: 'Set to 53°' } }) },
+    { id: 'L2-4', tier: 'L2', par: 3, n1: 2.0, n2: 1.0, i: 30, title: { 'zh-CN': 'L2-4 由临界角反推折射率', en: 'L2-4 Index from Critical Angle' }, formula: p => `C = 30° (→空气)  ⇒  n₁ = 1 / sin C = ${fmt(p.n)}`, mission: { 'zh-CN': '测得某透明晶体射向空气的全反射临界角 C=30°。锁定它的折射率 n₁。', en: 'Measured critical angle to air is C=30°. Find refractive index n₁.' }, hint1: { 'zh-CN': 'n₁ = 1 / sin C。', en: 'n₁ = 1 / sin 30°.' }, hint2: { 'zh-CN': 'n₁ = 1 / 0.5 = 2.0。', en: 'n₁ = 2.0.' }, params: [{ key: 'n', label: { 'zh-CN': '折射率 n₁', en: 'Index n₁' }, min: 1.2, max: 2.6, step: 0.2, init: 1.4 }], check: p => ({ pass: Math.abs(p.n - 2.0) < 1e-4, metrics: [{ l: { 'zh-CN': 'arcsin(1/n₁)', en: 'Critical C' }, v: `${fmt(deg(Math.asin(1/Math.max(1,p.n))))}°`, c: Math.abs(p.n-2)<1e-4?'ok':'warn' }, { l: { 'zh-CN': '目标 C', en: 'Target C' }, v: '30°', c: 'ok' }], reason: { 'zh-CN': 'n₁ 应等于 2.0', en: 'n₁ = 2.0' } }) },
+    { id: 'L2-5', tier: 'L2', par: 3, n1: 1.5, n2: 1.0, i: 20, title: { 'zh-CN': 'L2-5 池水视深公式', en: 'L2-5 Apparent Depth' }, formula: p => `实深 h=6.0m, n=1.5  ⇒  视深 h' = ${fmt(p.ha)} m`, mission: { 'zh-CN': '透明液槽实深 h=6.0m，液体折射率 n=1.5。垂直俯视时，调节视深标尺 h\' 匹配虚像深度。', en: 'Pool depth h=6.0m, liquid n=1.5. Set apparent depth h\' viewed from above.' }, hint1: { 'zh-CN': "h' = h / n。", en: "h' = h / n." }, hint2: { 'zh-CN': "h' = 6.0 / 1.5 = 4.0 m。", en: '4.0 m.' }, params: [{ key: 'ha', label: { 'zh-CN': '视深 h\' (m)', en: 'Apparent h\' (m)' }, min: 2, max: 6, step: 0.5, init: 5.5 }], check: p => ({ pass: Math.abs(p.ha - 4.0) < 1e-4, metrics: [{ l: { 'zh-CN': '理论视深', en: 'Exact h\'' }, v: '4.0 m', c: 'ok' }, { l: { 'zh-CN': '当前设定', en: 'Current' }, v: `${fmt(p.ha)} m`, c: Math.abs(p.ha-4)<1e-4?'ok':'warn' }], reason: { 'zh-CN': "h' 应等于 4.0 m", en: "h' = 4.0 m" } }) },
+
+    // L3 (4)
+    { id: 'L3-1', tier: 'L3', par: 3, n1: 1.5, n2: 1.2, modeFiber: true, title: { 'zh-CN': 'L3-1 光纤纤芯-包层临界角', en: 'L3-1 Fiber Core-Clad TIR' }, formula: p => `纤芯 n₁=1.5, 包层 n₂=1.2  |  内部入射角 θ = ${fmt(p.i)}°`, mission: { 'zh-CN': '光在光纤内传播时必须满足纤芯-包层全反射！调节内部入射角 θ 到恰好导光的最小临界角（整数 53°）。', en: 'Set internal core-cladding angle θ to the minimum angle for guided TIR (53°).' }, hint1: { 'zh-CN': 'sin C = n₂ / n₁ = 1.2 / 1.5 = 0.8。', en: 'sin C = 0.8.' }, hint2: { 'zh-CN': 'C ≈ 53°。', en: 'C ≈ 53°.' }, params: [{ key: 'i', label: { 'zh-CN': '纤芯入射角 θ (°)', en: 'Core Angle θ (°)' }, min: 35, max: 70, step: 1, init: 42 }], check: p => ({ pass: Math.abs(p.i - 53) < 1e-4, metrics: [{ l: { 'zh-CN': '状态', en: 'Mode' }, v: p.i >= 53 ? '全反射导光 ✓' : '泄漏损耗', c: p.i>=53?'ok':'bad' }, { l: { 'zh-CN': '临界角 C', en: 'C' }, v: '53.1°', c: 'ok' }], reason: { 'zh-CN': '请精确停在 53°', en: 'Set to 53°' } }) },
+    { id: 'L3-2', tier: 'L3', par: 3, n1: 1.5, n2: 1.2, modeFiber: true, i: 60, title: { 'zh-CN': 'L3-2 光纤数值孔径 NA', en: 'L3-2 Fiber Numerical Aperture' }, formula: p => `n₁=1.5, n₂=1.2  ⇒  NA = √(n₁²-n₂²) = ${fmt(p.na)}`, mission: { 'zh-CN': '已知阶跃光纤纤芯 n₁=1.5、包层 n₂=1.2。调节并锁定它的数值孔径 NA。', en: 'Core n₁=1.5, cladding n₂=1.2. Lock numerical aperture NA.' }, hint1: { 'zh-CN': 'NA = √(1.5² - 1.2²) = √(2.25 - 1.44)。', en: 'NA = √(2.25 - 1.44).' }, hint2: { 'zh-CN': 'NA = √0.81 = 0.90。', en: 'NA = 0.90.' }, params: [{ key: 'na', label: { 'zh-CN': '数值孔径 NA', en: 'NA' }, min: 0.4, max: 1.1, step: 0.05, init: 0.6 }], check: p => ({ pass: Math.abs(p.na - 0.9) < 1e-4, metrics: [{ l: { 'zh-CN': '当前 NA', en: 'Current NA' }, v: fmt(p.na), c: Math.abs(p.na-0.9)<1e-4?'ok':'warn' }, { l: { 'zh-CN': '理论 NA', en: 'Exact NA' }, v: '0.90', c: 'ok' }], reason: { 'zh-CN': 'NA 应为 0.90', en: 'NA = 0.90' } }) },
+    { id: 'L3-3', tier: 'L3', par: 3, n1: 1.0, n2: 1.732, title: { 'zh-CN': 'L3-3 布儒斯特偏振角', en: "L3-3 Brewster's Angle" }, formula: p => `n₁=1.0, n₂=√3  |  θ₁=${fmt(p.i)}°, θ₁+θ₂=${fmt(p.i + (snell(1.0,1.732,p.i)||0))}°`, mission: { 'zh-CN': '当反射光与折射光垂直（θ₁ + θ₂ = 90°）时发生完全偏振。调节 θ₁ 找到布儒斯特角！', en: 'Find Brewster’s angle where reflected and refracted rays meet at 90° (θ₁+θ₂=90°).' }, hint1: { 'zh-CN': 'tan i_B = n₂ / n₁ = √3。', en: 'tan i_B = √3.' }, hint2: { 'zh-CN': 'i_B = 60° (此时 θ₂ = 30°，60+30=90°)。', en: 'i_B = 60°.' }, params: [{ key: 'i', label: { 'zh-CN': '入射角 θ₁ (°)', en: 'θ₁ (°)' }, min: 30, max: 75, step: 5, init: 40 }], check: p => ({ pass: Math.abs(p.i - 60) < 1e-4, metrics: [{ l: { 'zh-CN': 'θ₁ + θ₂', en: 'θ₁ + θ₂' }, v: `${fmt(p.i + (snell(1.0,1.732,p.i)||0))}°`, c: Math.abs(p.i-60)<1e-4?'ok':'warn' }, { l: { 'zh-CN': '目标夹角', en: 'Target' }, v: '90°', c: 'ok' }], reason: { 'zh-CN': '请调至布儒斯特角 60°', en: 'Set to 60°' } }) },
+    { id: 'L3-4', tier: 'L3', par: 3, n1: 1.5, n2: 1.0, i: 45, title: { 'zh-CN': 'L3-4 直角棱镜全反射最低 n', en: 'L3-4 Right-Angle Prism Min n' }, formula: p => `45° 入射斜边全反射  ⇒  要求折射率 n ≥ ${fmt(p.n)}`, mission: { 'zh-CN': '等腰直角棱镜让光线在斜边 45° 处发生全反射以转折 90°。锁定所需的最小整数级折射率 √2 ≈ 1.42。', en: 'Find the minimum refractive index n (≈1.42) so 45° incidence achieves TIR.' }, hint1: { 'zh-CN': '需满足 sin 45° ≥ 1/n ⇒ n ≥ √2。', en: 'n ≥ √2 ≈ 1.414.' }, hint2: { 'zh-CN': '选定临界值 n = 1.42。', en: 'n = 1.42.' }, params: [{ key: 'n', label: { 'zh-CN': '最小折射率 n', en: 'Min n' }, min: 1.1, max: 1.8, step: 0.02, init: 1.2 }], check: p => ({ pass: Math.abs(p.n - 1.42) < 1e-2, metrics: [{ l: { 'zh-CN': '临界角 C', en: 'C' }, v: `${fmt(deg(Math.asin(1/Math.max(1,p.n))))}°`, c: p.n>=1.414?'ok':'bad' }, { l: { 'zh-CN': '目标 n', en: '√2' }, v: '1.414 (1.42)', c: 'ok' }], reason: { 'zh-CN': '请锁定 √2 ≈ 1.42', en: 'Lock ≈ 1.42' } }) },
+
+    // L4 (4)
+    { id: 'L4-1', tier: 'L4', par: 3, n1: 1.333, n2: 1.0, i: 48.6, title: { 'zh-CN': 'L4-1 潜水员斯涅尔圆窗', en: "L4-1 Diver's Snell Window" }, formula: p => `水深 h=3m, n=4/3 (sinC=0.75)  ⇒  亮窗半径 R ≈ ${fmt(p.R)} m`, mission: { 'zh-CN': '潜水员在水下 3m 仰望水面看到明亮的“斯涅尔圆窗”。锁定圆窗半径 R（保留 1 位小数 3.4m）。', en: 'Diver at h=3m in water (n=4/3). Lock Snell window radius R (≈3.4m).' }, hint1: { 'zh-CN': 'R = h · tan C = 3 × (3 / √7)。', en: 'R = 3·tan C = 9/√7.' }, hint2: { 'zh-CN': '9 / 2.646 ≈ 3.40 m。', en: 'R ≈ 3.4 m.' }, params: [{ key: 'R', label: { 'zh-CN': '圆窗半径 R (m)', en: 'Radius R (m)' }, min: 2.0, max: 5.0, step: 0.2, init: 2.4 }], check: p => ({ pass: Math.abs(p.R - 3.4) < 1e-2, metrics: [{ l: { 'zh-CN': '理论 R', en: 'Exact R' }, v: '3.40 m', c: 'ok' }, { l: { 'zh-CN': '当前设定', en: 'Current' }, v: `${fmt(p.R)} m`, c: Math.abs(p.R-3.4)<1e-2?'ok':'warn' }], reason: { 'zh-CN': '理论值为 3.4 m', en: 'Exact R ≈ 3.4 m' } }) },
+    { id: 'L4-2', tier: 'L4', par: 3, n1: 1.0, n2: 1.732, i: 60, title: { 'zh-CN': 'L4-2 平行玻璃砖侧移 Δx', en: 'L4-2 Glass Slab Lateral Shift' }, formula: p => `d=10cm, n=√3, i=60°, r=30°  ⇒  Δx ≈ ${fmt(p.dx)} cm`, mission: { 'zh-CN': '厚 10cm 的玻璃砖(n=√3)，光以 60° 入射、30° 折射。锁定出射光相对入射光线的侧移距离 Δx（保留 1 位小数 5.8cm）。', en: '10cm slab (n=√3), i=60°, r=30°. Lock lateral shift Δx (≈5.8cm).' }, hint1: { 'zh-CN': 'Δx = d · sin(i - r) / cos r = 10 · sin 30° / cos 30°。', en: 'Δx = 10·tan 30°.' }, hint2: { 'zh-CN': 'Δx = 10 / √3 ≈ 5.77 cm ≈ 5.8 cm。', en: 'Δx ≈ 5.8 cm.' }, params: [{ key: 'dx', label: { 'zh-CN': '侧移 Δx (cm)', en: 'Shift Δx' }, min: 3.0, max: 8.0, step: 0.2, init: 4.0 }], check: p => ({ pass: Math.abs(p.dx - 5.8) < 1e-2, metrics: [{ l: { 'zh-CN': '理论 Δx', en: 'Exact Δx' }, v: '5.77 cm', c: 'ok' }, { l: { 'zh-CN': '当前', en: 'Current' }, v: `${fmt(p.dx)} cm`, c: Math.abs(p.dx-5.8)<1e-2?'ok':'warn' }], reason: { 'zh-CN': '理论值约为 5.8 cm', en: 'Exact Δx ≈ 5.8 cm' } }) },
+    { id: 'L4-3', tier: 'L4', par: 3, n1: 1.0, n2: 1.414, i: 45, title: { 'zh-CN': 'L4-3 等边三棱镜最小偏向角', en: 'L4-3 Prism Minimum Deviation' }, formula: p => `顶角 A=60°, n=√2  ⇒  最小偏向角 δ_m = ${fmt(p.dm)}°`, mission: { 'zh-CN': '等边三棱镜顶角 A=60°、折射率 n=√2。锁定对称通过时的最小偏向角 δ_m。', en: 'Equilateral prism (A=60°, n=√2). Find minimum deviation angle δ_m.' }, hint1: { 'zh-CN': 'sin((A + δ_m)/2) = n · sin(A/2) = √2 × 0.5 = √2/2。', en: 'sin((60+δ_m)/2) = √2/2.' }, hint2: { 'zh-CN': '(60 + δ_m)/2 = 45° ⇒ δ_m = 30°。', en: 'δ_m = 30°.' }, params: [{ key: 'dm', label: { 'zh-CN': '最小偏向角 δ_m (°)', en: 'δ_m (°)' }, min: 15, max: 50, step: 5, init: 45 }], check: p => ({ pass: Math.abs(p.dm - 30) < 1e-4, metrics: [{ l: { 'zh-CN': '当前 δ_m', en: 'δ_m' }, v: `${fmt(p.dm)}°`, c: Math.abs(p.dm-30)<1e-4?'ok':'warn' }, { l: { 'zh-CN': '理论值', en: 'Exact' }, v: '30°', c: 'ok' }], reason: { 'zh-CN': 'δ_m 应为 30°', en: 'δ_m = 30°' } }) },
+    { id: 'L4-4', tier: 'L4', par: 4, n1: 1.6, n2: 1.28, modeFiber: true, i: 60, title: { 'zh-CN': 'L4-4 BOSS：光纤耦合最大孔径', en: 'L4-4 BOSS: High-NA Fiber Coupling' }, formula: p => `纤芯 n₁=1.60, 包层 n₂=1.28  ⇒  NA = ${fmt(p.na)}, θ_max = ${fmt(deg(Math.asin(Math.min(1,p.na))))}°`, mission: { 'zh-CN': '章节终极考验！设计高速阶跃光纤（n₁=1.60, n₂=1.28），精确锁定数值孔径 NA（此时最大接收半角约 73.7°）。', en: 'BOSS! High-NA step-index fiber (n₁=1.60, n₂=1.28). Lock exact NA (θ_max ≈ 73.7°).' }, hint1: { 'zh-CN': 'NA = √(1.60² - 1.28²) = √(2.56 - 1.6384)。', en: 'NA = √(2.56 - 1.6384).' }, hint2: { 'zh-CN': 'NA = √0.9216 = 0.96（3-4-5 比例的 0.32 倍！）。', en: 'NA = 0.96.' }, params: [{ key: 'na', label: { 'zh-CN': '数值孔径 NA', en: 'NA' }, min: 0.6, max: 1.0, step: 0.04, init: 0.72 }], check: p => ({ pass: Math.abs(p.na - 0.96) < 1e-4, metrics: [{ l: { 'zh-CN': '接收半角 θ_max', en: 'θ_max' }, v: `${fmt(deg(Math.asin(Math.min(1,p.na))))}°`, c: Math.abs(p.na-0.96)<1e-4?'ok':'warn' }, { l: { 'zh-CN': '理论 NA', en: 'Exact NA' }, v: '0.96', c: 'ok' }], reason: { 'zh-CN': 'NA 应精确等于 0.96', en: 'NA = 0.96' } }) }
+  ];
+
+  let state = {
+    lang: 'zh-CN', muted: false, mode: 'campaign', phase: 'start',
+    levelIdx: 0, params: {}, activeParamIdx: 0, moves: 0, hintsUsed: 0,
+    completed: {}, recentRuns: [], seed: 1,
+    sbMode: 'interface', sb: { n1: 1.5, n2: 1.0, i: 35 }
+  };
+
+  const fmt = v => (typeof v !== 'number' || !isFinite(v)) ? '—' : String(Math.round(v * 100) / 100);
+  const t = k => (I18N[state.lang] && I18N[state.lang][k]) || I18N['zh-CN'][k] || k;
+  const loc = o => typeof o === 'string' ? o : (o[state.lang] || o['zh-CN']);
+
+  function loadSave() {
+    try {
+      const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); if (!d) return;
+      if (d.completed) state.completed = d.completed;
+      if (Array.isArray(d.recentRuns)) state.recentRuns = d.recentRuns.slice(0, 5);
+      if (typeof d.levelIdx === 'number' && d.levelIdx >= 0 && d.levelIdx < LEVELS.length) state.levelIdx = d.levelIdx;
+      if (d.lang === 'en' || d.lang === 'zh-CN') state.lang = d.lang;
+      if (typeof d.muted === 'boolean') state.muted = d.muted;
+    } catch (e) {}
+  }
+  function persistSave() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ completed: state.completed, recentRuns: state.recentRuns.slice(0, 5), levelIdx: state.levelIdx, lang: state.lang, muted: state.muted })); } catch (e) {} }
+  function clearSave() { state.completed = {}; state.recentRuns = []; state.levelIdx = 0; try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} initLevel(0); renderRecentRuns(); updateTopStats(); }
+
+  function initLevel(idx) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const lv = LEVELS[state.levelIdx]; state.params = {}; lv.params.forEach(p => state.params[p.key] = p.init);
+    state.activeParamIdx = 0; state.moves = 0; state.hintsUsed = 0;
+    document.getElementById('hintBox').classList.add('hidden');
+    document.getElementById('feedbackBox').classList.add('hidden');
+    renderControls(); renderAll(); persistSave();
+  }
+  function setParam(key, val) {
+    const lv = LEVELS[state.levelIdx]; const sp = lv.params.find(p => p.key === key); if (!sp) return;
+    const cl = Math.max(sp.min, Math.min(sp.max, Math.round(val / sp.step) * sp.step));
+    if (Math.abs(cl - state.params[key]) > 1e-9) { state.params[key] = Number(cl.toFixed(4)); state.moves++; sfxTick(); renderControlsValues(); renderAll(); }
+  }
+  function verifyCurrentLevel() {
+    const lv = LEVELS[state.levelIdx]; const res = lv.check(state.params);
+    const fb = document.getElementById('feedbackBox'); fb.classList.remove('hidden', 'ok', 'bad');
+    if (res.pass) {
+      sfxWin();
+      const stars = (state.moves <= lv.par + 2 && state.hintsUsed === 0) ? 3 : (state.moves <= lv.par + 5 ? 2 : 1);
+      const prev = state.completed[lv.id];
+      state.completed[lv.id] = { stars: prev ? Math.max(prev.stars, stars) : stars, bestMoves: prev ? Math.min(prev.bestMoves, state.moves) : state.moves };
+      state.recentRuns.unshift({ id: lv.id, stars, moves: state.moves, pass: true, ts: Date.now() });
+      state.recentRuns = state.recentRuns.slice(0, 5); persistSave(); updateTopStats(); renderLevelStrip();
+      fb.classList.add('ok'); fb.textContent = `${t('passMsg')} (${'★'.repeat(stars)}${'☆'.repeat(3 - stars)})`;
+      state.phase = 'result'; document.getElementById('resultOverlay').classList.remove('hidden');
+      document.getElementById('resTitle').textContent = t('winTitle');
+      document.getElementById('resStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      document.getElementById('resDesc').textContent = `${loc(lv.title)} · ${t('moves')}: ${state.moves} (Par ${lv.par})`;
+      document.getElementById('resMetrics').innerHTML = res.metrics.map(m => `<div class="metric"><div class="metric-label">${loc(m.l)}</div><div class="metric-val ${m.c||''}">${m.v}</div></div>`).join('');
+      document.getElementById('btnNextLevel').textContent = state.levelIdx < LEVELS.length - 1 ? t('nextLevel') : t('allDone');
+    } else {
+      sfxFail();
+      state.recentRuns.unshift({ id: lv.id, stars: 0, moves: state.moves, pass: false, ts: Date.now() });
+      state.recentRuns = state.recentRuns.slice(0, 5); persistSave();
+      fb.classList.add('bad'); fb.textContent = t('failPrefix') + loc(res.reason);
+    }
+    return res;
+  }
+
+  function drawInterface(ctx, w, h, n1, n2, iDeg, isFiber = false) {
+    ctx.clearRect(0, 0, w, h);
+    if (isFiber) {
+      ctx.fillStyle = '#070d19'; ctx.fillRect(0, 0, w, h);
+      const topY = 120, botY = 290;
+      ctx.fillStyle = 'rgba(56,189,248,0.12)'; ctx.fillRect(30, topY, w - 60, botY - topY);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(30, topY); ctx.lineTo(w - 30, topY); ctx.moveTo(30, botY); ctx.lineTo(w - 30, botY); ctx.stroke();
+      const ang = rad(90 - iDeg);
+      let x = 40, y = (topY + botY) / 2, dy = -Math.sin(ang), dx = Math.cos(ang);
+      const isTIR = n1 * Math.sin(rad(iDeg)) >= n2 - 1e-4;
+      ctx.strokeStyle = isTIR ? '#34d399' : '#f472b6'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      for (let b = 0; b < 6 && x < w - 40; b++) {
+        const targetY = dy < 0 ? topY : botY;
+        const stepT = (targetY - y) / (dy || 1e-6);
+        const nx = x + dx * stepT;
+        if (nx >= w - 40) { ctx.lineTo(w - 40, y + dy * (w - 40 - x) / dx); break; }
+        ctx.lineTo(nx, targetY);
+        x = nx; y = targetY; dy = -dy;
+        if (!isTIR) break;
+      }
+      ctx.stroke();
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px Consolas, monospace';
+      ctx.fillText(`Core n₁=${fmt(n1)} | Cladding n₂=${fmt(n2)} | θ=${fmt(iDeg)}° → ${isTIR?'TIR Guided ✓':'Leaking ✗'}`, 40, 48);
+      return;
+    }
+
+    // Two-media horizontal interface
+    ctx.fillStyle = '#070d19'; ctx.fillRect(0, 0, w, h / 2);
+    ctx.fillStyle = `rgba(56,189,248,${Math.min(0.28, (n2 - 0.8) * 0.14)})`; ctx.fillRect(0, h / 2, w, h / 2);
+    const cx = w / 2, cy = h / 2, len = 175;
+    // Interface line
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+    // Normal line
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.4; ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(cx, 20); ctx.lineTo(cx, h - 20); ctx.stroke(); ctx.setLineDash([]);
+
+    const ri = rad(iDeg);
+    const ix = cx - len * Math.sin(ri), iy = cy - len * Math.cos(ri);
+    const rx = cx + len * Math.sin(ri), ry = cy - len * Math.cos(ri);
+    // Incident
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(cx, cy); ctx.stroke();
+    // Reflected
+    const rDeg = snell(n1, n2, iDeg);
+    ctx.strokeStyle = rDeg === null ? '#34d399' : 'rgba(244,114,182,0.55)'; ctx.lineWidth = rDeg === null ? 3.2 : 2;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(rx, ry); ctx.stroke();
+    // Refracted
+    if (rDeg !== null) {
+      const rr = rad(rDeg);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + len * Math.sin(rr), cy + len * Math.cos(rr)); ctx.stroke();
+    }
+    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13px Consolas, monospace';
+    ctx.fillText(`n₁ = ${fmt(n1)}  |  θ₁ = ${fmt(iDeg)}°`, 24, 34);
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillText(`n₂ = ${fmt(n2)}  |  ${rDeg === null ? 'TOTAL INTERNAL REFLECTION!' : 'θ₂ = ' + fmt(rDeg) + '°'}`, 24, h - 22);
+  }
+
+  function drawCurve(ctx, w, h, n1, n2, curI) {
+    ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#070d19'; ctx.fillRect(0, 0, w, h);
+    const pad = { l: 48, r: 22, t: 18, b: 28 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const toX = a => pad.l + (a / 90) * pw;
+    const toY = a => pad.t + (1 - a / 90) * ph;
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.stroke();
+    if (n1 > n2) {
+      const cDeg = deg(Math.asin(n2 / n1));
+      ctx.save(); ctx.strokeStyle = '#f87171'; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(toX(cDeg), pad.t); ctx.lineTo(toX(cDeg), h - pad.b); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 11px Consolas, monospace'; ctx.fillText(`C=${fmt(cDeg)}°`, toX(cDeg) + 4, pad.t + 14);
+    }
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6; ctx.beginPath();
+    let st = false;
+    for (let i = 0; i <= 90; i++) {
+      const r = snell(n1, n2, i);
+      if (r === null) break;
+      if (!st) { ctx.moveTo(toX(i), toY(r)); st = true; } else ctx.lineTo(toX(i), toY(r));
+    }
+    ctx.stroke();
+    const cr = snell(n1, n2, curI);
+    if (cr !== null) {
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(toX(curI), toY(cr), 5.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function renderCampaign() {
+    const lv = LEVELS[state.levelIdx]; const p = state.params;
+    const n1 = p.n !== undefined ? p.n : lv.n1;
+    const n2 = lv.n2;
+    const iDeg = p.i !== undefined ? p.i : (lv.i || 45);
+    drawInterface(document.getElementById('mainCanvas').getContext('2d'), 760, 410, n1, n2, iDeg, !!lv.modeFiber);
+    drawCurve(document.getElementById('diagCanvas').getContext('2d'), 760, 205, n1, n2, iDeg);
+  }
+  function renderSandbox() {
+    const s = state.sb;
+    drawInterface(document.getElementById('sbCanvas').getContext('2d'), 760, 410, s.n1, s.n2, s.i, state.sbMode === 'fiber');
+    drawCurve(document.getElementById('sbDiagCanvas').getContext('2d'), 760, 200, s.n1, s.n2, s.i);
+    const r = snell(s.n1, s.n2, s.i);
+    const c = s.n1 > s.n2 ? `${fmt(deg(Math.asin(s.n2 / s.n1)))}°` : '无';
+    const na = s.n1 > s.n2 ? fmt(Math.sqrt(s.n1 * s.n1 - s.n2 * s.n2)) : '—';
+    document.getElementById('sbTelemetry').innerHTML = [
+      { l: '折射角 θ₂', v: r === null ? '全反射 (TIR)' : `${fmt(r)}°` },
+      { l: '临界角 C', v: c },
+      { l: '数值孔径 NA', v: na },
+      { l: '光速比 v₁/v₂', v: fmt(s.n2 / s.n1) }
+    ].map(m => `<div class="metric"><div class="metric-label">${m.l}</div><div class="metric-val ok">${m.v}</div></div>`).join('');
+  }
+  function renderSandboxControls() {
+    const defs = [
+      { k: 'n1', l: '入射介质折射率 n₁', min: 1.0, max: 2.5, step: 0.1 },
+      { k: 'n2', l: '折射介质折射率 n₂', min: 1.0, max: 2.5, step: 0.1 },
+      { k: 'i', l: '入射角 θ₁ (°)', min: 5, max: 85, step: 1 }
+    ];
+    document.getElementById('sbControls').innerHTML = defs.map(d => `<div class="ctrl-row"><div class="ctrl-head"><span class="ctrl-name">${d.l}</span><span class="ctrl-val" id="sbv_${d.k}">${fmt(state.sb[d.k])}</span></div><div class="slider-line"><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${state.sb[d.k]}" data-sbk="${d.k}" /></div></div>`).join('');
+    document.querySelectorAll('#sbControls input[data-sbk]').forEach(inp => inp.addEventListener('input', () => { const k = inp.dataset.sbk; state.sb[k] = parseFloat(inp.value); document.getElementById('sbv_' + k).textContent = fmt(state.sb[k]); renderSandbox(); }));
+    renderSandbox();
+  }
+
+  function renderControls() {
+    const lv = LEVELS[state.levelIdx]; const wrap = document.getElementById('controlsList');
+    wrap.innerHTML = lv.params.map((sp, idx) => `<div class="ctrl-row" data-pidx="${idx}"><div class="ctrl-head"><span class="ctrl-name">${loc(sp.label)}</span><span class="ctrl-val" id="pval_${sp.key}">${fmt(state.params[sp.key])}</span></div><div class="slider-line"><button class="step-btn" data-dec="${sp.key}">−</button><input type="range" id="rng_${sp.key}" min="${sp.min}" max="${sp.max}" step="${sp.step}" value="${state.params[sp.key]}" /><button class="step-btn" data-inc="${sp.key}">+</button></div></div>`).join('');
+    lv.params.forEach((sp, idx) => document.getElementById('rng_' + sp.key).addEventListener('input', e => { state.activeParamIdx = idx; setParam(sp.key, parseFloat(e.target.value)); }));
+    wrap.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.dec; const i = lv.params.findIndex(x => x.key === k); state.activeParamIdx = i; setParam(k, state.params[k] - lv.params[i].step); }));
+    wrap.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.inc; const i = lv.params.findIndex(x => x.key === k); state.activeParamIdx = i; setParam(k, state.params[k] + lv.params[i].step); }));
+  }
+  function renderControlsValues() { LEVELS[state.levelIdx].params.forEach(sp => { const e1 = document.getElementById('pval_' + sp.key), e2 = document.getElementById('rng_' + sp.key); if (e1) e1.textContent = fmt(state.params[sp.key]); if (e2) e2.value = state.params[sp.key]; }); }
+  function renderLevelStrip() {
+    const strip = document.getElementById('levelStrip');
+    strip.innerHTML = LEVELS.map((lv, idx) => {
+      const rec = state.completed[lv.id]; const stars = rec ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : '☆☆☆';
+      return `<button class="lvl-chip ${idx === state.levelIdx ? 'active' : ''} ${rec ? 'done' : ''}" data-lidx="${idx}"><div class="lvl-chip-top"><span>${lv.id}</span><span style="color:var(--amber)">${stars}</span></div><div class="lvl-chip-name">${loc(lv.title).replace(/^L\d-\d\s*/, '')}</div></button>`;
+    }).join('');
+    strip.querySelectorAll('[data-lidx]').forEach(b => b.addEventListener('click', () => { initLevel(parseInt(b.dataset.lidx, 10)); document.getElementById('levelDrawer').classList.add('hidden'); }));
+  }
+  function renderCodex() { document.getElementById('codexGrid').innerHTML = CODEX.map(it => `<div class="codex-card"><h3>${loc(it.t)}</h3><div class="eq">${it.eq}</div><p>${loc(it.d)}</p></div>`).join(''); }
+  function renderRecentRuns() {
+    const box = document.getElementById('recentRunsBox');
+    if (!state.recentRuns.length) { box.innerHTML = `<strong>${t('recentHeader')}</strong><div>${t('noRuns')}</div>`; return; }
+    box.innerHTML = `<strong>${t('recentHeader')}</strong>` + state.recentRuns.map(r => `<div class="run-row"><span>${r.id} · ${r.pass ? '✓' : '✗'}</span><span>${t('moves')}: ${r.moves} · ${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</span></div>`).join('');
+  }
+  function updateTopStats() {
+    const done = Object.keys(state.completed).length;
+    const stars = Object.values(state.completed).reduce((a, b) => a + (b.stars || 0), 0);
+    document.getElementById('pillProgress').textContent = `${done} / ${LEVELS.length}`;
+    document.getElementById('pillStars').textContent = `★ ${stars} / ${LEVELS.length * 3}`;
+  }
+  function applyTexts() {
+    document.getElementById('backLink').textContent = t('back');
+    document.getElementById('brandTitle').textContent = t('brandTitle');
+    document.getElementById('brandSub').textContent = t('brandSub');
+    document.getElementById('tabCampaign').textContent = t('tabCampaign');
+    document.getElementById('tabSandbox').textContent = t('tabSandbox');
+    document.getElementById('tabCodex').textContent = t('tabCodex');
+    document.getElementById('stageTitle').textContent = t('stageTitle');
+    document.getElementById('diagTitle').textContent = t('diagTitle');
+    document.getElementById('btnVerify').textContent = t('verify');
+    document.getElementById('btnReset').textContent = t('reset');
+    document.getElementById('btnHint1').textContent = t('hint1');
+    document.getElementById('btnHint2').textContent = t('hint2');
+    document.getElementById('btnLevels').textContent = t('levels');
+    document.getElementById('drawerTitle').textContent = t('drawerTitle');
+    document.getElementById('kbdHint').textContent = t('kbdHint');
+    document.getElementById('startTitle').textContent = t('startTitle');
+    document.getElementById('startDesc').textContent = t('startDesc');
+    document.getElementById('btnStartPlay').textContent = t('startPlay');
+    document.getElementById('btnStartSandbox').textContent = t('startSandbox');
+    document.getElementById('btnClearSave').textContent = t('clearSave');
+    document.getElementById('pauseTitle').textContent = t('pauseTitle');
+    document.getElementById('pauseDesc').textContent = t('pauseDesc');
+    document.getElementById('btnResume').textContent = t('resume');
+    document.getElementById('btnPauseReset').textContent = t('pauseReset');
+    document.getElementById('btnPauseHome').textContent = t('pauseHome');
+    document.getElementById('btnRetryLevel').textContent = t('retry');
+    document.getElementById('btnResLevels').textContent = t('levels');
+    document.getElementById('sbStageTitle').textContent = t('sbStageTitle');
+    document.getElementById('sbDiagTitle').textContent = t('sbDiagTitle');
+    document.getElementById('sbPanelTitle').textContent = t('sbPanelTitle');
+    document.getElementById('codexHeader').textContent = t('codexHeader');
+    document.getElementById('codexSub').textContent = t('codexSub');
+    document.getElementById('btnLang').textContent = t('langBtn');
+    document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊';
+    document.getElementById('mainLegend').innerHTML = `<span class="legend-item"><span class="swatch" style="background:#fbbf24"></span>${t('legendIn')}</span><span class="legend-item"><span class="swatch" style="background:#34d399"></span>${t('legendRef')}</span><span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>${t('legendTrans')}</span>`;
+    renderCodex(); renderRecentRuns();
+  }
+  function renderAll() {
+    const lv = LEVELS[state.levelIdx]; const res = lv.check(state.params);
+    document.getElementById('lvlTitle').textContent = loc(lv.title);
+    const tb = document.getElementById('tierBadge'); tb.textContent = lv.tier; tb.className = 'badge ' + lv.tier;
+    document.getElementById('parBadge').textContent = `Par ${lv.par}`;
+    document.getElementById('lvlMoveBadge').textContent = `${t('moves')} ${state.moves} / Par ${lv.par}`;
+    document.getElementById('formulaBox').textContent = lv.formula(state.params);
+    document.getElementById('missionText').textContent = loc(lv.mission);
+    document.getElementById('telemetryGrid').innerHTML = res.metrics.map(m => `<div class="metric"><div class="metric-label">${loc(m.l)}</div><div class="metric-val ${m.c||''}">${m.v}</div></div>`).join('');
+    renderCampaign(); updateTopStats();
+  }
+  function switchMode(mode) {
+    state.mode = mode;
+    document.getElementById('viewCampaign').classList.toggle('hidden', mode !== 'campaign');
+    document.getElementById('viewSandbox').classList.toggle('hidden', mode !== 'sandbox');
+    document.getElementById('viewCodex').classList.toggle('hidden', mode !== 'codex');
+    document.querySelectorAll('.mode-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    if (mode === 'sandbox') renderSandboxControls();
+    if (mode === 'campaign') renderAll();
+  }
+
+  document.querySelectorAll('.mode-tabs .tab-btn').forEach(b => b.addEventListener('click', () => switchMode(b.dataset.mode)));
+  document.getElementById('btnMute').addEventListener('click', () => { state.muted = !state.muted; document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊'; persistSave(); });
+  document.getElementById('btnLang').addEventListener('click', () => { state.lang = state.lang === 'zh-CN' ? 'en' : 'zh-CN'; applyTexts(); renderControls(); renderLevelStrip(); renderAll(); persistSave(); });
+  document.getElementById('btnPause').addEventListener('click', () => { if (state.phase === 'playing') { state.phase = 'paused'; document.getElementById('pauseOverlay').classList.remove('hidden'); } else if (state.phase === 'paused') { state.phase = 'playing'; document.getElementById('pauseOverlay').classList.add('hidden'); } });
+  document.getElementById('btnResume').addEventListener('click', () => { state.phase = 'playing'; document.getElementById('pauseOverlay').classList.add('hidden'); });
+  document.getElementById('btnPauseReset').addEventListener('click', () => { state.phase = 'playing'; document.getElementById('pauseOverlay').classList.add('hidden'); initLevel(state.levelIdx); });
+  document.getElementById('btnPauseHome').addEventListener('click', () => { state.phase = 'start'; document.getElementById('pauseOverlay').classList.add('hidden'); renderRecentRuns(); document.getElementById('startOverlay').classList.remove('hidden'); });
+  document.getElementById('btnStartPlay').addEventListener('click', () => { state.phase = 'playing'; document.getElementById('startOverlay').classList.add('hidden'); switchMode('campaign'); });
+  document.getElementById('btnStartSandbox').addEventListener('click', () => { state.phase = 'playing'; document.getElementById('startOverlay').classList.add('hidden'); switchMode('sandbox'); });
+  document.getElementById('btnClearSave').addEventListener('click', () => { if (confirm(t('clearConfirm'))) clearSave(); });
+  document.getElementById('btnVerify').addEventListener('click', () => verifyCurrentLevel());
+  document.getElementById('btnReset').addEventListener('click', () => initLevel(state.levelIdx));
+  document.getElementById('btnHint1').addEventListener('click', () => { state.hintsUsed = Math.max(state.hintsUsed, 1); const h = document.getElementById('hintBox'); h.classList.remove('hidden'); h.textContent = loc(LEVELS[state.levelIdx].hint1); });
+  document.getElementById('btnHint2').addEventListener('click', () => { state.hintsUsed = Math.max(state.hintsUsed, 2); const h = document.getElementById('hintBox'); h.classList.remove('hidden'); h.textContent = loc(LEVELS[state.levelIdx].hint2); });
+  document.getElementById('btnLevels').addEventListener('click', () => { renderLevelStrip(); document.getElementById('levelDrawer').classList.toggle('hidden'); });
+  document.getElementById('btnCloseDrawer').addEventListener('click', () => document.getElementById('levelDrawer').classList.add('hidden'));
+  document.getElementById('btnNextLevel').addEventListener('click', () => { document.getElementById('resultOverlay').classList.add('hidden'); state.phase = 'playing'; initLevel(state.levelIdx < LEVELS.length - 1 ? state.levelIdx + 1 : 0); });
+  document.getElementById('btnRetryLevel').addEventListener('click', () => { document.getElementById('resultOverlay').classList.add('hidden'); state.phase = 'playing'; initLevel(state.levelIdx); });
+  document.getElementById('btnResLevels').addEventListener('click', () => { document.getElementById('resultOverlay').classList.add('hidden'); state.phase = 'playing'; renderLevelStrip(); document.getElementById('levelDrawer').classList.remove('hidden'); });
+  document.getElementById('sbModeInt').addEventListener('click', () => { state.sbMode = 'interface'; document.getElementById('sbModeInt').classList.add('active'); document.getElementById('sbModeFiber').classList.remove('active'); renderSandboxControls(); });
+  document.getElementById('sbModeFiber').addEventListener('click', () => { state.sbMode = 'fiber'; document.getElementById('sbModeFiber').classList.add('active'); document.getElementById('sbModeInt').classList.remove('active'); renderSandboxControls(); });
+  document.getElementById('sbResetBtn').addEventListener('click', () => { state.sb = { n1: 1.5, n2: 1.0, i: 35 }; renderSandboxControls(); });
+
+  window.addEventListener('keydown', e => {
+    if (state.mode !== 'campaign') return;
+    if (e.key === 'p' || e.key === 'P') { document.getElementById('btnPause').click(); return; }
+    if (state.phase !== 'playing') return;
+    const lv = LEVELS[state.levelIdx]; const sp = lv.params[state.activeParamIdx] || lv.params[0];
+    if (e.key === 'ArrowLeft') { e.preventDefault(); setParam(sp.key, state.params[sp.key] - sp.step); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); setParam(sp.key, state.params[sp.key] + sp.step); }
+    else if (e.key === 'Enter') { e.preventDefault(); verifyCurrentLevel(); }
+    else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); initLevel(state.levelIdx); }
+    else if (e.key === 'h' || e.key === 'H') { e.preventDefault(); document.getElementById(state.hintsUsed === 0 ? 'btnHint1' : 'btnHint2').click(); }
+  });
+
+  window.__GA__ = {
+    version: '1.0', gameId: 'p-g12s1-03', levelCount: LEVELS.length, hasSandbox: true, hasAutoSave: true,
+    reset(seed = 1, levelIdx = 0) {
+      state.seed = Number(seed) || 1; state.phase = 'playing';
+      document.getElementById('startOverlay').classList.add('hidden');
+      document.getElementById('pauseOverlay').classList.add('hidden');
+      document.getElementById('resultOverlay').classList.add('hidden');
+      switchMode('campaign'); initLevel(levelIdx); return this.state();
+    },
+    state() { const lv = LEVELS[state.levelIdx]; return { seed: state.seed, mode: state.mode, phase: state.phase, levelIndex: state.levelIdx, levelId: lv.id, tier: lv.tier, params: Object.assign({}, state.params), moves: state.moves, par: lv.par, hintsUsed: state.hintsUsed }; },
+    status() { return state.phase === 'result' && LEVELS[state.levelIdx].check(state.params).pass ? 'won' : 'playing'; },
+    phase() { return state.phase; },
+    legalActions() {
+      const lv = LEVELS[state.levelIdx]; const acts = ['verify', 'reset', 'hint1', 'hint2'];
+      lv.params.forEach(p => { if (state.params[p.key] - p.step >= p.min - 1e-9) acts.push(`dec:${p.key}`); if (state.params[p.key] + p.step <= p.max + 1e-9) acts.push(`inc:${p.key}`); });
+      return acts;
+    },
+    actionTags(a) { return a === 'verify' ? ['evaluate', 'commit'] : a === 'reset' ? ['reset'] : a.startsWith('hint') ? ['hint'] : ['parameter', 'optics']; },
+    step(action) {
+      const lv = LEVELS[state.levelIdx];
+      if (typeof action === 'string') {
+        if (action === 'verify') verifyCurrentLevel();
+        else if (action === 'reset') initLevel(state.levelIdx);
+        else if (action === 'hint1') document.getElementById('btnHint1').click();
+        else if (action === 'hint2') document.getElementById('btnHint2').click();
+        else if (action.startsWith('inc:')) { const k = action.slice(4); const sp = lv.params.find(x => x.key === k); if (sp) setParam(k, state.params[k] + sp.step); }
+        else if (action.startsWith('dec:')) { const k = action.slice(4); const sp = lv.params.find(x => x.key === k); if (sp) setParam(k, state.params[k] - sp.step); }
+      } else if (action && action.type === 'set') setParam(action.key, Number(action.value));
+      return this.state();
+    },
+    progress() {
+      const done = Object.keys(state.completed).length;
+      const stars = Object.values(state.completed).reduce((a, b) => a + (b.stars || 0), 0);
+      return { completed: done, total: LEVELS.length, stars, maxStars: LEVELS.length * 3 };
+    },
+    snapshot() { return JSON.stringify({ seed: state.seed, mode: state.mode, phase: state.phase, levelIdx: state.levelIdx, params: state.params, moves: state.moves, hintsUsed: state.hintsUsed }); },
+    restore(snap) {
+      const d = typeof snap === 'string' ? JSON.parse(snap) : snap;
+      state.seed = d.seed; state.mode = d.mode || 'campaign'; state.phase = d.phase || 'playing';
+      state.levelIdx = d.levelIdx || 0; state.params = Object.assign({}, d.params);
+      state.moves = d.moves || 0; state.hintsUsed = d.hintsUsed || 0;
+      renderControls(); renderAll(); return this.state();
+    }
+  };
+  window.__GA_READY__ = true;
+  loadSave(); applyTexts(); initLevel(state.levelIdx); renderLevelStrip();
+})();
+</script>
+</body>
+</html>

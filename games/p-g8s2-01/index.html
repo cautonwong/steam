@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>密度鉴宝坊：排液测体积与合金熔炉 | Density Forge</title>
+<style>
+  :root {
+    --bg: #070c15;
+    --panel: #0f1829;
+    --panel2: #16233b;
+    --panel3: #1e3050;
+    --line: #294066;
+    --text: #eef4ff;
+    --muted: #93a8c8;
+    --cyan: #38bdf8;
+    --violet: #a78bfa;
+    --gold: #fbbf24;
+    --emerald: #34d399;
+    --coral: #fb7185;
+    --orange: #fb923c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { min-height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 16px; background: rgba(15, 24, 41, 0.94); border-bottom: 1px solid var(--line);
+    flex-wrap: wrap; position: sticky; top: 0; z-index: 20; backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link { color: var(--cyan); text-decoration: none; font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); }
+  .brand h1 { font-size: 17px; }
+  .brand .sub { font-size: 12px; color: var(--muted); }
+  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  button, select {
+    font: inherit; font-size: 13px; color: var(--text); background: var(--panel2);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px;
+    cursor: pointer; transition: all .14s; min-height: 36px;
+  }
+  button:hover:not(:disabled) { border-color: var(--cyan); background: var(--panel3); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary { background: var(--cyan); color: #04111f; border-color: var(--cyan); font-weight: 700; }
+  button.active { border-color: var(--gold); color: var(--gold); background: rgba(251,191,36,.12); }
+  button.danger { border-color: #7f1d1d; color: #fca5a5; }
+
+  main {
+    width: 100%; max-width: 1360px; margin: 0 auto; padding: 14px 16px 28px;
+    display: grid; grid-template-columns: 1.48fr 1fr; gap: 14px; flex: 1; align-items: start;
+  }
+  @media (max-width: 1020px) { main { grid-template-columns: 1fr; } }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: 0 10px 28px rgba(0,0,0,.3); }
+  .stage-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .stage-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .view-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .view-tabs button { font-size: 12px; padding: 5px 10px; min-height: 32px; }
+
+  .canvas-box { position: relative; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #050a13; }
+  canvas { width: 100%; height: auto; display: block; }
+
+  .forge-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .ctrl-box { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+  .ctrl-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+  .stepper { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .stepper button { min-width: 36px; min-height: 34px; padding: 3px 8px; font-weight: 700; }
+  .stepper .val { font-family: ui-monospace, monospace; font-size: 15px; font-weight: 800; color: var(--gold); }
+
+  .diag-strip {
+    background: linear-gradient(90deg, rgba(56,189,248,.1), rgba(167,139,250,.08));
+    border: 1px solid var(--line); border-left: 3px solid var(--cyan);
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.55;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .diag-strip.solved { background: rgba(52,211,153,.12); border-left-color: var(--emerald); color: #d1fae5; }
+
+  .action-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ctrl-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 520px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+  .metric { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .metric .k { font-size: 11px; color: var(--muted); }
+  .metric .v { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .metric .subv { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .level-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .tier-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.16); color: var(--cyan); border: 1px solid rgba(56,189,248,.35); }
+  .tier-badge.L2 { background: rgba(167,139,250,.16); color: var(--violet); border-color: rgba(167,139,250,.35); }
+  .tier-badge.L3 { background: rgba(251,191,36,.16); color: var(--gold); border-color: rgba(251,191,36,.35); }
+  .tier-badge.L4 { background: rgba(251,113,133,.16); color: var(--coral); border-color: rgba(251,113,133,.35); }
+
+  .story-box { font-size: 13px; color: #dbeafe; line-height: 1.6; margin-bottom: 10px; background: var(--panel2); padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line); }
+  .goal-chips { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .goal-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 9px; font-size: 13px; background: var(--panel2); border: 1px solid var(--line); }
+  .goal-chip.ok { border-color: var(--emerald); background: rgba(52,211,153,.12); color: #d1fae5; }
+  .goal-chip .delta { font-family: ui-monospace, monospace; font-size: 12px; color: var(--gold); }
+  .goal-chip.ok .delta { color: var(--emerald); font-weight: 700; }
+
+  .hint-box { display: none; margin-top: 8px; padding: 9px 11px; border-radius: 9px; background: rgba(251,191,36,.1); border-left: 3px solid var(--gold); font-size: 12.5px; line-height: 1.55; color: #fef3c7; white-space: pre-line; }
+  .hint-box.show { display: block; }
+
+  .section-title { font-size: 12px; color: var(--muted); letter-spacing: 0.4px; margin: 12px 0 6px; display: flex; justify-content: space-between; }
+  .level-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  @media (max-width: 520px) { .level-grid { grid-template-columns: repeat(3, 1fr); } }
+  .lvl-btn { padding: 5px 3px; font-size: 11.5px; text-align: center; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .lvl-btn.cur { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan) inset; background: rgba(56,189,248,.12); }
+  .lvl-btn.done { border-color: var(--emerald); }
+  .lvl-stars { font-size: 10px; color: var(--gold); min-height: 11px; }
+
+  .mastery-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  @media (max-width: 520px) { .mastery-list { grid-template-columns: 1fr; } }
+  .mastery-item { font-size: 11.5px; padding: 6px 8px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .mastery-item.unlocked { border-color: rgba(52,211,153,.5); color: #d1fae5; background: rgba(52,211,153,.08); }
+
+  .recent-list { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  .recent-item { display: flex; justify-content: space-between; padding: 5px 8px; border-radius: 6px; background: var(--panel2); }
+
+  .sandbox-pane { display: none; flex-direction: column; gap: 10px; }
+  .sandbox-pane.show { display: flex; }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(4,8,16,.84); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .overlay.show { display: flex; }
+  .modal { width: 100%; max-width: 550px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+  .modal h2 { font-size: 20px; margin-bottom: 8px; }
+  .modal p { font-size: 13.5px; color: #cbd5e1; line-height: 1.65; margin-bottom: 12px; }
+  .insight-card { background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.45); border-radius: 10px; padding: 12px; margin: 12px 0; font-size: 13.5px; line-height: 1.6; color: #ecfdf5; }
+  .insight-card strong { color: var(--emerald); display: block; margin-bottom: 4px; }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .pill { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); color: #e2e8f0; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <a class="back-link" href="../../index.html" id="lblBack">← 知识图谱</a>
+    <div>
+      <h1 id="lblTitle">密度鉴宝坊：排液测体积与合金熔炉</h1>
+      <div class="sub" id="lblSub">八年级下 · 质量与密度 · 天平 × 排液量筒 × X光空心剖面 × m-V 斜率图谱 × 18关战役</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnCampaign" class="active">战役关卡</button>
+    <button id="btnSandbox">自由实验室</button>
+    <button id="btnPause">⏸ 暂停</button>
+    <button id="btnLang">EN / 中文</button>
+    <button id="btnMute">🔊 音效</button>
+    <button id="btnResetSave" class="danger">重置存档</button>
+  </div>
+</header>
+
+<main>
+  <!-- Left Stage -->
+  <section class="card stage-wrap">
+    <div class="stage-bar">
+      <div class="view-tabs">
+        <button id="tabMV" class="active">📈 m-V 斜率图谱 (密度=斜率)</button>
+        <button id="tabVec">🧭 合金矢量合成 (混合密度)</button>
+        <button id="tabLadder">⚖ 密度与浮沉标尺</button>
+      </div>
+      <div class="ctrl-group">
+        <button id="btnSubmerge" class="primary">💧 投入排液量筒</button>
+      </div>
+    </div>
+
+    <div class="canvas-box">
+      <canvas id="simCanvas" width="880" height="500"></canvas>
+    </div>
+
+    <!-- Interactive Material & Cavity Controls -->
+    <div class="forge-controls" id="forgeControls"></div>
+
+    <div class="diag-strip" id="diagStrip">
+      <span id="diagIcon" style="font-size:16px;">🧭</span>
+      <div id="diagText">调整材料体积与内部空腔，点击「投入排液量筒」观察液面上升 ΔV = V₂ − V₁ 与下方 m-V 斜率变化！</div>
+    </div>
+
+    <div class="action-bar">
+      <div class="ctrl-group">
+        <button id="btnUndo">↶ 撤销 (Z)</button>
+        <button id="btnRestart">↻ 重开本关 (R)</button>
+        <button id="btnHint">💡 提示 (0/2)</button>
+      </div>
+      <div style="font-size:11.5px; color:var(--muted);">快捷键：Q/A 调材料A · W/S 调材料B · E/D 调空腔 · Space 浸水 · Z 撤销</div>
+    </div>
+  </section>
+
+  <!-- Right Panel -->
+  <section class="card">
+    <div class="metrics-grid">
+      <div class="metric">
+        <div class="k">总质量 m</div>
+        <div class="v" id="valMass" style="color:var(--gold);">0.0 g</div>
+        <div class="subv" id="subMass">实心 + 腔液</div>
+      </div>
+      <div class="metric">
+        <div class="k">外体积 V (排液)</div>
+        <div class="v" id="valVol" style="color:var(--cyan);">0 cm³</div>
+        <div class="subv" id="subVol">V₂ − V₁</div>
+      </div>
+      <div class="metric">
+        <div class="k">平均密度 ρ = m/V</div>
+        <div class="v" id="valRho" style="color:var(--emerald);">0.00</div>
+        <div class="subv" id="subRho">g/cm³</div>
+      </div>
+      <div class="metric">
+        <div class="k">水中浮沉状态</div>
+        <div class="v" id="valBuoy" style="color:var(--violet);">-</div>
+        <div class="subv" id="subBuoy">对比 ρ水 = 1.0</div>
+      </div>
+      <div class="metric">
+        <div class="k">空腔占比</div>
+        <div class="v" id="valCav" style="color:var(--orange);">0%</div>
+        <div class="subv" id="subCav">V空 = 0 cm³</div>
+      </div>
+      <div class="metric">
+        <div class="k">步数 / Par</div>
+        <div class="v" id="valMoves">0 / 3</div>
+        <div class="subv" id="subStars">0 / 54 ★</div>
+      </div>
+    </div>
+
+    <!-- Campaign Pane -->
+    <div id="campaignPane">
+      <div class="level-head">
+        <div>
+          <span class="tier-badge" id="tierBadge">L1</span>
+          <strong id="lblLevelTitle" style="margin-left:6px; font-size:15px;">L1-1 同物同斜率</strong>
+        </div>
+        <span style="font-size:12px; color:var(--muted);" id="lblLevelCode">1 / 18</span>
+      </div>
+
+      <div class="story-box" id="lblStory"></div>
+      <div class="goal-chips" id="goalChips"></div>
+      <div class="hint-box" id="hintBox"></div>
+
+      <div class="section-title">
+        <span>18 关深度战役（L1基础 → L4奥赛Boss）</span>
+        <span id="lblClearedCount">0 / 18</span>
+      </div>
+      <div class="level-grid" id="levelGrid"></div>
+
+      <div class="section-title"><span>核心物理规律掌握图谱（亲手验证解锁）</span></div>
+      <div class="mastery-list" id="masteryList"></div>
+
+      <div class="section-title"><span>最近 5 次结算</span></div>
+      <div class="recent-list" id="recentList"></div>
+    </div>
+
+    <!-- Sandbox Pane -->
+    <div id="sandboxPane" class="sandbox-pane">
+      <div class="story-box">
+        自由实验室：任意搭配两种真实材料（油/冰/水/铝/铁/铜/银/金）+ 空心腔体 + 腔内注液，投入量筒实时验证排液法、空心浮沉与合金矢量斜率！
+      </div>
+      <div class="ctrl-group">
+        <label style="font-size:12px; color:var(--muted);">材料A:</label>
+        <select id="sbMatA"></select>
+        <label style="font-size:12px; color:var(--muted);">材料B:</label>
+        <select id="sbMatB"></select>
+        <label style="font-size:12px; color:var(--muted);">腔内:</label>
+        <select id="sbFill">
+          <option value="air">空气 (0.0)</option>
+          <option value="oil">煤油 (0.8)</option>
+          <option value="water">纯水 (1.0)</option>
+        </select>
+      </div>
+      <div class="section-title"><span>经典物理实验预设</span></div>
+      <div class="preset-grid">
+        <button data-preset="iceWater">🧊 冰融水质量守恒</button>
+        <button data-preset="floatFe">🚢 空心钢铁浮水面</button>
+        <button data-preset="crown">👑 阿基米德皇冠鉴伪</button>
+        <button data-preset="harmonic">⚖ 等质量混合(调和均值)</button>
+      </div>
+      <div class="story-box" id="sbReadout" style="font-family:ui-monospace,monospace; font-size:12px; white-space:pre-line;"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal">
+    <h2>⚗ 密度鉴宝坊：排液测体积与合金熔炉</h2>
+    <p>
+      不要死背 ρ = m / V！在这里，你拥有一台精密天平、一支排液量筒和一台 X 光合金熔炉，亲手锻造金属块、挖空心腔、熔炼合金，在 m-V 坐标系里看清密度的几何本质：
+    </p>
+    <div class="pill-list">
+      <span class="pill">📈 密度 = m-V 直线斜率（与大小无关）</span>
+      <span class="pill">💧 排液法：V = V₂ − V₁ 测不规则体积</span>
+      <span class="pill">🚢 空心铸件：让 7.8 的钢铁浮上水面</span>
+      <span class="pill">👑 合金矢量：破解阿基米德皇冠掺假</span>
+    </div>
+    <p style="font-size:12.5px; color:var(--muted);">
+      全部采用教材真实密度（油0.8 / 冰0.9 / 水1.0 / 铝2.7 / 铁7.8 / 铜8.9 / 银10.5 / 金19.3 g/cm³）。18 关逐层递进，亲手解锁 8 条密度核心规律！
+    </p>
+    <div class="modal-actions">
+      <button id="btnStartSandbox">先去自由实验室</button>
+      <button id="btnStartPlay" class="primary">开始第 1 关 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div class="overlay" id="pauseOverlay">
+  <div class="modal">
+    <h2>⏸ 实验已暂停</h2>
+    <p>当前熔炉配比与量筒状态已保留。</p>
+    <div class="modal-actions">
+      <button id="btnPauseRestart">↻ 重开本关</button>
+      <button id="btnResume" class="primary">▶ 继续实验</button>
+    </div>
+  </div>
+</div>
+
+<!-- Win Overlay -->
+<div class="overlay" id="winOverlay">
+  <div class="modal">
+    <h2 id="ovWinTitle">🎉 鉴宝成功！</h2>
+    <div id="ovWinStars" style="font-size:26px; color:var(--gold); letter-spacing:4px; margin-bottom:6px;">★★★</div>
+    <p id="ovWinSummary"></p>
+    <div class="insight-card">
+      <strong>🔓 本关亲手验证的物理规律</strong>
+      <div id="ovInsightText"></div>
+    </div>
+    <div class="modal-actions">
+      <button id="btnWinReplay">↻ 重玩刷三星</button>
+      <button id="btnWinNext" class="primary">下一关 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SAVE_KEY = 'steam_p_g8s2_01_v2';
+
+  const MATERIALS = {
+    air:   { zh: '空气', en: 'Air',   rho: 0.0,  color: '#334155', stroke: '#64748b' },
+    oil:   { zh: '煤油', en: 'Oil',   rho: 0.8,  color: '#d97706', stroke: '#fbbf24' },
+    ice:   { zh: '冰',   en: 'Ice',   rho: 0.9,  color: '#7dd3fc', stroke: '#e0f2fe' },
+    water: { zh: '纯水', en: 'Water', rho: 1.0,  color: '#0284c7', stroke: '#38bdf8' },
+    al:    { zh: '铝',   en: 'Al',    rho: 2.7,  color: '#94a3b8', stroke: '#e2e8f0' },
+    fe:    { zh: '铁',   en: 'Fe',    rho: 7.8,  color: '#475569', stroke: '#94a3b8' },
+    cu:    { zh: '铜',   en: 'Cu',    rho: 8.9,  color: '#c2410c', stroke: '#fb923c' },
+    ag:    { zh: '银',   en: 'Ag',    rho: 10.5, color: '#cbd5e1', stroke: '#ffffff' },
+    au:    { zh: '金',   en: 'Au',    rho: 19.3, color: '#eab308', stroke: '#fef08a' }
+  };
+
+  const THEOREMS = [
+    { id: 't_slope', levels: [0, 2], zh: '密度是物质固有属性（m-V 直线斜率）', en: 'Density = intrinsic slope on m-V graph' },
+    { id: 't_disp',  levels: [1],    zh: '排液法测不规则体积：V = V₂ − V₁', en: 'Displacement measures irregular V = V₂−V₁' },
+    { id: 't_melt',  levels: [3, 4], zh: '物态变化质量守恒；等容瓶 ρ₁/ρ₂=m₁/m₂', en: 'Mass conserved on melting; equal-V ratio' },
+    { id: 't_cav',   levels: [5, 7], zh: '空心判别：ρ视 < ρ材，V空 = V外 − m/ρ材', en: 'Hollow cavity: Vcav = Vout − m/ρmat' },
+    { id: 't_float', levels: [6, 10],zh: '空心造船原理：压低 ρ视 < ρ水 即可上浮', en: 'Hollow hulls float steel when ρapp < 1.0' },
+    { id: 't_fill',  levels: [8, 9], zh: '空腔注液：Δm = ρ液 · V空 精确测空腔', en: 'Liquid fill: Δm = ρliq · Vcav' },
+    { id: 't_alloy', levels: [11, 12, 13], zh: '等体积混合=算术平均；等质量混合=调和平均', en: 'Equal-V = arithmetic mean; Equal-m = harmonic' },
+    { id: 't_boss',  levels: [15, 16, 17], zh: '三元方程联立：合金配比 × 空腔 × 注液', en: '3-variable coupled alloy + cavity + fill' }
+  ];
+
+  // 18 Python-Verified Levels
+  const LEVELS = [
+    {
+      id: 'L1-1', tier: 'L1', par: 5,
+      matA: 'al', matB: null, allowCav: false, fill: 'air', init: [5, 0, 0], maxA: 20, needSubmerge: false,
+      title: { zh: '同物同斜率（铝块锻造）', en: 'Constant Slope (Aluminum)' },
+      story: { zh: '改变铝块（ρ=2.7 g/cm³）的体积，使其总质量精确达到 27.0 g。注意观察下方 m-V 坐标系：无论你怎么改体积，数据点始终钉死在铝的 2.7 斜率射线上！', en: 'Adjust Aluminum (ρ=2.7) volume until m = 27.0 g. Notice the point stays locked on the 2.7 slope ray!' },
+      goals: [{ type: 'mass', target: 27.0 }],
+      hints: { zh: ['公式 m = ρ · V → V = 27.0 / 2.7 = 10 cm³！', '把铝块体积调到 10 cm³，密度始终是 2.70 g/cm³。'], en: ['V = m / ρ = 27.0 / 2.7 = 10 cm³!'] },
+      insight: { zh: '密度是物质本身的固有属性：同种物质体积增大几倍，质量就增大几倍，比值 ρ = m/V（m-V 图斜率）恒定不变！', en: 'Density is an intrinsic property: scaling a pure substance moves along the same slope ray ρ = m/V.' }
+    },
+    {
+      id: 'L1-2', tier: 'L1', par: 6,
+      matA: 'fe', matB: null, allowCav: false, fill: 'air', init: [10, 0, 0], maxA: 20, needSubmerge: true,
+      title: { zh: '排液法测铁块体积', en: 'Water Displacement Measurement' },
+      story: { zh: '量筒初始水位 V₁ = 30 cm³。锻造一块实心铁块（ρ=7.8），再点击「💧 投入排液量筒」，使水位上升到 V₂ = 45 cm³（即 V = 15 cm³）且质量 m = 117.0 g！', en: 'Cylinder starts at V₁ = 30 cm³. Forge Iron (7.8) and submerge it so water rises to 45 cm³ (V = 15) with m = 117.0 g!' },
+      goals: [{ type: 'submerged' }, { type: 'vol', target: 15 }, { type: 'mass', target: 117.0 }],
+      hints: { zh: ['排液法：V = V₂ − V₁ = 45 − 30 = 15 cm³。把铁块调到 15 cm³，质量刚好 15 × 7.8 = 117.0 g！', '调好后别忘了点「💧 投入排液量筒」完成实测！'], en: ['Set Fe volume to 15 cm³ (15×7.8 = 117.0 g), then click Submerge!'] },
+      insight: { zh: '阿基米德排液法：浸没物体排开液体的体积等于物体外体积 V = V₂ − V₁，结合天平质量即可求出任意不规则物体的密度！', en: 'Submerged objects displace their own outer volume V = V₂ − V₁, enabling density measurement of any irregular shape.' }
+    },
+    {
+      id: 'L1-3', tier: 'L1', par: 6,
+      matA: 'al', matB: null, allowCav: false, fill: 'air', init: [14, 0, 0], maxA: 24, needSubmerge: false,
+      title: { zh: '等质量比体积', en: 'Equal Mass, Different Volume' },
+      story: { zh: '实验室要配一块与 54.0 g 铜块（约 6.07 cm³）完全等重的实心铝块（ρ=2.7）。调节铝块体积使 m = 54.0 g，感受密度小 3 倍时体积要大 3 倍！', en: 'Match a 54.0 g copper weight using solid Aluminum (ρ=2.7). Feel how lower density demands much larger volume!' },
+      goals: [{ type: 'mass', target: 54.0 }],
+      hints: { zh: ['质量相同时，体积与密度成反比：V = m / ρ = 54.0 / 2.7。', '把铝块调到 20 cm³ 即可达到 54.0 g！'], en: ['V = 54.0 / 2.7 = 20 cm³!'] },
+      insight: { zh: '控制变量法（m 相同）：V₁ / V₂ = ρ₂ / ρ₁，密度越小的物质，凑齐相同质量所需体积成反比增大。', en: 'At equal mass, volume is inversely proportional to density: V₁/V₂ = ρ₂/ρ₁.' }
+    },
+    {
+      id: 'L1-4', tier: 'L1', par: 3,
+      matA: 'water', matB: null, allowCav: false, fill: 'air', init: [12, 0, 0], maxA: 20, needSubmerge: false,
+      title: { zh: '冰融化为水（质量守恒）', en: 'Ice Melting Conservation' },
+      story: { zh: '10 cm³ 的冰（ρ冰 = 0.9 g/cm³）完全融化成纯水（ρ水 = 1.0 g/cm³）。请把纯水体积调到融化后的真实体积（提示：物态变化质量不变，体积会缩小！）。', en: '10 cm³ of Ice (ρ=0.9) melts completely into Water (ρ=1.0). Tune Water volume to the true post-melt volume!' },
+      goals: [{ type: 'mass', target: 9.0 }],
+      hints: { zh: ['10 cm³ 冰的质量 m = 0.9 × 10 = 9.0 g。融化成水后质量守恒，仍是 9.0 g！', '水的体积 V = m / ρ水 = 9.0 / 1.0 = 9 cm³（冰化水体积缩小 1/10）！'], en: ['m = 0.9 × 10 = 9.0 g is conserved → V_water = 9.0 / 1.0 = 9 cm³!'] },
+      insight: { zh: '冰水相变铁律：状态改变但质量 m 绝对守恒！水结冰体积膨胀 1/9（水管冻裂元凶），冰化水体积缩小 1/10！', en: 'Phase change conserves mass m: ice shrinks 10% upon melting, and water expands ~11% upon freezing!' }
+    },
+    {
+      id: 'L1-5', tier: 'L1', par: 5,
+      matA: 'oil', matB: null, allowCav: false, fill: 'air', init: [15, 0, 0], maxA: 24, needSubmerge: false,
+      title: { zh: '等容积瓶测煤油', en: 'Equal-Volume Bottle Ratio' },
+      story: { zh: '一只空瓶装满纯水（ρ=1.0）能装 20.0 g 水，说明瓶容积 V₀ = 20 cm³。现在改用同一只瓶装满煤油（ρ=0.8），请调出装满煤油时的体积与质量！', en: 'A bottle holds 20.0 g of Water (so V₀ = 20 cm³). Tune Oil (ρ=0.8) to fill the exact same bottle!' },
+      goals: [{ type: 'vol', target: 20 }, { type: 'mass', target: 16.0 }],
+      hints: { zh: ['同一只瓶子装满不同液体，体积 V₀ 相同 = 20 cm³！', '煤油质量 m = 0.8 × 20 = 16.0 g（等体积时质量之比等于密度之比）。'], en: ['Same bottle → V = 20 cm³, so m_oil = 0.8 × 20 = 16.0 g!'] },
+      insight: { zh: '等容积瓶法（V 相同）：m₁ / m₂ = ρ₁ / ρ₂，无需量筒也能用天平配合纯水测出任意未知液体的密度！', en: 'Equal-volume bottles give ρ_liq = ρ_water · (m_liq / m_water) using only a balance!' }
+    },
+    {
+      id: 'L2-1', tier: 'L2', par: 5,
+      matA: 'fe', matB: null, allowCav: true, fill: 'air', init: [10, 0, 0], fixA: true, maxCav: 14, needSubmerge: false,
+      title: { zh: 'X光识破空心铁球', en: 'X-Ray Hollow Iron Detection' },
+      story: { zh: '实心铁锁定为 10 cm³（m = 78.0 g）。往内部注入空气空腔，使外体积膨大到 15 cm³、平均（表观）密度降到 5.20 g/cm³！看下方 m-V 点如何向右偏离纯铁射线！', en: 'Solid Iron is fixed at 10 cm³ (78.0 g). Carve an internal air cavity so V_outer = 15 cm³ and apparent density drops to 5.20!' },
+      goals: [{ type: 'vol', target: 15 }, { type: 'rho', target: 5.20 }],
+      hints: { zh: ['外体积 = 实心铁 10 + 空腔 V空 = 15 → V空 = 5 cm³！', '表观密度 ρ视 = 78 / 15 = 5.20 < 7.80，一旦 ρ视 < ρ材 必为空心！'], en: ['Add 5 cm³ of air cavity → V_outer = 15, ρ_app = 78/15 = 5.20 < 7.80!'] },
+      insight: { zh: '空心判别三法：比密度（ρ视 < ρ材）、比体积（V外 > m/ρ材）、比质量（m实 < ρ材·V外），三者完全等价！', en: 'An object is hollow whenever apparent density ρ_app < ρ_material, with V_cavity = V_outer − m/ρ_material.' }
+    },
+    {
+      id: 'L2-2', tier: 'L2', par: 6,
+      matA: 'fe', matB: null, allowCav: true, fill: 'air', init: [2, 0, 2], fixA: true, maxCav: 18, needSubmerge: true,
+      title: { zh: '钢铁巨轮为何浮在水面？', en: 'Make Solid Steel Float!' },
+      story: { zh: '铁的密度高达 7.8 g/cm³，实心必沉！现有 2 cm³ 实心铁（15.6 g），请不断扩大内部空腔并点击「💧 投入排液量筒」，把整体表观密度压到 < 1.0 g/cm³ 让钢铁浮上水面！', en: 'Iron (7.8) sinks when solid! With 2 cm³ of Iron (15.6 g), expand the hollow cavity and submerge it until ρ_app < 1.0 so steel floats!' },
+      goals: [{ type: 'submerged' }, { type: 'rho_lt', target: 1.0 }],
+      hints: { zh: ['要浮在水面必须让 ρ视 = m / V外 < 1.0 → V外 > 15.6 cm³！', '实心铁占 2 cm³，把空腔扩大到 ≥14 cm³（总外体积 ≥16），再点投入量筒看它浮起来！'], en: ['Need V_outer > 15.6 cm³ → increase air cavity to ≥14 cm³, then click Submerge!'] },
+      insight: { zh: '轮船造船原理：用高密度钢铁围出巨大空心船舱，使整船平均密度 ρ视 = m / V外 小于水的密度 1.0 g/cm³！', en: 'Steel ships float because their hollow hull lowers average density m / V_outer below water’s 1.0 g/cm³!' }
+    },
+    {
+      id: 'L2-3', tier: 'L2', par: 6,
+      matA: 'cu', matB: null, allowCav: true, fill: 'air', init: [12, 0, 0], maxA: 18, maxCav: 14, needSubmerge: false,
+      title: { zh: '精确空心铜球反演', en: 'Hollow Copper Reconstruction' },
+      story: { zh: '一只铜球（ρ铜 = 8.9）测得外体积 15 cm³、质量 89.0 g。请还原出它内部的“实心铜体积”与“空心腔体积”！', en: 'A Copper sphere (ρ=8.9) measures V_outer = 15 cm³ and m = 89.0 g. Reconstruct its exact solid Cu volume and air cavity!' },
+      goals: [{ type: 'vol', target: 15 }, { type: 'mass', target: 89.0 }],
+      hints: { zh: ['空气质量可忽略，89.0 g 全是实心铜：V实 = 89.0 / 8.9 = 10 cm³！', '因此空腔体积 V空 = V外 − V实 = 15 − 10 = 5 cm³！'], en: ['Solid Cu = 89.0 / 8.9 = 10 cm³ → Cavity = 15 − 10 = 5 cm³!'] },
+      insight: { zh: '空心反演两步法：先用实心质量除以材料真密度求 V实 = m / ρ材，再拿外体积减 V实 得 V空！', en: 'Always find solid volume first (V_solid = m / ρ_mat), then subtract from V_outer to get V_cavity.' }
+    },
+    {
+      id: 'L2-4', tier: 'L2', par: 5,
+      matA: 'al', matB: null, allowCav: true, fill: 'water', init: [10, 0, 2], fixA: true, maxCav: 14, needSubmerge: false,
+      title: { zh: '空腔注水测容积', en: 'Water-Filled Cavity' },
+      story: { zh: '空心铝壳（实心铝固定 10 cm³，干重 27.0 g）把空腔完全注满纯水（ρ=1.0）后，总质量涨到 35.0 g！请调出该空腔的精确体积！', en: 'A hollow Al shell (10 cm³ solid = 27.0 g) reaches 35.0 g when its cavity is filled with Water (1.0). Find the exact cavity volume!' },
+      goals: [{ type: 'mass', target: 35.0 }],
+      hints: { zh: ['注水后多出来的质量全属于水：m水 = 35.0 − 27.0 = 8.0 g！', '纯水密度 1.0 g/cm³，所以 V空 = V水 = 8.0 / 1.0 = 8 cm³！'], en: ['Added water mass = 35.0 − 27.0 = 8.0 g → Cavity = 8 cm³!'] },
+      insight: { zh: '空腔注液法：注入液体前后质量差 Δm = m满 − m空 = ρ液 · V空，是测量封闭空腔容积的标准工程方法！', en: 'Mass gain Δm upon filling a cavity directly reveals its volume: V_cav = Δm / ρ_liquid.' }
+    },
+    {
+      id: 'L2-5', tier: 'L2', par: 6,
+      matA: 'fe', matB: null, allowCav: true, fill: 'oil', init: [8, 0, 7], maxA: 15, maxCav: 14, needSubmerge: false,
+      title: { zh: '注油空心铁件联立', en: 'Oil-Filled Hollow Iron' },
+      story: { zh: '一件外体积 15 cm³ 的空心铁铸件，空腔注满煤油（ρ=0.8）后总质量精确为 82.0 g！请同时配出实心铁体积与注油空腔体积！', en: 'An iron casting (V_outer = 15 cm³) weighs 82.0 g when its cavity is filled with Oil (0.8). Find solid Fe and oil cavity volumes!' },
+      goals: [{ type: 'vol', target: 15 }, { type: 'mass', target: 82.0 }],
+      hints: { zh: ['设铁体积为 v，则油体积为 15 − v。总质量 7.8v + 0.8(15 − v) = 82 → 7v + 12 = 82！', '解得实心铁 v = 10 cm³（78 g），煤油空腔 = 5 cm³（4 g），合计 82.0 g！'], en: ['7.8v + 0.8(15−v) = 82 → 7v = 70 → 10 cm³ Fe + 5 cm³ Oil!'] },
+      insight: { zh: '体积守恒 + 质量守恒联立方程组，可一次同时解出实心与腔内填充液体的各自体积！', en: 'Coupling V_solid + V_cav = V_tot with m_solid + m_cav = m_tot solves any liquid-filled cavity.' }
+    },
+    {
+      id: 'L2-6', tier: 'L2', par: 6,
+      matA: 'al', matB: null, allowCav: true, fill: 'oil', init: [4, 0, 10], maxA: 10, maxCav: 19, needSubmerge: true,
+      title: { zh: '悬浮潜航器（ρ视 = 1.00）', en: 'Neutral-Buoyancy Probe' },
+      story: { zh: '设计一台能在水中【精准悬浮】的铝壳注油潜航器（总外体积 ≤20 cm³）：用铝（2.7）+ 煤油舱（0.8）配出精确平均密度 ρ视 = 1.00 g/cm³，并投入量筒验证悬浮！', en: 'Build an Al (2.7) + Oil-filled (0.8) submarine probe (V ≤ 20) that achieves exact neutral buoyancy ρ_app = 1.00 in Water!' },
+      goals: [{ type: 'submerged' }, { type: 'rho', target: 1.00 }],
+      hints: { zh: ['要使平均密度 = 1.0，铝超出的密度 (2.7−1.0)=1.7 必须被煤油欠缺的密度 (1.0−0.8)=0.2 抵消：1.7·V铝 = 0.2·V油！', '最小整数比 V铝 : V油 = 2 : 17！配 2 cm³ 铝 + 17 cm³ 煤油（总 19 cm³，总重 19.0 g），再投入量筒！'], en: ['1.7·V_Al = 0.2·V_Oil → V_Al = 2 cm³, V_Oil = 17 cm³ (total 19 g / 19 cm³ = 1.00)!'] },
+      insight: { zh: '十字交叉配比法：两物质混合达目标密度 ρ，体积比反比于各自与 ρ 的密度差：V₁/V₂ = |ρ₂−ρ| / |ρ₁−ρ|！', en: 'Alligation rule: to hit target ρ, volume ratio is inversely proportional to density offsets |ρᵢ − ρ|!' }
+    },
+    {
+      id: 'L3-1', tier: 'L3', par: 5,
+      matA: 'al', matB: 'cu', allowCav: false, fill: 'air', init: [3, 7, 0], maxA: 12, maxB: 12, needSubmerge: false,
+      title: { zh: '等体积合金（算术平均）', en: 'Equal-Volume Alloy (Arithmetic)' },
+      story: { zh: '切到【🧭 合金矢量合成】视图！用铝（2.7）与铜（8.9）熔炼 10 cm³ 合金，使混合密度恰好等于算术平均 (2.7+8.9)/2 = 5.80 g/cm³！', en: 'Switch to the Vector Addition view! Smelt 10 cm³ of Al (2.7) + Cu (8.9) to hit the arithmetic mean density 5.80 g/cm³!' },
+      goals: [{ type: 'vol', target: 10 }, { type: 'rho', target: 5.80 }],
+      hints: { zh: ['只有当两种金属【体积相等】时，混合密度才是 (ρ₁ + ρ₂) / 2！', '配成 5 cm³ 铝 + 5 cm³ 铜，质量 13.5 + 44.5 = 58.0 g → ρ = 5.80！'], en: ['Equal volumes give the arithmetic mean: 5 cm³ Al + 5 cm³ Cu → 5.80!'] },
+      insight: { zh: '合金混合第一律：等体积混合时，ρ混 = (ρ₁ + ρ₂) / 2（恰好是两密度的算术平均）。', en: 'Equal-volume mixing always yields the arithmetic mean density (ρ₁ + ρ₂) / 2.' }
+    },
+    {
+      id: 'L3-2', tier: 'L3', par: 6,
+      matA: 'au', matB: 'ag', allowCav: false, fill: 'air', init: [8, 8, 0], maxA: 16, maxB: 16, needSubmerge: false,
+      title: { zh: '阿基米德皇冠鉴伪', en: 'Archimedes Crown Forensics' },
+      story: { zh: '叙拉古国王的皇冠排液测得体积 16 cm³、质量 256.0 g（平均密度 16.0 < 纯金 19.3，必掺了银 10.5！）。请熔炼还原出皇冠里真正的纯金与白银体积！', en: 'King Hiero’s crown measures 16 cm³ and 256.0 g (ρ=16.0 < pure Au 19.3 — adulterated with Ag 10.5!). Reconstruct exact Au & Ag volumes!' },
+      goals: [{ type: 'vol', target: 16 }, { type: 'mass', target: 256.0 }],
+      hints: { zh: ['设金体积 a，银体积 16−a：19.3a + 10.5(16−a) = 256 → 8.8a + 168 = 256 → 8.8a = 88！', '解得纯金 10 cm³（193 g）+ 白银 6 cm³（63 g）= 256.0 g！'], en: ['19.3a + 10.5(16−a) = 256 → 8.8a = 88 → 10 cm³ Au + 6 cm³ Ag!'] },
+      insight: { zh: '经典皇冠方程：已知混合总体积 V 和总质量 m，用 ρ₁V₁ + ρ₂(V−V₁) = m 即可精确揭穿任意二元掺假！', en: 'Two measurements (total V and total m) uniquely expose any binary alloy forgery via linear substitution.' }
+    },
+    {
+      id: 'L3-3', tier: 'L3', par: 6,
+      matA: 'ice', matB: 'al', allowCav: false, fill: 'air', init: [6, 6, 0], maxA: 15, maxB: 15, needSubmerge: false,
+      title: { zh: '等质量混合（调和平均陷阱！）', en: 'Equal-Mass Mixing (Harmonic Mean!)' },
+      story: { zh: '大坑预警！取【等质量】的冰（0.9）和铝（2.7）凑成总体积 12 cm³。很多人误以为混合密度是 (0.9+2.7)/2 = 1.80，其实它等于调和平均 1.35！亲手配出 m冰 = m铝 见证差异！', en: 'Classic trap! Mix EQUAL MASSES of Ice (0.9) and Al (2.7) to total 12 cm³. Watch why mixed density is the harmonic mean 1.35, NOT 1.80!' },
+      goals: [{ type: 'vol', target: 12 }, { type: 'eq_mass' }, { type: 'rho', target: 1.35 }],
+      hints: { zh: ['要让 m冰 = m铝，即 0.9·V冰 = 2.7·V铝 → V冰 必须是 V铝 的 3 倍！', '总体积 12 cm³ 按 3:1 拆分：9 cm³ 冰（8.1 g）+ 3 cm³ 铝（8.1 g）→ 16.2 / 12 = 1.35！'], en: ['0.9·V_ice = 2.7·V_Al → V_ice = 3·V_Al → 9 cm³ Ice + 3 cm³ Al → ρ = 1.35!'] },
+      insight: { zh: '必考铁律：等质量混合时，低密度物质占了更大体积，拉低总密度至调和平均 2ρ₁ρ₂/(ρ₁+ρ₂)，严格小于算术平均！', en: 'Equal-mass mixing gives the harmonic mean 2ρ₁ρ₂/(ρ₁+ρ₂), strictly below the arithmetic mean because the lighter material takes more volume!' }
+    },
+    {
+      id: 'L3-4', tier: 'L3', par: 6,
+      matA: 'al', matB: 'fe', allowCav: false, fill: 'air', init: [7, 8, 0], maxA: 15, maxB: 15, needSubmerge: false,
+      title: { zh: '航空铝铁复合配比', en: 'Aerospace Al-Fe Composite' },
+      story: { zh: '机身支架需要总体积 15 cm³、精确密度 4.40 g/cm³ 的铝（2.7）铁（7.8）复合材料。用十字交叉法秒算配比并熔炼！', en: 'Forge a 15 cm³ Al (2.7) + Fe (7.8) aerospace strut with exact density 4.40 g/cm³!' },
+      goals: [{ type: 'vol', target: 15 }, { type: 'rho', target: 4.40 }],
+      hints: { zh: ['十字交叉：铝差 |4.4 − 2.7| = 1.7，铁差 |7.8 − 4.4| = 3.4 → 体积比 V铝 : V铁 = 3.4 : 1.7 = 2 : 1！', '15 cm³ 按 2:1 拆分：10 cm³ 铝 + 5 cm³ 铁（总重 27 + 39 = 66 g → 66/15 = 4.40）！'], en: ['Offsets: |4.4−2.7|=1.7, |7.8−4.4|=3.4 → V_Al : V_Fe = 2 : 1 → 10 Al + 5 Fe!'] },
+      insight: { zh: '在矢量图上，混合密度越靠近哪一种金属，那种金属的体积占比就越高，精确遵循杠杆反比关系！', en: 'Mixed density tilts toward whichever component occupies more volume, obeying exact inverse-lever proportions.' }
+    },
+    {
+      id: 'L4-1', tier: 'L4', par: 7,
+      matA: 'au', matB: 'cu', allowCav: true, fill: 'air', init: [6, 6, 3], maxA: 12, maxB: 12, maxCav: 10, needSubmerge: false,
+      title: { zh: '奥赛·空心金铜三元反演', en: 'Olympiad: Hollow Au-Cu Ingot' },
+      story: { zh: '一只外体积 15 cm³ 的空心金铜摆件（金19.3、铜8.9、空气腔 ≥2 cm³），实测质量精确为 141.0 g！请还原唯一整数解（金、铜、空腔体积）！', en: 'A hollow Au (19.3) + Cu (8.9) artifact (V_tot = 15, air cavity ≥2) weighs exactly 141.0 g! Find the unique integer composition!' },
+      goals: [{ type: 'vol', target: 15 }, { type: 'cav_ge', target: 2 }, { type: 'mass', target: 141.0 }],
+      hints: { zh: ['注意小数位！19.3a + 8.9b = 141.0 是整十数，尾数 3a + 9b 必须是 10 的倍数！', '试试 a = 5, b = 5：5×19.3 + 5×8.9 = 96.5 + 44.5 = 141.0 g！剩余空腔 c = 5 cm³！'], en: ['Check decimal digits: 0.3a + 0.9b must be an integer! Try a=5 Au, b=5 Cu, c=5 Cavity → 96.5 + 44.5 = 141.0 g!'] },
+      insight: { zh: '物理奥赛结合数论尾数分析：小数点后一位 0.3a + 0.9b 凑整，瞬间把三元不定方程压缩到唯一解！', en: 'Combining mass conservation with decimal-digit parity collapses a 3-variable physics puzzle to a unique solution!' }
+    },
+    {
+      id: 'L4-2', tier: 'L4', par: 7,
+      matA: 'fe', matB: 'al', allowCav: true, fill: 'air', init: [6, 6, 8], maxA: 12, maxB: 14, maxCav: 12, needSubmerge: false,
+      title: { zh: '奥赛·比例约束空心复合件', en: 'Olympiad: Ratio-Locked Hollow Strut' },
+      story: { zh: '设计一个总外体积 20 cm³ 的空心铁铝件（铁7.8、铝2.7、空腔 ≥1），要求：铝体积恰好是铁体积的 2 倍（V铝 = 2·V铁），且总质量精确为 66.0 g！', en: 'Build a 20 cm³ hollow Fe (7.8) + Al (2.7) strut (cavity ≥1) where V_Al = 2·V_Fe AND total mass = 66.0 g!' },
+      goals: [{ type: 'vol', target: 20 }, { type: 'b_eq_2a' }, { type: 'mass', target: 66.0 }],
+      hints: { zh: ['把 V铝 = 2k, V铁 = k 代入质量：7.8k + 2.7(2k) = 13.2k = 66.0！', '立刻解得 k = 5 → 铁 5 cm³、铝 10 cm³、空腔 20 − 15 = 5 cm³！'], en: ['Substitute V_Fe = k, V_Al = 2k: 13.2k = 66.0 → k = 5 → 5 Fe, 10 Al, 5 Cavity!'] },
+      insight: { zh: '把比例关系打包成“等效复合单元”（1份铁+2份铝=13.2 g/组），复杂三元题秒变一元一次方程！', en: 'Bundling fixed ratios into a single composite unit turns a 3-variable system into a 1-step division.' }
+    },
+    {
+      id: 'L4-3', tier: 'L4', par: 8,
+      matA: 'cu', matB: 'al', allowCav: true, fill: 'water', init: [6, 6, 8], maxA: 14, maxB: 14, maxCav: 14, needSubmerge: true,
+      title: { zh: '章节 Boss · 首席冶金质检官', en: 'Chapter Boss: Chief Metallurgist' },
+      story: { zh: '终极验收！用铜（8.9）+ 铝（2.7）+ 注水空腔（1.0）制造一件总外体积 20 cm³ 的精密配重块：要求铜铝等体积（V铜 = V铝）、精确平均密度 ρ视 = 3.40 g/cm³，并投入量筒完成验收！', en: 'Final Boss! Forge a 20 cm³ Cu (8.9) + Al (2.7) + Water-filled cavity (1.0) ballast with V_Cu = V_Al and exact ρ_app = 3.40, then submerge to verify!' },
+      goals: [{ type: 'submerged' }, { type: 'vol', target: 20 }, { type: 'a_eq_b' }, { type: 'rho', target: 3.40 }],
+      hints: { zh: ['总外体积 20、ρ视 = 3.40 → 总质量必须 = 68.0 g！令 V铜 = V铝 = k，则注水空腔 = 20 − 2k。', '列式：(8.9+2.7)k + 1.0(20−2k) = 68 → 9.6k + 20 = 68 → k = 5！配 5 铜 + 5 铝 + 10 注水空腔，再投入量筒！'], en: ['m_tot = 20×3.40 = 68.0 g. With V_Cu = V_Al = k: 11.6k + (20−2k) = 68 → 9.6k = 48 → k = 5 (5 Cu, 5 Al, 10 Water)!'] },
+      insight: { zh: '恭喜通关《质量与密度》全章！你已用天平、排液量筒、X光空心剖面与 m-V 矢量图把密度、空心鉴伪、注液与合金配比彻底打通！', en: 'Chapter Mastered! You now command m-V slopes, water displacement, hollow cavities, liquid fills, and alloy mixing!' }
+    }
+  ];
+
+  // App State
+  const state = {
+    lang: 'zh',
+    mode: 'campaign',
+    phase: 'start',
+    view: 'mv',       // 'mv' | 'vec' | 'ladder'
+    muted: false,
+    levelIdx: 0,
+    matA: 'al',
+    matB: null,
+    fill: 'air',
+    vA: 5,
+    vB: 0,
+    vCav: 0,
+    submerged: false,
+    waterLevelAnim: 30,
+    ingotYAnim: 0,
+    moves: 0,
+    hintTier: 0,
+    undoStack: [],
+    winTriggered: false,
+    save: { stars: {}, recent: [] }
+  };
+
+  let audioCtx = null;
+  function playTone(freq = 480, dur = 0.07, type = 'sine', vol = 0.07) {
+    if (state.muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  function playChord() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'triangle', 0.08), i * 65));
+  }
+
+  function loadSave() {
+    try {
+      const r = localStorage.getItem(SAVE_KEY);
+      if (r) { const p = JSON.parse(r); state.save = { stars: p.stars || {}, recent: Array.isArray(p.recent) ? p.recent.slice(0, 5) : [] }; }
+    } catch (_) {}
+  }
+  function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state.save)); } catch (_) {} }
+
+  // Core Physics Computation
+  function computePhys() {
+    const rA = MATERIALS[state.matA].rho;
+    const rB = state.matB ? MATERIALS[state.matB].rho : 0;
+    const rF = MATERIALS[state.fill].rho;
+    const mA = state.vA * rA;
+    const mB = state.vB * rB;
+    const mF = state.vCav * rF;
+    const mTot = mA + mB + mF;
+    const vTot = state.vA + state.vB + state.vCav;
+    const rhoApp = vTot > 0 ? mTot / vTot : 0;
+    const floats = rhoApp < 1.0 - 1e-6;
+    const neutral = Math.abs(rhoApp - 1.0) <= 1e-4;
+    const dispV = state.submerged ? (floats ? Math.min(vTot, mTot / 1.0) : vTot) : 0;
+    return { rA, rB, rF, mA, mB, mF, mTot, vTot, rhoApp, floats, neutral, dispV };
+  }
+
+  function evalGoal(g, ph) {
+    const eps = 1e-3;
+    if (g.type === 'submerged') return { ok: state.submerged, cur: state.submerged ? '已浸水' : '未投入' };
+    if (g.type === 'mass') return { ok: Math.abs(ph.mTot - g.target) < 0.05, cur: `${ph.mTot.toFixed(1)} g` };
+    if (g.type === 'vol') return { ok: ph.vTot === g.target, cur: `${ph.vTot} cm³` };
+    if (g.type === 'rho') return { ok: Math.abs(ph.rhoApp - g.target) < 0.015, cur: `${ph.rhoApp.toFixed(2)}` };
+    if (g.type === 'rho_lt') return { ok: ph.rhoApp < g.target - eps && ph.vTot > 0, cur: `${ph.rhoApp.toFixed(2)}` };
+    if (g.type === 'cav_ge') return { ok: state.vCav >= g.target, cur: `${state.vCav} cm³` };
+    if (g.type === 'eq_mass') return { ok: Math.abs(ph.mA - ph.mB) < 0.05 && ph.mA > 0, cur: `${ph.mA.toFixed(1)} vs ${ph.mB.toFixed(1)}` };
+    if (g.type === 'b_eq_2a') return { ok: state.vB === 2 * state.vA && state.vA > 0, cur: `${state.vB} vs ${2 * state.vA}` };
+    if (g.type === 'a_eq_b') return { ok: state.vA === state.vB && state.vA > 0, cur: `${state.vA} vs ${state.vB}` };
+    return { ok: false, cur: '-' };
+  }
+
+  function allGoalsMet(lvl, ph) { return lvl.goals.every(g => evalGoal(g, ph).ok); }
+
+  function loadLevel(idx, keepPhase = false) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const lvl = LEVELS[state.levelIdx];
+    state.matA = lvl.matA;
+    state.matB = lvl.matB;
+    state.fill = lvl.fill;
+    state.vA = lvl.init[0];
+    state.vB = lvl.init[1];
+    state.vCav = lvl.init[2];
+    state.submerged = false;
+    state.moves = 0;
+    state.hintTier = 0;
+    state.undoStack = [];
+    state.winTriggered = false;
+    if (!keepPhase && state.phase !== 'start') state.phase = 'playing';
+    renderUI();
+    drawScene();
+  }
+
+  function pushUndo() {
+    state.undoStack.push({ vA: state.vA, vB: state.vB, vCav: state.vCav, submerged: state.submerged });
+    if (state.undoStack.length > 40) state.undoStack.shift();
+  }
+
+  function adjustVol(slot, delta) {
+    const lvl = state.mode === 'campaign' ? LEVELS[state.levelIdx] : null;
+    if (slot === 'A' && lvl && lvl.fixA) return false;
+    const minA = 1, maxA = lvl ? (lvl.maxA || 20) : 20;
+    const minB = state.matB ? (state.mode === 'campaign' ? 1 : 0) : 0;
+    const maxB = lvl ? (lvl.maxB || 16) : 20;
+    const maxCav = lvl ? (lvl.maxCav || 18) : 20;
+
+    let nA = state.vA, nB = state.vB, nC = state.vCav;
+    if (slot === 'A') nA += delta;
+    else if (slot === 'B') nB += delta;
+    else if (slot === 'C') nC += delta;
+
+    if (nA < minA || nA > maxA || nB < minB || nB > maxB || nC < 0 || nC > maxCav) {
+      playTone(170, 0.08, 'sawtooth', 0.05);
+      return false;
+    }
+    pushUndo();
+    state.vA = nA; state.vB = nB; state.vCav = nC;
+    state.moves++;
+    playTone(delta > 0 ? 500 : 360, 0.05);
+    checkWin();
+    renderUI();
+    drawScene();
+    return true;
+  }
+
+  function toggleSubmerge() {
+    pushUndo();
+    state.submerged = !state.submerged;
+    state.moves++;
+    playTone(state.submerged ? 280 : 420, 0.11, 'triangle', 0.07);
+    checkWin();
+    renderUI();
+    drawScene();
+  }
+
+  function undoMove() {
+    if (!state.undoStack.length) return;
+    const p = state.undoStack.pop();
+    state.vA = p.vA; state.vB = p.vB; state.vCav = p.vCav; state.submerged = p.submerged;
+    if (state.moves > 0) state.moves--;
+    playTone(300, 0.06);
+    renderUI();
+    drawScene();
+  }
+
+  function checkWin() {
+    if (state.mode !== 'campaign' || state.phase !== 'playing') return;
+    const lvl = LEVELS[state.levelIdx];
+    const ph = computePhys();
+    if (allGoalsMet(lvl, ph) && !state.winTriggered) {
+      state.winTriggered = true;
+      const stars = state.moves <= lvl.par ? 3 : (state.moves <= lvl.par + 4 ? 2 : 1);
+      if (stars > (state.save.stars[lvl.id] || 0)) state.save.stars[lvl.id] = stars;
+      state.save.recent.unshift({
+        levelId: lvl.id, title: lvl.title.zh, stars, moves: state.moves, par: lvl.par,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      state.save.recent = state.save.recent.slice(0, 5);
+      persistSave();
+      playChord();
+      state.phase = 'won';
+      document.getElementById('ovWinTitle').textContent = `🎉 ${lvl.id} ${lvl.title.zh} · 达成！`;
+      document.getElementById('ovWinStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      document.getElementById('ovWinSummary').textContent =
+        `实测 m = ${ph.mTot.toFixed(1)} g · V = ${ph.vTot} cm³ · ρ视 = ${ph.rhoApp.toFixed(2)} g/cm³（用时 ${state.moves} 步，三星标准 ${lvl.par} 步）`;
+      document.getElementById('ovInsightText').textContent = lvl.insight[state.lang];
+      document.getElementById('btnWinNext').textContent = state.levelIdx < LEVELS.length - 1 ? '下一关 →' : '进入自由实验室 →';
+      document.getElementById('winOverlay').classList.add('show');
+    }
+  }
+
+  // Canvas Rendering
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 880, H = 500;
+
+  function drawScene() {
+    const ph = computePhys();
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#050a13';
+    ctx.fillRect(0, 0, W, H);
+
+    // --- Upper 3-Station Lab Workbench (y: 12..198) ---
+    // Station 1: Precision Scale (x: 24..274)
+    ctx.fillStyle = '#0e172a'; ctx.strokeStyle = '#294066'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(24, 14, 248, 176, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#93a8c8'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('⚖ 精密电子天平', 38, 36);
+    // Pan
+    const dip = Math.min(10, ph.mTot / 35);
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(62, 100 + dip, 172, 8);
+    // Digital Display
+    ctx.fillStyle = '#04121f'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(54, 124, 188, 48, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 22px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`${ph.mTot.toFixed(1)} g`, 148, 155);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px ui-monospace, monospace';
+    ctx.fillText(`ρ = ${ph.rhoApp.toFixed(2)} g/cm³`, 148, 86);
+
+    // Station 2: Graduated Displacement Cylinder (x: 292..588)
+    ctx.fillStyle = '#0e172a'; ctx.strokeStyle = '#294066'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(292, 14, 296, 176, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#93a8c8'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('💧 排液量筒（V₁ = 30 cm³）', 306, 36);
+
+    const cylX = 330, cylY = 48, cylW = 92, cylH = 130;
+    const vWater = 30 + ph.dispV;
+    const waterH = Math.min(cylH - 8, (vWater / 60) * (cylH - 8));
+    // Water fill
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.34)';
+    ctx.fillRect(cylX + 2, cylY + cylH - waterH, cylW - 4, waterH);
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cylX + 2, cylY + cylH - waterH); ctx.lineTo(cylX + cylW - 2, cylY + cylH - waterH); ctx.stroke();
+
+    // Submerged ingot inside cylinder
+    if (state.submerged) {
+      const iw = 38, ih = 28;
+      let iy = cylY + cylH - ih - 6; // sank
+      if (ph.floats) iy = cylY + cylH - waterH - ih * (1 - ph.rhoApp) + 2;
+      else if (ph.neutral) iy = cylY + cylH - waterH * 0.55;
+      ctx.fillStyle = MATERIALS[state.matA].color;
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.8;
+      ctx.fillRect(cylX + (cylW - iw) / 2, iy, iw, ih);
+      ctx.strokeRect(cylX + (cylW - iw) / 2, iy, iw, ih);
+    }
+
+    // Cylinder glass walls & ticks
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cylX, cylY); ctx.lineTo(cylX, cylY + cylH);
+    ctx.lineTo(cylX + cylW, cylY + cylH); ctx.lineTo(cylX + cylW, cylY);
+    ctx.stroke();
+
+    // Right readout inside cylinder box
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px ui-monospace, monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`V₁ = 30.0`, 442, 74);
+    ctx.fillStyle = state.submerged ? '#34d399' : '#64748b';
+    ctx.fillText(`V₂ = ${vWater.toFixed(1)}`, 442, 102);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText(`ΔV = ${ph.dispV.toFixed(1)} cm³`, 442, 130);
+    ctx.fillStyle = ph.floats ? '#34d399' : (ph.neutral ? '#fbbf24' : '#a78bfa');
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(state.submerged ? (ph.floats ? '▲ 漂浮 (ρ<1.0)' : (ph.neutral ? '◆ 精准悬浮 (ρ=1.0)' : '▼ 沉底 (ρ>1.0)')) : '（点击上方浸水）', 442, 160);
+
+    // Station 3: X-Ray Ingot Cross-Section (x: 608..856)
+    ctx.fillStyle = '#0e172a'; ctx.strokeStyle = '#294066'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(608, 14, 248, 176, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#93a8c8'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('🔬 X光内部结构剖面', 622, 36);
+
+    const bx = 634, by = 54, bw = 196, bh = 86;
+    const tot = Math.max(1, ph.vTot);
+    const wA = (state.vA / tot) * bw;
+    const wB = (state.vB / tot) * bw;
+    const wC = (state.vCav / tot) * bw;
+
+    if (state.vA > 0) {
+      ctx.fillStyle = MATERIALS[state.matA].color; ctx.fillRect(bx, by, wA, bh);
+      ctx.strokeStyle = MATERIALS[state.matA].stroke; ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, wA, bh);
+    }
+    if (state.vB > 0 && state.matB) {
+      ctx.fillStyle = MATERIALS[state.matB].color; ctx.fillRect(bx + wA, by, wB, bh);
+      ctx.strokeStyle = MATERIALS[state.matB].stroke; ctx.lineWidth = 1.5; ctx.strokeRect(bx + wA, by, wB, bh);
+    }
+    if (state.vCav > 0) {
+      ctx.fillStyle = state.fill === 'air' ? 'rgba(15,23,42,0.9)' : MATERIALS[state.fill].color;
+      ctx.fillRect(bx + wA + wB, by, wC, bh);
+      ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([4, 3]); ctx.strokeRect(bx + wA + wB, by, wC, bh); ctx.setLineDash([]);
+    }
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '11px ui-monospace, monospace'; ctx.textAlign = 'center';
+    const parts = [`${MATERIALS[state.matA].zh}${state.vA}`];
+    if (state.matB && state.vB > 0) parts.push(`${MATERIALS[state.matB].zh}${state.vB}`);
+    if (state.vCav > 0) parts.push(`${MATERIALS[state.fill].zh}腔${state.vCav}`);
+    ctx.fillText(parts.join(' + ') + ` = ${ph.vTot} cm³`, 732, 168);
+
+    // Divider
+    ctx.strokeStyle = 'rgba(56,189,248,0.22)'; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(20, 204); ctx.lineTo(W - 20, 204); ctx.stroke(); ctx.setLineDash([]);
+
+    // --- Lower Proof Canvas (y: 214..490) ---
+    if (state.view === 'mv') drawMVGraph(ph);
+    else if (state.view === 'vec') drawAlloyVectors(ph);
+    else drawDensityLadder(ph);
+  }
+
+  function drawMVGraph(ph) {
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`📈 m-V 斜率图谱：射线斜率 k = m/V = 密度 ρ。当前点 (${ph.vTot} cm³, ${ph.mTot.toFixed(1)} g) → ρ = ${ph.rhoApp.toFixed(2)} g/cm³`, 24, 224);
+
+    const x0 = 66, y0 = 244, gw = W - 116, gh = 216;
+    const maxV = Math.max(22, ph.vTot + 2);
+    const maxM = Math.max(120, ph.mTot * 1.2);
+
+    ctx.strokeStyle = '#294066'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(x0, y0, gw, gh);
+
+    const vx = v => x0 + (v / maxV) * gw;
+    const my = m => y0 + gh - Math.min(gh, (m / maxM) * gh);
+
+    // Reference rays
+    const refs = [['water', '#38bdf8'], ['al', '#94a3b8'], ['fe', '#64748b'], ['cu', '#fb923c'], ['au', '#eab308']];
+    refs.forEach(([mk, col]) => {
+      const r = MATERIALS[mk].rho;
+      const vEnd = Math.min(maxV, maxM / r);
+      ctx.strokeStyle = col; ctx.globalAlpha = 0.35; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(vx(0), my(0)); ctx.lineTo(vx(vEnd), my(vEnd * r)); ctx.stroke();
+      ctx.globalAlpha = 0.85; ctx.fillStyle = col; ctx.font = '10.5px ui-monospace, monospace'; ctx.textAlign = 'left';
+      ctx.fillText(`${MATERIALS[mk].zh}(${r})`, Math.min(x0 + gw - 46, vx(vEnd) + 3), Math.max(y0 + 12, my(vEnd * r) + 4));
+    });
+    ctx.globalAlpha = 1;
+
+    // Current ray + glowing point
+    const px = vx(ph.vTot), py = my(ph.mTot);
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(vx(0), my(0)); ctx.lineTo(px, py); ctx.stroke();
+    ctx.fillStyle = '#34d399';
+    ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#050a13'; ctx.lineWidth = 2; ctx.stroke();
+
+    // Axis labels
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText('体积 V (cm³) →', x0 + gw / 2, y0 + gh + 24);
+    ctx.textAlign = 'right';
+    ctx.fillText('m(g)', x0 - 8, y0 + 10);
+    ctx.fillText('0', x0 - 8, y0 + gh + 4);
+  }
+
+  function drawAlloyVectors(ph) {
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('🧭 合金/空腔矢量合成：总矢量 (V总, m总) = (V_A, m_A) + (V_B, m_B) + (V空, m液)，合矢量斜率即混合密度！', 24, 224);
+
+    const x0 = 66, y0 = 244, gw = W - 116, gh = 216;
+    const maxV = Math.max(20, ph.vTot + 2);
+    const maxM = Math.max(100, ph.mTot * 1.18);
+    ctx.strokeStyle = '#294066'; ctx.lineWidth = 1.5; ctx.strokeRect(x0, y0, gw, gh);
+    const vx = v => x0 + (v / maxV) * gw;
+    const my = m => y0 + gh - Math.min(gh, (m / maxM) * gh);
+
+    let cv = 0, cm = 0;
+    const segs = [
+      { v: state.vA, m: ph.mA, col: MATERIALS[state.matA].stroke, lbl: `${MATERIALS[state.matA].zh}(${state.vA},${ph.mA.toFixed(1)})` }
+    ];
+    if (state.matB && state.vB > 0) segs.push({ v: state.vB, m: ph.mB, col: MATERIALS[state.matB].stroke, lbl: `${MATERIALS[state.matB].zh}(${state.vB},${ph.mB.toFixed(1)})` });
+    if (state.vCav > 0) segs.push({ v: state.vCav, m: ph.mF, col: '#fbbf24', lbl: `${MATERIALS[state.fill].zh}腔(${state.vCav},${ph.mF.toFixed(1)})` });
+
+    segs.forEach(s => {
+      const x1 = vx(cv), y1 = my(cm), x2 = vx(cv + s.v), y2 = my(cm + s.m);
+      ctx.strokeStyle = s.col; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.fillStyle = s.col; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(s.lbl, (x1 + x2) / 2, (y1 + y2) / 2 - 8);
+      cv += s.v; cm += s.m;
+    });
+
+    // Resultant dashed ray
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(vx(0), my(0)); ctx.lineTo(vx(ph.vTot), my(ph.mTot)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(vx(ph.vTot), my(ph.mTot), 6, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawDensityLadder(ph) {
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`⚖ 密度与浮沉标尺：当前平均密度 ρ = ${ph.rhoApp.toFixed(2)} g/cm³（< 1.0 上浮，= 1.0 悬浮，> 1.0 下沉）`, 24, 224);
+
+    const lx = 50, rx = W - 50, cy = 350;
+    const toX = r => lx + (Math.min(20, r) / 20) * (rx - lx);
+
+    // Float zone vs Sink zone
+    ctx.fillStyle = 'rgba(52, 211, 153, 0.16)';
+    ctx.fillRect(lx, cy - 36, toX(1.0) - lx, 72);
+    ctx.fillStyle = 'rgba(167, 139, 250, 0.12)';
+    ctx.fillRect(toX(1.0), cy - 36, rx - toX(1.0), 72);
+
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(lx, cy); ctx.lineTo(rx, cy); ctx.stroke();
+
+    ['oil', 'water', 'al', 'fe', 'cu', 'ag', 'au'].forEach((k, idx) => {
+      const m = MATERIALS[k], px = toX(m.rho);
+      ctx.strokeStyle = m.stroke; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px, cy - 12); ctx.lineTo(px, cy + 12); ctx.stroke();
+      ctx.fillStyle = m.stroke; ctx.font = '11px ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`${m.zh} ${m.rho}`, px, cy + (idx % 2 === 0 ? 30 : 48));
+    });
+
+    // Current pointer
+    const cx = toX(ph.rhoApp);
+    ctx.fillStyle = '#34d399';
+    ctx.beginPath(); ctx.moveTo(cx, cy - 16); ctx.lineTo(cx - 10, cy - 34); ctx.lineTo(cx + 10, cy - 34); ctx.closePath(); ctx.fill();
+    ctx.font = 'bold 13px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`当前 ${ph.rhoApp.toFixed(2)}`, cx, cy - 42);
+  }
+
+  function buildForgeControls() {
+    const wrap = document.getElementById('forgeControls');
+    wrap.innerHTML = '';
+    const lvl = state.mode === 'campaign' ? LEVELS[state.levelIdx] : null;
+    const mA = MATERIALS[state.matA];
+    const items = [
+      { slot: 'A', title: `${mA.zh} (ρ=${mA.rho})`, val: state.vA, fixed: !!(lvl && lvl.fixA) }
+    ];
+    if (state.matB) {
+      const mB = MATERIALS[state.matB];
+      items.push({ slot: 'B', title: `${mB.zh} (ρ=${mB.rho})`, val: state.vB, fixed: false });
+    }
+    if (state.mode === 'sandbox' || (lvl && lvl.allowCav)) {
+      const mF = MATERIALS[state.fill];
+      items.push({ slot: 'C', title: `内部空腔·${mF.zh} (ρ=${mF.rho})`, val: state.vCav, fixed: false });
+    }
+
+    items.forEach(it => {
+      const box = document.createElement('div');
+      box.className = 'ctrl-box';
+      box.innerHTML = `<div class="ctrl-head"><span>${it.title}</span><span style="color:var(--muted); font-weight:400;">${it.fixed ? '🔒 固定' : '体积 cm³'}</span></div>`;
+      const stp = document.createElement('div');
+      stp.className = 'stepper';
+      const bm = document.createElement('button'); bm.textContent = '−1'; bm.disabled = it.fixed; bm.onclick = () => adjustVol(it.slot, -1);
+      const bm5 = document.createElement('button'); bm5.textContent = '−5'; bm5.disabled = it.fixed; bm5.onclick = () => adjustVol(it.slot, -5);
+      const v = document.createElement('span'); v.className = 'val'; v.textContent = `${it.val} cm³`;
+      const bp = document.createElement('button'); bp.textContent = '+1'; bp.disabled = it.fixed; bp.onclick = () => adjustVol(it.slot, 1);
+      const bp5 = document.createElement('button'); bp5.textContent = '+5'; bp5.disabled = it.fixed; bp5.onclick = () => adjustVol(it.slot, 5);
+      stp.append(bm5, bm, v, bp, bp5);
+      box.appendChild(stp);
+      wrap.appendChild(box);
+    });
+  }
+
+  function goalLabel(g) {
+    if (g.type === 'submerged') return '投入排液量筒完成实测';
+    if (g.type === 'mass') return `总质量 m = ${g.target.toFixed(1)} g`;
+    if (g.type === 'vol') return `总外体积 V = ${g.target} cm³`;
+    if (g.type === 'rho') return `平均密度 ρ = ${g.target.toFixed(2)} g/cm³`;
+    if (g.type === 'rho_lt') return `平均密度 ρ < ${g.target.toFixed(1)}（漂浮水面）`;
+    if (g.type === 'cav_ge') return `内部空腔 V空 ≥ ${g.target} cm³`;
+    if (g.type === 'eq_mass') return '两种材料等质量（mA = mB）';
+    if (g.type === 'b_eq_2a') return '材料 B 体积 = 2 × 材料 A 体积';
+    if (g.type === 'a_eq_b') return '两种金属等体积（VA = VB）';
+    return g.type;
+  }
+
+  function renderUI() {
+    const ph = computePhys();
+    buildForgeControls();
+
+    document.getElementById('valMass').textContent = `${ph.mTot.toFixed(1)} g`;
+    document.getElementById('subMass').textContent = `实心 ${(ph.mA + ph.mB).toFixed(1)} + 液 ${ph.mF.toFixed(1)}`;
+    document.getElementById('valVol').textContent = `${ph.vTot} cm³`;
+    document.getElementById('subVol').textContent = state.submerged ? `液面上升 +${ph.dispV.toFixed(1)}` : '未投入量筒';
+    document.getElementById('valRho').textContent = ph.rhoApp.toFixed(2);
+    document.getElementById('valBuoy').textContent = ph.floats ? '漂浮 ▲' : (ph.neutral ? '悬浮 ◆' : '下沉 ▼');
+    document.getElementById('valCav').textContent = ph.vTot ? `${Math.round(state.vCav / ph.vTot * 100)}%` : '0%';
+    document.getElementById('subCav').textContent = `V空 = ${state.vCav} cm³`;
+
+    document.getElementById('btnSubmerge').textContent = state.submerged ? '⬆ 从量筒取出' : '💧 投入排液量筒';
+    document.getElementById('btnCampaign').classList.toggle('active', state.mode === 'campaign');
+    document.getElementById('btnSandbox').classList.toggle('active', state.mode === 'sandbox');
+    document.getElementById('campaignPane').style.display = state.mode === 'campaign' ? 'block' : 'none';
+    document.getElementById('sandboxPane').classList.toggle('show', state.mode === 'sandbox');
+    document.getElementById('tabMV').classList.toggle('active', state.view === 'mv');
+    document.getElementById('tabVec').classList.toggle('active', state.view === 'vec');
+    document.getElementById('tabLadder').classList.toggle('active', state.view === 'ladder');
+    document.getElementById('btnMute').textContent = state.muted ? '🔇 静音' : '🔊 音效';
+    document.getElementById('btnHint').textContent = `💡 提示 (${state.hintTier}/2)`;
+
+    const totalStars = Object.values(state.save.stars).reduce((a, b) => a + b, 0);
+    const clearedCnt = Object.keys(state.save.stars).length;
+
+    const dStrip = document.getElementById('diagStrip');
+    const dText = document.getElementById('diagText');
+    if (state.mode === 'campaign') {
+      const lvl = LEVELS[state.levelIdx];
+      const solved = allGoalsMet(lvl, ph);
+      dStrip.classList.toggle('solved', solved);
+      document.getElementById('diagIcon').textContent = solved ? '✅' : '🧭';
+      if (solved) {
+        dText.textContent = `全部物理指标吻合！质量 m=${ph.mTot.toFixed(1)} g、体积 V=${ph.vTot} cm³、表观密度 ρ=${ph.rhoApp.toFixed(2)} g/cm³。`;
+      } else {
+        const firstBad = lvl.goals.find(g => !evalGoal(g, ph).ok);
+        const ev = evalGoal(firstBad, ph);
+        dText.textContent = `未达标项：【${goalLabel(firstBad)}】（当前 ${ev.cur}）。注意观察 m-V 斜率变化或切到「合金矢量合成」直观推算！`;
+      }
+
+      document.getElementById('valMoves').textContent = `${state.moves} / ${lvl.par}`;
+      document.getElementById('subStars').textContent = `${totalStars} / ${LEVELS.length * 3} ★`;
+      const tb = document.getElementById('tierBadge'); tb.textContent = lvl.tier; tb.className = `tier-badge ${lvl.tier}`;
+      document.getElementById('lblLevelTitle').textContent = `${lvl.id} ${lvl.title[state.lang]}`;
+      document.getElementById('lblLevelCode').textContent = `${state.levelIdx + 1} / ${LEVELS.length}`;
+      document.getElementById('lblStory').textContent = lvl.story[state.lang];
+
+      const gWrap = document.getElementById('goalChips'); gWrap.innerHTML = '';
+      lvl.goals.forEach(g => {
+        const ev = evalGoal(g, ph);
+        const div = document.createElement('div');
+        div.className = `goal-chip ${ev.ok ? 'ok' : ''}`;
+        div.innerHTML = `<span>${ev.ok ? '✅' : '🎯'} ${goalLabel(g)}</span><span class="delta">${ev.ok ? 'OK' : `当前 ${ev.cur}`}</span>`;
+        gWrap.appendChild(div);
+      });
+
+      const hb = document.getElementById('hintBox');
+      if (state.hintTier > 0) {
+        hb.classList.add('show');
+        hb.textContent = lvl.hints[state.lang].slice(0, state.hintTier).map((h, i) => `提示 ${i + 1}: ${h}`).join('\n');
+      } else hb.classList.remove('show');
+
+      document.getElementById('lblClearedCount').textContent = `${clearedCnt} / ${LEVELS.length}`;
+      const lg = document.getElementById('levelGrid'); lg.innerHTML = '';
+      LEVELS.forEach((L, i) => {
+        const s = state.save.stars[L.id] || 0;
+        const b = document.createElement('button');
+        b.className = `lvl-btn ${i === state.levelIdx ? 'cur' : ''} ${s > 0 ? 'done' : ''}`;
+        b.innerHTML = `<span>${L.id}</span><span class="lvl-stars">${s ? '★'.repeat(s) : L.tier}</span>`;
+        b.onclick = () => { document.getElementById('winOverlay').classList.remove('show'); loadLevel(i); };
+        lg.appendChild(b);
+      });
+
+      const ml = document.getElementById('masteryList'); ml.innerHTML = '';
+      THEOREMS.forEach(th => {
+        const u = th.levels.some(li => (state.save.stars[LEVELS[li].id] || 0) > 0);
+        const d = document.createElement('div');
+        d.className = `mastery-item ${u ? 'unlocked' : ''}`;
+        d.textContent = `${u ? '🔓' : '🔒'} ${th[state.lang]}`;
+        ml.appendChild(d);
+      });
+
+      const rl = document.getElementById('recentList');
+      rl.innerHTML = state.save.recent.length ? '' : `<div class="recent-item"><span>暂无通关记录</span></div>`;
+      state.save.recent.forEach(r => {
+        const d = document.createElement('div'); d.className = 'recent-item';
+        d.innerHTML = `<span>${r.levelId} ${r.title} (${r.moves}/${r.par})</span><span style="color:var(--gold);">${'★'.repeat(r.stars)} · ${r.time}</span>`;
+        rl.appendChild(d);
+      });
+    } else {
+      dStrip.classList.remove('solved');
+      document.getElementById('diagIcon').textContent = '🧪';
+      dText.textContent = `自由实验室：总质量 ${ph.mTot.toFixed(1)} g、总外体积 ${ph.vTot} cm³、平均密度 ρ = ${ph.rhoApp.toFixed(3)} g/cm³。`;
+      document.getElementById('sbReadout').textContent =
+        `材料A: ${MATERIALS[state.matA].zh} ${state.vA} cm³ (${ph.mA.toFixed(1)} g)\n` +
+        `材料B: ${state.matB ? MATERIALS[state.matB].zh : '无'} ${state.vB} cm³ (${ph.mB.toFixed(1)} g)\n` +
+        `空腔(${MATERIALS[state.fill].zh}): ${state.vCav} cm³ (${ph.mF.toFixed(1)} g)\n` +
+        `平均密度 ρ = ${ph.mTot.toFixed(1)} / ${ph.vTot} = ${ph.rhoApp.toFixed(3)} g/cm³`;
+    }
+  }
+
+  // Init Sandbox Dropdowns
+  const matKeys = ['oil', 'ice', 'water', 'al', 'fe', 'cu', 'ag', 'au'];
+  const selA = document.getElementById('sbMatA'), selB = document.getElementById('sbMatB');
+  matKeys.forEach(k => {
+    const o1 = document.createElement('option'); o1.value = k; o1.textContent = `${MATERIALS[k].zh} (${MATERIALS[k].rho})`; selA.appendChild(o1);
+    const o2 = document.createElement('option'); o2.value = k; o2.textContent = `${MATERIALS[k].zh} (${MATERIALS[k].rho})`; selB.appendChild(o2);
+  });
+  selA.onchange = () => { state.matA = selA.value; renderUI(); drawScene(); };
+  selB.onchange = () => { state.matB = selB.value; renderUI(); drawScene(); };
+  document.getElementById('sbFill').onchange = (e) => { state.fill = e.target.value; renderUI(); drawScene(); };
+
+  function openSandbox(preset = 'crown') {
+    state.mode = 'sandbox'; state.phase = 'playing';
+    document.getElementById('startOverlay').classList.remove('show');
+    if (preset === 'iceWater') { state.matA = 'ice'; state.matB = 'water'; state.fill = 'air'; state.vA = 10; state.vB = 0; state.vCav = 0; }
+    else if (preset === 'floatFe') { state.matA = 'fe'; state.matB = 'al'; state.fill = 'air'; state.vA = 2; state.vB = 0; state.vCav = 15; state.submerged = true; }
+    else if (preset === 'crown') { state.matA = 'au'; state.matB = 'ag'; state.fill = 'air'; state.vA = 10; state.vB = 6; state.vCav = 0; state.submerged = true; }
+    else if (preset === 'harmonic') { state.matA = 'ice'; state.matB = 'al'; state.fill = 'air'; state.vA = 9; state.vB = 3; state.vCav = 0; }
+    selA.value = state.matA; selB.value = state.matB; document.getElementById('sbFill').value = state.fill;
+    renderUI(); drawScene();
+  }
+
+  // Bindings
+  document.getElementById('btnStartPlay').onclick = () => { document.getElementById('startOverlay').classList.remove('show'); state.mode = 'campaign'; state.phase = 'playing'; playTone(580, 0.1); renderUI(); drawScene(); };
+  document.getElementById('btnStartSandbox').onclick = () => openSandbox('crown');
+  document.getElementById('btnCampaign').onclick = () => { state.mode = 'campaign'; state.phase = 'playing'; document.getElementById('startOverlay').classList.remove('show'); loadLevel(state.levelIdx); };
+  document.getElementById('btnSandbox').onclick = () => openSandbox('crown');
+  document.getElementById('btnPause').onclick = () => {
+    if (state.phase === 'playing') { state.phase = 'paused'; document.getElementById('pauseOverlay').classList.add('show'); }
+    else if (state.phase === 'paused') { state.phase = 'playing'; document.getElementById('pauseOverlay').classList.remove('show'); }
+  };
+  document.getElementById('btnResume').onclick = () => { state.phase = 'playing'; document.getElementById('pauseOverlay').classList.remove('show'); };
+  document.getElementById('btnPauseRestart').onclick = () => { document.getElementById('pauseOverlay').classList.remove('show'); state.phase = 'playing'; loadLevel(state.levelIdx); };
+  document.getElementById('btnWinReplay').onclick = () => { document.getElementById('winOverlay').classList.remove('show'); state.phase = 'playing'; loadLevel(state.levelIdx); };
+  document.getElementById('btnWinNext').onclick = () => {
+    document.getElementById('winOverlay').classList.remove('show');
+    if (state.levelIdx < LEVELS.length - 1) { state.phase = 'playing'; loadLevel(state.levelIdx + 1); }
+    else openSandbox('crown');
+  };
+  document.getElementById('btnLang').onclick = () => { state.lang = state.lang === 'zh' ? 'en' : 'zh'; renderUI(); drawScene(); };
+  document.getElementById('btnMute').onclick = () => { state.muted = !state.muted; renderUI(); };
+  document.getElementById('btnResetSave').onclick = () => { state.save = { stars: {}, recent: [] }; persistSave(); renderUI(); };
+  document.getElementById('btnSubmerge').onclick = toggleSubmerge;
+  document.getElementById('btnUndo').onclick = undoMove;
+  document.getElementById('btnRestart').onclick = () => { if (state.mode === 'campaign') loadLevel(state.levelIdx); else openSandbox('crown'); };
+  document.getElementById('btnHint').onclick = () => { if (state.mode === 'campaign' && state.hintTier < 2) { state.hintTier++; playTone(660, 0.08); renderUI(); } };
+  document.getElementById('tabMV').onclick = () => { state.view = 'mv'; renderUI(); drawScene(); };
+  document.getElementById('tabVec').onclick = () => { state.view = 'vec'; renderUI(); drawScene(); };
+  document.getElementById('tabLadder').onclick = () => { state.view = 'ladder'; renderUI(); drawScene(); };
+  document.querySelectorAll('[data-preset]').forEach(b => { b.onclick = () => openSandbox(b.dataset.preset); });
+
+  window.addEventListener('keydown', (e) => {
+    if (state.phase === 'start' && (e.key === 'Enter' || e.key === ' ')) { document.getElementById('btnStartPlay').click(); return; }
+    if (e.key === 'm' || e.key === 'M') { state.muted = !state.muted; renderUI(); return; }
+    if (state.phase !== 'playing') return;
+    if (e.key === ' ') { e.preventDefault(); toggleSubmerge(); }
+    else if (e.key === 'q' || e.key === 'Q') adjustVol('A', 1);
+    else if (e.key === 'a' || e.key === 'A') adjustVol('A', -1);
+    else if (e.key === 'w' || e.key === 'W') adjustVol('B', 1);
+    else if (e.key === 's' || e.key === 'S') adjustVol('B', -1);
+    else if (e.key === 'e' || e.key === 'E') adjustVol('C', 1);
+    else if (e.key === 'd' || e.key === 'D') adjustVol('C', -1);
+    else if (e.key === 'z' || e.key === 'Z') undoMove();
+    else if (e.key === 'r' || e.key === 'R') document.getElementById('btnRestart').click();
+    else if (e.key === 'h' || e.key === 'H') document.getElementById('btnHint').click();
+  });
+
+  // Deterministic window.__GA__ v1 Contract
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'p-g8s2-01',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    reset(seed = 0) {
+      const idx = Math.abs(Math.floor(seed)) % LEVELS.length;
+      state.mode = 'campaign'; state.phase = 'playing';
+      document.getElementById('startOverlay').classList.remove('show');
+      document.getElementById('winOverlay').classList.remove('show');
+      loadLevel(idx, true);
+      return this.state();
+    },
+    state() {
+      const ph = computePhys();
+      const lvl = LEVELS[state.levelIdx];
+      return {
+        mode: state.mode, phase: state.phase, levelIndex: state.levelIdx, levelId: lvl.id,
+        matA: state.matA, matB: state.matB, fill: state.fill,
+        vA: state.vA, vB: state.vB, vCav: state.vCav, submerged: state.submerged,
+        mass: Number(ph.mTot.toFixed(2)), volume: ph.vTot, rho: Number(ph.rhoApp.toFixed(3)),
+        moves: state.moves, par: lvl.par
+      };
+    },
+    status() {
+      const ph = computePhys();
+      if (state.mode === 'campaign' && allGoalsMet(LEVELS[state.levelIdx], ph)) return 'won';
+      return state.phase === 'paused' ? 'paused' : 'playing';
+    },
+    phase() { return state.phase; },
+    legalActions() {
+      const acts = [{ type: 'submerge' }, { type: 'adjust', slot: 'A', delta: 1 }, { type: 'adjust', slot: 'A', delta: -1 }];
+      if (state.matB) acts.push({ type: 'adjust', slot: 'B', delta: 1 }, { type: 'adjust', slot: 'B', delta: -1 });
+      if (LEVELS[state.levelIdx].allowCav) acts.push({ type: 'adjust', slot: 'C', delta: 1 }, { type: 'adjust', slot: 'C', delta: -1 });
+      return acts;
+    },
+    step(action) {
+      if (!action) return this.state();
+      if (action.type === 'adjust') adjustVol(action.slot, action.delta);
+      else if (action.type === 'submerge') toggleSubmerge();
+      else if (action.type === 'loadLevel') loadLevel(action.index, true);
+      return this.state();
+    },
+    progress() {
+      return { cleared: Object.keys(state.save.stars).length, total: LEVELS.length, stars: Object.values(state.save.stars).reduce((a, b) => a + b, 0) };
+    },
+    snapshot() { return JSON.parse(JSON.stringify({ levelIdx: state.levelIdx, vA: state.vA, vB: state.vB, vCav: state.vCav, submerged: state.submerged, moves: state.moves })); },
+    restore(snap) {
+      if (!snap) return;
+      state.levelIdx = snap.levelIdx ?? 0; state.vA = snap.vA ?? 5; state.vB = snap.vB ?? 0;
+      state.vCav = snap.vCav ?? 0; state.submerged = !!snap.submerged; state.moves = snap.moves || 0;
+      renderUI(); drawScene();
+    },
+    actionTags(action) { return action ? [action.type] : []; }
+  };
+  window.__GA_READY__ = true;
+
+  loadSave();
+  loadLevel(0, true);
+})();
+</script>
+</body>
+</html>

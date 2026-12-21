@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>弦图测绘与空间最短径 · Pythagorean Survey & Geodesic Lab</title>
+<style>
+:root{
+  --bg:#09111f;--panel:#111c32;--panel2:#172642;--border:#283e66;
+  --text:#e8f0fe;--muted:#8fa6cc;--accent:#38bdf8;--accent2:#a78bfa;
+  --good:#34d399;--warn:#fbbf24;--bad:#f87171;--cyan:#22d3ee;--pink:#f472b6;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 20% 0%,#142548 0%,var(--bg) 55%);color:var(--text);font-family:var(--font);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;outline:none;transition:all .15s ease}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:rgba(10,18,34,.94);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-badge{background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;font-weight:800;font-size:12px;padding:4px 8px;border-radius:6px;letter-spacing:.5px}
+.brand h1{font-size:16px;font-weight:700;letter-spacing:.3px}
+.brand .sub{font-size:11px;color:var(--muted)}
+.top-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:6px 11px;border-radius:8px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;min-height:34px}
+.btn:hover{border-color:var(--accent);background:#1f3359}
+.btn.primary{background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#38bdf8;color:#fff}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.good{background:linear-gradient(135deg,#059669,#10b981);border-color:#34d399;color:#fff}
+.btn.warn{background:rgba(251,191,36,.15);border-color:var(--warn);color:var(--warn)}
+.btn.bad{background:rgba(248,113,113,.15);border-color:var(--bad);color:var(--bad)}
+.btn.active{background:rgba(56,189,248,.2);border-color:var(--accent);color:var(--accent)}
+.stat-pill{background:var(--panel);border:1px solid var(--border);padding:5px 10px;border-radius:999px;font-size:12px;font-family:var(--mono);display:inline-flex;align-items:center;gap:6px}
+main{flex:1;display:grid;grid-template-columns:255px 1fr 335px;gap:12px;padding:12px 16px;max-width:1560px;width:100%;margin:0 auto}
+@media(max-width:1180px){main{grid-template-columns:1fr;}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.card-title{font-size:13px;font-weight:700;color:var(--accent);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(40,62,102,.7);padding-bottom:6px}
+.tier-group{display:flex;flex-direction:column;gap:5px}
+.tier-hdr{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:4px;display:flex;justify-content:space-between}
+.lvl-list{display:grid;grid-template-columns:1fr;gap:4px;max-height:calc(100vh - 210px);overflow-y:auto;padding-right:3px}
+.lvl-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:8px;background:var(--panel2);border:1px solid transparent;color:var(--text);font-size:12px;text-align:left;min-height:36px}
+.lvl-btn:hover{border-color:var(--accent)}
+.lvl-btn.active{background:rgba(56,189,248,.16);border-color:var(--accent)}
+.lvl-btn.done{border-left:3px solid var(--good)}
+.lvl-btn .stars{font-size:11px;color:var(--warn);white-space:nowrap}
+.canvas-wrap{position:relative;background:#060c18;border:1px solid var(--border);border-radius:12px;overflow:hidden;min-height:430px;display:flex;flex-direction:column}
+#simCanvas{width:100%;height:450px;display:block;touch-action:none}
+.overlay-mask{position:absolute;inset:0;background:rgba(6,12,24,.88);backdrop-filter:blur(5px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;z-index:10}
+.overlay-mask.hidden{display:none}
+.overlay-mask h2{font-size:22px;color:#fff}
+.overlay-mask p{max-width:520px;font-size:13.5px;line-height:1.6;color:#cbd5e1}
+.canvas-hud{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:rgba(10,18,34,.9);border-top:1px solid var(--border);font-size:12px;font-family:var(--mono)}
+.mission-box{background:rgba(23,38,66,.88);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:11px 13px;display:flex;flex-direction:column;gap:6px}
+.mission-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mission-tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(56,189,248,.18);color:var(--accent)}
+.mission-title{font-size:15px;font-weight:700}
+.mission-desc{font-size:13px;line-height:1.55;color:#d6e3fa}
+.formula-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.chip{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:6px;background:#0c1528;border:1px solid var(--border);color:var(--cyan)}
+.controls-area{display:flex;flex-direction:column;gap:10px}
+.ctrl-group{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.ctrl-label{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:#cfe0fc}
+.ctrl-val{font-family:var(--mono);color:var(--accent);font-size:13px;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;height:22px}
+.num-row{display:flex;align-items:center;gap:6px}
+.num-input{flex:1;background:#0a1222;border:1px solid var(--border);color:var(--text);padding:7px 9px;border-radius:7px;font-family:var(--mono);font-size:14px;font-weight:700;min-height:38px}
+.num-input:focus{border-color:var(--accent);outline:none}
+.step-btn{background:#0f1c36;border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:7px;font-family:var(--mono);font-size:12px;font-weight:700;min-height:38px}
+.step-btn:hover{border-color:var(--accent)}
+.opt-grid{display:grid;grid-template-columns:1fr;gap:7px}
+.opt-grid.two{grid-template-columns:1fr 1fr}
+.opt-card{background:#0e182d;border:1px solid var(--border);border-radius:8px;padding:9px;color:var(--text);font-size:12px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:42px}
+.opt-card:hover{border-color:var(--accent)}
+.opt-card.selected{background:rgba(56,189,248,.18);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.opt-card .sub-t{font-size:11px;color:var(--muted)}
+.action-row{display:flex;gap:8px;flex-wrap:wrap}
+.action-row .btn{flex:1;justify-content:center;padding:9px 12px;font-size:13px;min-height:42px}
+.feedback{border-radius:9px;padding:10px 12px;font-size:12.5px;line-height:1.5;display:none}
+.feedback.show{display:block}
+.feedback.good{background:rgba(16,185,129,.14);border:1px solid var(--good);color:#bbf7d0}
+.feedback.bad{background:rgba(248,113,113,.14);border:1px solid var(--bad);color:#fecaca}
+.feedback.info{background:rgba(251,191,36,.12);border:1px solid var(--warn);color:#fde68a}
+.tabs{display:flex;gap:4px;background:#0c1528;padding:4px;border-radius:9px;border:1px solid var(--border)}
+.tab-btn{flex:1;padding:6px 8px;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;font-weight:600}
+.tab-btn.active{background:var(--panel2);color:var(--accent)}
+.codex-list,.history-list{display:flex;flex-direction:column;gap:7px;max-height:220px;overflow-y:auto}
+.codex-item{background:#0e182d;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px}
+.codex-item.locked{opacity:.48}
+.codex-item .ctitle{font-weight:700;color:var(--accent2);margin-bottom:3px}
+.codex-item .cformula{font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:3px}
+.kbd-bar{font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;border-top:1px solid rgba(40,62,102,.6)}
+kbd{background:#0a1222;border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-family:var(--mono);font-size:10px;color:var(--text)}
+.sandbox-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.readout-box{background:#0a1222;border:1px solid var(--border);border-radius:8px;padding:8px;font-family:var(--mono);font-size:12px;display:flex;flex-direction:column;gap:3px}
+.readout-box .rk{font-size:10px;color:var(--muted)}
+.readout-box .rv{font-size:14px;font-weight:700;color:var(--good)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <a class="btn" href="../../index.html" id="backHubBtn">← 返回知识图谱</a>
+    <span class="brand-badge">MATH · G8S2-02</span>
+    <div>
+      <h1 id="gameTitle">弦图测绘与空间最短径</h1>
+      <div class="sub" id="gameSub">勾股定理 · 赵爽弦图 · 芦苇折叠与立体展开测距工坊</div>
+    </div>
+  </div>
+  <div class="top-controls">
+    <span class="stat-pill" id="starCounter">★ 0 / 54</span>
+    <span class="stat-pill" id="clearCounter">✓ 0 / 18</span>
+    <button class="btn active" id="modeCampaignBtn">🎯 闯关模式 (18关)</button>
+    <button class="btn" id="modeSandboxBtn">📐 自由沙盒</button>
+    <button class="btn" id="pauseBtn">⏸ 暂停</button>
+    <button class="btn" id="langBtn">EN / 中文</button>
+    <button class="btn" id="muteBtn">🔊 音效</button>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: LEVEL SELECTOR -->
+  <section class="card" id="leftPanel">
+    <div class="card-title">
+      <span id="lvlListTitle">拓扑关卡目录 (L1–L4)</span>
+      <button class="btn bad" id="clearSaveBtn" style="padding:2px 7px;font-size:10px;min-height:24px">清空存档</button>
+    </div>
+    <div class="lvl-list" id="levelList"></div>
+  </section>
+
+  <!-- CENTER: LIVE CANVAS + MISSION -->
+  <section class="card" style="gap:10px">
+    <div class="mission-box" id="missionBox">
+      <div class="mission-head">
+        <span class="mission-tag" id="missionTag">L1-1 · SQUARES</span>
+        <span style="font-size:11px;color:var(--muted);font-family:var(--mono)" id="attemptInfo">尝试: 0 | 提示: 0/2</span>
+      </div>
+      <div class="mission-title" id="missionTitle">加载中...</div>
+      <div class="mission-desc" id="missionDesc"></div>
+      <div class="formula-strip" id="formulaStrip"></div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="simCanvas" width="760" height="450"></canvas>
+      <div class="overlay-mask" id="startOverlay">
+        <h2 id="ovTitle">📐 弦图测绘与空间最短径</h2>
+        <p id="ovDesc">以真实几何定律驱动：通过直角边面积平方和、赵爽弦图拼补、古算风折竹与芦苇方程、矩形折叠与立体表面展开，亲手解开 18 道递进几何测绘挑战！</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+          <button class="btn primary" id="startPlayBtn" style="padding:10px 22px;font-size:14px">▶ 开始测绘任务</button>
+          <button class="btn" id="startSandboxBtn" style="padding:10px 18px;font-size:14px">📐 进入自由沙盒</button>
+        </div>
+      </div>
+      <div class="canvas-hud">
+        <span id="hudLeft">a² + b² = c²  |  斜边高 h = ab / c</span>
+        <span id="hudRight">体对角线 d = √(L² + W² + H²)</span>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedbackBox"></div>
+  </section>
+
+  <!-- RIGHT: CONTROLS + CODEX/HISTORY -->
+  <section class="card">
+    <div class="card-title">
+      <span id="ctrlPanelTitle">几何测绘台</span>
+      <button class="btn" id="resetLvlBtn" style="padding:3px 8px;font-size:11px;min-height:28px">↺ 重置</button>
+    </div>
+
+    <div class="controls-area" id="controlsArea"></div>
+
+    <div class="action-row" id="campaignActions">
+      <button class="btn primary" id="submitBtn">⚡ 校验测绘 (Enter)</button>
+      <button class="btn warn" id="hintBtn">💡 提示 (H)</button>
+      <button class="btn good" id="nextBtn" style="display:none">下一关 →</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabCodexBtn">📘 定理图鉴 (<span id="codexCount">0</span>/8)</button>
+      <button class="tab-btn" id="tabHistoryBtn">🕒 最近 5 次</button>
+    </div>
+
+    <div class="codex-list" id="codexList"></div>
+    <div class="history-list" id="historyList" style="display:none"></div>
+
+    <div class="kbd-bar">
+      <span><kbd>Enter</kbd> 提交</span>
+      <span><kbd>H</kbd> 提示</span>
+      <span><kbd>R</kbd> 重置</span>
+      <span><kbd>P</kbd> 暂停</span>
+      <span><kbd>←</kbd><kbd>→</kbd> 切关</span>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'steam_game_m_g8s2_02_v1';
+
+  // ========== BILINGUAL DICTIONARY ==========
+  const I18N = {
+    zh: {
+      backHub: '← 返回知识图谱',
+      title: '弦图测绘与空间最短径',
+      sub: '勾股定理 · 赵爽弦图 · 芦苇折叠与立体展开测距工坊',
+      campaign: '🎯 闯关模式 (18关)',
+      sandbox: '📐 自由沙盒',
+      pause: '⏸ 暂停',
+      resume: '▶ 继续',
+      clearSave: '清空存档',
+      lvlList: '拓扑关卡目录 (L1–L4)',
+      ctrlPanel: '几何测绘台',
+      sandboxPanel: '自由几何实验室',
+      reset: '↺ 重置',
+      submit: '⚡ 校验测绘 (Enter)',
+      hint: '💡 提示 (H)',
+      next: '下一关 →',
+      soundOn: '🔊 音效',
+      soundOff: '🔇 静音',
+      attempt: (a, h) => `尝试: ${a} | 提示: ${h}/2`,
+      noHistory: '暂无通关记录，完成任意关卡后自动保存最近 5 次结算。',
+      sandboxTitle: '双模自由几何实验室：动态勾股面积仪 & 3D 立体展开最短径',
+      sandboxDesc: '自由拖动三边观察锐角/直角/钝角临界与面积守恒，或自定义长方体 L×W×H 尺寸实时对比 3 种表面展开路径与空间体对角线！',
+      modeTri: '📐 动态直角与面积仪',
+      modeBox: '📦 3D 立体展开测距仪',
+      allClear: '🎉 恭喜！你已通关全部 18 个勾股定理与空间测距关卡！',
+      pausedTitle: '⏸ 测绘已暂停',
+      pausedDesc: '当前进度已自动保存，点击继续按钮或按 P 键恢复几何仿真。',
+      tierNames: { L1: 'L1 基础直觉 (5关)', L2: 'L2 进阶变式 (5关)', L3: 'L3 强基最优解 (4关)', L4: 'L4 奥赛与 BOSS (4关)' }
+    },
+    en: {
+      backHub: '← Back to Graph',
+      title: 'Pythagorean Survey & Geodesic Lab',
+      sub: 'Right Triangles · Zhao Shuang Dissection · 3D Unfolding',
+      campaign: '🎯 Campaign (18)',
+      sandbox: '📐 Sandbox',
+      pause: '⏸ Pause',
+      resume: '▶ Resume',
+      clearSave: 'Clear Save',
+      lvlList: 'Levels (L1–L4)',
+      ctrlPanel: 'Survey Console',
+      sandboxPanel: 'Geometry Sandbox',
+      reset: '↺ Reset',
+      submit: '⚡ Verify (Enter)',
+      hint: '💡 Hint (H)',
+      next: 'Next Level →',
+      soundOn: '🔊 Audio',
+      soundOff: '🔇 Muted',
+      attempt: (a, h) => `Tries: ${a} | Hints: ${h}/2`,
+      noHistory: 'No runs yet. Clear any level to log your recent 5 runs.',
+      sandboxTitle: 'Dual-Mode Geometry Sandbox: Area Squares & 3D Cuboid Unfolding',
+      sandboxDesc: 'Drag triangle sides a, b, c to test acute/right/obtuse thresholds, or customize L×W×H cuboid nets and space diagonals in real time.',
+      modeTri: '📐 Area & Converse Lab',
+      modeBox: '📦 3D Unfolding Geodesic',
+      allClear: '🎉 All 18 Pythagorean Survey & Geodesic levels cleared!',
+      pausedTitle: '⏸ Paused',
+      pausedDesc: 'Progress is auto-saved. Click Resume or press P to continue.',
+      tierNames: { L1: 'L1 Intuition (5)', L2: 'L2 Applications (5)', L3: 'L3 Optimization (4)', L4: 'L4 Olympiad & BOSS (4)' }
+    }
+  };
+
+  // ========== 8 UNLOCKABLE THEOREM CODEX ==========
+  const CODEX = [
+    { id: 't1', unlockAt: 'L1-1', title: '勾股定理（面积本质）', titleEn: 'Pythagorean Area Law', formula: 'a² + b² = c²', desc: '直角三角形两条直角边上正方形面积之和，严格等于斜边上正方形的面积。' },
+    { id: 't2', unlockAt: 'L1-4', title: '赵爽弦图证法', titleEn: 'Zhao Shuang Dissection', formula: 'c² = 4·(½ab) + (b − a)²', desc: '四个全等直角三角形拼出大正方形，中心留出边长 (b−a) 的小正方形，直观证明 a²+b²=c²。' },
+    { id: 't3', unlockAt: 'L1-5', title: '勾股定理逆定理与角判定', titleEn: 'Converse & Angle Test', formula: 'a²+b² = c²(直) | >c²(锐) | <c²(钝)', desc: '若三角形三边满足 a²+b²=c²，则最长边 c 所对的角必为 90° 直角。' },
+    { id: 't4', unlockAt: 'L2-3', title: '方程思想（古算芦苇/折竹）', titleEn: 'Algebraic Right Triangle', formula: '(x + h)² = x² + R²  ⇒  x = (R²−h²)/(2h)', desc: '当直角边与斜边均未知但存在差值或和值约束时，设一未知数 x 列勾股方程可消去 x²。' },
+    { id: 't5', unlockAt: 'L2-5', title: '等面积法求斜边高', titleEn: 'Altitude via Area', formula: 'h = (a · b) / c', desc: '直角三角形面积既等于 ½ab 又等于 ½ch，无需角度即可瞬间求得斜边上的高。' },
+    { id: 't6', unlockAt: 'L3-1', title: '折叠几何守恒律', titleEn: 'Paper-Fold Congruence', formula: '折前折后对应边与对应角全等', desc: '折叠问题核心是把斜线段转移到某一直角三角形中，再用勾股方程求解折痕位置。' },
+    { id: 't7', unlockAt: 'L3-3', title: '立体表面最短路径（化曲为直）', titleEn: '3D Surface Geodesic', formula: 'min √((a+b)² + c²) 当 c 为最大棱', desc: '长方体表面两点最短路径：将三维面展开为平面，合并最小的两条棱可使 (a+b)²+c² 最小！' },
+    { id: 't8', unlockAt: 'L4-2', title: '三维空间体对角线', titleEn: '3D Space Diagonal', formula: 'd = √(L² + W² + H²)', desc: '先在底面用勾股求出面对角线 √(L²+W²)，再与高 H 垂直二次勾股，得空间体对角线。' }
+  ];
+
+  // ========== 18 PYTHON-VERIFIED LEVELS ==========
+  const LEVELS = [
+    // --- L1: Core Intuition (5) ---
+    {
+      id: 'L1-1', tier: 'L1', mode: 'squares',
+      title: '勾三股四弦五 · 面积初探', titleEn: '3-4-5 Area Calibration',
+      desc: '直角三角形两直角边分别为 a = 3、b = 4。请调节斜边长度 c，使两直角边正方形面积之和（9 + 16）与斜边正方形面积严丝合缝！',
+      descEn: 'Legs a = 3, b = 4. Adjust hypotenuse c so that a² + b² (9 + 16) equals c².',
+      chips: ['a = 3 (a²=9)', 'b = 4 (b²=16)', 'a² + b² = c²'],
+      cfg: { type: 'hyp', a: 3, b: 4 },
+      controls: [
+        { key: 'c', label: '斜边长度 c', min: 1, max: 10, step: 0.5, init: 7, unit: '' }
+      ],
+      target: { c: 5 }, tol: 0.05,
+      hints: ['a² + b² = 3² + 4² = 9 + 16 = 25。', '面积为 25 的正方形边长 c = √25 = 5。'],
+      diagnose: (v) => `当前 c² = ${(v.c*v.c).toFixed(1)}，而 a² + b² = 9 + 16 = 25，需要 c = 5。`,
+      successMsg: '经典 3-4-5 达成！9 + 16 = 25，面积严格守恒。'
+    },
+    {
+      id: 'L1-2', tier: 'L1', mode: 'squares',
+      title: '逆向求直角边（避开平方相加坑）', titleEn: 'Find Missing Leg',
+      desc: '已知斜边 c = 13，一条直角边 a = 5。请小心识别哪条是最长斜边，求出另一条直角边 b！',
+      descEn: 'Given hypotenuse c = 13 and leg a = 5, find the other leg b.',
+      chips: ['斜边 c = 13', '直角边 a = 5', 'b² = c² − a²'],
+      cfg: { type: 'leg', a: 5, c: 13 },
+      controls: [
+        { key: 'b', label: '未知直角边 b', min: 1, max: 18, step: 0.5, init: 8, unit: '' }
+      ],
+      target: { b: 12 }, tol: 0.05,
+      hints: ['斜边 13 必须是最长边，千万别把 13² 与 5² 相加！', 'b² = 13² − 5² = 169 − 25 = 144 ⇒ b = 12。'],
+      diagnose: (v) => v.b > 13 ? `直角边不可能比斜边 13 还长！请用减法 b² = 13² − 5² = 144。` : `当前 5² + ${v.b}² = ${(25+v.b*v.b).toFixed(1)}，需等于 13² = 169。`,
+      successMsg: '精准避坑！记住黄金勾股数 (5, 12, 13)。'
+    },
+    {
+      id: 'L1-3', tier: 'L1', mode: 'squares',
+      title: '大跨度桥梁斜拉索', titleEn: '8-15-17 Cable Span',
+      desc: '桥塔高 a = 8 m，桥面锚点距塔底 b = 15 m。请计算拉直的斜拉索长度 c（m）。',
+      descEn: 'Bridge tower height a = 8 m, horizontal span b = 15 m. Find cable length c (m).',
+      chips: ['a = 8 m', 'b = 15 m', '8² + 15² = ?'],
+      cfg: { type: 'hyp', a: 8, b: 15 },
+      controls: [
+        { key: 'c', label: '斜拉索长度 c (m)', min: 10, max: 25, step: 0.5, init: 20, unit: 'm' }
+      ],
+      target: { c: 17 }, tol: 0.05,
+      hints: ['8² + 15² = 64 + 225 = 289。', '17 × 17 = 289，所以斜拉索长 c = 17 m。'],
+      diagnose: (v) => `当前 c² = ${(v.c*v.c).toFixed(1)}，但 8² + 15² = 64 + 225 = 289 = 17²。`,
+      successMsg: '拉索锁紧！(8, 15, 17) 是第三组必背原始勾股数。'
+    },
+    {
+      id: 'L1-4', tier: 'L1', mode: 'squares',
+      title: '赵爽弦图面积解码', titleEn: 'Zhao Shuang Xuan-Tu',
+      desc: '三国数学家赵爽用 4 个全等直角三角形（a = 3, b = 4）拼成面积为 25 的大正方形弦图。请观察中心空白区，算出中间小正方形的边长 s 与 4 个三角形总面积 S₄！',
+      descEn: 'Four congruent (3,4,5) right triangles form a 5×5 square. Find the inner square side s and total area of the 4 triangles S₄.',
+      chips: ['a = 3, b = 4, c = 5', 's = b − a', 'c² = S₄ + s²'],
+      cfg: { type: 'xuantu', a: 3, b: 4 },
+      controls: [
+        { key: 's', label: '中心小正方形边长 s', min: 0, max: 5, step: 0.5, init: 2, unit: '' },
+        { key: 'S4', label: '4 个直角三角形总面积 S₄', min: 4, max: 30, step: 1, init: 12, unit: '' }
+      ],
+      target: { s: 1, S4: 24 }, tol: 0.05,
+      hints: ['小正方形边长等于长直角边减短直角边：s = b − a = 4 − 3 = 1。', '每个三角形面积 ½×3×4 = 6，4 个共 24；验证：24 + 1² = 25 = c²！'],
+      diagnose: (v) => {
+        if (Math.abs(v.s - 1) > 0.05) return `看画布中心！小正方形边长是 b − a = 4 − 3 = 1。`;
+        return `1 个三角形面积为 ½×3×4 = 6，4 个合计 24（24 + 1 = 25）。`;
+      },
+      successMsg: '东方几何瑰宝解码成功！4·(½ab) + (b−a)² = a² + b² = c²。'
+    },
+    {
+      id: 'L1-5', tier: 'L1', mode: 'squares',
+      title: '勾股逆定理 · 直角校准仪', titleEn: 'Converse Angle Calibrator',
+      desc: '木工测得墙角两木梁长 a = 7、b = 24。拖动第三边 c 观察夹角 ∠C 从锐角 → 直角 → 钝角的实时变化，锁定唯一构成 90° 精确直角的 c！',
+      descEn: 'Two beams have lengths a = 7, b = 24. Slide side c to observe ∠C transition from acute to obtuse and lock exact 90°.',
+      chips: ['a = 7, b = 24', 'a² + b² = c² ⇔ ∠C = 90°'],
+      cfg: { type: 'converse', a: 7, b: 24 },
+      controls: [
+        { key: 'c', label: '第三边长度 c', min: 20, max: 30, step: 0.5, init: 22, unit: '' }
+      ],
+      target: { c: 25 }, tol: 0.05,
+      hints: ['计算 7² + 24² = 49 + 576 = 625。', '√625 = 25，此时 a² + b² = c²，∠C 恰好为 90°！'],
+      diagnose: (v) => v.c < 25 ? `c = ${v.c} 时 a²+b² > c²，∠C 是锐角！需加大 c 至 25。` : `c = ${v.c} 时 a²+b² < c²，∠C 是钝角！需减小 c 至 25。`,
+      successMsg: '直角锁定！(7, 24, 25) 逆定理验证通过，∠C = 90.0°！'
+    },
+
+    // --- L2: Applications & Misconceptions (5) ---
+    {
+      id: 'L2-1', tier: 'L2', mode: 'ladder',
+      title: '梯子滑落陷阱（下滑 ≠ 外移！）', titleEn: 'Sliding Ladder Paradox',
+      desc: '长 25 m 的消防梯斜靠竖直墙面，初始顶端高 24 m（底端距墙 7 m）。若顶端沿墙下滑 4 m 至 20 m 高，底端向右外移了多少米？（千万别凭直觉猜 4 m！）',
+      descEn: 'A 25 m ladder leans 24 m high (base 7 m from wall). If the top slides down 4 m to 20 m, how far does the base slide outward?',
+      chips: ['L = 25 m (恒定)', 'h₁=24 → h₂=20', 'Δx = x₂ − x₁'],
+      cfg: { type: 'ladder', L: 25, h1: 24, h2: 20 },
+      controls: [
+        { key: 'dx', label: '底端外移距离 Δx (m)', min: 1, max: 14, step: 0.5, init: 4, unit: 'm' }
+      ],
+      target: { dx: 8 }, tol: 0.1,
+      hints: ['下滑后新底距 x₂ = √(25² − 20²) = √(625 − 400) = √225 = 15 m。', '初始底距 x₁ = 7 m，所以底端外移 Δx = 15 − 7 = 8 m（下滑 4 m 竟然外移了 8 m！）。'],
+      diagnose: (v) => Math.abs(v.dx - 4) < 0.2 ? '掉进直觉陷阱啦！梯子下滑是非线性的：新底距 √(25²−20²)=15 m，外移了 15−7 = 8 m，是下滑量的两倍！' : `新底距 x₂ = 15 m，原底距 x₁ = 7 m，外移量 Δx = 15 − 7 = 8 m。`,
+      successMsg: '破除线性错觉！顶端下滑 4 m，底端外移整整 8 m！'
+    },
+    {
+      id: 'L2-2', tier: 'L2', mode: 'ladder',
+      title: '《九章算术》· 风折竹梢', titleEn: 'Broken Bamboo Puzzle',
+      desc: '一根高 16 m 的笔直翠竹被大风吹折，竹梢恰好着地且距竹根 8 m。拖动折断点高度 x（m），令折断部分长度 (16 − x) 与直角三角形斜边完美重合！',
+      descEn: 'A 16 m bamboo breaks; its tip touches ground 8 m from the base. Find the break height x (m).',
+      chips: ['总高 H = 16 m', '距根 d = 8 m', 'x² + 8² = (16 − x)²'],
+      cfg: { type: 'bamboo', H: 16, d: 8 },
+      controls: [
+        { key: 'x', label: '折断点高度 x (m)', min: 1, max: 14, step: 0.5, init: 8, unit: 'm' }
+      ],
+      target: { x: 6 }, tol: 0.1,
+      hints: ['设折断高度为 x，则斜边（折断上部）为 16 − x，列方程 x² + 8² = (16 − x)²。', '展开得 x² + 64 = 256 − 32x + x² ⇒ 32x = 192 ⇒ x = 6 m（组成 6-8-10 直角三角形）。'],
+      diagnose: (v) => {
+        const hyp = Math.hypot(v.x, 8);
+        const rem = 16 - v.x;
+        return `当 x = ${v.x} m 时，所需斜边长 ${hyp.toFixed(2)} m，而剩余竹竿长 ${rem.toFixed(2)} m，两者不相等！`;
+      },
+      successMsg: '古算风折竹解毕！x = 6 m，斜边 10 m，构成经典 6-8-10！'
+    },
+    {
+      id: 'L2-3', tier: 'L2', mode: 'ladder',
+      title: '《九章算术》· 引葭赴岸（芦苇出池）', titleEn: 'Reed in the Pond',
+      desc: '方形水池宽 10 尺（池心到岸边半宽 R = 5 尺），池心一根芦苇高出水面 1 尺。将芦苇拉向岸边时，苇尖恰好与水面平齐。求水深 x（尺）！',
+      descEn: 'A pond is 10 units wide (half-width R = 5). A center reed rises 1 unit above water and reaches the bank flush with the surface. Find depth x.',
+      chips: ['半池宽 R = 5 尺', '出水高 h = 1 尺', 'x² + 5² = (x + 1)²'],
+      cfg: { type: 'reed', R: 5, h: 1 },
+      controls: [
+        { key: 'x', label: '水池深度 x (尺)', min: 2, max: 20, step: 0.5, init: 6, unit: '尺' }
+      ],
+      target: { x: 12 }, tol: 0.1,
+      hints: ['设水深为 x 尺，则芦苇总长（拉斜后的斜边）为 x + 1 尺。', '列勾股方程 x² + 5² = (x + 1)² ⇒ 25 = 2x + 1 ⇒ x = 12 尺（芦苇长 13 尺）。'],
+      diagnose: (v) => `当水深 x = ${v.x} 时，芦苇长 ${(v.x+1).toFixed(1)}，但池底到岸边斜距 √(${v.x}²+5²) = ${Math.hypot(v.x,5).toFixed(2)}，未对齐！`,
+      successMsg: '千年名题通关！水深 12 尺，芦苇长 13 尺（5-12-13）！'
+    },
+    {
+      id: 'L2-4', tier: 'L2', mode: 'fold',
+      title: '数轴圆规精准作无理数 √13', titleEn: 'Compass Plot √13',
+      desc: '请在数轴原点构造一个直角边均为正整数 (a, b) 的直角三角形，用圆规将斜边旋转落到数轴正半轴，使落点精准命中 √13（≈ 3.606）！',
+      descEn: 'Construct a right triangle with integer legs (a, b) at the origin so its compass arc lands exactly on √13.',
+      chips: ['目标落点 √13 ≈ 3.606', 'a² + b² = 13 (a,b ∈ Z⁺)'],
+      cfg: { type: 'compass', targetSq: 13 },
+      controls: [
+        { key: 'a', label: '水平直角边 a', min: 1, max: 6, step: 1, init: 2, unit: '' },
+        { key: 'b', label: '竖直直角边 b', min: 1, max: 6, step: 1, init: 1, unit: '' }
+      ],
+      target: { custom: 'sq13' },
+      hints: ['把 13 拆成两个完全平方数之和：13 = 9 + 4。', '9 = 3²，4 = 2²，所以直角边选 (3, 2) 或 (2, 3) 均可！'],
+      diagnose: (v) => `当前圆规半径为 √(${v.a}² + ${v.b}²) = √${v.a*v.a + v.b*v.b}，目标为 √13！`,
+      successMsg: '圆规落点精确命中 √13！这就是数轴上无理数几何作图的核心原理。'
+    },
+    {
+      id: 'L2-5', tier: 'L2', mode: 'squares',
+      title: '等面积法 · 斜边上的高', titleEn: 'Altitude to Hypotenuse',
+      desc: '直角三角形两直角边 a = 6、b = 8（斜边 c = 10）。请利用等面积法，求出斜边上的高 h！',
+      descEn: 'Right triangle with legs a = 6, b = 8 (hypotenuse c = 10). Find the altitude h to the hypotenuse.',
+      chips: ['a = 6, b = 8, c = 10', 'S = ½ab = ½ch'],
+      cfg: { type: 'altitude', a: 6, b: 8, c: 10 },
+      controls: [
+        { key: 'h', label: '斜边上的高 h', min: 1, max: 8, step: 0.2, init: 5.0, unit: '' }
+      ],
+      target: { h: 4.8 }, tol: 0.05,
+      hints: ['三角形面积 S = ½ × 6 × 8 = 24。', '又 S = ½ × c × h = ½ × 10 × h = 24 ⇒ h = 48 / 10 = 4.8！'],
+      diagnose: (v) => `当前 ½ × 10 × ${v.h} = ${(5*v.h).toFixed(1)}，而真实面积是 ½ × 6 × 8 = 24，故 h = 4.8。`,
+      successMsg: '等面积法秒杀！h = ab / c = 48 / 10 = 4.8。'
+    },
+
+    // --- L3: Optimization & Classic Hard (4) ---
+    {
+      id: 'L3-1', tier: 'L3', mode: 'fold',
+      title: '矩形纸片折叠求折痕定位', titleEn: 'Rectangle Paper Fold',
+      desc: '矩形 ABCD 宽 AB = 8、长 BC = 10。沿折痕 AE 折叠，使顶点 D 恰好落在 BC 边上的点 F 处。请利用折叠全等（AF = AD = 10, EF = DE）求出 EC 的长度 x！',
+      descEn: 'Rectangle ABCD (AB=8, BC=10) is folded along AE so D lands on F on BC. Find EC = x.',
+      chips: ['AB = 8, AD = 10', 'AF = 10 ⇒ BF = 6', 'x² + FC² = (8−x)²'],
+      cfg: { type: 'rectfold', W: 8, L: 10 },
+      controls: [
+        { key: 'x', label: '线段 EC 的长度 x', min: 0.5, max: 7.5, step: 0.5, init: 4, unit: '' }
+      ],
+      target: { x: 3 }, tol: 0.05,
+      hints: ['在 Rt△ABF 中，AF = 10, AB = 8 ⇒ BF = 6，于是 FC = 10 − 6 = 4。', '设 EC = x，则 EF = DE = 8 − x，在 Rt△EFC 中 x² + 4² = (8 − x)² ⇒ x = 3！'],
+      diagnose: (v) => `Rt△EFC 中 FC = 4，当 x = ${v.x} 时，x²+4² = ${(v.x*v.x+16).toFixed(1)}，而 EF² = (8−x)² = ${((8-v.x)**2).toFixed(1)}。`,
+      successMsg: '折叠破局！BF=6, FC=4, EC=3, EF=5，双勾股完美咬合！'
+    },
+    {
+      id: 'L3-2', tier: 'L3', mode: 'squares',
+      title: '等腰三角形三线合一测面积', titleEn: 'Isosceles Area via Altitude',
+      desc: '等腰三角形两腰均为 13，底边长 10。作底边上的高将其一分为二（半底 = 5），请算出底边高 h 与整个三角形面积 S！',
+      descEn: 'Isosceles triangle with legs 13 and base 10. Find altitude h and total area S.',
+      chips: ['腰 = 13, 半底 = 5', 'h = √(13² − 5²)', 'S = ½ × 底 × h'],
+      cfg: { type: 'iso', leg: 13, base: 10 },
+      controls: [
+        { key: 'h', label: '底边上的高 h', min: 4, max: 16, step: 0.5, init: 10, unit: '' },
+        { key: 'S', label: '三角形总面积 S', min: 20, max: 100, step: 5, init: 50, unit: '' }
+      ],
+      target: { h: 12, S: 60 }, tol: 0.2,
+      hints: ['半底为 10 ÷ 2 = 5，由 5-12-13 得高 h = 12。', '总面积 S = ½ × 10 × 12 = 60。'],
+      diagnose: (v) => Math.abs(v.h - 12) > 0.2 ? `半底是 5 不是 10！h = √(13² − 5²) = 12。` : `面积 S = ½ × 底边(10) × 高(12) = 60。`,
+      successMsg: '三线合一测算准确！高 h = 12，面积 S = 60。'
+    },
+    {
+      id: 'L3-3', tier: 'L3', mode: 'unfold3d',
+      title: '长方体表面蚂蚁最短路径（三网择优）', titleEn: 'Cuboid Surface Geodesic',
+      desc: '长方体尺寸 L = 6, W = 4, H = 2。蚂蚁从底面顶点 A 沿表面爬至体对角顶点 B。请切换 3 种展开面方案，选出最短的展开面并填入最短路径的平方 d²！',
+      descEn: 'Cuboid L=6, W=4, H=2. Compare all 3 flat unfolding nets from A to opposite vertex B, pick the shortest net, and enter d².',
+      chips: ['L = 6, W = 4, H = 2', '三种展开面对比', '口诀：合并最小两棱'],
+      cfg: { type: 'cuboid', L: 6, W: 4, H: 2 },
+      controls: [
+        { key: 'net', type: 'select', label: '选择表面展开方案', options: [
+          { id: 'LW', label: '展开 1：合并 L+W (=10)，另一边 H=2' },
+          { id: 'LH', label: '展开 2：合并 L+H (=8)，另一边 W=4' },
+          { id: 'WH', label: '展开 3：合并 W+H (=6)，另一边 L=6' }
+        ], init: 'LW' },
+        { key: 'd2', label: '最短表面路径的平方 d²', min: 50, max: 120, step: 2, init: 104, unit: '' }
+      ],
+      target: { net: 'WH', d2: 72 }, tol: 0.5,
+      hints: ['展开 1: 10²+2²=104；展开 2: 8²+4²=80；展开 3: 6²+6²=72！', '规律：把最小的两条棱 (W=4, H=2) 拼在一起，使 (a+b)²+c² 达到全局最小 72！'],
+      diagnose: (v) => {
+        if (v.net !== 'WH') return '还没选到最短展开面！请点击切换不同展开方案，比较画布上的三组距离平方。';
+        return `合并 W+H = 6 后，展开矩形两直角边为 6 和 6，故 d² = 6² + 6² = 72！`;
+      },
+      successMsg: '立体展开择优掌握！合并最小两棱得 d² = 72（d ≈ 8.49），比最差展开短了近 17%！'
+    },
+    {
+      id: 'L3-4', tier: 'L3', mode: 'unfold3d',
+      title: '圆柱侧面半圈最短爬行径', titleEn: 'Cylinder Half-Wrap Geodesic',
+      desc: '圆柱底面周长 C = 16 cm，高 H = 6 cm。蚂蚁从底面 A 点沿侧面爬至「正对面」顶面 B 点（绕半圈）。将侧面剪开展平为矩形，求最短路径长度 d（cm）！',
+      descEn: 'Cylinder circumference C = 16 cm, height H = 6 cm. Ant crawls from A to opposite top point B (half-wrap). Find shortest path d.',
+      chips: ['底面周长 C = 16 cm', '半圈水平距 C/2 = 8 cm', '高 H = 6 cm'],
+      cfg: { type: 'cylinder', C: 16, H: 6, wraps: 0.5 },
+      controls: [
+        { key: 'd', label: '最短爬行距离 d (cm)', min: 5, max: 20, step: 0.5, init: 14, unit: 'cm' }
+      ],
+      target: { d: 10 }, tol: 0.1,
+      hints: ['圆柱侧面展平后，正对面 B 点位于底面水平方向半周长处：C / 2 = 8 cm。', 'd = √(8² + 6²) = √100 = 10 cm！'],
+      diagnose: (v) => `注意正对面只绕半圈（8 cm），不是整圈 16 cm！d = √(8² + 6²) = 10 cm。`,
+      successMsg: '化曲为直精准命中！半圈水平 8 cm 与高 6 cm 组成 6-8-10！'
+    },
+
+    // --- L4: Olympiad & Final BOSS (4) ---
+    {
+      id: 'L4-1', tier: 'L4', mode: 'unfold3d',
+      title: '圆柱双圈螺旋彩带最优长', titleEn: '2-Wrap Cylinder Helix',
+      desc: '一根圆柱形立柱底面周长 C = 6 cm，高 H = 16 cm。现将彩带从底面 A 点沿侧面均匀「缠绕 2 整圈」到达正上方顶面 B 点，求所需最短彩带长度 d（cm）！',
+      descEn: 'Cylinder C = 6 cm, H = 16 cm. A ribbon wraps smoothly 2 full turns from A to B directly above. Find shortest ribbon length d.',
+      chips: ['周长 C = 6 cm', '缠绕 2 整圈 ⇒ 2C = 12', '高 H = 16 cm'],
+      cfg: { type: 'cylinder', C: 6, H: 16, wraps: 2 },
+      controls: [
+        { key: 'd', label: '最短彩带总长 d (cm)', min: 12, max: 30, step: 0.5, init: 24, unit: 'cm' }
+      ],
+      target: { d: 20 }, tol: 0.1,
+      hints: ['绕 2 整圈相当于把两个侧面矩形首尾相连，展开总水平宽度 = 2 × 6 = 12 cm。', 'd = √(12² + 16²) = √(144 + 256) = √400 = 20 cm！'],
+      diagnose: (v) => `展开 2 圈后构成两直角边为 12 cm 和 16 cm 的大直角三角形，d = √(12²+16²) = 20 cm。`,
+      successMsg: '多圈螺旋展平精通！12-16-20 精准算出最短彩带长度 20 cm！'
+    },
+    {
+      id: 'L4-2', tier: 'L4', mode: 'squares',
+      title: '三维体对角线 · 双步勾股', titleEn: '3D Space Diagonal (2-3-6-7)',
+      desc: '一个长方体仪器箱内部尺寸为长 L = 6、宽 W = 3、高 H = 2。求能够完全放入箱内的最长刚性直尺长度 d（即空间体对角线）！',
+      descEn: 'A box has internal dimensions L = 6, W = 3, H = 2. Find the longest rigid rod d (3D space diagonal) that fits inside.',
+      chips: ['L = 6, W = 3, H = 2', 'd = √(L² + W² + H²)'],
+      cfg: { type: 'diag3d', L: 6, W: 3, H: 2 },
+      controls: [
+        { key: 'd', label: '空间体对角线长度 d', min: 4, max: 11, step: 0.5, init: 8, unit: '' }
+      ],
+      target: { d: 7 }, tol: 0.05,
+      hints: ['底面对角线平方 = 6² + 3² = 45。', '再与高 H = 2 垂直勾股：d = √(45 + 2²) = √49 = 7！'],
+      diagnose: (v) => `计算 L² + W² + H² = 36 + 9 + 4 = 49，因此 d = √49 = 7。`,
+      successMsg: '完美欧拉空间勾股四元组 (2, 3, 6, 7) 达成！'
+    },
+    {
+      id: 'L4-3', tier: 'L4', mode: 'fold',
+      title: '数形结合 · 代数根式最小值（将军饮马）', titleEn: 'Geometric Min of Radical Sum',
+      desc: '求代数式 f(x) = √(x² + 4) + √((12 − x)² + 9) 的最小值！拖动 x 轴上的动点 P(x, 0)，观察 A(0, 2) 经 P 到 B(12, 3) 的镜像拉直过程，提交最优 x 与最小值 f_min！',
+      descEn: 'Minimize f(x) = √(x²+4) + √((12−x)²+9) by moving P(x,0) between A(0,2) and B(12,3). Find optimal x and f_min.',
+      chips: ['A(0,2), B(12,3), B′(12,−3)', '拉直成 12 与 (2+3)=5 的直角三角形'],
+      cfg: { type: 'minrad', Ax: 0, Ay: 2, Bx: 12, By: 3 },
+      controls: [
+        { key: 'x', label: '最优动点横坐标 x', min: 0, max: 12, step: 0.4, init: 6.0, unit: '' },
+        { key: 'fmin', label: '根式之和最小值 f_min', min: 10, max: 18, step: 0.5, init: 14, unit: '' }
+      ],
+      target: { x: 4.8, fmin: 13 }, tol: 0.15,
+      hints: ['将 B(12, 3) 关于 x 轴镜像到 B′(12, −3)，两点直线距离 AB′ = √(12² + (2+3)²) = √(144+25) = 13！', '由相似三角形 x / (12 − x) = 2 / 3 ⇒ x = 12 × 2/5 = 4.8！'],
+      diagnose: (v) => {
+        const curF = Math.hypot(v.x, 2) + Math.hypot(12 - v.x, 3);
+        if (Math.abs(v.fmin - 13) > 0.15) return `镜像拉直后两直角边为 12 和 2+3=5，最小距离为 √(12²+5²) = 13！`;
+        return `当前 x = ${v.x} 时折线长 ${curF.toFixed(2)}，由相似比 2:3 得最优 x = 4.8。`;
+      },
+      successMsg: '奥赛级数形结合通关！代数根式秒变 5-12-13 几何直线！'
+    },
+    {
+      id: 'L4-4', tier: 'L4', mode: 'unfold3d',
+      title: '终极 BOSS：太空舱内外双模测距', titleEn: 'FINAL BOSS: Space Module Dual Geodesic',
+      desc: '【章节终极验收】太空站长方体实验舱尺寸 L = 12, W = 4, H = 3。请同时完成三项测绘：① 舱内激光穿透体对角线 d_in；② 选出舱外机械臂最短表面展开面；③ 计算舱外最短表面路径平方 d_out²！',
+      descEn: '[FINAL BOSS] Space module L=12, W=4, H=3. Find ① interior 3D diagonal d_in, ② shortest exterior unfolding net, ③ exterior shortest d_out².',
+      chips: ['L=12, W=4, H=3', '舱内 d_in = √(L²+W²+H²)', '舱外 min((a+b)²+c²)'],
+      cfg: { type: 'cuboid', L: 12, W: 4, H: 3, boss: true },
+      controls: [
+        { key: 'din', label: '① 舱内激光体对角线 d_in', min: 10, max: 18, step: 0.5, init: 15, unit: '' },
+        { key: 'net', type: 'select', label: '② 舱外最短表面展开方案', options: [
+          { id: 'LW', label: '合并 L+W (=16), H=3' },
+          { id: 'LH', label: '合并 L+H (=15), W=4' },
+          { id: 'WH', label: '合并 W+H (=7), L=12' }
+        ], init: 'LW' },
+        { key: 'd2', label: '③ 舱外最短表面路径平方 d_out²', min: 150, max: 280, step: 1, init: 241, unit: '' }
+      ],
+      target: { din: 13, net: 'WH', d2: 193 }, tol: 0.5,
+      hints: ['① 舱内体对角线 d_in = √(12² + 4² + 3²) = √(144+16+9) = √169 = 13！', '② 合并最小两棱 W+H = 4+3 = 7；③ 舱外最短路径平方 d_out² = 7² + 12² = 49 + 144 = 193！'],
+      diagnose: (v) => {
+        if (Math.abs(v.din - 13) > 0.2) return `舱内体对角线 d_in = √(12²+4²+3²) = √169 = 13。`;
+        if (v.net !== 'WH') return `舱外表面最短径必须合并最小的两条棱（W=4 与 H=3）！`;
+        return `合并 W+H = 7 后，d_out² = 7² + 12² = 49 + 144 = 193！`;
+      },
+      successMsg: '🏆 终极 BOSS 完美验收！舱内 13 与舱外 √193 双线锁定，你已彻底征服勾股定理与空间测距！'
+    }
+  ];
+
+  // ========== STATE & STORAGE ==========
+  let state = {
+    lang: 'zh',
+    muted: false,
+    phase: 'start', // 'start' | 'playing' | 'paused' | 'cleared'
+    mode: 'campaign', // 'campaign' | 'sandbox'
+    sandboxSub: 'tri', // 'tri' | 'box'
+    levelIdx: 0,
+    values: {},
+    attempts: 0,
+    hintsUsed: 0,
+    completed: {},
+    history: [],
+    sandbox: { a: 6, b: 8, c: 10, L: 8, W: 5, H: 3, net: 'WH' },
+    animPhase: 0,
+    lastFeedback: null
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d.completed) state.completed = d.completed;
+        if (Array.isArray(d.history)) state.history = d.history.slice(0, 5);
+        if (typeof d.levelIdx === 'number' && d.levelIdx >= 0 && d.levelIdx < LEVELS.length) state.levelIdx = d.levelIdx;
+        if (d.lang === 'zh' || d.lang === 'en') state.lang = d.lang;
+        if (typeof d.muted === 'boolean') state.muted = d.muted;
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        completed: state.completed,
+        history: state.history.slice(0, 5),
+        levelIdx: state.levelIdx,
+        lang: state.lang,
+        muted: state.muted
+      }));
+    } catch (_) {}
+  }
+
+  // ========== WEB AUDIO SYNTH ==========
+  let audioCtx = null;
+  function playTone(freq, dur = 0.12, type = 'sine', gainVal = 0.11) {
+    if (state.muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  function sfxClick() { playTone(540, 0.05, 'triangle', 0.07); }
+  function sfxGood() { playTone(523, 0.1, 'sine', 0.12); setTimeout(() => playTone(659, 0.1, 'sine', 0.12), 90); setTimeout(() => playTone(784, 0.2, 'sine', 0.14), 180); }
+  function sfxBad() { playTone(220, 0.16, 'sawtooth', 0.09); setTimeout(() => playTone(185, 0.2, 'sawtooth', 0.08), 110); }
+
+  // ========== DOM REFS ==========
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('simCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // ========== LEVEL INIT ==========
+  function initLevel(idx, keepFeedback = false) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const lv = LEVELS[state.levelIdx];
+    state.attempts = 0;
+    state.hintsUsed = 0;
+    state.values = {};
+    (lv.controls || []).forEach(c => { state.values[c.key] = c.init; });
+    if (!keepFeedback) hideFeedback();
+    $('nextBtn').style.display = 'none';
+    renderAll();
+    saveState();
+  }
+
+  function showFeedback(type, msg) {
+    const fb = $('feedbackBox');
+    fb.className = `feedback show ${type}`;
+    fb.textContent = msg;
+    state.lastFeedback = { type, msg };
+  }
+  function hideFeedback() {
+    $('feedbackBox').className = 'feedback';
+    $('feedbackBox').textContent = '';
+    state.lastFeedback = null;
+  }
+
+  function updateOverlay() {
+    const ov = $('startOverlay');
+    const t = I18N[state.lang];
+    if (state.phase === 'playing') {
+      ov.classList.add('hidden');
+    } else if (state.phase === 'paused') {
+      ov.classList.remove('hidden');
+      $('ovTitle').textContent = t.pausedTitle;
+      $('ovDesc').textContent = t.pausedDesc;
+      $('startPlayBtn').textContent = t.resume;
+      $('startSandboxBtn').style.display = 'none';
+    } else {
+      ov.classList.remove('hidden');
+      $('startSandboxBtn').style.display = 'inline-flex';
+    }
+  }
+
+  // ========== VERIFICATION ENGINE ==========
+  function verifyCurrentLevel() {
+    if (state.mode !== 'campaign') return { ok: false, reason: 'sandbox' };
+    if (state.phase !== 'playing') { state.phase = 'playing'; updateOverlay(); }
+    const lv = LEVELS[state.levelIdx];
+    const v = state.values;
+    state.attempts += 1;
+
+    let ok = true;
+    if (lv.target.custom === 'sq13') {
+      ok = (v.a * v.a + v.b * v.b === 13) && v.a > 0 && v.b > 0;
+    } else {
+      for (const k of Object.keys(lv.target)) {
+        const t = lv.target[k];
+        if (typeof t === 'string') {
+          if (v[k] !== t) ok = false;
+        } else {
+          if (Math.abs((Number(v[k]) || 0) - t) > (lv.tol || 0.05)) ok = false;
+        }
+      }
+    }
+
+    if (ok) {
+      let stars = 3;
+      if (state.attempts > 2 || state.hintsUsed >= 2) stars = 1;
+      else if (state.attempts === 2 || state.hintsUsed === 1) stars = 2;
+      const prev = state.completed[lv.id] || 0;
+      state.completed[lv.id] = Math.max(prev, stars);
+      state.history.unshift({
+        id: lv.id,
+        title: lv.title,
+        stars,
+        attempts: state.attempts,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      state.history = state.history.slice(0, 5);
+      saveState();
+      sfxGood();
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      showFeedback('good', `${starStr} ${lv.successMsg}`);
+      if (state.levelIdx < LEVELS.length - 1) {
+        $('nextBtn').style.display = 'inline-flex';
+      } else {
+        showFeedback('good', `${starStr} ${I18N[state.lang].allClear}`);
+      }
+      renderHeaderStats();
+      renderLevelList();
+      renderCodex();
+      renderHistory();
+      renderMissionHeader();
+      return { ok: true, stars };
+    } else {
+      sfxBad();
+      const msg = lv.diagnose ? lv.diagnose(v) : '几何关系未满足勾股守恒，请检查边长。';
+      showFeedback('bad', `⚠ 诊断：${msg}`);
+      renderMissionHeader();
+      return { ok: false, message: msg };
+    }
+  }
+
+  function showNextHint() {
+    if (state.mode !== 'campaign') return;
+    const lv = LEVELS[state.levelIdx];
+    if (!lv.hints || !lv.hints.length) return;
+    const idx = Math.min(state.hintsUsed, lv.hints.length - 1);
+    if (state.hintsUsed < lv.hints.length) state.hintsUsed += 1;
+    sfxClick();
+    showFeedback('info', `💡 提示 ${idx + 1}/${lv.hints.length}：${lv.hints[idx]}`);
+    renderMissionHeader();
+  }
+
+  // ========== UI RENDERERS ==========
+  function renderHeaderStats() {
+    const t = I18N[state.lang];
+    $('backHubBtn').textContent = t.backHub;
+    $('gameTitle').textContent = t.title;
+    $('gameSub').textContent = t.sub;
+    $('modeCampaignBtn').textContent = t.campaign;
+    $('modeSandboxBtn').textContent = t.sandbox;
+    $('pauseBtn').textContent = state.phase === 'paused' ? t.resume : t.pause;
+    $('clearSaveBtn').textContent = t.clearSave;
+    $('lvlListTitle').textContent = t.lvlList;
+    $('ctrlPanelTitle').textContent = state.mode === 'campaign' ? t.ctrlPanel : t.sandboxPanel;
+    $('resetLvlBtn').textContent = t.reset;
+    $('submitBtn').textContent = t.submit;
+    $('hintBtn').textContent = t.hint;
+    $('nextBtn').textContent = t.next;
+    $('muteBtn').textContent = state.muted ? t.soundOff : t.soundOn;
+
+    const totalStars = Object.values(state.completed).reduce((a, b) => a + b, 0);
+    const cleared = Object.keys(state.completed).length;
+    $('starCounter').textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
+    $('clearCounter').textContent = `✓ ${cleared} / ${LEVELS.length}`;
+
+    $('modeCampaignBtn').classList.toggle('active', state.mode === 'campaign');
+    $('modeSandboxBtn').classList.toggle('active', state.mode === 'sandbox');
+    $('campaignActions').style.display = state.mode === 'campaign' ? 'flex' : 'none';
+    updateOverlay();
+  }
+
+  function renderLevelList() {
+    const box = $('levelList');
+    box.innerHTML = '';
+    const t = I18N[state.lang];
+    ['L1', 'L2', 'L3', 'L4'].forEach(tier => {
+      const grp = document.createElement('div');
+      grp.className = 'tier-group';
+      const hdr = document.createElement('div');
+      hdr.className = 'tier-hdr';
+      hdr.textContent = t.tierNames[tier];
+      grp.appendChild(hdr);
+
+      LEVELS.forEach((lv, idx) => {
+        if (lv.tier !== tier) return;
+        const btn = document.createElement('button');
+        const stars = state.completed[lv.id] || 0;
+        btn.className = 'lvl-btn' + (state.mode === 'campaign' && idx === state.levelIdx ? ' active' : '') + (stars ? ' done' : '');
+        const label = state.lang === 'zh' ? `${lv.id} ${lv.title}` : `${lv.id} ${lv.titleEn}`;
+        btn.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${label}</span><span class="stars">${stars ? '★'.repeat(stars) : '·'}</span>`;
+        btn.onclick = () => {
+          sfxClick();
+          state.mode = 'campaign';
+          state.phase = 'playing';
+          initLevel(idx);
+        };
+        grp.appendChild(btn);
+      });
+      box.appendChild(grp);
+    });
+  }
+
+  function renderMissionHeader() {
+    const t = I18N[state.lang];
+    if (state.mode === 'sandbox') {
+      $('missionTag').textContent = 'SANDBOX · 自由实验';
+      $('attemptInfo').textContent = state.sandboxSub === 'tri' ? 'Area & Converse' : '3D Cuboid Nets';
+      $('missionTitle').textContent = t.sandboxTitle;
+      $('missionDesc').textContent = t.sandboxDesc;
+      $('formulaStrip').innerHTML = `<span class="chip">a² + b² = c²</span><span class="chip">h = ab / c</span><span class="chip">d_3D = √(L²+W²+H²)</span>`;
+      return;
+    }
+    const lv = LEVELS[state.levelIdx];
+    $('missionTag').textContent = `${lv.id} · ${lv.mode.toUpperCase()}`;
+    $('attemptInfo').textContent = t.attempt(state.attempts, state.hintsUsed);
+    $('missionTitle').textContent = state.lang === 'zh' ? lv.title : lv.titleEn;
+    $('missionDesc').textContent = state.lang === 'zh' ? lv.desc : lv.descEn;
+    $('formulaStrip').innerHTML = (lv.chips || []).map(c => `<span class="chip">${c}</span>`).join('');
+  }
+
+  function renderControls() {
+    const area = $('controlsArea');
+    area.innerHTML = '';
+    if (state.mode === 'sandbox') {
+      renderSandboxControls(area);
+      return;
+    }
+    const lv = LEVELS[state.levelIdx];
+    (lv.controls || []).forEach(c => {
+      const grp = document.createElement('div');
+      grp.className = 'ctrl-group';
+      if (c.type === 'select') {
+        grp.innerHTML = `<div class="ctrl-label"><span>${c.label}</span></div>`;
+        const grid = document.createElement('div');
+        grid.className = 'opt-grid';
+        c.options.forEach(opt => {
+          const b = document.createElement('button');
+          b.className = 'opt-card' + (state.values[c.key] === opt.id ? ' selected' : '');
+          b.textContent = opt.label;
+          b.onclick = () => {
+            sfxClick();
+            state.values[c.key] = opt.id;
+            renderControls();
+          };
+          grid.appendChild(b);
+        });
+        grp.appendChild(grid);
+      } else {
+        const val = state.values[c.key];
+        const hdr = document.createElement('div');
+        hdr.className = 'ctrl-label';
+        hdr.innerHTML = `<span>${c.label}</span><span class="ctrl-val" id="val_${c.key}">${val} ${c.unit || ''}</span>`;
+        grp.appendChild(hdr);
+
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.min = c.min; slider.max = c.max; slider.step = c.step; slider.value = val;
+
+        const row = document.createElement('div');
+        row.className = 'num-row';
+        const btnMinus = document.createElement('button');
+        btnMinus.className = 'step-btn'; btnMinus.textContent = `-${c.step}`;
+        const inp = document.createElement('input');
+        inp.type = 'number'; inp.className = 'num-input';
+        inp.min = c.min; inp.max = c.max; inp.step = c.step; inp.value = val;
+        const btnPlus = document.createElement('button');
+        btnPlus.className = 'step-btn'; btnPlus.textContent = `+${c.step}`;
+
+        const syncVal = (nv) => {
+          const clamped = Math.max(c.min, Math.min(c.max, Math.round(nv * 1000) / 1000));
+          state.values[c.key] = clamped;
+          slider.value = clamped;
+          inp.value = clamped;
+          const el = $(`val_${c.key}`);
+          if (el) el.textContent = `${clamped} ${c.unit || ''}`;
+        };
+        slider.oninput = (e) => syncVal(parseFloat(e.target.value));
+        inp.oninput = (e) => { const p = parseFloat(e.target.value); if (!isNaN(p)) syncVal(p); };
+        btnMinus.onclick = () => { sfxClick(); syncVal(state.values[c.key] - c.step); };
+        btnPlus.onclick = () => { sfxClick(); syncVal(state.values[c.key] + c.step); };
+
+        row.append(btnMinus, inp, btnPlus);
+        grp.append(slider, row);
+      }
+      area.appendChild(grp);
+    });
+  }
+
+  function renderSandboxControls(area) {
+    const t = I18N[state.lang];
+    const modeRow = document.createElement('div');
+    modeRow.className = 'action-row';
+    const b1 = document.createElement('button');
+    b1.className = 'btn' + (state.sandboxSub === 'tri' ? ' active' : '');
+    b1.textContent = t.modeTri;
+    b1.onclick = () => { sfxClick(); state.sandboxSub = 'tri'; renderAll(); };
+    const b2 = document.createElement('button');
+    b2.className = 'btn' + (state.sandboxSub === 'box' ? ' active' : '');
+    b2.textContent = t.modeBox;
+    b2.onclick = () => { sfxClick(); state.sandboxSub = 'box'; renderAll(); };
+    modeRow.append(b1, b2);
+    area.appendChild(modeRow);
+
+    const sb = state.sandbox;
+    if (state.sandboxSub === 'tri') {
+      [['a', '边 a', 2, 15], ['b', '边 b', 2, 15], ['c', '边 c (斜边/对边)', 3, 22]].forEach(([k, lbl, mn, mx]) => {
+        const g = document.createElement('div');
+        g.className = 'ctrl-group';
+        g.innerHTML = `<div class="ctrl-label"><span>${lbl}</span><span class="ctrl-val">${sb[k]}</span></div>`;
+        const sl = document.createElement('input');
+        sl.type = 'range'; sl.min = mn; sl.max = mx; sl.step = 0.5; sl.value = sb[k];
+        sl.oninput = (e) => { sb[k] = parseFloat(e.target.value); renderControls(); };
+        g.appendChild(sl);
+        area.appendChild(g);
+      });
+      const sumSq = sb.a * sb.a + sb.b * sb.b;
+      const cSq = sb.c * sb.c;
+      const valid = (sb.a + sb.b > sb.c) && (sb.a + sb.c > sb.b) && (sb.b + sb.c > sb.a);
+      const kind = !valid ? '构不成三角形' : Math.abs(sumSq - cSq) < 0.05 ? '精确直角 (90°)' : sumSq > cSq ? '锐角 (∠C<90°)' : '钝角 (∠C>90°)';
+      const rGrid = document.createElement('div');
+      rGrid.className = 'sandbox-grid';
+      rGrid.innerHTML = `
+        <div class="readout-box"><span class="rk">a² + b² vs c²</span><span class="rv">${sumSq.toFixed(1)} vs ${cSq.toFixed(1)}</span></div>
+        <div class="readout-box"><span class="rk">形状判定</span><span class="rv" style="color:${Math.abs(sumSq-cSq)<0.05?'var(--good)':'var(--warn)'}">${kind}</span></div>
+        <div class="readout-box"><span class="rk">理论直角斜边</span><span class="rv">${Math.hypot(sb.a, sb.b).toFixed(2)}</span></div>
+        <div class="readout-box"><span class="rk">直角斜边高 h</span><span class="rv">${((sb.a*sb.b)/Math.hypot(sb.a,sb.b)).toFixed(2)}</span></div>
+      `;
+      area.appendChild(rGrid);
+    } else {
+      [['L', '长 L', 2, 16], ['W', '宽 W', 2, 12], ['H', '高 H', 1, 10]].forEach(([k, lbl, mn, mx]) => {
+        const g = document.createElement('div');
+        g.className = 'ctrl-group';
+        g.innerHTML = `<div class="ctrl-label"><span>${lbl}</span><span class="ctrl-val">${sb[k]}</span></div>`;
+        const sl = document.createElement('input');
+        sl.type = 'range'; sl.min = mn; sl.max = mx; sl.step = 1; sl.value = sb[k];
+        sl.oninput = (e) => { sb[k] = parseFloat(e.target.value); renderControls(); };
+        g.appendChild(sl);
+        area.appendChild(g);
+      });
+      const n1 = (sb.L + sb.W) ** 2 + sb.H ** 2;
+      const n2 = (sb.L + sb.H) ** 2 + sb.W ** 2;
+      const n3 = (sb.W + sb.H) ** 2 + sb.L ** 2;
+      const minD = Math.sqrt(Math.min(n1, n2, n3));
+      const d3 = Math.sqrt(sb.L ** 2 + sb.W ** 2 + sb.H ** 2);
+      const rGrid = document.createElement('div');
+      rGrid.className = 'sandbox-grid';
+      rGrid.innerHTML = `
+        <div class="readout-box"><span class="rk">最优表面路径</span><span class="rv">${minD.toFixed(2)} (d²=${Math.min(n1,n2,n3)})</span></div>
+        <div class="readout-box"><span class="rk">空间体对角线</span><span class="rv" style="color:var(--cyan)">${d3.toFixed(2)}</span></div>
+      `;
+      area.appendChild(rGrid);
+    }
+  }
+
+  function renderCodex() {
+    const box = $('codexList');
+    box.innerHTML = '';
+    let unlocked = 0;
+    CODEX.forEach(item => {
+      const isOpen = !!state.completed[item.unlockAt];
+      if (isOpen) unlocked++;
+      const el = document.createElement('div');
+      el.className = 'codex-item' + (isOpen ? '' : ' locked');
+      const title = state.lang === 'zh' ? item.title : item.titleEn;
+      el.innerHTML = `
+        <div class="ctitle">${isOpen ? '🔓' : '🔒'} ${title}</div>
+        <div class="cformula">${isOpen ? item.formula : `通关 ${item.unlockAt} 解锁`}</div>
+        <div>${isOpen ? item.desc : '...'}</div>
+      `;
+      box.appendChild(el);
+    });
+    $('codexCount').textContent = unlocked;
+  }
+
+  function renderHistory() {
+    const box = $('historyList');
+    box.innerHTML = '';
+    if (!state.history.length) {
+      box.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:8px">${I18N[state.lang].noHistory}</div>`;
+      return;
+    }
+    state.history.forEach(h => {
+      const el = document.createElement('div');
+      el.className = 'codex-item';
+      el.innerHTML = `<div style="display:flex;justify-content:space-between"><strong>${h.id} ${h.title}</strong><span style="color:var(--warn)">${'★'.repeat(h.stars)}</span></div><div style="font-size:11px;color:var(--muted);margin-top:2px">尝试 ${h.attempts} 次 · ${h.time}</div>`;
+      box.appendChild(el);
+    });
+  }
+
+  function renderAll() {
+    renderHeaderStats();
+    renderLevelList();
+    renderMissionHeader();
+    renderControls();
+    renderCodex();
+    renderHistory();
+  }
+
+  // ========== CANVAS RENDERING ENGINES ==========
+  function drawGridBg(w, h) {
+    ctx.fillStyle = '#060c18';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(56,189,248,0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  }
+
+  function drawRoundedRect(x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+  }
+
+  function drawSquaresScene(w, h, a, b, c, extra = {}) {
+    if (extra.type === 'xuantu') {
+      // Zhao Shuang Xuan-Tu (5x5 outer square with 4 triangles + inner 1x1 square)
+      const cx = 250, cy = 225, sc = 48;
+      const side = 5 * sc;
+      const ox = cx - side / 2, oy = cy - side / 2;
+      drawRoundedRect(ox, oy, side, side, 4, '#0f1b33', '#38bdf8');
+      // 4 congruent right triangles (3,4)
+      const pts = [
+        [[ox, oy], [ox + 4 * sc, oy], [ox, oy + 3 * sc]],
+        [[ox + side, oy], [ox + side, oy + 4 * sc], [ox + 2 * sc, oy]],
+        [[ox + side, oy + side], [ox + 1 * sc, oy + side], [ox + side, oy + 2 * sc]],
+        [[ox, oy + side], [ox, oy + 1 * sc], [ox + 3 * sc, oy + side]]
+      ];
+      // Exact clean Xuan-Tu with legs a=3, b=4: outer square side = c = 5 rotated or inner square side = 1
+      const R = 140;
+      const A = [cx, cy - R], B = [cx + R, cy], C = [cx, cy + R], D = [cx - R, cy];
+      ctx.save();
+      ctx.clearRect(0, 0, w, h);
+      drawGridBg(w, h);
+      // Draw standard axis-aligned outer square of side c = 5 -> scaled 240px
+      const S = 240, x0 = 130, y0 = 105;
+      // Compute vertices of rotated inner square (a=3,b=4,c=5):
+      // Along edge of length c, a right triangle has legs a,b meeting at 90 deg inside!
+      const u = (3 / 5) * S, v = (4 / 5) * S; // not orthogonal? Actually on outer square side c:
+      // Corner P0=(x0,y0), P1=(x0+S,y0), P2=(x0+S,y0+S), P3=(x0,y0+S)
+      // Inner corners: Q0 = P0 + (a*cosθ, a*sinθ) where cosθ=4/5, sinθ=3/5
+      const cosT = 4 / 5, sinT = 3 / 5;
+      const aL = (3 / 5) * S, bL = (4 / 5) * S;
+      const Q0 = [x0 + bL * cosT, y0 + bL * sinT]; // from P0 along b-leg
+      const Q1 = [x0 + S - bL * sinT, y0 + bL * cosT];
+      const Q2 = [x0 + S - bL * cosT, y0 + S - bL * sinT];
+      const Q3 = [x0 + bL * sinT, y0 + S - bL * cosT];
+      const P0 = [x0, y0], P1 = [x0 + S, y0], P2 = [x0 + S, y0 + S], P3 = [x0, y0 + S];
+      const cols = ['rgba(56,189,248,0.35)', 'rgba(167,139,250,0.35)', 'rgba(52,211,153,0.35)', 'rgba(251,191,36,0.35)'];
+      [[P0, P1, Q0], [P1, P2, Q1], [P2, P3, Q2], [P3, P0, Q3]].forEach((tri, i) => {
+        ctx.beginPath();
+        ctx.moveTo(tri[0][0], tri[0][1]);
+        ctx.lineTo(tri[1][0], tri[1][1]);
+        ctx.lineTo(tri[2][0], tri[2][1]);
+        ctx.closePath();
+        ctx.fillStyle = cols[i]; ctx.fill();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.stroke();
+      });
+      // Center small square
+      ctx.beginPath();
+      ctx.moveTo(Q0[0], Q0[1]); ctx.lineTo(Q1[0], Q1[1]); ctx.lineTo(Q2[0], Q2[1]); ctx.lineTo(Q3[0], Q3[1]);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(244,114,182,0.55)'; ctx.fill();
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+
+      drawRoundedRect(425, 85, 305, 275, 12, '#101b32', '#283e66');
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#38bdf8'; ctx.font = '700 15px sans-serif';
+      ctx.fillText('赵爽弦图面积分解仪', 448, 120);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '13px monospace';
+      ctx.fillText('大正方形面积 c² = 5² = 25', 448, 160);
+      ctx.fillStyle = '#f472b6';
+      ctx.fillText(`中心小正方形边长 s = ${extra.userS ?? '?'}`, 448, 200);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(`4 个三角形总面积 S₄ = ${extra.userS4 ?? '?'}`, 448, 240);
+      ctx.fillStyle = '#fbbf24'; ctx.font = '700 14px monospace';
+      const chk = (extra.userS * extra.userS) + extra.userS4;
+      ctx.fillText(`当前拼合总面积 = ${chk.toFixed(1)} (目标 25)`, 448, 290);
+      return;
+    }
+
+    if (extra.type === 'diag3d') {
+      // 3D wireframe box with floor diagonal & space diagonal
+      const ox = 150, oy = 310;
+      const L = 210, W = 90, H = 95;
+      const dx = 75, dy = -55;
+      const p = (x, y, z) => [ox + x + y * (dx / W), oy - z + y * (dy / W)];
+      const A = p(0, 0, 0), B = p(L, 0, 0), C = p(L, W, 0), D = p(0, W, 0);
+      const E = p(0, 0, H), F = p(L, 0, H), G = p(L, W, H), K = p(0, W, H);
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+      [[A,B],[B,C],[C,D],[D,A],[E,F],[F,G],[G,K],[K,E],[A,E],[B,F],[C,G],[D,K]].forEach(([u,v]) => {
+        ctx.beginPath(); ctx.moveTo(u[0], u[1]); ctx.lineTo(v[0], v[1]); ctx.stroke();
+      });
+      // Floor diagonal A -> C
+      ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([6,4]); ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(C[0], C[1]); ctx.stroke();
+      ctx.setLineDash([]);
+      // Space diagonal A -> G
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(G[0], G[1]); ctx.stroke();
+
+      ctx.fillStyle = '#fff'; ctx.font = '700 13px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`L = ${extra.L}`, (A[0]+B[0])/2, A[1] + 22);
+      ctx.fillText(`W = ${extra.W}`, (B[0]+C[0])/2 + 24, (B[1]+C[1])/2 + 12);
+      ctx.fillText(`H = ${extra.H}`, C[0] + 24, (C[1]+G[1])/2);
+
+      drawRoundedRect(465, 95, 265, 250, 12, '#101b32', '#283e66');
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#38bdf8'; ctx.font = '700 15px sans-serif';
+      ctx.fillText('三维空间双步勾股', 485, 130);
+      ctx.fillStyle = '#fbbf24'; ctx.font = '13px monospace';
+      ctx.fillText(`底面对角线² = ${extra.L}² + ${extra.W}² = ${extra.L**2 + extra.W**2}`, 485, 175);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(`体对角线² = ${extra.L**2 + extra.W**2} + ${extra.H}² = ${extra.L**2 + extra.W**2 + extra.H**2}`, 485, 215);
+      ctx.fillStyle = '#fff'; ctx.font = '700 17px monospace';
+      ctx.fillText(`当前直尺 d = ${extra.userD}`, 485, 270);
+      return;
+    }
+
+    if (extra.type === 'iso') {
+      const cx = 245, baseY = 330, halfB = 95, altH = 190;
+      ctx.beginPath();
+      ctx.moveTo(cx - halfB, baseY); ctx.lineTo(cx + halfB, baseY); ctx.lineTo(cx, baseY - altH); ctx.closePath();
+      ctx.fillStyle = 'rgba(56,189,248,0.18)'; ctx.fill();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.setLineDash([6,4]); ctx.strokeStyle = '#fbbf24';
+      ctx.beginPath(); ctx.moveTo(cx, baseY - altH); ctx.lineTo(cx, baseY); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fff'; ctx.font = '700 14px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('腰 = 13', cx - 68, baseY - 100);
+      ctx.fillText('腰 = 13', cx + 68, baseY - 100);
+      ctx.fillText('半底 = 5', cx - 48, baseY + 24);
+      ctx.fillText('半底 = 5', cx + 48, baseY + 24);
+      ctx.fillStyle = '#fbbf24'; ctx.fillText(`h = ${extra.userH}`, cx + 28, baseY - 80);
+      drawRoundedRect(440, 110, 285, 220, 12, '#101b32', '#283e66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#38bdf8'; ctx.font = '700 15px sans-serif';
+      ctx.fillText('等腰三线合一计算器', 462, 145);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '14px monospace';
+      ctx.fillText(`设定高 h = ${extra.userH}`, 462, 195);
+      ctx.fillText(`设定面积 S = ${extra.userS}`, 462, 235);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px monospace';
+      ctx.fillText(`校验：½ × 10 × h = ${(5*extra.userH).toFixed(1)}`, 462, 280);
+      return;
+    }
+
+    // Standard right/general triangle with live squares + angle indicator
+    const maxDim = Math.max(a, b, c, 1);
+    const sc = Math.min(185 / maxDim, 28);
+    const A_len = a * sc, B_len = b * sc;
+    const ox = 195, oy = 315;
+    // Compute angle C using Law of Cosines if converse or sandbox
+    const cosC = Math.max(-0.98, Math.min(0.98, (a * a + b * b - c * c) / (2 * a * b)));
+    const angC = Math.acos(cosC);
+    const degC = (angC * 180) / Math.PI;
+    const isRight = Math.abs(degC - 90) < 0.8;
+
+    const pC = [ox, oy];
+    const pA = [ox + B_len, oy];
+    const pB = [ox + A_len * Math.cos(angC), oy - A_len * Math.sin(angC)];
+
+    // Draw area squares on a (left) and b (bottom)
+    ctx.fillStyle = 'rgba(56,189,248,0.2)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
+    ctx.fillRect(ox, oy, B_len, Math.min(B_len, 90));
+    ctx.strokeRect(ox, oy, B_len, Math.min(B_len, 90));
+
+    // Triangle
+    ctx.beginPath();
+    ctx.moveTo(pC[0], pC[1]); ctx.lineTo(pA[0], pA[1]); ctx.lineTo(pB[0], pB[1]); ctx.closePath();
+    ctx.fillStyle = isRight ? 'rgba(52,211,153,0.22)' : 'rgba(251,191,36,0.18)';
+    ctx.fill();
+    ctx.strokeStyle = isRight ? '#34d399' : '#fbbf24';
+    ctx.lineWidth = 3; ctx.stroke();
+
+    // Right angle mark
+    if (isRight) {
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+      ctx.strokeRect(ox, oy - 14, 14, 14);
+    }
+
+    // Altitude line if altitude level
+    if (extra.type === 'altitude') {
+      const t = (b * b) / (c * c);
+      const foot = [pA[0] + (pB[0] - pA[0]) * t, pA[1] + (pB[1] - pA[1]) * t];
+      ctx.strokeStyle = '#f472b6'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(pC[0], pC[1]); ctx.lineTo(foot[0], foot[1]); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#f472b6'; ctx.font = '700 13px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`h = ${extra.userH}`, (pC[0]+foot[0])/2 + 22, (pC[1]+foot[1])/2 + 12);
+    }
+
+    // Side labels
+    ctx.fillStyle = '#fff'; ctx.font = '700 13px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`b = ${b}`, (pC[0]+pA[0])/2, oy + 22);
+    ctx.fillText(`a = ${a}`, (pC[0]+pB[0])/2 - 34, (pC[1]+pB[1])/2);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText(`c = ${c}`, (pA[0]+pB[0])/2 + 28, (pA[1]+pB[1])/2 - 12);
+
+    // Right panel bar chart comparing a^2 + b^2 vs c^2
+    drawRoundedRect(465, 65, 265, 320, 12, '#101b32', '#283e66');
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#38bdf8'; ctx.font = '700 14px sans-serif';
+    ctx.fillText('实时面积平方和对比仪', 485, 98);
+
+    const a2 = a * a, b2 = b * b, c2 = c * c;
+    const maxSq = Math.max(a2 + b2, c2, 10);
+    const barMax = 180;
+    const wA = (a2 / maxSq) * barMax, wB = (b2 / maxSq) * barMax, wC = (c2 / maxSq) * barMax;
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = '12px monospace';
+    ctx.fillText(`a² + b² = ${a2.toFixed(1)} + ${b2.toFixed(1)} = ${(a2+b2).toFixed(1)}`, 485, 134);
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(485, 144, wA, 24);
+    ctx.fillStyle = '#a78bfa'; ctx.fillRect(485 + wA, 144, wB, 24);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText(`c² = ${c2.toFixed(1)}`, 485, 200);
+    ctx.fillStyle = isRight ? '#34d399' : '#fbbf24';
+    ctx.fillRect(485, 210, wC, 24);
+
+    ctx.fillStyle = isRight ? '#34d399' : '#fbbf24';
+    ctx.font = '700 16px monospace';
+    ctx.fillText(`∠C = ${degC.toFixed(1)}°`, 485, 275);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '13px sans-serif';
+    ctx.fillText(isRight ? '✓ 完美直角 (a²+b²=c²)' : (a2+b2 > c2 ? '△ 锐角 (a²+b² > c²)' : '△ 钝角 (a²+b² < c²)'), 485, 308);
+  }
+
+  function drawLadderScene(w, h, lv) {
+    const cfg = lv.cfg;
+    const v = state.values;
+    if (cfg.type === 'ladder') {
+      const wx = 170, gy = 360, sc = 11;
+      // Wall & ground
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(wx - 22, 65, 22, gy - 65);
+      ctx.fillRect(wx - 22, gy, 320, 14);
+      // Initial ladder (dashed)
+      const x1 = 7 * sc, h1 = 24 * sc;
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(wx, gy - h1); ctx.lineTo(wx + x1, gy); ctx.stroke();
+      ctx.setLineDash([]);
+      // New ladder (user dx)
+      const userX2 = (7 + v.dx) * sc, h2 = 20 * sc;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(wx, gy - h2); ctx.lineTo(wx + userX2, gy); ctx.stroke();
+      // True length check
+      const curLen = Math.hypot(7 + v.dx, 20);
+      drawRoundedRect(460, 85, 270, 260, 12, '#101b32', '#283e66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#38bdf8'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('消防梯滑落刚体监测', 480, 120);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '13px monospace';
+      ctx.fillText('初始: 高 24m, 底距 7m', 480, 160);
+      ctx.fillText(`下滑后: 高 20m, 底距 ${(7+v.dx).toFixed(1)}m`, 480, 195);
+      ctx.fillStyle = Math.abs(curLen - 25) < 0.15 ? '#34d399' : '#f87171';
+      ctx.font = '700 16px monospace';
+      ctx.fillText(`当前梯长 = ${curLen.toFixed(2)} m`, 480, 245);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px monospace';
+      ctx.fillText('刚体约束: 梯长恒为 25.00 m', 480, 280);
+    } else if (cfg.type === 'bamboo') {
+      const bx = 180, gy = 365, sc = 17;
+      const x = v.x;
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(100, gy, 320, 12);
+      // Vertical segment x
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(bx, gy); ctx.lineTo(bx, gy - x * sc); ctx.stroke();
+      // Broken upper segment reaching ground at bx + 8*sc
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(bx, gy - x * sc); ctx.lineTo(bx + 8 * sc, gy); ctx.stroke();
+      const hyp = Math.hypot(x, 8), rem = 16 - x;
+      drawRoundedRect(460, 85, 270, 260, 12, '#101b32', '#283e66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#34d399'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('《九章算术》风折竹方程仪', 480, 120);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '13px monospace';
+      ctx.fillText(`直立段 x = ${x} m`, 480, 165);
+      ctx.fillText(`剩余竹长 (16−x) = ${rem.toFixed(1)} m`, 480, 200);
+      ctx.fillStyle = Math.abs(hyp - rem) < 0.1 ? '#34d399' : '#f87171';
+      ctx.font = '700 15px monospace';
+      ctx.fillText(`斜边 √(x²+8²) = ${hyp.toFixed(2)} m`, 480, 245);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+      ctx.fillText('两数相等时折断竹梢精准着地！', 480, 285);
+    } else if (cfg.type === 'reed') {
+      const cx = 240, waterY = 175, sc = 13;
+      const x = v.x;
+      const botY = waterY + x * sc;
+      // Water
+      ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.fillRect(100, waterY, 280, Math.min(220, x * sc));
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(100, waterY); ctx.lineTo(380, waterY); ctx.stroke();
+      // Upright reed
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(cx, botY); ctx.lineTo(cx, waterY - 1 * sc); ctx.stroke();
+      // Pulled reed to bank (cx + 5*sc, waterY)
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(cx, botY); ctx.lineTo(cx + 5 * sc, waterY); ctx.stroke();
+      const hyp = Math.hypot(x, 5), reedL = x + 1;
+      drawRoundedRect(460, 85, 270, 260, 12, '#101b32', '#283e66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#38bdf8'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('《九章算术》引葭赴岸仪', 480, 120);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '13px monospace';
+      ctx.fillText(`假设水深 x = ${x} 尺`, 480, 165);
+      ctx.fillText(`芦苇全长 (x+1) = ${reedL.toFixed(1)} 尺`, 480, 200);
+      ctx.fillStyle = Math.abs(hyp - reedL) < 0.1 ? '#34d399' : '#f87171';
+      ctx.font = '700 15px monospace';
+      ctx.fillText(`斜距 √(x²+5²) = ${hyp.toFixed(2)} 尺`, 480, 245);
+    }
+  }
+
+  function drawFoldScene(w, h, lv) {
+    const cfg = lv.cfg;
+    const v = state.values;
+    if (cfg.type === 'compass') {
+      const ox = 110, oy = 310, sc = 62;
+      // Number line
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(70, oy); ctx.lineTo(680, oy); ctx.stroke();
+      for (let i = 0; i <= 7; i++) {
+        const tx = ox + i * sc;
+        ctx.beginPath(); ctx.moveTo(tx, oy - 6); ctx.lineTo(tx, oy + 6); ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '12px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(String(i), tx, oy + 24);
+      }
+      // Target sqrt(13) marker
+      const targX = ox + Math.sqrt(13) * sc;
+      ctx.fillStyle = '#34d399';
+      ctx.beginPath(); ctx.arc(targX, oy, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 12px monospace'; ctx.fillText('目标 √13', targX, oy + 44);
+
+      // Triangle (a, b) & Compass arc
+      const r = Math.hypot(v.a, v.b);
+      ctx.beginPath();
+      ctx.moveTo(ox, oy); ctx.lineTo(ox + v.a * sc, oy); ctx.lineTo(ox + v.a * sc, oy - v.b * sc); ctx.closePath();
+      ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.fill();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke();
+
+      ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(ox, oy, r * sc, -Math.atan2(v.b, v.a), 0);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const landX = ox + r * sc;
+      ctx.fillStyle = Math.abs(r * r - 13) < 0.01 ? '#34d399' : '#f87171';
+      ctx.beginPath(); ctx.arc(landX, oy, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '700 14px monospace';
+      ctx.fillText(`当前落点 √${v.a*v.a + v.b*v.b} ≈ ${r.toFixed(3)}`, w / 2, 70);
+    } else if (cfg.type === 'rectfold') {
+      const ox = 110, oy = 95, sc = 28;
+      const W = 8 * sc, L = 10 * sc;
+      // Rectangle ABCD
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+      ctx.strokeRect(ox, oy, L, W);
+      // Folded triangle AEF: A=(ox,oy), F=(ox+6*sc, oy+W), E=(ox+L, oy+W-v.x*sc)
+      const A = [ox, oy], F = [ox + 6 * sc, oy + W], E = [ox + L, oy + W - v.x * sc];
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(F[0], F[1]); ctx.lineTo(E[0], E[1]); ctx.closePath();
+      ctx.fillStyle = 'rgba(167,139,250,0.28)'; ctx.fill();
+      ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2.5; ctx.stroke();
+      // Right triangle EFC
+      ctx.beginPath(); ctx.moveTo(F[0], F[1]); ctx.lineTo(ox + L, oy + W); ctx.lineTo(E[0], E[1]); ctx.closePath();
+      ctx.fillStyle = 'rgba(56,189,248,0.28)'; ctx.fill();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke();
+
+      ctx.fillStyle = '#fff'; ctx.font = '700 12px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('A', ox - 12, oy); ctx.fillText('B', ox - 12, oy + W + 14);
+      ctx.fillText('C', ox + L + 12, oy + W + 14); ctx.fillText('D', ox + L + 12, oy);
+      ctx.fillText('F (BF=6, FC=4)', F[0], oy + W + 22);
+      ctx.fillText(`E (EC=${v.x})`, ox + L + 44, E[1]);
+
+      drawRoundedRect(465, 95, 265, 230, 12, '#101b32', '#283e66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#a78bfa'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('折叠 Rt△EFC 校验仪', 485, 130);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '13px monospace';
+      ctx.fillText(`FC = 10 − 6 = 4`, 485, 170);
+      ctx.fillText(`EC² + FC² = ${(v.x*v.x+16).toFixed(1)}`, 485, 205);
+      ctx.fillText(`EF² = (8−x)² = ${((8-v.x)**2).toFixed(1)}`, 485, 240);
+      ctx.fillStyle = Math.abs(v.x - 3) < 0.05 ? '#34d399' : '#fbbf24';
+      ctx.fillText(Math.abs(v.x - 3) < 0.05 ? '✓ 折痕严格闭合！' : '调整 x 使两平方相等', 485, 285);
+    } else if (cfg.type === 'minrad') {
+      const ox = 90, axisY = 230, scX = 44, scY = 38;
+      // x-axis
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(60, axisY); ctx.lineTo(680, axisY); ctx.stroke();
+      const A = [ox, axisY - 2 * scY];
+      const B = [ox + 12 * scX, axisY - 3 * scY];
+      const Bp = [ox + 12 * scX, axisY + 3 * scY];
+      const P = [ox + v.x * scX, axisY];
+
+      // Mirror straight line A -> B'
+      ctx.setLineDash([6, 4]); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(Bp[0], Bp[1]); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Actual path A -> P -> B
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(P[0], P[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+
+      [[A, 'A(0,2)', '#38bdf8'], [B, 'B(12,3)', '#38bdf8'], [Bp, "B'(12,-3)", '#34d399'], [P, `P(${v.x},0)`, '#fbbf24']].forEach(([pt, lb, col]) => {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(pt[0], pt[1], 6, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 12px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(lb, pt[0], pt[1] - 12);
+      });
+      const curD = Math.hypot(v.x, 2) + Math.hypot(12 - v.x, 3);
+      ctx.fillStyle = '#fff'; ctx.font = '700 16px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`当前折线总长 f(${v.x}) = ${curD.toFixed(3)}  |  镜像直线 AB' = 13.000`, w / 2, 52);
+    }
+  }
+
+  function drawUnfold3DScene(w, h, cfg, selNet) {
+    if (cfg.type === 'cuboid') {
+      const { L, W, H } = cfg;
+      const n1 = (L + W) ** 2 + H ** 2;
+      const n2 = (L + H) ** 2 + W ** 2;
+      const n3 = (W + H) ** 2 + L ** 2;
+      const net = selNet || 'WH';
+      const [s1, s2, lbl1, lbl2] = net === 'LW' ? [L + W, H, `L+W=${L+W}`, `H=${H}`]
+        : net === 'LH' ? [L + H, W, `L+H=${L+H}`, `W=${W}`]
+        : [W + H, L, `W+H=${W+H}`, `L=${L}`];
+
+      // Draw unfolded flat rectangle on left
+      const sc = Math.min(260 / Math.max(s1, s2), 28);
+      const rw = s1 * sc, rh = s2 * sc;
+      const rx = 225 - rw / 2, ry = 225 - rh / 2;
+      drawRoundedRect(rx, ry, rw, rh, 4, 'rgba(56,189,248,0.16)', '#38bdf8');
+      // Fold crease line
+      const splitRatio = net === 'LW' ? L / (L + W) : net === 'LH' ? L / (L + H) : W / (W + H);
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(rx + rw * splitRatio, ry); ctx.lineTo(rx + rw * splitRatio, ry + rh); ctx.stroke();
+      ctx.setLineDash([]);
+      // Shortest geodesic straight line A -> B
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(rx, ry + rh); ctx.lineTo(rx + rw, ry); ctx.stroke();
+
+      ctx.fillStyle = '#fff'; ctx.font = '700 13px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('A', rx - 12, ry + rh + 6);
+      ctx.fillText('B', rx + rw + 12, ry);
+      ctx.fillText(lbl1, rx + rw / 2, ry + rh + 22);
+      ctx.fillText(lbl2, rx - 34, ry + rh / 2);
+
+      // Right comparison table
+      drawRoundedRect(445, 70, 285, 310, 12, '#101b32', '#283e66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#38bdf8'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('三展开面最短路径实时对比', 465, 105);
+      const rows = [
+        ['LW', `合并 L+W (${L+W}) & H (${H})`, n1],
+        ['LH', `合并 L+H (${L+H}) & W (${W})`, n2],
+        ['WH', `合并 W+H (${W+H}) & L (${L})`, n3]
+      ];
+      const best = Math.min(n1, n2, n3);
+      rows.forEach(([id, txt, sq], i) => {
+        const y = 148 + i * 62;
+        const isSel = net === id;
+        drawRoundedRect(462, y - 22, 250, 50, 8, isSel ? 'rgba(56,189,248,0.18)' : '#0a1222', isSel ? '#38bdf8' : '#283e66');
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '12px monospace';
+        ctx.fillText(txt, 474, y - 2);
+        ctx.fillStyle = sq === best ? '#34d399' : '#fbbf24'; ctx.font = '700 14px monospace';
+        ctx.fillText(`d² = ${sq}  (d ≈ ${Math.sqrt(sq).toFixed(2)})${sq===best?' ★最优':''}`, 474, y + 18);
+      });
+      if (cfg.boss) {
+        ctx.fillStyle = '#a78bfa'; ctx.font = '700 13px monospace';
+        ctx.fillText(`舱内体对角线: √(${L}²+${W}²+${H}²)`, 465, 355);
+      }
+    } else if (cfg.type === 'cylinder') {
+      const { C, H, wraps } = cfg;
+      const flatW = C * wraps;
+      const sc = Math.min(280 / Math.max(flatW, H), 16);
+      const rw = flatW * sc, rh = H * sc;
+      const rx = 225 - rw / 2, ry = 225 - rh / 2;
+      drawRoundedRect(rx, ry, rw, rh, 4, 'rgba(167,139,250,0.18)', '#a78bfa');
+      if (wraps >= 2) {
+        ctx.setLineDash([5, 4]); ctx.strokeStyle = '#94a3b8';
+        ctx.beginPath(); ctx.moveTo(rx + rw / 2, ry); ctx.lineTo(rx + rw / 2, ry + rh); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(rx, ry + rh); ctx.lineTo(rx + rw, ry); ctx.stroke();
+
+      ctx.fillStyle = '#fff'; ctx.font = '700 13px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`展开水平宽 = ${flatW} cm`, rx + rw / 2, ry + rh + 24);
+      ctx.fillText(`高 H = ${H} cm`, rx - 48, ry + rh / 2);
+
+      drawRoundedRect(465, 110, 265, 220, 12, '#101b32', '#283e66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#a78bfa'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('圆柱侧面化曲为直仪', 485, 145);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '13px monospace';
+      ctx.fillText(`周长 C = ${C} cm`, 485, 185);
+      ctx.fillText(`绕圈数 = ${wraps} 圈 → 宽 ${flatW} cm`, 485, 220);
+      ctx.fillText(`圆柱高 H = ${H} cm`, 485, 255);
+      ctx.fillStyle = '#fbbf24'; ctx.font = '700 15px monospace';
+      ctx.fillText(`你提交的 d = ${state.values.d} cm`, 485, 295);
+    }
+  }
+
+  function renderCanvas() {
+    const w = canvas.width, h = canvas.height;
+    drawGridBg(w, h);
+
+    if (state.mode === 'sandbox') {
+      const sb = state.sandbox;
+      if (state.sandboxSub === 'tri') {
+        drawSquaresScene(w, h, sb.a, sb.b, sb.c);
+      } else {
+        drawUnfold3DScene(w, h, { type: 'cuboid', L: sb.L, W: sb.W, H: sb.H, boss: true }, sb.net);
+      }
+      return;
+    }
+
+    const lv = LEVELS[state.levelIdx];
+    const v = state.values;
+    if (lv.mode === 'squares') {
+      const c = lv.cfg;
+      if (c.type === 'hyp') drawSquaresScene(w, h, c.a, c.b, v.c);
+      else if (c.type === 'leg') drawSquaresScene(w, h, c.a, v.b, c.c);
+      else if (c.type === 'xuantu') drawSquaresScene(w, h, 3, 4, 5, { type: 'xuantu', userS: v.s, userS4: v.S4 });
+      else if (c.type === 'converse') drawSquaresScene(w, h, c.a, c.b, v.c);
+      else if (c.type === 'altitude') drawSquaresScene(w, h, c.a, c.b, c.c, { type: 'altitude', userH: v.h });
+      else if (c.type === 'iso') drawSquaresScene(w, h, 5, 12, 13, { type: 'iso', userH: v.h, userS: v.S });
+      else if (c.type === 'diag3d') drawSquaresScene(w, h, c.L, c.W, c.H, { type: 'diag3d', L: c.L, W: c.W, H: c.H, userD: v.d });
+    } else if (lv.mode === 'ladder') {
+      drawLadderScene(w, h, lv);
+    } else if (lv.mode === 'fold') {
+      drawFoldScene(w, h, lv);
+    } else if (lv.mode === 'unfold3d') {
+      drawUnfold3DScene(w, h, lv.cfg, v.net);
+    }
+  }
+
+  // ========== EVENTS & SHORTCUTS ==========
+  $('startPlayBtn').onclick = () => { sfxClick(); state.phase = 'playing'; renderHeaderStats(); };
+  $('startSandboxBtn').onclick = () => { sfxClick(); state.mode = 'sandbox'; state.phase = 'playing'; renderAll(); };
+  $('pauseBtn').onclick = () => {
+    sfxClick();
+    state.phase = state.phase === 'paused' ? 'playing' : 'paused';
+    renderHeaderStats();
+  };
+  $('modeCampaignBtn').onclick = () => { sfxClick(); state.mode = 'campaign'; state.phase = 'playing'; renderAll(); };
+  $('modeSandboxBtn').onclick = () => { sfxClick(); state.mode = 'sandbox'; state.phase = 'playing'; hideFeedback(); renderAll(); };
+  $('langBtn').onclick = () => { sfxClick(); state.lang = state.lang === 'zh' ? 'en' : 'zh'; saveState(); renderAll(); };
+  $('muteBtn').onclick = () => { state.muted = !state.muted; saveState(); renderHeaderStats(); };
+  $('clearSaveBtn').onclick = () => {
+    sfxClick();
+    state.completed = {}; state.history = [];
+    localStorage.removeItem(STORAGE_KEY);
+    initLevel(0);
+  };
+  $('resetLvlBtn').onclick = () => {
+    sfxClick();
+    if (state.mode === 'campaign') initLevel(state.levelIdx);
+    else { state.sandbox = { a: 6, b: 8, c: 10, L: 8, W: 5, H: 3, net: 'WH' }; renderAll(); }
+  };
+  $('submitBtn').onclick = () => verifyCurrentLevel();
+  $('hintBtn').onclick = () => showNextHint();
+  $('nextBtn').onclick = () => { sfxClick(); if (state.levelIdx < LEVELS.length - 1) initLevel(state.levelIdx + 1); };
+  $('tabCodexBtn').onclick = () => {
+    sfxClick();
+    $('tabCodexBtn').classList.add('active'); $('tabHistoryBtn').classList.remove('active');
+    $('codexList').style.display = 'flex'; $('historyList').style.display = 'none';
+  };
+  $('tabHistoryBtn').onclick = () => {
+    sfxClick();
+    $('tabHistoryBtn').classList.add('active'); $('tabCodexBtn').classList.remove('active');
+    $('codexList').style.display = 'none'; $('historyList').style.display = 'flex';
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+      if (e.key === 'Enter') verifyCurrentLevel();
+      return;
+    }
+    if (e.key === 'Enter') verifyCurrentLevel();
+    else if (e.key === 'h' || e.key === 'H') showNextHint();
+    else if (e.key === 'r' || e.key === 'R') initLevel(state.levelIdx);
+    else if (e.key === 'p' || e.key === 'P') { state.phase = state.phase === 'paused' ? 'playing' : 'paused'; renderHeaderStats(); }
+    else if (e.key === 'ArrowRight' && state.levelIdx < LEVELS.length - 1) initLevel(state.levelIdx + 1);
+    else if (e.key === 'ArrowLeft' && state.levelIdx > 0) initLevel(state.levelIdx - 1);
+  });
+
+  // ========== DETERMINISTIC AGENT API (window.__GA__ v1) ==========
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'm-g8s2-02',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    reset: (seed = 0) => {
+      state.mode = 'campaign';
+      state.phase = 'playing';
+      initLevel(typeof seed === 'number' && seed >= 0 && seed < LEVELS.length ? seed : 0);
+      return window.__GA__.state();
+    },
+    state: () => ({
+      phase: state.phase,
+      mode: state.mode,
+      levelIdx: state.levelIdx,
+      levelId: LEVELS[state.levelIdx].id,
+      values: { ...state.values },
+      completedCount: Object.keys(state.completed).length,
+      totalLevels: LEVELS.length,
+      totalStars: Object.values(state.completed).reduce((a, b) => a + b, 0),
+      attempts: state.attempts,
+      hintsUsed: state.hintsUsed
+    }),
+    status: () => (Object.keys(state.completed).length === LEVELS.length ? 'won' : state.phase),
+    phase: () => state.phase,
+    progress: () => Object.keys(state.completed).length / LEVELS.length,
+    legalActions: () => ['setValues', 'submit', 'hint', 'selectLevel', 'setMode', 'reset'],
+    actionTags: (action) => [action && action.type ? action.type : 'unknown'],
+    step: (action) => {
+      if (!action || typeof action !== 'object') return window.__GA__.state();
+      if (action.type === 'selectLevel') { state.mode = 'campaign'; state.phase = 'playing'; initLevel(action.idx || 0); }
+      else if (action.type === 'setValues') { Object.assign(state.values, action.patch || {}); renderControls(); }
+      else if (action.type === 'submit') { return verifyCurrentLevel(); }
+      else if (action.type === 'hint') { showNextHint(); }
+      else if (action.type === 'setMode') { state.mode = action.mode === 'sandbox' ? 'sandbox' : 'campaign'; renderAll(); }
+      else if (action.type === 'reset') { initLevel(state.levelIdx); }
+      return window.__GA__.state();
+    },
+    snapshot: () => JSON.parse(JSON.stringify({
+      mode: state.mode, phase: state.phase, levelIdx: state.levelIdx,
+      values: state.values, completed: state.completed, attempts: state.attempts, hintsUsed: state.hintsUsed
+    })),
+    restore: (snap) => {
+      if (!snap) return;
+      state.mode = snap.mode || 'campaign';
+      state.phase = snap.phase || 'playing';
+      state.levelIdx = snap.levelIdx || 0;
+      state.values = { ...(snap.values || {}) };
+      state.completed = { ...(snap.completed || {}) };
+      state.attempts = snap.attempts || 0;
+      state.hintsUsed = snap.hintsUsed || 0;
+      renderAll();
+    }
+  };
+  window.__GA_READY__ = true;
+
+  // ========== ANIMATION LOOP ==========
+  function loop() {
+    if (state.phase === 'playing') state.animPhase += 0.02;
+    renderCanvas();
+    requestAnimationFrame(loop);
+  }
+
+  loadState();
+  initLevel(state.levelIdx);
+  loop();
+})();
+</script>
+</body>
+</html>

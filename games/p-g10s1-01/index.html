@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>v-t 面积积分与追及刹车调度台 · 匀变速直线运动实验室</title>
+<style>
+:root{
+  --bg:#070d14;
+  --panel:#0e1824;
+  --panel2:#142334;
+  --border:#233b54;
+  --text:#e6f2ff;
+  --muted:#8aa8c7;
+  --accent:#06b6d4;
+  --accent2:#f59e0b;
+  --good:#22c55e;
+  --bad:#ef4444;
+  --purple:#a78bfa;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden}
+button,input,select{font-family:inherit;color:inherit}
+a{color:var(--accent);text-decoration:none}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:10px 14px;background:linear-gradient(180deg,#112030,#0a131d);
+  border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.back-btn{
+  display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;
+  background:#142538;border:1px solid var(--border);font-size:13px;color:var(--text);
+  min-height:36px;white-space:nowrap;
+}
+.back-btn:hover{border-color:var(--accent);background:#1b324a}
+.title-wrap{min-width:0}
+.title-main{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title-sub{font-size:11px;color:var(--muted)}
+.top-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill-btn{
+  padding:6px 11px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);
+  color:var(--text);font-size:12px;font-weight:600;cursor:pointer;min-height:36px;
+  display:inline-flex;align-items:center;gap:5px;transition:.15s;
+}
+.pill-btn:hover{border-color:var(--accent);background:#1b324a}
+.pill-btn.active{background:var(--accent);color:#031318;border-color:var(--accent)}
+.pill-btn.warn{border-color:#7f1d1d;color:#fca5a5}
+.pill-btn.warn:hover{background:#450a0a}
+.stat-badge{
+  padding:5px 10px;border-radius:999px;background:#0a131d;border:1px solid var(--border);
+  font-size:12px;font-family:var(--mono);color:var(--accent2);white-space:nowrap;
+}
+
+.app-shell{
+  display:grid;grid-template-columns:245px 1fr 345px;gap:12px;
+  padding:12px;max-width:1600px;margin:0 auto;min-height:calc(100vh - 60px);
+}
+@media(max-width:1180px){
+  .app-shell{grid-template-columns:1fr 345px}
+  .sidebar{display:none}
+  .sidebar.mobile-open{display:flex;position:fixed;inset:58px 0 0 0;z-index:40;background:var(--bg);padding:12px;overflow:auto}
+}
+@media(max-width:860px){
+  .app-shell{grid-template-columns:1fr;padding:8px;gap:10px}
+}
+.card{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.card-head{
+  padding:10px 12px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.card-title{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.3px}
+.card-body{padding:12px;flex:1;overflow:auto}
+
+.tier-group{margin-bottom:12px}
+.tier-label{
+  font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;
+  margin-bottom:6px;display:flex;justify-content:space-between;
+}
+.lvl-item{
+  width:100%;text-align:left;padding:8px 10px;margin-bottom:5px;border-radius:8px;
+  border:1px solid transparent;background:#0a131d;cursor:pointer;display:flex;
+  align-items:center;justify-content:space-between;gap:6px;transition:.14s;min-height:40px;
+}
+.lvl-item:hover{border-color:var(--border);background:#122132}
+.lvl-item.active{border-color:var(--accent);background:#0c2938}
+.lvl-item.done{border-left:3px solid var(--good)}
+.lvl-code{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:700;min-width:34px}
+.lvl-name{font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvl-stars{font-size:11px;color:var(--accent2);letter-spacing:-1px}
+
+.stage-card{min-height:520px}
+.stage-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 12px;border-bottom:1px solid var(--border);background:#0b1520;
+}
+.canvas-wrap{
+  position:relative;flex:1;min-height:390px;background:#060c13;
+  display:flex;align-items:center;justify-content:center;touch-action:none;
+}
+canvas#mainCanvas{width:100%;height:100%;display:block}
+.canvas-hud{
+  position:absolute;top:10px;left:10px;pointer-events:none;
+  display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px);
+}
+.hud-chip{
+  background:rgba(7,13,20,.88);border:1px solid var(--border);border-radius:8px;
+  padding:5px 9px;font-size:12px;font-family:var(--mono);backdrop-filter:blur(4px);
+}
+.hud-chip b{color:var(--accent2)}
+.drag-banner{
+  position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+  background:rgba(14,24,36,.92);border:1px solid var(--accent);border-radius:999px;
+  padding:5px 12px;font-size:11px;color:var(--text);pointer-events:none;white-space:nowrap;
+}
+.slider-dock{
+  padding:10px 12px;border-top:1px solid var(--border);background:#0b1520;
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+}
+.slider-group{flex:1;min-width:145px;display:flex;flex-direction:column;gap:4px}
+.slider-row{display:flex;justify-content:space-between;font-size:12px}
+.slider-row span:last-child{font-family:var(--mono);color:var(--accent2);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--accent);height:6px;cursor:pointer}
+
+.mission-brief{
+  background:#0a131d;border:1px solid var(--border);border-radius:10px;padding:11px;
+  font-size:13px;line-height:1.6;margin-bottom:10px;
+}
+.formula{
+  display:inline-block;padding:1px 6px;border-radius:5px;background:#132537;
+  font-family:var(--mono);color:var(--accent);font-weight:700;font-size:12px;
+}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{
+  font-size:11px;padding:3px 8px;border-radius:999px;background:#132334;
+  border:1px solid var(--border);color:var(--muted);font-family:var(--mono);
+}
+.tag.boss{border-color:var(--accent2);color:var(--accent2);background:#2b1f09}
+.input-block{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.field{
+  background:#0a131d;border:1px solid var(--border);border-radius:9px;padding:9px 10px;
+  display:flex;flex-direction:column;gap:5px;
+}
+.field label{font-size:12px;color:var(--muted);font-weight:600}
+.field input[type=number]{
+  width:100%;padding:9px 10px;border-radius:7px;border:1px solid #2b4a68;
+  background:#050b11;color:var(--text);font-family:var(--mono);font-size:14px;min-height:42px;
+}
+.field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(6,182,212,.22)}
+
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.primary-btn{
+  flex:1;min-width:120px;min-height:44px;border-radius:9px;border:none;
+  background:linear-gradient(135deg,#0891b2,#06b6d4);color:#031318;font-weight:800;
+  font-size:14px;cursor:pointer;transition:.15s;
+}
+.primary-btn:hover{filter:brightness(1.08)}
+.primary-btn:disabled{opacity:.45;cursor:not-allowed}
+.sec-btn{
+  min-height:44px;padding:0 12px;border-radius:9px;border:1px solid var(--border);
+  background:var(--panel2);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;
+}
+.sec-btn:hover{border-color:var(--accent)}
+
+.feedback-box{
+  margin-top:10px;padding:10px 12px;border-radius:9px;font-size:12.5px;line-height:1.55;display:none;
+}
+.feedback-box.show{display:block}
+.feedback-box.good{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.45);color:#bbf7d0}
+.feedback-box.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.45);color:#fecaca}
+.feedback-box.info{background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.4);color:#cffafe}
+
+.hint-box{
+  margin-top:8px;padding:9px 11px;border-radius:8px;background:#1a2413;
+  border:1px solid #4d6b2a;font-size:12px;color:#d9f99d;line-height:1.5;display:none;
+}
+.hint-box.show{display:block}
+
+.telemetry-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.tel-cell{background:#09121c;border:1px solid var(--border);border-radius:8px;padding:7px 9px}
+.tel-label{font-size:10.5px;color:var(--muted)}
+.tel-val{font-size:14px;font-family:var(--mono);font-weight:700;color:var(--text);margin-top:2px}
+
+.overlay{
+  position:fixed;inset:0;z-index:60;background:rgba(4,9,14,.85);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.overlay.show{display:flex}
+.modal{
+  width:100%;max-width:640px;max-height:90vh;overflow:auto;
+  background:linear-gradient(180deg,#122234,#0b1520);border:1px solid var(--accent);
+  border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.65);
+}
+.modal h2{font-size:20px;margin-bottom:8px;color:var(--accent)}
+.modal p{font-size:13.5px;line-height:1.65;color:#cfe4f5;margin-bottom:10px}
+.rule-list{list-style:none;display:grid;gap:7px;margin:12px 0 16px}
+.rule-list li{
+  padding:8px 10px;border-radius:8px;background:#09121c;border:1px solid var(--border);
+  font-size:12.5px;line-height:1.5;
+}
+.rule-list b{color:var(--accent2)}
+.runs-list{display:grid;gap:6px;margin-top:8px}
+.run-row{
+  display:flex;justify-content:space-between;font-size:12px;font-family:var(--mono);
+  padding:6px 9px;border-radius:7px;background:#070f18;border:1px solid var(--border);
+}
+.codex-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media(max-width:600px){.codex-grid{grid-template-columns:1fr}}
+.codex-item{background:#09121c;border:1px solid var(--border);border-radius:10px;padding:10px}
+.codex-item h4{font-size:13px;color:var(--accent2);margin-bottom:4px}
+.codex-item .eq{font-family:var(--mono);font-size:12px;color:var(--accent);margin-bottom:4px}
+.codex-item p{font-size:12px;color:var(--muted);margin:0;line-height:1.45}
+
+.mobile-only{display:none}
+@media(max-width:1180px){.mobile-only{display:inline-flex}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="back-btn" href="../../index.html" data-i18n="backHome">← 返回图谱</a>
+    <div class="title-wrap">
+      <div class="title-main" data-i18n="gameTitle">v-t 面积积分与追及刹车调度台</div>
+      <div class="title-sub" data-i18n="gameSub">高一必修一 · 匀变速直线运动 · 刹车零速截断 · 逐差法 · 共速追及</div>
+    </div>
+  </div>
+  <div class="top-controls">
+    <span class="stat-badge" id="starSummary">★ 0 / 54</span>
+    <button class="pill-btn mobile-only" id="btnToggleLevels" data-i18n="levelsBtn">关卡目录</button>
+    <button class="pill-btn active" id="btnModeCampaign" data-i18n="modeCampaign">闯关 (18)</button>
+    <button class="pill-btn" id="btnModeSandbox" data-i18n="modeSandbox">自由沙盒</button>
+    <button class="pill-btn" id="btnCodex" data-i18n="codexBtn">运动图鉴</button>
+    <button class="pill-btn" id="btnPause" data-i18n="pauseBtn">暂停</button>
+    <button class="pill-btn" id="btnMute">🔊</button>
+    <button class="pill-btn" id="btnLang">EN</button>
+  </div>
+</header>
+
+<main class="app-shell">
+  <aside class="card sidebar" id="sidebar">
+    <div class="card-head">
+      <span class="card-title" data-i18n="curriculumNav">运动学关卡 (L1–L4)</span>
+      <button class="pill-btn warn" id="btnClearSave" style="padding:3px 7px;min-height:28px;font-size:11px" data-i18n="clearSave">清档</button>
+    </div>
+    <div class="card-body" id="levelList"></div>
+  </aside>
+
+  <section class="card stage-card">
+    <div class="stage-toolbar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="card-title" id="stageHeading">L1-1 · 匀加速速度与位移</span>
+        <span class="tag" id="stageEngineTag">VT-ENGINE</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="pill-btn" id="btnResetView" style="min-height:30px;padding:4px 9px" data-i18n="resetProbe">重置时刻</button>
+        <button class="pill-btn" id="btnPrevLvl" style="min-height:30px;padding:4px 9px">◀</button>
+        <button class="pill-btn" id="btnNextLvl" style="min-height:30px;padding:4px 9px">▶</button>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="mainCanvas"></canvas>
+      <div class="canvas-hud" id="canvasHud"></div>
+      <div class="drag-banner" id="dragBanner">提示：拖动下方时间滑块 t，联动观察实时轨道位置与 v-t 图阴影面积积分</div>
+    </div>
+    <div class="slider-dock" id="sliderDock"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title" id="rightHeading" data-i18n="missionPanel">遥测任务台</span>
+      <span class="stat-badge" id="parBadge">Par: 1 步</span>
+    </div>
+    <div class="card-body" id="rightBody"></div>
+  </section>
+</main>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal">
+    <h2 data-i18n="startTitle">v-t 面积积分与追及刹车调度台</h2>
+    <p data-i18n="startDesc">欢迎来到高一物理运动学遥测中心！在这里，<b>v-t 曲线下的积分面积就是位移</b>，<b>斜率就是加速度</b>。你将直面刹车零速截断、打点纸带逐差法、自由落体与竖直上抛、以及双车共速防撞追及。</p>
+    <ul class="rule-list">
+      <li data-i18n="rule1"><b>刹车截断铁律</b>：刹车减速到 v = 0 后车辆即静止，绝不会自动倒车！算刹车位移必须先算停车时间 t_停 = v₀/|a|。</li>
+      <li data-i18n="rule2"><b>纸带与逐差法</b>：相邻相等时间 T 内位移差 Δx = aT²；中间时刻瞬时速度等于该段平均速度 v_n = (x_n + x_{n+1})/(2T)。</li>
+      <li data-i18n="rule3"><b>双车共速极值</b>：追及与防撞问题的核心临界点永远在“两车速度相等（v_A = v_B）”瞬间，v-t 图夹角三角形面积即相对位移。</li>
+      <li data-i18n="rule4"><b>18 关 L1–L4 + 双模沙盒</b>：含 3 星 Par 评分、2 级提示、高频错因诊断与自动存档。</li>
+    </ul>
+    <div id="recentRunsStart"></div>
+    <div class="action-row" style="margin-top:14px">
+      <button class="primary-btn" id="btnStartGame" data-i18n="startBtn">启动遥测台</button>
+      <button class="sec-btn" id="btnStartSandbox" data-i18n="startSandboxBtn">直接进入自由沙盒</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div class="overlay" id="pauseOverlay">
+  <div class="modal">
+    <h2 data-i18n="pauseTitle">遥测台已暂停</h2>
+    <p data-i18n="pauseDesc">当前进度与最近 5 次遥测记录已自动保存。</p>
+    <div id="recentRunsPause"></div>
+    <div class="action-row" style="margin-top:14px">
+      <button class="primary-btn" id="btnResume" data-i18n="resumeBtn">继续遥测</button>
+      <button class="sec-btn" id="btnRetryFromPause" data-i18n="retryBtn">重做本关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Overlay -->
+<div class="overlay" id="codexOverlay">
+  <div class="modal" style="max-width:780px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h2 style="margin:0" data-i18n="codexTitle">匀变速直线运动 · 8 大核心规律图鉴</h2>
+      <button class="pill-btn" id="btnCloseCodex">✕</button>
+    </div>
+    <div class="codex-grid" id="codexGrid"></div>
+  </div>
+</div>
+
+<!-- Result Overlay -->
+<div class="overlay" id="resultOverlay">
+  <div class="modal">
+    <h2 id="resTitle">遥测校验通过</h2>
+    <p id="resBody"></p>
+    <div class="action-row">
+      <button class="primary-btn" id="btnResNext" data-i18n="nextLvlBtn">下一关 →</button>
+      <button class="sec-btn" id="btnResRetry" data-i18n="retryBtn">再做一次</button>
+      <button class="sec-btn" id="btnResClose" data-i18n="stayBtn">留在画布</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================
+// 1. I18N & CODEX
+// ============================================================
+const I18N = {
+  'zh-CN': {
+    backHome: '← 返回图谱',
+    gameTitle: 'v-t 面积积分与追及刹车调度台',
+    gameSub: '高一必修一 · 匀变速直线运动 · 刹车零速截断 · 逐差法 · 共速追及',
+    levelsBtn: '关卡目录',
+    modeCampaign: '闯关 (18)',
+    modeSandbox: '自由沙盒',
+    codexBtn: '运动图鉴',
+    pauseBtn: '暂停',
+    curriculumNav: '运动学关卡 (L1–L4)',
+    clearSave: '清档',
+    resetProbe: '重置时刻',
+    missionPanel: '遥测任务台',
+    sandboxPanel: '自由沙盒控制台',
+    startTitle: 'v-t 面积积分与追及刹车调度台',
+    startDesc: '欢迎来到高一物理运动学遥测中心！在这里，v-t 曲线下的积分面积就是位移，斜率就是加速度。你将直面刹车零速截断、打点纸带逐差法、自由落体与竖直上抛、以及双车共速防撞追及。',
+    rule1: '<b>刹车截断铁律</b>：刹车减速到 v = 0 后车辆即静止，绝不会自动倒车！算刹车位移必须先算停车时间 t_停 = v₀/|a|。',
+    rule2: '<b>纸带与逐差法</b>：相邻相等时间 T 内位移差 Δx = aT²；中间时刻瞬时速度等于该段平均速度 v_n = (x_n + x_{n+1})/(2T)。',
+    rule3: '<b>双车共速极值</b>：追及与防撞问题的核心临界点永远在“两车速度相等（v_A = v_B）”瞬间，v-t 图夹角三角形面积即相对位移。',
+    rule4: '<b>18 关 L1–L4 + 双模沙盒</b>：含 3 星 Par 评分、2 级提示、高频错因诊断与自动存档。',
+    startBtn: '启动遥测台',
+    startSandboxBtn: '直接进入自由沙盒',
+    pauseTitle: '遥测台已暂停',
+    pauseDesc: '当前进度与最近 5 次遥测记录已自动保存。',
+    resumeBtn: '继续遥测',
+    retryBtn: '重做本关',
+    codexTitle: '匀变速直线运动 · 8 大核心规律图鉴',
+    nextLvlBtn: '下一关 →',
+    stayBtn: '留在画布',
+    verifyBtn: '遥测校验',
+    hintBtn: '获取提示',
+    hintUsedAll: '已显示全部提示',
+    recentRunsTitle: '最近 5 次遥测记录',
+    noRuns: '尚无完成记录。',
+    parLabel: 'Par',
+    attemptsLabel: '尝试',
+    clearConfirm: '确定清空所有关卡星级与遥测记录吗？',
+    tierNames: { L1: 'L1 · v-t 面积与刹车截断', L2: 'L2 · 纸带、中点速度与上抛', L3: 'L3 · 逐差法、逆向与共速极值', L4: 'L4 · 防撞制动与刹车追及 BOSS' }
+  },
+  'en': {
+    backHome: '← Map',
+    gameTitle: 'v-t Integral & Pursuit-Braking Bench',
+    gameSub: 'Grade 10 · Uniform Acceleration · Braking Clamp · Ticker Tape · Pursuit',
+    levelsBtn: 'Levels',
+    modeCampaign: 'Campaign (18)',
+    modeSandbox: 'Sandbox',
+    codexBtn: 'Codex',
+    pauseBtn: 'Pause',
+    curriculumNav: 'Levels (L1–L4)',
+    clearSave: 'Reset',
+    resetProbe: 'Reset Time',
+    missionPanel: 'Telemetry Brief',
+    sandboxPanel: 'Free Sandbox Console',
+    startTitle: 'v-t Integral & Pursuit-Braking Telemetry Bench',
+    startDesc: 'Welcome to the High School Kinematics Lab! The signed area under a v-t curve IS displacement, and slope IS acceleration. Master braking stop-time clamps, ticker-tape successive differences, free fall, and equal-velocity pursuit.',
+    rule1: '<b>Braking Stop-Time Clamp</b>: A braking vehicle stops permanently at v = 0—never blindly plug t > t_stop into v₀t + ½at²!',
+    rule2: '<b>Ticker Tape & Δx = aT²</b>: Successive differences yield a = [(x₄+x₅+x₆)-(x₁+x₂+x₃)] / (9T²), and midpoint-time speed equals average speed.',
+    rule3: '<b>Equal-Velocity Extremum</b>: Maximum gap or collision threshold ALWAYS happens at v_A = v_B.',
+    rule4: '<b>18 Levels (L1–L4) + Dual Sandbox</b>: 3-star Par, 2-tier hints, misconception diagnostics & auto-save.',
+    startBtn: 'Launch Lab',
+    startSandboxBtn: 'Open Free Sandbox',
+    pauseTitle: 'Lab Paused',
+    pauseDesc: 'All stars and recent 5 runs are auto-saved in localStorage.',
+    resumeBtn: 'Resume',
+    retryBtn: 'Retry Level',
+    codexTitle: 'Uniformly Accelerated Motion · 8 Core Laws',
+    nextLvlBtn: 'Next Level →',
+    stayBtn: 'Stay Here',
+    verifyBtn: 'Verify Telemetry',
+    hintBtn: 'Hint',
+    hintUsedAll: 'All Hints Shown',
+    recentRunsTitle: 'Recent 5 Runs',
+    noRuns: 'No completed runs yet.',
+    parLabel: 'Par',
+    attemptsLabel: 'Tries',
+    clearConfirm: 'Clear all saved stars and recent runs?',
+    tierNames: { L1: 'L1 · v-t Area & Braking Trap', L2: 'L2 · Tape, Midpoint Speed & Throw', L3: 'L3 · Successive Diff & Max Gap', L4: 'L4 · Anti-Collision & Boss Pursuit' }
+  }
+};
+
+const CODEX_LAWS = [
+  { title: '① 速度与位移基本式', enTitle: '① Core Kinematics', eq: 'v = v₀ + at | x = v₀t + ½at²', desc: '在 v-t 图像中，直线斜率为加速度 a，曲线与时间轴围成的梯形面积即位移 x。', enDesc: 'Slope of v-t line is a; area under v-t curve equals displacement x.' },
+  { title: '② 速度-位移无时间式', enTitle: '② Time-Free Formula', eq: 'v² - v₀² = 2ax', desc: '不含时间 t，最适合已知初末速度与位移求加速度，或直接求刹车距离 x_停 = v₀²/(2|a|)。', enDesc: 'Eliminates time t; ideal for braking distance x_stop = v₀²/(2|a|).' },
+  { title: '③ 刹车零速截断铁律', enTitle: '③ Braking Clamp Law', eq: 't_停 = v₀/|a|，t > t_停 后 v ≡ 0', desc: '遇到刹车题第一步必算 t_停！若题给时间超过 t_停，物体早已停下，位移不再减小。', enDesc: 'Always compute t_stop = v₀/|a| first; beyond t_stop the car remains stationary.' },
+  { title: '④ 中间时刻 vs 中间位置速度', enTitle: '④ Mid-Time vs Mid-Space', eq: 'v_(t/2) = (v₀+v)/2 < v_(x/2) = √((v₀²+v²)/2)', desc: '匀变速运动中，无论加速还是减速，中间位置瞬时速度恒大于中间时刻瞬时速度！', enDesc: 'In uniform acceleration or deceleration, midpoint-space speed ALWAYS exceeds midpoint-time speed.' },
+  { title: '⑤ 纸带逐差法测加速度', enTitle: '⑤ Ticker-Tape Successive Diff', eq: 'Δx = aT² | a = [(x₄+x₅+x₆)-(x₁+x₂+x₃)]/(9T²)', desc: '用逐差法充分利用 6 段数据，大幅降低单次测量误差。', enDesc: 'Grouping 6 segments via successive differences minimizes random measurement error.' },
+  { title: '⑥ 初速为零比例与逆向思维', enTitle: '⑥ Odd Ratios & Time Reversal', eq: 'x₁:x₂:x₃... = 1:3:5:7...', desc: '匀减速至静止的末段运动，可完全逆向等效为初速度为零的匀加速直线运动！', enDesc: 'Uniform deceleration to rest reverses cleanly into uniform acceleration from rest.' },
+  { title: '⑦ 自由落体与竖直上抛', enTitle: '⑦ Free Fall & Vertical Throw', eq: 'h = ½gt² | H_max = v₀²/(2g)', desc: '竖直上抛具有严格的时间与速率对称性，上升时间等于下落时间 t = v₀/g。', enDesc: 'Vertical throw is symmetric: rise time equals fall time t = v₀/g.' },
+  { title: '⑧ 双车共速极值与防撞', enTitle: '⑧ Equal-Velocity Extremum', eq: 'v_A = v_B ⇒ 距离取极值 (最大/最小)', desc: '后车追前车时，共速前间距拉大、共速后间距缩小；刹车防撞只需在共速前不撞即可安全。', enDesc: 'Gap reaches its maximum or minimum at v_A = v_B; avoid collision before equal speed.' }
+];
+
+// ============================================================
+// 2. 18 PYTHON-VERIFIED LEVELS (L1:5, L2:5, L3:4, L4:4)
+// ============================================================
+const LEVELS = [
+  // ---------- L1 (5) ----------
+  {
+    id: 'L1-1', tier: 'L1', engine: 'vt', par: 1,
+    title: '匀加速速度与位移积分', enTitle: 'Uniform Acceleration v & x',
+    brief: '磁悬浮测试车以初速度 <span class="formula">v₀ = 4 m/s</span>、加速度 <span class="formula">a = 2 m/s²</span> 做匀加速直线运动。拖动时间滑块至 <span class="formula">t = 5 s</span>，读取并计算末速度 <span class="formula">v</span> 与总位移 <span class="formula">x</span>。',
+    enBrief: 'A maglev sled starts at <span class="formula">v₀ = 4 m/s</span> with <span class="formula">a = 2 m/s²</span>. Find velocity <span class="formula">v</span> and displacement <span class="formula">x</span> at <span class="formula">t = 5 s</span>.',
+    cfg: { v0: 4, a: 2, tmax: 6, initT: 5, clampZero: false },
+    inputs: [
+      { key: 'v', label: 't = 5 s 时末速度 v (m/s) =', enLabel: 'Velocity v at 5 s (m/s) =', type: 'number', ans: 14, tol: 0.1 },
+      { key: 'x', label: '5 s 内总位移 x (m) =', enLabel: 'Displacement x (m) =', type: 'number', ans: 45, tol: 0.2 }
+    ],
+    hints: [
+      'v = v₀ + at = 4 + 2×5；位移等于 v-t 梯形面积 x = ½(v₀ + v)t。',
+      'v = 14 m/s，x = ½×(4 + 14)×5 = 45 m。'
+    ]
+  },
+  {
+    id: 'L1-2', tier: 'L1', engine: 'vt', par: 1,
+    title: '由 v-t 图斜率与面积反推', enTitle: 'Slope & Area of v-t Graph',
+    brief: '遥测图记录某物体在 <span class="formula">0 ~ 6 s</span> 内速度从 <span class="formula">2 m/s</span> 均匀增至 <span class="formula">14 m/s</span>。根据 v-t 图的斜率与梯形面积，直接求加速度 <span class="formula">a</span> 与位移 <span class="formula">x</span>。',
+    enBrief: 'A v-t line rises linearly from <span class="formula">(0, 2)</span> to <span class="formula">(6, 14)</span>. Find acceleration <span class="formula">a</span> (slope) and displacement <span class="formula">x</span> (area).',
+    cfg: { v0: 2, a: 2, tmax: 6, initT: 6, clampZero: false },
+    inputs: [
+      { key: 'a', label: '加速度 a (m/s²) =', enLabel: 'Acceleration a (m/s²) =', type: 'number', ans: 2, tol: 0.05 },
+      { key: 'x', label: '6 s 内位移 x (m) =', enLabel: 'Displacement x (m) =', type: 'number', ans: 48, tol: 0.2 }
+    ],
+    hints: [
+      '斜率 a = Δv / Δt = (14 - 2) / 6；面积 x = (上底 + 下底) × 高 / 2。',
+      'a = 2 m/s²，x = (2 + 14) × 6 / 2 = 48 m。'
+    ]
+  },
+  {
+    id: 'L1-3', tier: 'L1', engine: 'vt', par: 1,
+    title: '无时间公式 v² - v₀² = 2ax', enTitle: 'Time-Free Formula v² - v₀² = 2ax',
+    brief: '弹射轨道上滑块经 <span class="formula">x = 40 m</span> 加速，速度由 <span class="formula">v₀ = 6 m/s</span> 升至 <span class="formula">v = 14 m/s</span>。无需先求时间，直接利用速度-位移关系求加速度 <span class="formula">a</span>。',
+    enBrief: 'A launch sled accelerates from <span class="formula">v₀ = 6 m/s</span> to <span class="formula">v = 14 m/s</span> over <span class="formula">x = 40 m</span>. Compute acceleration <span class="formula">a</span>.',
+    cfg: { v0: 6, a: 2, tmax: 5, initT: 4, clampZero: false },
+    inputs: [
+      { key: 'a', label: '加速度 a (m/s²) =', enLabel: 'Acceleration a (m/s²) =', type: 'number', ans: 2, tol: 0.05 }
+    ],
+    hints: [
+      '代入无时间公式 v² - v₀² = 2ax。',
+      'a = (14² - 6²) / (2 × 40) = (196 - 36) / 80 = 2 m/s²。'
+    ]
+  },
+  {
+    id: 'L1-4', tier: 'L1', engine: 'freefall', par: 1,
+    title: '自由落体频闪观测塔', enTitle: 'Free-Fall Strobe Tower',
+    brief: '从高塔塔顶静止释放重球（取 <span class="formula">g = 10 m/s²</span>，不计空气阻力），经 <span class="formula">t = 4 s</span> 落地。拖动时间滑块观察每秒频闪间距越来越宽，求塔高 <span class="formula">h</span> 与落地速度 <span class="formula">v</span>。',
+    enBrief: 'Drop a sphere from rest (<span class="formula">g = 10 m/s²</span>) for <span class="formula">t = 4 s</span>. Find tower height <span class="formula">h</span> (m) and impact speed <span class="formula">v</span> (m/s).',
+    cfg: { mode: 'drop', v0: 0, g: 10, tmax: 4, initT: 4 },
+    inputs: [
+      { key: 'h', label: '塔高 h (m) =', enLabel: 'Height h (m) =', type: 'number', ans: 80, tol: 0.5 },
+      { key: 'v', label: '落地速度 v (m/s) =', enLabel: 'Impact Speed v (m/s) =', type: 'number', ans: 40, tol: 0.2 }
+    ],
+    hints: [
+      '自由落体初速度 v₀ = 0，h = ½gt²，v = gt。',
+      'h = 0.5 × 10 × 16 = 80 m，v = 10 × 4 = 40 m/s。'
+    ]
+  },
+  {
+    id: 'L1-5', tier: 'L1', engine: 'vt', par: 1,
+    title: '刹车零速截断高危陷阱', enTitle: 'Braking Stop-Time Clamp Trap',
+    brief: '汽车以 <span class="formula">v₀ = 20 m/s</span> 紧急刹车，加速度 <span class="formula">a = -4 m/s²</span>。请先算停车时间 <span class="formula">t_停</span>，再求刹车后 <span class="formula">t = 8 s</span> 内的实际总位移 <span class="formula">x</span>！（切勿把 t = 8 直接代入公式！）',
+    enBrief: 'A car at <span class="formula">v₀ = 20 m/s</span> brakes with <span class="formula">a = -4 m/s²</span>. Find stopping time <span class="formula">t_stop</span> and actual displacement in <span class="formula">t = 8 s</span>!',
+    cfg: { v0: 20, a: -4, tmax: 8, initT: 8, clampZero: true },
+    inputs: [
+      { key: 'tstop', label: '停车时间 t_停 (s) =', enLabel: 'Stop Time t_stop (s) =', type: 'number', ans: 5, tol: 0.05 },
+      { key: 'x', label: '8 s 内实际位移 x (m) =', enLabel: 'Actual Displacement in 8 s (m) =', type: 'number', ans: 50, tol: 0.2 }
+    ],
+    hints: [
+      '先求 t_停 = v₀ / |a| = 20 / 4 = 5 s。5 s ~ 8 s 车已经静止不动，看画布中 v-t 图被截断在 0 轴上！',
+      '实际位移只算前 5 s 的三角形面积：x = ½ × 20 × 5 = 50 m。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.x - 32) < 0.2) return '踩中最高频刹车陷阱！32 m 是死套 20×8 - ½×4×8² 算出的“倒车位移”；汽车在 t = 5 s 已停稳，8 s 内位移锁定在 50 m！';
+      return null;
+    }
+  },
+
+  // ---------- L2 (5) ----------
+  {
+    id: 'L2-1', tier: 'L2', engine: 'tape', par: 1,
+    title: '打点纸带 Δx = aT² 与瞬时速度', enTitle: 'Ticker Tape Δx = aT² & v_B',
+    brief: '打点计时器相邻计数点时间间隔 <span class="formula">T = 0.1 s</span>，纸带上连续四段位移为 <span class="formula">2.0 cm, 3.5 cm, 5.0 cm, 6.5 cm</span>。求小车加速度 <span class="formula">a (m/s²)</span> 与第 1、2 段交界点 B 的瞬时速度 <span class="formula">v_B (m/s)</span>。',
+    enBrief: 'Ticker tape (<span class="formula">T = 0.1 s</span>) shows segments <span class="formula">2.0, 3.5, 5.0, 6.5 cm</span>. Find acceleration <span class="formula">a (m/s²)</span> and speed <span class="formula">v_B (m/s)</span> between x₁ and x₂.',
+    cfg: { T: 0.1, segsCm: [2.0, 3.5, 5.0, 6.5], focusDot: 1 },
+    inputs: [
+      { key: 'a', label: '加速度 a (m/s²) =', enLabel: 'Acceleration a (m/s²) =', type: 'number', ans: 1.5, tol: 0.02 },
+      { key: 'vb', label: 'B 点瞬时速度 v_B (m/s) =', enLabel: 'Speed v_B (m/s) =', type: 'number', ans: 0.275, tol: 0.005 }
+    ],
+    hints: [
+      '先把 cm 换算为 m！相邻位移差 Δx = 1.5 cm = 0.015 m，a = Δx / T²。',
+      'a = 0.015 / 0.01 = 1.5 m/s²；v_B = (x₁ + x₂) / (2T) = (0.020 + 0.035) / 0.2 = 0.275 m/s。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.a - 150) < 1) return '忘了把厘米 cm 换算成米 m！150 cm/s² = 1.5 m/s²。';
+      return null;
+    }
+  },
+  {
+    id: 'L2-2', tier: 'L2', engine: 'vt', par: 1,
+    title: '中间时刻 vs 中间位置速度', enTitle: 'Midpoint-Time vs Midpoint-Space Speed',
+    brief: '小车匀加速通过一段直道，初速度 <span class="formula">v₀ = 2 m/s</span>，末速度 <span class="formula">v = 14 m/s</span>。分别计算<b>中间时刻</b>瞬时速度 <span class="formula">v_(t/2)</span> 与<b>中间位置</b>瞬时速度 <span class="formula">v_(x/2)</span>（对比大小！）。',
+    enBrief: 'A car accelerates uniformly from <span class="formula">v₀ = 2 m/s</span> to <span class="formula">v = 14 m/s</span>. Compute midpoint-time speed <span class="formula">v_(t/2)</span> and midpoint-space speed <span class="formula">v_(x/2)</span>.',
+    cfg: { v0: 2, a: 2, tmax: 6, initT: 3, showMidCompare: true },
+    inputs: [
+      { key: 'vt2', label: '中间时刻速度 v_(t/2) (m/s) =', enLabel: 'v_(t/2) (m/s) =', type: 'number', ans: 8, tol: 0.05 },
+      { key: 'vx2', label: '中间位置速度 v_(x/2) (m/s) =', enLabel: 'v_(x/2) (m/s) =', type: 'number', ans: 10, tol: 0.05 }
+    ],
+    hints: [
+      '中间时刻速度 = 算术平均 (v₀ + v)/2；中间位置速度 = 方均根 √((v₀² + v²)/2)。',
+      'v_(t/2) = (2 + 14)/2 = 8 m/s；v_(x/2) = √((4 + 196)/2) = √100 = 10 m/s（恒大于 8 m/s！）。'
+    ]
+  },
+  {
+    id: 'L2-3', tier: 'L2', engine: 'vt', par: 1,
+    title: '初速为零的奇数比例律 1:3:5:7', enTitle: 'Odd-Number Ratio 1:3:5:7 from Rest',
+    brief: '赛车从静止出发做匀加速运动（<span class="formula">a = 2 m/s²</span>）。在 v-t 图中每秒切出的面积比严格满足 <span class="formula">1 : 3 : 5 : 7</span>。求赛车在<b>第 4 秒内</b>的位移 <span class="formula">x_第4秒</span> 与<b>前 4 秒内</b>的总位移 <span class="formula">x_4s</span>。',
+    enBrief: 'A racer starts from rest (<span class="formula">a = 2 m/s²</span>). Find displacement during the <b>4th second</b> alone and total displacement in <b>4 s</b>.',
+    cfg: { v0: 0, a: 2, tmax: 4, initT: 4, showOddSlices: true },
+    inputs: [
+      { key: 'x4th', label: '第 4 秒内位移 (m) =', enLabel: '4th-Second Displacement (m) =', type: 'number', ans: 7, tol: 0.1 },
+      { key: 'xtot', label: '前 4 秒总位移 (m) =', enLabel: 'Total 4 s Displacement (m) =', type: 'number', ans: 16, tol: 0.1 }
+    ],
+    hints: [
+      '第 1 秒位移 ½×2×1² = 1 m，按 1:3:5:7 分布，第 4 秒内占 7 份！',
+      '第 4 秒内位移 = 7 m（即 16 - 9），前 4 秒总位移 = 1 + 3 + 5 + 7 = 16 m。'
+    ]
+  },
+  {
+    id: 'L2-4', tier: 'L2', engine: 'freefall', par: 1,
+    title: '自由落体最后 1 秒反推塔高', enTitle: 'Last-Second Free Fall Height',
+    brief: '一物体从静止自由下落（<span class="formula">g = 10 m/s²</span>），落地前<b>最后 1 秒内</b>下落了 <span class="formula">35 m</span>。先求总下落时间 <span class="formula">t</span>，再求释放点离地总高度 <span class="formula">h</span>。',
+    enBrief: 'An object falls from rest (<span class="formula">g = 10 m/s²</span>) and drops <span class="formula">35 m</span> during its <b>final 1 second</b>. Find total time <span class="formula">t</span> (s) and height <span class="formula">h</span> (m).',
+    cfg: { mode: 'drop', v0: 0, g: 10, tmax: 4, initT: 4, highlightLastSec: true },
+    inputs: [
+      { key: 't', label: '总下落时间 t (s) =', enLabel: 'Total Fall Time t (s) =', type: 'number', ans: 4, tol: 0.05 },
+      { key: 'h', label: '释放高度 h (m) =', enLabel: 'Release Height h (m) =', type: 'number', ans: 80, tol: 0.5 }
+    ],
+    hints: [
+      '最后 1 秒平均速度为 35 m/s，等于 t - 0.5 时刻的瞬时速度 g(t - 0.5) = 35！',
+      '解得 t = 4 s；总高度 h = ½ × 10 × 4² = 80 m（验证：80 - 45 = 35 m）。'
+    ]
+  },
+  {
+    id: 'L2-5', tier: 'L2', engine: 'freefall', par: 1,
+    title: '竖直上抛双向对称性', enTitle: 'Vertical Upward Throw Symmetry',
+    brief: '从地面以 <span class="formula">v₀ = 30 m/s</span> 竖直向上发射探测球（取向上为正，<span class="formula">g = 10 m/s²</span>）。求最大上升高度 <span class="formula">H_max</span>、回到地面总时间 <span class="formula">t_总</span>，以及 <span class="formula">t = 5 s</span> 时的速度 <span class="formula">v</span>（带正负号！）。',
+    enBrief: 'Launch a probe upward at <span class="formula">v₀ = 30 m/s</span> (up positive, <span class="formula">g = 10 m/s²</span>). Find max height <span class="formula">H_max</span>, total flight time <span class="formula">t_tot</span>, and signed velocity <span class="formula">v</span> at <span class="formula">t = 5 s</span>.',
+    cfg: { mode: 'throw', v0: 30, g: 10, tmax: 6, initT: 5 },
+    inputs: [
+      { key: 'H', label: '最大高度 H_max (m) =', enLabel: 'Max Height H_max (m) =', type: 'number', ans: 45, tol: 0.2 },
+      { key: 'ttot', label: '总滞空时间 t_总 (s) =', enLabel: 'Total Flight Time (s) =', type: 'number', ans: 6, tol: 0.05 },
+      { key: 'v5', label: 't = 5 s 时带符号速度 v (m/s) =', enLabel: 'Signed Velocity at 5 s (m/s) =', type: 'number', ans: -20, tol: 0.2 }
+    ],
+    hints: [
+      '上升至最高点时间 t_上 = v₀ / g = 3 s，H_max = v₀²/(2g) = 45 m，对称下落总时间 6 s。',
+      't = 5 s 时已过最高点并下落 2 s，v = 30 - 10 × 5 = -20 m/s（负号表示向下）。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.v5 - 20) < 0.2) return '速度是矢量！题目规定向上为正，t = 5 s 时探测球正在下落，应填 -20 m/s。';
+      return null;
+    }
+  },
+
+  // ---------- L3 (4) ----------
+  {
+    id: 'L3-1', tier: 'L3', engine: 'tape', par: 2,
+    title: '六段纸带逐差法精密测 a', enTitle: '6-Segment Successive Difference Lab',
+    brief: '六段打点纸带（<span class="formula">T = 0.1 s</span>）：<span class="formula">x₁..x₆ = 2.0, 4.0, 6.0, 8.0, 10.0, 12.0 cm</span>。运用逐差法 <span class="formula">a = [(x₄+x₅+x₆)-(x₁+x₂+x₃)] / (9T²)</span> 计算加速度 <span class="formula">a</span> 与中间计数点 3 的速度 <span class="formula">v₃</span>。',
+    enBrief: 'Six tape segments (<span class="formula">T = 0.1 s</span>): <span class="formula">2, 4, 6, 8, 10, 12 cm</span>. Compute acceleration <span class="formula">a (m/s²)</span> via successive differences and <span class="formula">v₃ (m/s)</span>.',
+    cfg: { T: 0.1, segsCm: [2.0, 4.0, 6.0, 8.0, 10.0, 12.0], focusDot: 3, showSuccDiff: true },
+    inputs: [
+      { key: 'a', label: '逐差法加速度 a (m/s²) =', enLabel: 'Acceleration a (m/s²) =', type: 'number', ans: 2.0, tol: 0.02 },
+      { key: 'v3', label: '计数点 3 速度 v₃ (m/s) =', enLabel: 'Speed v₃ (m/s) =', type: 'number', ans: 0.7, tol: 0.01 }
+    ],
+    hints: [
+      '后三段之和 30 cm = 0.30 m，前三段之和 12 cm = 0.12 m，差值 0.18 m 除以 9T² (0.09)。',
+      'a = 0.18 / 0.09 = 2.0 m/s²；v₃ = (x₃ + x₄)/(2T) = (0.06 + 0.08)/0.2 = 0.70 m/s。'
+    ]
+  },
+  {
+    id: 'L3-2', tier: 'L3', engine: 'vt', par: 2,
+    title: '逆向思维破解末段制动', enTitle: 'Time-Reversal Braking Analysis',
+    brief: '动车进站匀减速至完全静止，已知它在停下前的<b>最后 1 秒内</b>滑行了 <span class="formula">2 m</span>，整个刹车过程共耗时 <span class="formula">4 s</span>。运用“逆向看作初速为零匀加速”求出刹车加速度大小 <span class="formula">|a|</span> 与总刹车距离 <span class="formula">x_总</span>。',
+    enBrief: 'A train decelerates uniformly to rest over <span class="formula">4 s</span>, covering <span class="formula">2 m</span> in its <b>final 1 s</b>. Use time reversal to find <span class="formula">|a|</span> and total braking distance <span class="formula">x_tot</span>.',
+    cfg: { v0: 16, a: -4, tmax: 4, initT: 4, clampZero: true },
+    inputs: [
+      { key: 'a', label: '刹车加速度大小 |a| (m/s²) =', enLabel: 'Deceleration |a| (m/s²) =', type: 'number', ans: 4, tol: 0.05 },
+      { key: 'xtot', label: '总刹车距离 x_总 (m) =', enLabel: 'Total Braking Distance (m) =', type: 'number', ans: 32, tol: 0.2 }
+    ],
+    hints: [
+      '逆向思维：最后 1 秒滑行 2 m ⇔ 从静止匀加速第 1 秒位移 ½|a|·1² = 2！',
+      '立刻得 |a| = 4 m/s²；总刹车距离 = ½ × 4 × 4² = 32 m！'
+    ]
+  },
+  {
+    id: 'L3-3', tier: 'L3', engine: 'chase', par: 2,
+    title: '双车追及共速最大间距', enTitle: 'Equal-Velocity Maximum Separation',
+    brief: 't = 0 时，匀速车 B（<span class="formula">v_B = 10 m/s</span>）恰好经过静止的警车 A，警车 A 立刻以 <span class="formula">a = 2 m/s²</span> 匀加速追赶。拖动时间滑块观察 v-t 图交点，求两车相距最远时的<b>最大距离 d_max</b> 与<b>追上时刻 t_追</b>。',
+    enBrief: 'At t = 0, constant-speed car B (<span class="formula">10 m/s</span>) passes stationary police car A, which accelerates at <span class="formula">a = 2 m/s²</span>. Find max separation <span class="formula">d_max</span> and catch-up time <span class="formula">t_catch</span>.',
+    cfg: { xA0: 0, vA0: 0, aA: 2, xB0: 0, vB0: 10, aB: 0, tmax: 11, initT: 5 },
+    inputs: [
+      { key: 'dmax', label: '最大间距 d_max (m) =', enLabel: 'Max Gap d_max (m) =', type: 'number', ans: 25, tol: 0.2 },
+      { key: 'tcatch', label: '追上时刻 t_追 (s) =', enLabel: 'Catch-Up Time t_catch (s) =', type: 'number', ans: 10, tol: 0.1 }
+    ],
+    hints: [
+      '当 v_A = v_B = 10 m/s（t = 5 s）时，两车间距达到最大！v-t 图中夹角三角形面积即 d_max = ½×10×5 = 25 m。',
+      '面积相等时追上：½×2×t² = 10t ⇒ t_追 = 10 s（恰好是共速时间的 2 倍！）。'
+    ]
+  },
+  {
+    id: 'L3-4', tier: 'L3', engine: 'freefall', par: 2,
+    title: '自由落体过窗台高度反演', enTitle: 'Window-Transit Drop Height',
+    brief: '一石子从某高度由静止自由落下（<span class="formula">g = 10 m/s²</span>），经过一扇高 <span class="formula">H_窗 = 2.2 m</span> 的窗户耗时 <span class="formula">Δt = 0.2 s</span>。求窗户上沿距离释放点的高度 <span class="formula">h₁</span>！',
+    enBrief: 'A stone falls from rest (<span class="formula">g = 10 m/s²</span>) and passes a <span class="formula">2.2 m</span> tall window in <span class="formula">0.2 s</span>. How far <span class="formula">h₁</span> above the window top was it dropped?',
+    cfg: { mode: 'window', v0: 0, g: 10, tmax: 1.5, initT: 1.2, winTop: 5.0, winBot: 7.2 },
+    inputs: [
+      { key: 'h1', label: '释放点距窗顶高度 h₁ (m) =', enLabel: 'Height above window h₁ (m) =', type: 'number', ans: 5, tol: 0.1 }
+    ],
+    hints: [
+      '过窗平均速度 v_均 = 2.2 / 0.2 = 11 m/s，等于过窗中间时刻的瞬时速度 ⇒ t_中 = 1.1 s！',
+      '因此到达窗顶时刻 t₁ = 1.1 - 0.1 = 1.0 s，h₁ = ½ × 10 × 1.0² = 5 m！'
+    ]
+  },
+
+  // ---------- L4 (4) ----------
+  {
+    id: 'L4-1', tier: 'L4', engine: 'chase', par: 2,
+    title: '高速列车防追尾最小减速度', enTitle: 'Train Anti-Collision Min Deceleration',
+    brief: '快车 A 以 <span class="formula">v_A = 30 m/s</span> 行驶，突然发现前方 <span class="formula">d = 100 m</span> 处同向匀速行驶的货车 B（<span class="formula">v_B = 10 m/s</span>）。快车 A 立刻匀减速刹车，为保证<b>恰好不相撞</b>，最小加速度大小 <span class="formula">|a_min|</span> 应为多少？',
+    enBrief: 'Express train A (<span class="formula">30 m/s</span>) spots freight train B (<span class="formula">10 m/s</span>) <span class="formula">100 m</span> ahead. Find minimum deceleration <span class="formula">|a_min|</span> to avoid collision.',
+    cfg: { xA0: 0, vA0: 30, aA: -2, xB0: 100, vB0: 10, aB: 0, tmax: 12, initT: 10, clampA: true },
+    inputs: [
+      { key: 'amin', label: '最小防撞减速度 |a_min| (m/s²) =', enLabel: 'Min Deceleration |a_min| (m/s²) =', type: 'number', ans: 2, tol: 0.05 }
+    ],
+    hints: [
+      '临界条件：两车速度相等（v_A = v_B = 10 m/s）时恰好追上（相对位移 = 100 m）！',
+      '用相对速度法更秒杀：v_相对初 = 30 - 10 = 20 m/s，|a_min| = 20² / (2 × 100) = 2 m/s²！'
+    ]
+  },
+  {
+    id: 'L4-2', tier: 'L4', engine: 'vt', par: 2,
+    title: '三段梯形 v-t 电梯最短耗时', enTitle: 'Trapezoidal v-t Elevator Optimal Time',
+    brief: '高速电梯从静止出发上升 <span class="formula">X = 45 m</span> 后静止停靠：先以 <span class="formula">a₁ = 3 m/s²</span> 加速至最大速度 <span class="formula">v_m = 6 m/s</span>，再匀速运行一段时间，最后以 <span class="formula">a₂ = -2 m/s²</span> 减速至 0。求匀速时间 <span class="formula">t₂</span> 与全程总耗时 <span class="formula">t_总</span>。',
+    enBrief: 'An elevator travels <span class="formula">45 m</span> rest-to-rest: accel <span class="formula">3 m/s²</span> to <span class="formula">6 m/s</span>, cruise for <span class="formula">t₂</span>, decel at <span class="formula">-2 m/s²</span> to rest. Find cruise time <span class="formula">t₂</span> and total time <span class="formula">t_tot</span>.',
+    cfg: { mode: 'trapezoid', vm: 6, t1: 2, t2: 5, t3: 3, tmax: 10, initT: 10 },
+    inputs: [
+      { key: 't2', label: '匀速运行时间 t₂ (s) =', enLabel: 'Cruise Time t₂ (s) =', type: 'number', ans: 5, tol: 0.05 },
+      { key: 'ttot', label: '全程总耗时 t_总 (s) =', enLabel: 'Total Time t_tot (s) =', type: 'number', ans: 10, tol: 0.05 }
+    ],
+    hints: [
+      '加速段 t₁ = 6/3 = 2 s（位移 6 m）；减速段 t₃ = 6/2 = 3 s（位移 9 m）。',
+      '剩余匀速位移 = 45 - 6 - 9 = 30 m ⇒ t₂ = 30 / 6 = 5 s，总时间 2 + 5 + 3 = 10 s！'
+    ]
+  },
+  {
+    id: 'L4-3', tier: 'L4', engine: 'vt', par: 2,
+    title: '反应时间 + 紧急制动安全距离', enTitle: 'Reaction Time + Braking Distance',
+    brief: '司机以 <span class="formula">v₀ = 20 m/s</span> 驾驶，看到障碍物后有 <span class="formula">t_反 = 0.5 s</span> 的反应时间（保持匀速），随后全力刹车（<span class="formula">a = -5 m/s²</span>）直至停稳。求反应距离 <span class="formula">x_反</span> 与总停车安全距离 <span class="formula">x_总</span>。',
+    enBrief: 'Driver at <span class="formula">20 m/s</span> has <span class="formula">0.5 s</span> reaction time (constant speed), then brakes at <span class="formula">-5 m/s²</span> to rest. Find reaction distance <span class="formula">x_r</span> and total stopping distance <span class="formula">x_tot</span>.',
+    cfg: { mode: 'reaction', v0: 20, tr: 0.5, a: -5, tmax: 4.5, initT: 4.5 },
+    inputs: [
+      { key: 'xr', label: '反应期位移 x_反 (m) =', enLabel: 'Reaction Distance x_r (m) =', type: 'number', ans: 10, tol: 0.1 },
+      { key: 'xtot', label: '总安全停车距离 x_总 (m) =', enLabel: 'Total Stopping Distance (m) =', type: 'number', ans: 50, tol: 0.2 }
+    ],
+    hints: [
+      '反应期匀速：x_反 = 20 × 0.5 = 10 m；制动期位移：x_刹 = v₀²/(2|a|) = 400 / 10 = 40 m。',
+      '总安全停车距离 = 10 + 40 = 50 m！'
+    ]
+  },
+  {
+    id: 'L4-4', tier: 'L4', engine: 'chase', par: 2, boss: true,
+    title: 'BOSS · 追赶紧急刹车前车（终极截断陷阱）', enTitle: 'BOSS · Chasing a Braking Car (Clamp Trap)',
+    brief: '【高考级压轴】匀速车 A（<span class="formula">v_A = 12 m/s</span>）在后方追赶相距 <span class="formula">16 m</span> 的前车 B（<span class="formula">v_B = 20 m/s</span>），此刻前车 B 突然以 <span class="formula">a_B = -4 m/s²</span> 紧急刹车直至静止！先判断 B 停稳时 A 是否追上，再求出 A 真正追上 B 的<b>总时间 t_追</b> 与<b>追上位置 x_追</b>（以 A 起点为 0）。',
+    enBrief: '[BOSS] Constant car A (<span class="formula">12 m/s</span>) is <span class="formula">16 m</span> behind car B (<span class="formula">20 m/s</span>), which brakes at <span class="formula">-4 m/s²</span> to rest. Find actual catch-up time <span class="formula">t_catch</span> (s) and position <span class="formula">x_catch</span> (m)!',
+    cfg: { xA0: 0, vA0: 12, aA: 0, xB0: 16, vB0: 20, aB: -4, tmax: 6.5, initT: 5.5, clampB: true },
+    inputs: [
+      { key: 'tcatch', label: 'A 真正追上 B 的时刻 t_追 (s) =', enLabel: 'True Catch-Up Time t (s) =', type: 'number', ans: 5.5, tol: 0.05 },
+      { key: 'xcatch', label: '追上位置 x_追 (m) =', enLabel: 'Catch-Up Position x (m) =', type: 'number', ans: 66, tol: 0.5 }
+    ],
+    hints: [
+      '先算 B 停下时间 t_停 = 20/4 = 5 s，B 停在 x_B = 16 + ½×20×5 = 66 m；而 5 s 时 A 才走到 12×5 = 60 m（还没追上！）。',
+      'B 停死在 66 m 处，A 继续匀速走完剩余 6 m 需 0.5 s，故总时间 t_追 = 5.5 s，位置 x_追 = 66 m！'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.tcatch - 5.46) < 0.08) return '踩中高考经典陷阱！5.46 s 是解二次方程 12t = 16 + 20t - 2t² 算出的错误值（方程默认 B 在 5 s 后倒车迎面撞来！）。实际 B 停在 66 m，A 需 66 / 12 = 5.5 s 追上！';
+      return null;
+    }
+  }
+];
+
+// ============================================================
+// 3. STATE, STORAGE & AUDIO
+// ============================================================
+const SAVE_KEY = 'steam_ga_p_g10s1_01_v1';
+const state = {
+  lang: 'zh-CN',
+  phase: 'start',
+  mode: 'campaign',
+  levelIdx: 0,
+  seed: 42,
+  muted: false,
+  attempts: 0,
+  hintsShown: 0,
+  curT: 5,
+  fieldVals: {},
+  feedback: null,
+  completed: {},
+  recentRuns: [],
+  sandbox: {
+    sub: 'vt', // vt | chase
+    v0: 16, a: -4, t: 6, clampZero: true,
+    vA: 14, aA: 0, xB0: 20, vB0: 20, aB: -4, tChase: 5
+  }
+};
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.completed) state.completed = d.completed;
+    if (Array.isArray(d.recentRuns)) state.recentRuns = d.recentRuns.slice(0, 5);
+    if (typeof d.levelIdx === 'number' && d.levelIdx >= 0 && d.levelIdx < LEVELS.length) state.levelIdx = d.levelIdx;
+    if (d.lang === 'en' || d.lang === 'zh-CN') state.lang = d.lang;
+  } catch (_) {}
+}
+function persistSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      completed: state.completed,
+      recentRuns: state.recentRuns.slice(0, 5),
+      levelIdx: state.levelIdx,
+      lang: state.lang
+    }));
+  } catch (_) {}
+}
+
+let audioCtx = null;
+function beep(freq = 520, dur = 0.08, type = 'sine', gain = 0.08) {
+  if (state.muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    g.gain.setValueAtTime(gain, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch (_) {}
+}
+function playSuccess() { beep(523, 0.1, 'triangle', 0.09); setTimeout(() => beep(659, 0.1, 'triangle', 0.09), 90); setTimeout(() => beep(784, 0.18, 'triangle', 0.1), 180); }
+function playError() { beep(210, 0.14, 'sawtooth', 0.07); setTimeout(() => beep(165, 0.18, 'sawtooth', 0.07), 110); }
+
+// ============================================================
+// 4. KINEMATICS PHYSICS HELPERS
+// ============================================================
+function evalCar(v0, a, t, clampZero = false) {
+  if (clampZero && v0 > 0 && a < 0) {
+    const tStop = -v0 / a;
+    if (t >= tStop) return { v: 0, x: v0 * tStop + 0.5 * a * tStop * tStop, stopped: true, tStop };
+  }
+  return { v: v0 + a * t, x: v0 * t + 0.5 * a * t * t, stopped: false, tStop: (v0 > 0 && a < 0) ? -v0 / a : null };
+}
+
+function currentLevel() { return LEVELS[state.levelIdx]; }
+
+function initLevel(idx, keepPhase = false) {
+  state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const lvl = currentLevel();
+  state.attempts = 0;
+  state.hintsShown = 0;
+  state.feedback = null;
+  state.fieldVals = {};
+  state.curT = lvl.cfg.initT !== undefined ? lvl.cfg.initT : 4;
+  if (!keepPhase) {
+    state.mode = 'campaign';
+    if (state.phase !== 'start') state.phase = 'playing';
+  }
+  persistSave();
+  renderAll();
+}
+
+function submitAnswer(overrideVals = null) {
+  const lvl = currentLevel();
+  const vals = {};
+  for (const inp of lvl.inputs) {
+    const raw = overrideVals ? overrideVals[inp.key] : state.fieldVals[inp.key];
+    const num = Number(raw);
+    if (raw === undefined || raw === '' || Number.isNaN(num)) {
+      state.feedback = { type: 'info', msg: state.lang === 'zh-CN' ? `请先填写「${inp.label}」。` : `Please enter "${inp.enLabel}".` };
+      renderRightPanel();
+      return { ok: false, reason: 'missing' };
+    }
+    vals[inp.key] = num;
+  }
+
+  state.attempts++;
+  let ok = true;
+  for (const inp of lvl.inputs) {
+    if (Math.abs(vals[inp.key] - inp.ans) > (inp.tol || 0.05)) ok = false;
+  }
+
+  if (ok) {
+    const stars = (state.attempts <= lvl.par && state.hintsShown === 0) ? 3
+      : (state.attempts <= lvl.par + 1 && state.hintsShown <= 1) ? 2 : 1;
+    const prev = state.completed[lvl.id];
+    if (!prev || stars > prev.stars) state.completed[lvl.id] = { stars, attempts: state.attempts };
+    state.recentRuns.unshift({
+      levelId: lvl.id, stars, attempts: state.attempts,
+      ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+    state.recentRuns = state.recentRuns.slice(0, 5);
+    persistSave();
+    playSuccess();
+    state.feedback = { type: 'good', msg: state.lang === 'zh-CN' ? `遥测校验通过！获得 ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}。` : `Verified! Earned ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}.` };
+    state.phase = 'result';
+    showResultModal(lvl, stars);
+    renderAll();
+    return { ok: true, stars };
+  } else {
+    playError();
+    const diag = lvl.diagnose ? lvl.diagnose(vals) : null;
+    state.feedback = {
+      type: 'bad',
+      msg: diag || (state.lang === 'zh-CN' ? '数据与运动学规律不符，请检查刹车停稳时刻、矢量正负号或单位换算。' : 'Does not match kinematics laws. Check stop time, signs, or units.')
+    };
+    renderRightPanel();
+    return { ok: false, reason: 'wrong' };
+  }
+}
+
+function showResultModal(lvl, stars) {
+  const ov = document.getElementById('resultOverlay');
+  const isLast = state.levelIdx === LEVELS.length - 1;
+  document.getElementById('resTitle').textContent = `${lvl.id} · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`;
+  document.getElementById('resBody').textContent = isLast
+    ? (state.lang === 'zh-CN' ? '恭喜通关全部 18 关匀变速直线运动遥测实验！' : 'All 18 kinematics levels cleared!')
+    : (state.lang === 'zh-CN' ? `「${lvl.title}」校验通过（尝试 ${state.attempts} 次，Par ${lvl.par}）。` : `"${lvl.enTitle}" verified in ${state.attempts} tries (Par ${lvl.par}).`);
+  document.getElementById('btnResNext').style.display = isLast ? 'none' : 'inline-flex';
+  ov.classList.add('show');
+}
+
+// ============================================================
+// 5. CANVAS RENDERERS (VT / TAPE / FREEFALL / CHASE)
+// ============================================================
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+let W = 640, H = 400;
+
+function resizeCanvas() {
+  const wrap = document.getElementById('canvasWrap');
+  const rect = wrap.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.max(300, Math.floor(rect.width));
+  H = Math.max(320, Math.floor(rect.height));
+  if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawCanvas();
+}
+
+function clearBg() {
+  ctx.fillStyle = '#060c13';
+  ctx.fillRect(0, 0, W, H);
+}
+
+function setHud(items) {
+  document.getElementById('canvasHud').innerHTML = items.map(h => `<div class="hud-chip">${h}</div>`).join('');
+}
+
+function drawVtScene(cfg, tNow) {
+  clearBg();
+  // Top 30%: track strip, Bottom 70%: v-t graph
+  const trackY = 86;
+  ctx.strokeStyle = '#233b54'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(40, trackY); ctx.lineTo(W - 40, trackY); ctx.stroke();
+
+  const tmax = cfg.tmax || 6;
+  const evalFn = t => {
+    if (cfg.mode === 'trapezoid') {
+      const { vm, t1, t2, t3 } = cfg;
+      const a1 = vm / t1, a2 = -vm / t3;
+      if (t <= t1) return { v: a1 * t, x: 0.5 * a1 * t * t };
+      if (t <= t1 + t2) return { v: vm, x: 0.5 * vm * t1 + vm * (t - t1) };
+      const dt = Math.min(t3, t - t1 - t2);
+      return { v: vm + a2 * dt, x: 0.5 * vm * t1 + vm * t2 + vm * dt + 0.5 * a2 * dt * dt };
+    }
+    if (cfg.mode === 'reaction') {
+      const { v0, tr, a } = cfg;
+      if (t <= tr) return { v: v0, x: v0 * t };
+      const r = evalCar(v0, a, t - tr, true);
+      return { v: r.v, x: v0 * tr + r.x };
+    }
+    return evalCar(cfg.v0, cfg.a, t, !!cfg.clampZero);
+  };
+
+  const endState = evalFn(tmax);
+  const curState = evalFn(tNow);
+  const maxX = Math.max(10, endState.x * 1.15);
+  const carX = 50 + (Math.max(0, curState.x) / maxX) * (W - 110);
+
+  // Draw car on track
+  ctx.fillStyle = '#06b6d4';
+  ctx.fillRect(carX - 18, trackY - 20, 36, 16);
+  ctx.fillStyle = '#f59e0b';
+  ctx.beginPath(); ctx.arc(carX - 10, trackY - 2, 4, 0, Math.PI * 2); ctx.arc(carX + 10, trackY - 2, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#e6f2ff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(`x=${curState.x.toFixed(1)}m`, carX, trackY - 26);
+
+  // Bottom v-t graph
+  const padL = 54, padR = 26, padT = 128, padB = 42;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  let maxV = 4;
+  for (let i = 0; i <= 40; i++) maxV = Math.max(maxV, Math.abs(evalFn((i / 40) * tmax).v));
+  maxV = Math.ceil(maxV * 1.18);
+
+  const tx = t => padL + (t / tmax) * pw;
+  const vy = v => padT + ph - (Math.max(0, v) / maxV) * ph;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(6,182,212,0.10)'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const gy = padT + (i / 5) * ph;
+    ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + pw, gy); ctx.stroke();
+  }
+  // Axes
+  ctx.strokeStyle = '#648db0'; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+  ctx.fillStyle = '#9cc0de'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+  ctx.fillText('时间 t (s)', padL + pw / 2, H - 10);
+  ctx.save(); ctx.translate(15, padT + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('速度 v (m/s)', 0, 0); ctx.restore();
+
+  // Shaded area from 0 to tNow
+  ctx.fillStyle = 'rgba(6,182,212,0.22)';
+  ctx.beginPath();
+  ctx.moveTo(tx(0), vy(0));
+  for (let i = 0; i <= 80; i++) {
+    const ti = (i / 80) * tNow;
+    ctx.lineTo(tx(ti), vy(evalFn(ti).v));
+  }
+  ctx.lineTo(tx(tNow), vy(0));
+  ctx.closePath(); ctx.fill();
+
+  // Odd slices if L2-3
+  if (cfg.showOddSlices) {
+    ctx.strokeStyle = 'rgba(245,158,11,0.5)'; ctx.setLineDash([4, 3]);
+    for (let s = 1; s < tmax; s++) {
+      ctx.beginPath(); ctx.moveTo(tx(s), vy(0)); ctx.lineTo(tx(s), vy(evalFn(s).v)); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+
+  // Full v-t curve
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  for (let i = 0; i <= 100; i++) {
+    const ti = (i / 100) * tmax;
+    const px = tx(ti), py = vy(evalFn(ti).v);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Active marker
+  ctx.fillStyle = '#22c55e';
+  ctx.beginPath(); ctx.arc(tx(tNow), vy(curState.v), 6.5, 0, Math.PI * 2); ctx.fill();
+
+  const hud = [`t = <b>${tNow.toFixed(2)} s</b>`, `v = <b>${curState.v.toFixed(2)} m/s</b>`, `面积位移 x = <b>${curState.x.toFixed(2)} m</b>`];
+  if (cfg.clampZero && curState.tStop) hud.push(`停车时刻 t_停 = <b>${curState.tStop.toFixed(1)} s</b>`);
+  setHud(hud);
+}
+
+function drawTapeScene(cfg) {
+  clearBg();
+  const segs = cfg.segsCm;
+  const totalCm = segs.reduce((a, b) => a + b, 0);
+  const padX = 48, usableW = W - padX * 2;
+  const tapeY = H * 0.48, tapeH = 68;
+
+  // Paper tape strip
+  ctx.fillStyle = '#152536'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+  ctx.fillRect(padX - 14, tapeY - tapeH / 2, usableW + 28, tapeH);
+  ctx.strokeRect(padX - 14, tapeY - tapeH / 2, usableW + 28, tapeH);
+
+  // Dots and segment labels
+  let acc = 0;
+  const pts = [padX];
+  segs.forEach(s => { acc += s; pts.push(padX + (acc / totalCm) * usableW); });
+
+  pts.forEach((px, i) => {
+    const isFocus = i === cfg.focusDot;
+    ctx.fillStyle = isFocus ? '#22c55e' : '#f59e0b';
+    ctx.beginPath(); ctx.arc(px, tapeY, isFocus ? 7 : 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e6f2ff'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(String.fromCharCode(65 + i), px, tapeY - tapeH / 2 - 10);
+  });
+
+  segs.forEach((s, i) => {
+    const mid = (pts[i] + pts[i + 1]) / 2;
+    ctx.fillStyle = '#9cc0de'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`x${i + 1}=${s.toFixed(1)}cm`, mid, tapeY + tapeH / 2 + 20);
+  });
+
+  if (cfg.showSuccDiff) {
+    // Bracket for x1+x2+x3 vs x4+x5+x6
+    ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(pts[0], tapeY + 62); ctx.lineTo(pts[3], tapeY + 62); ctx.stroke();
+    ctx.strokeStyle = '#a78bfa';
+    ctx.beginPath(); ctx.moveTo(pts[3], tapeY + 62); ctx.lineTo(pts[6], tapeY + 62); ctx.stroke();
+    ctx.fillStyle = '#06b6d4'; ctx.fillText('前3段之和 = 12.0 cm', (pts[0] + pts[3]) / 2, tapeY + 80);
+    ctx.fillStyle = '#a78bfa'; ctx.fillText('后3段之和 = 30.0 cm', (pts[3] + pts[6]) / 2, tapeY + 80);
+  }
+
+  setHud([`时间间隔 T = <b>${cfg.T} s</b>`, `段数 = <b>${segs.length}</b>`, `Δx = a·T²`]);
+}
+
+function drawFreefallScene(cfg, tNow) {
+  clearBg();
+  const towerX = W * 0.34, topY = 56, botY = H - 52;
+  const g = cfg.g || 10;
+  const isThrow = cfg.mode === 'throw';
+  const maxH = isThrow ? (cfg.v0 * cfg.v0) / (2 * g) : 0.5 * g * cfg.tmax * cfg.tmax;
+  const yToS = h => botY - (h / (maxH * 1.12)) * (botY - topY);
+
+  // Ground
+  ctx.strokeStyle = '#476582'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(30, botY); ctx.lineTo(W * 0.65, botY); ctx.stroke();
+  // Vertical ruler
+  ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(towerX, topY); ctx.lineTo(towerX, botY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Window for L3-4
+  if (cfg.mode === 'window') {
+    const hTop = maxH - cfg.winTop, hBot = maxH - cfg.winBot;
+    const sy1 = yToS(hTop), sy2 = yToS(hBot);
+    ctx.fillStyle = 'rgba(6,182,212,0.22)'; ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 2;
+    ctx.fillRect(towerX - 30, sy1, 60, sy2 - sy1); ctx.strokeRect(towerX - 30, sy1, 60, sy2 - sy1);
+    ctx.fillStyle = '#cffafe'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
+    ctx.fillText('窗高 2.2m (0.2s)', towerX + 38, (sy1 + sy2) / 2 + 4);
+  }
+
+  // Strobe dots every 1s
+  for (let ts = 0; ts <= Math.floor(tNow); ts++) {
+    const h = isThrow ? cfg.v0 * ts - 0.5 * g * ts * ts : maxH - 0.5 * g * ts * ts;
+    const sy = yToS(Math.max(0, h));
+    ctx.fillStyle = 'rgba(245,158,11,0.45)';
+    ctx.beginPath(); ctx.arc(towerX, sy, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#9cc0de'; ctx.font = '11px monospace'; ctx.textAlign = 'right';
+    ctx.fillText(`t=${ts}s`, towerX - 14, sy + 4);
+  }
+
+  const curH = isThrow ? cfg.v0 * tNow - 0.5 * g * tNow * tNow : maxH - 0.5 * g * tNow * tNow;
+  const curV = isThrow ? cfg.v0 - g * tNow : -g * tNow;
+  const sy = yToS(Math.max(0, curH));
+  ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(towerX, sy, 9, 0, Math.PI * 2); ctx.fill();
+
+  setHud([
+    `t = <b>${tNow.toFixed(2)} s</b>`,
+    `高度 h = <b>${Math.max(0, curH).toFixed(1)} m</b>`,
+    `速度 v = <b>${curV.toFixed(1)} m/s</b>`,
+    `g = <b>10 m/s²</b>`
+  ]);
+}
+
+function drawChaseScene(cfg, tNow) {
+  clearBg();
+  const trackY1 = 76, trackY2 = 104;
+  const tmax = cfg.tmax || 10;
+
+  const stA = evalCar(cfg.vA0, cfg.aA, tNow, !!cfg.clampA);
+  const stB = evalCar(cfg.vB0, cfg.aB, tNow, !!cfg.clampB);
+  const posA = cfg.xA0 + stA.x, posB = cfg.xB0 + stB.x;
+
+  const endA = cfg.xA0 + evalCar(cfg.vA0, cfg.aA, tmax, !!cfg.clampA).x;
+  const endB = cfg.xB0 + evalCar(cfg.vB0, cfg.aB, tmax, !!cfg.clampB).x;
+  const maxPos = Math.max(40, endA, endB) * 1.08;
+
+  const pToX = p => 44 + (Math.max(0, p) / maxPos) * (W - 96);
+
+  // Highway lanes
+  ctx.strokeStyle = '#233b54'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(36, trackY1 + 10); ctx.lineTo(W - 36, trackY1 + 10); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(36, trackY2 + 10); ctx.lineTo(W - 36, trackY2 + 10); ctx.stroke();
+
+  // Car A (cyan) & Car B (amber)
+  const ax = pToX(posA), bx = pToX(posB);
+  ctx.fillStyle = '#06b6d4'; ctx.fillRect(ax - 16, trackY1 - 6, 32, 14);
+  ctx.fillStyle = '#f59e0b'; ctx.fillRect(bx - 16, trackY2 - 6, 32, 14);
+  ctx.fillStyle = '#cffafe'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(`A(${posA.toFixed(1)}m)`, ax, trackY1 - 10);
+  ctx.fillStyle = '#fde68a';
+  ctx.fillText(`B(${posB.toFixed(1)}m)`, bx, trackY2 + 24);
+
+  // Dual v-t graph below
+  const padL = 54, padR = 26, padT = 148, padB = 40;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const maxV = Math.max(15, cfg.vA0, cfg.vB0, evalCar(cfg.vA0, cfg.aA, tmax, !!cfg.clampA).v) * 1.15;
+  const tx = t => padL + (t / tmax) * pw;
+  const vy = v => padT + ph - (Math.max(0, v) / maxV) * ph;
+
+  ctx.strokeStyle = '#648db0'; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+  ctx.fillStyle = '#9cc0de'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+  ctx.fillText('时间 t (s)', padL + pw / 2, H - 10);
+
+  // Shaded area between v_A and v_B up to tNow
+  ctx.fillStyle = 'rgba(167,139,250,0.20)';
+  ctx.beginPath();
+  for (let i = 0; i <= 60; i++) {
+    const ti = (i / 60) * tNow;
+    const px = tx(ti), py = vy(evalCar(cfg.vA0, cfg.aA, ti, !!cfg.clampA).v);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  for (let i = 60; i >= 0; i--) {
+    const ti = (i / 60) * tNow;
+    ctx.lineTo(tx(ti), vy(evalCar(cfg.vB0, cfg.aB, ti, !!cfg.clampB).v));
+  }
+  ctx.closePath(); ctx.fill();
+
+  // Curve A & Curve B
+  const plotV = (v0, a, clamp, col) => {
+    ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const ti = (i / 80) * tmax;
+      const px = tx(ti), py = vy(evalCar(v0, a, ti, clamp).v);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  };
+  plotV(cfg.vA0, cfg.aA, !!cfg.clampA, '#06b6d4');
+  plotV(cfg.vB0, cfg.aB, !!cfg.clampB, '#f59e0b');
+
+  // Time cursor line
+  ctx.strokeStyle = 'rgba(34,197,94,0.7)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(tx(tNow), padT); ctx.lineTo(tx(tNow), padT + ph); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const gap = posB - posA;
+  setHud([
+    `t = <b>${tNow.toFixed(2)} s</b>`,
+    `v_A = <b>${stA.v.toFixed(1)}</b>, v_B = <b>${stB.v.toFixed(1)}</b>`,
+    `间距 (x_B - x_A) = <b style="color:${gap <= 0.1 ? '#ef4444' : '#22c55e'}">${gap.toFixed(1)} m</b>`
+  ]);
+}
+
+function drawCanvas() {
+  if (state.mode === 'sandbox') {
+    const sb = state.sandbox;
+    if (sb.sub === 'vt') {
+      drawVtScene({ v0: sb.v0, a: sb.a, tmax: 10, clampZero: sb.clampZero }, sb.t);
+    } else {
+      drawChaseScene({ xA0: 0, vA0: sb.vA, aA: sb.aA, xB0: sb.xB0, vB0: sb.vB0, aB: sb.aB, tmax: 10, clampA: true, clampB: true }, sb.tChase);
+    }
+    return;
+  }
+  const lvl = currentLevel();
+  if (lvl.engine === 'vt') drawVtScene(lvl.cfg, state.curT);
+  else if (lvl.engine === 'tape') drawTapeScene(lvl.cfg);
+  else if (lvl.engine === 'freefall') drawFreefallScene(lvl.cfg, state.curT);
+  else if (lvl.engine === 'chase') drawChaseScene(lvl.cfg, state.curT);
+}
+
+// ============================================================
+// 6. UI RENDERERS
+// ============================================================
+function t(key) { return I18N[state.lang][key] || key; }
+
+function renderAll() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (I18N[state.lang][k]) el.innerHTML = I18N[state.lang][k];
+  });
+  document.getElementById('btnLang').textContent = state.lang === 'zh-CN' ? 'EN' : '中文';
+  document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊';
+  document.getElementById('btnModeCampaign').classList.toggle('active', state.mode === 'campaign');
+  document.getElementById('btnModeSandbox').classList.toggle('active', state.mode === 'sandbox');
+  const totalStars = Object.values(state.completed).reduce((a, b) => a + (b.stars || 0), 0);
+  document.getElementById('starSummary').textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
+
+  renderLevelList();
+  renderStageHeader();
+  renderSliderDock();
+  renderRightPanel();
+  renderRecentRuns();
+  drawCanvas();
+}
+
+function renderLevelList() {
+  const box = document.getElementById('levelList');
+  let html = '';
+  for (const tr of ['L1', 'L2', 'L3', 'L4']) {
+    const list = LEVELS.map((l, i) => ({ l, i })).filter(x => x.l.tier === tr);
+    const doneCnt = list.filter(x => state.completed[x.l.id]).length;
+    html += `<div class="tier-group"><div class="tier-label"><span>${t('tierNames')[tr]}</span><span>${doneCnt}/${list.length}</span></div>`;
+    for (const { l, i } of list) {
+      const c = state.completed[l.id];
+      const active = state.mode === 'campaign' && state.levelIdx === i;
+      const starsStr = c ? '★'.repeat(c.stars) + '☆'.repeat(3 - c.stars) : '☆☆☆';
+      html += `<button class="lvl-item ${active ? 'active' : ''} ${c ? 'done' : ''}" data-idx="${i}">
+        <span class="lvl-code">${l.id}</span>
+        <span class="lvl-name">${state.lang === 'zh-CN' ? l.title : l.enTitle}</span>
+        <span class="lvl-stars">${starsStr}</span>
+      </button>`;
+    }
+    html += `</div>`;
+  }
+  box.innerHTML = html;
+  box.querySelectorAll('.lvl-item').forEach(btn => {
+    btn.onclick = () => {
+      initLevel(Number(btn.dataset.idx));
+      document.getElementById('sidebar').classList.remove('mobile-open');
+    };
+  });
+}
+
+function renderStageHeader() {
+  const h = document.getElementById('stageHeading');
+  const tag = document.getElementById('stageEngineTag');
+  if (state.mode === 'sandbox') {
+    h.textContent = state.lang === 'zh-CN' ? '自由沙盒 · 运动学全参数遥测台' : 'Free Sandbox · Kinematics Lab';
+    tag.textContent = state.sandbox.sub === 'vt' ? 'SANDBOX · V-T' : 'SANDBOX · CHASE';
+    return;
+  }
+  const lvl = currentLevel();
+  h.textContent = `${lvl.id} · ${state.lang === 'zh-CN' ? lvl.title : lvl.enTitle}`;
+  tag.textContent = lvl.engine.toUpperCase() + '-ENGINE';
+}
+
+function renderSliderDock() {
+  const dock = document.getElementById('sliderDock');
+  if (state.mode === 'sandbox') {
+    const sb = state.sandbox;
+    if (sb.sub === 'vt') {
+      dock.innerHTML = `
+        <div class="slider-group"><div class="slider-row"><span>初速度 v₀ (m/s)</span><span>${sb.v0}</span></div><input type="range" id="sbV0" min="0" max="30" step="1" value="${sb.v0}"></div>
+        <div class="slider-group"><div class="slider-row"><span>加速度 a (m/s²)</span><span>${sb.a}</span></div><input type="range" id="sbA" min="-8" max="6" step="0.5" value="${sb.a}"></div>
+        <div class="slider-group"><div class="slider-row"><span>观测时刻 t (s)</span><span>${sb.t.toFixed(1)}</span></div><input type="range" id="sbT" min="0" max="10" step="0.2" value="${sb.t}"></div>`;
+      dock.querySelector('#sbV0').oninput = e => { sb.v0 = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+      dock.querySelector('#sbA').oninput = e => { sb.a = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+      dock.querySelector('#sbT').oninput = e => { sb.t = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+    } else {
+      dock.innerHTML = `
+        <div class="slider-group"><div class="slider-row"><span>后车初速 v_A</span><span>${sb.vA}</span></div><input type="range" id="sbVa" min="4" max="30" step="1" value="${sb.vA}"></div>
+        <div class="slider-group"><div class="slider-row"><span>前车初距 x_B0</span><span>${sb.xB0} m</span></div><input type="range" id="sbXb" min="0" max="60" step="2" value="${sb.xB0}"></div>
+        <div class="slider-group"><div class="slider-row"><span>时间轴 t (s)</span><span>${sb.tChase.toFixed(1)}</span></div><input type="range" id="sbTc" min="0" max="10" step="0.1" value="${sb.tChase}"></div>`;
+      dock.querySelector('#sbVa').oninput = e => { sb.vA = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+      dock.querySelector('#sbXb').oninput = e => { sb.xB0 = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+      dock.querySelector('#sbTc').oninput = e => { sb.tChase = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+    }
+    return;
+  }
+
+  const lvl = currentLevel();
+  if (lvl.engine === 'tape') {
+    dock.innerHTML = `<div style="font-size:12px;color:var(--muted)">观察纸带上各计数点间距（单位 cm），利用 Δx = aT² 或逐差法在右侧提交计算结果。</div>`;
+    return;
+  }
+  const tmax = lvl.cfg.tmax || 6;
+  dock.innerHTML = `<div class="slider-group">
+    <div class="slider-row"><span>时间轴扫描 t (s)</span><span>${state.curT.toFixed(2)} s</span></div>
+    <input type="range" id="slTime" min="0" max="${tmax}" step="0.1" value="${state.curT}">
+  </div>`;
+  dock.querySelector('#slTime').oninput = e => {
+    state.curT = Number(e.target.value);
+    drawCanvas();
+    dock.querySelector('.slider-row span:last-child').textContent = `${state.curT.toFixed(2)} s`;
+  };
+}
+
+function renderRightPanel() {
+  const head = document.getElementById('rightHeading');
+  const parBadge = document.getElementById('parBadge');
+  const body = document.getElementById('rightBody');
+
+  if (state.mode === 'sandbox') {
+    head.textContent = t('sandboxPanel');
+    parBadge.textContent = 'FREE LAB';
+    const sb = state.sandbox;
+    const st = evalCar(sb.v0, sb.a, sb.t, sb.clampZero);
+    const stA = evalCar(sb.vA, sb.aA, sb.tChase, true);
+    const stB = evalCar(sb.vB0, sb.aB, sb.tChase, true);
+    body.innerHTML = `
+      <div class="action-row" style="margin-top:0;margin-bottom:10px">
+        <button class="pill-btn ${sb.sub === 'vt' ? 'active' : ''}" id="sbVt" style="flex:1;justify-content:center">v-t 刹车沙盒</button>
+        <button class="pill-btn ${sb.sub === 'chase' ? 'active' : ''}" id="sbChase" style="flex:1;justify-content:center">双车追及沙盒</button>
+      </div>
+      <div class="mission-brief">
+        ${sb.sub === 'vt'
+          ? '自由调节 <b>v₀、a、t</b>，开启/关闭「刹车零速截断」，直观对比真实刹车停稳位移与“盲目代公式倒车”的巨大差异。'
+          : '自由调节后车速度、前车初距与时间轴，实时观察两车 <b>v-t 交点（共速瞬间）</b> 与间距变化。'}
+      </div>
+      <div class="telemetry-grid">
+        ${sb.sub === 'vt'
+          ? `<div class="tel-cell"><div class="tel-label">瞬时速度 v</div><div class="tel-val">${st.v.toFixed(2)} m/s</div></div>
+             <div class="tel-cell"><div class="tel-label">积分位移 x</div><div class="tel-val">${st.x.toFixed(2)} m</div></div>
+             <div class="tel-cell"><div class="tel-label">停车时刻 t_停</div><div class="tel-val">${st.tStop ? st.tStop.toFixed(2) + ' s' : '不停车'}</div></div>
+             <div class="tel-cell"><div class="tel-label">刹车截断模式</div><div class="tel-val">${sb.clampZero ? '开启(真实)' : '关闭'}</div></div>`
+          : `<div class="tel-cell"><div class="tel-label">A 车位置</div><div class="tel-val">${stA.x.toFixed(1)} m</div></div>
+             <div class="tel-cell"><div class="tel-label">B 车位置</div><div class="tel-val">${(sb.xB0 + stB.x).toFixed(1)} m</div></div>
+             <div class="tel-cell"><div class="tel-label">当前间距</div><div class="tel-val">${(sb.xB0 + stB.x - stA.x).toFixed(1)} m</div></div>
+             <div class="tel-cell"><div class="tel-label">状态</div><div class="tel-val">${(sb.xB0 + stB.x - stA.x) <= 0.1 ? '已追上/相撞' : '安全追赶'}</div></div>`}
+      </div>
+      ${sb.sub === 'vt' ? `<div class="action-row" style="margin-top:10px"><button class="sec-btn" id="sbToggleClamp" style="flex:1">${sb.clampZero ? '✓ 刹车零速截断已开启' : '开启刹车零速截断'}</button></div>` : ''}`;
+    body.querySelector('#sbVt').onclick = () => { sb.sub = 'vt'; renderAll(); };
+    body.querySelector('#sbChase').onclick = () => { sb.sub = 'chase'; renderAll(); };
+    const tc = body.querySelector('#sbToggleClamp');
+    if (tc) tc.onclick = () => { sb.clampZero = !sb.clampZero; renderAll(); };
+    return;
+  }
+
+  const lvl = currentLevel();
+  head.textContent = t('missionPanel');
+  parBadge.textContent = `${t('parLabel')}: ${lvl.par} | ${t('attemptsLabel')}: ${state.attempts}`;
+
+  let fieldsHtml = '';
+  for (const inp of lvl.inputs) {
+    const lbl = state.lang === 'zh-CN' ? inp.label : inp.enLabel;
+    const val = state.fieldVals[inp.key] !== undefined ? state.fieldVals[inp.key] : '';
+    fieldsHtml += `<div class="field"><label>${lbl}</label>
+      <input type="number" step="any" data-key="${inp.key}" value="${val}" placeholder="${state.lang === 'zh-CN' ? '输入数值...' : 'Enter number...'}"></div>`;
+  }
+
+  let hintsHtml = '';
+  for (let i = 0; i < state.hintsShown && i < lvl.hints.length; i++) {
+    hintsHtml += `<div class="hint-box show"><b>提示 ${i + 1}：</b>${lvl.hints[i]}</div>`;
+  }
+  const fb = state.feedback;
+  const fbHtml = fb ? `<div class="feedback-box show ${fb.type}">${fb.msg}</div>` : '';
+
+  body.innerHTML = `
+    <div class="tag-row">
+      <span class="tag">${lvl.id}</span>
+      <span class="tag">${lvl.tier}</span>
+      ${lvl.boss ? '<span class="tag boss">★ BOSS 高考级压轴</span>' : ''}
+    </div>
+    <div class="mission-brief">${state.lang === 'zh-CN' ? lvl.brief : lvl.enBrief}</div>
+    <div class="input-block">${fieldsHtml}</div>
+    <div class="action-row">
+      <button class="primary-btn" id="btnVerify">${t('verifyBtn')}</button>
+      <button class="sec-btn" id="btnHint" ${state.hintsShown >= lvl.hints.length ? 'disabled' : ''}>${state.hintsShown >= lvl.hints.length ? t('hintUsedAll') : `${t('hintBtn')} (${state.hintsShown}/${lvl.hints.length})`}</button>
+    </div>
+    ${fbHtml}
+    ${hintsHtml}
+  `;
+
+  body.querySelectorAll('input[data-key]').forEach(el => {
+    el.oninput = e => { state.fieldVals[el.dataset.key] = e.target.value; };
+    el.onkeydown = e => { if (e.key === 'Enter') submitAnswer(); };
+  });
+  body.querySelector('#btnVerify').onclick = () => submitAnswer();
+  body.querySelector('#btnHint').onclick = () => {
+    if (state.hintsShown < lvl.hints.length) { state.hintsShown++; beep(380, 0.06, 'triangle'); renderRightPanel(); }
+  };
+}
+
+function renderRecentRuns() {
+  const mk = () => {
+    if (!state.recentRuns.length) return `<div style="font-size:12px;color:var(--muted)">${t('noRuns')}</div>`;
+    return `<div style="font-size:12px;color:var(--accent);font-weight:700;margin-bottom:6px">${t('recentRunsTitle')}</div>
+      <div class="runs-list">${state.recentRuns.map(r => `<div class="run-row"><span>${r.levelId}</span><span style="color:var(--accent2)">${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</span><span>${r.attempts} tries · ${r.ts}</span></div>`).join('')}</div>`;
+  };
+  document.getElementById('recentRunsStart').innerHTML = mk();
+  document.getElementById('recentRunsPause').innerHTML = mk();
+}
+
+function renderCodex() {
+  document.getElementById('codexGrid').innerHTML = CODEX_LAWS.map(law => `
+    <div class="codex-item">
+      <h4>${state.lang === 'zh-CN' ? law.title : law.enTitle}</h4>
+      <div class="eq">${law.eq}</div>
+      <p>${state.lang === 'zh-CN' ? law.desc : law.enDesc}</p>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// 7. EVENTS & KEYBOARD
+// ============================================================
+document.getElementById('btnStartGame').onclick = () => { document.getElementById('startOverlay').classList.remove('show'); state.mode = 'campaign'; state.phase = 'playing'; beep(520, 0.07); renderAll(); };
+document.getElementById('btnStartSandbox').onclick = () => { document.getElementById('startOverlay').classList.remove('show'); state.mode = 'sandbox'; state.phase = 'sandbox'; beep(520, 0.07); renderAll(); };
+document.getElementById('btnModeCampaign').onclick = () => { state.mode = 'campaign'; state.phase = 'playing'; renderAll(); };
+document.getElementById('btnModeSandbox').onclick = () => { state.mode = 'sandbox'; state.phase = 'sandbox'; renderAll(); };
+document.getElementById('btnPause').onclick = () => { state.phase = 'paused'; renderRecentRuns(); document.getElementById('pauseOverlay').classList.add('show'); };
+document.getElementById('btnResume').onclick = () => { document.getElementById('pauseOverlay').classList.remove('show'); state.phase = state.mode === 'sandbox' ? 'sandbox' : 'playing'; };
+document.getElementById('btnRetryFromPause').onclick = () => { document.getElementById('pauseOverlay').classList.remove('show'); initLevel(state.levelIdx); };
+document.getElementById('btnCodex').onclick = () => { renderCodex(); document.getElementById('codexOverlay').classList.add('show'); };
+document.getElementById('btnCloseCodex').onclick = () => { document.getElementById('codexOverlay').classList.remove('show'); };
+document.getElementById('btnResNext').onclick = () => { document.getElementById('resultOverlay').classList.remove('show'); initLevel(state.levelIdx + 1); };
+document.getElementById('btnResRetry').onclick = () => { document.getElementById('resultOverlay').classList.remove('show'); initLevel(state.levelIdx); };
+document.getElementById('btnResClose').onclick = () => { document.getElementById('resultOverlay').classList.remove('show'); state.phase = 'playing'; };
+document.getElementById('btnMute').onclick = () => { state.muted = !state.muted; renderAll(); };
+document.getElementById('btnLang').onclick = () => { state.lang = state.lang === 'zh-CN' ? 'en' : 'zh-CN'; persistSave(); renderAll(); };
+document.getElementById('btnToggleLevels').onclick = () => { document.getElementById('sidebar').classList.toggle('mobile-open'); };
+document.getElementById('btnResetView').onclick = () => {
+  if (state.mode === 'sandbox') { state.sandbox = { sub: state.sandbox.sub, v0: 16, a: -4, t: 6, clampZero: true, vA: 14, aA: 0, xB0: 20, vB0: 20, aB: -4, tChase: 5 }; renderAll(); }
+  else initLevel(state.levelIdx);
+};
+document.getElementById('btnPrevLvl').onclick = () => { if (state.levelIdx > 0) initLevel(state.levelIdx - 1); };
+document.getElementById('btnNextLvl').onclick = () => { if (state.levelIdx < LEVELS.length - 1) initLevel(state.levelIdx + 1); };
+document.getElementById('btnClearSave').onclick = () => {
+  if (confirm(t('clearConfirm'))) { state.completed = {}; state.recentRuns = []; localStorage.removeItem(SAVE_KEY); initLevel(0); }
+};
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { document.getElementById('codexOverlay').classList.remove('show'); document.getElementById('resultOverlay').classList.remove('show'); }
+});
+window.addEventListener('resize', resizeCanvas);
+
+// ============================================================
+// 8. DETERMINISTIC AGENT CONTRACT (window.__GA__ v1)
+// ============================================================
+window.__GA__ = {
+  version: '1.0',
+  gameId: 'p-g10s1-01',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  reset(seed = 42) {
+    state.seed = seed; state.completed = {}; state.recentRuns = [];
+    state.mode = 'campaign'; state.phase = 'playing';
+    document.getElementById('startOverlay').classList.remove('show');
+    document.getElementById('resultOverlay').classList.remove('show');
+    initLevel(0, true);
+    return this.state();
+  },
+  state() {
+    const lvl = currentLevel();
+    return {
+      seed: state.seed, phase: state.phase, mode: state.mode,
+      levelIdx: state.levelIdx, levelId: lvl.id, tier: lvl.tier, engine: lvl.engine,
+      attempts: state.attempts, hintsShown: state.hintsShown, curT: state.curT,
+      completedCount: Object.keys(state.completed).length,
+      totalStars: Object.values(state.completed).reduce((a, b) => a + (b.stars || 0), 0),
+      sandbox: { ...state.sandbox }
+    };
+  },
+  status() { return Object.keys(state.completed).length >= LEVELS.length ? 'won' : state.phase; },
+  phase() { return state.phase; },
+  progress() {
+    return { completed: Object.keys(state.completed).length, total: LEVELS.length, ratio: Number((Object.keys(state.completed).length / LEVELS.length).toFixed(4)) };
+  },
+  legalActions() {
+    return [
+      { type: 'select_level', index: '0..17' },
+      { type: 'set_time', t: 'number' },
+      { type: 'submit', values: 'object' },
+      { type: 'hint' },
+      { type: 'sandbox', sub: 'vt|chase' }
+    ];
+  },
+  actionTags(action) { return !action || !action.type ? ['unknown'] : [action.type, currentLevel().tier, currentLevel().engine]; },
+  step(action) {
+    if (!action || !action.type) return { ok: false, state: this.state() };
+    if (action.type === 'select_level') { initLevel(Number(action.index) || 0, true); state.phase = 'playing'; return { ok: true, state: this.state() }; }
+    if (action.type === 'set_time') { state.curT = Number(action.t) || 0; drawCanvas(); return { ok: true, state: this.state() }; }
+    if (action.type === 'hint') { if (state.hintsShown < currentLevel().hints.length) state.hintsShown++; renderRightPanel(); return { ok: true, state: this.state() }; }
+    if (action.type === 'sandbox') { state.mode = 'sandbox'; state.phase = 'sandbox'; if (action.sub) state.sandbox.sub = action.sub; renderAll(); return { ok: true, state: this.state() }; }
+    if (action.type === 'submit') { const res = submitAnswer(action.values || {}); return { ...res, state: this.state() }; }
+    return { ok: false, state: this.state() };
+  },
+  snapshot() {
+    return JSON.stringify({
+      seed: state.seed, phase: state.phase, mode: state.mode, levelIdx: state.levelIdx,
+      attempts: state.attempts, hintsShown: state.hintsShown, curT: state.curT,
+      completed: state.completed, recentRuns: state.recentRuns, sandbox: state.sandbox
+    });
+  },
+  restore(snap) {
+    const d = typeof snap === 'string' ? JSON.parse(snap) : snap;
+    Object.assign(state, d);
+    renderAll();
+    return this.state();
+  }
+};
+window.__GA_READY__ = true;
+
+loadSave();
+initLevel(state.levelIdx, true);
+resizeCanvas();
+})();
+</script>
+</body>
+</html>

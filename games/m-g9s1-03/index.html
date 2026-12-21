@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>旋转变换与中心对称拼合工坊 · Rotation & Symmetry Lab</title>
+<style>
+  :root {
+    --bg: #0b1020; --panel: #121a2f; --panel-2: #1a2540; --border: #2a3a5e;
+    --text: #e8eef9; --muted: #93a6c8; --accent: #38bdf8; --accent-2: #c084fc;
+    --good: #34d399; --warn: #fbbf24; --bad: #fb7185;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.45; }
+  button, input { font-family: inherit; }
+  button {
+    cursor: pointer; border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    border-radius: 10px; padding: 8px 12px; min-height: 40px; font-weight: 600;
+    transition: transform .08s ease, background .15s ease, border-color .15s ease;
+  }
+  button:hover { border-color: var(--accent); background: #223052; }
+  button:active { transform: scale(0.97); }
+  button.primary { background: linear-gradient(135deg, #0284c7, #9333ea); border-color: #7dd3fc; color: #fff; }
+  button.ghost { background: transparent; }
+  button.warn { background: rgba(251,191,36,.14); border-color: var(--warn); color: #fde68a; }
+  button.danger { background: rgba(251,113,133,.14); border-color: var(--bad); color: #fecdd3; }
+
+  .app { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; max-width: 1480px; margin: 0 auto; }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px; background: rgba(18,26,47,.94); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 20; backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link {
+    text-decoration: none; color: var(--muted); font-size: 13px; font-weight: 600;
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2);
+    display: inline-flex; align-items: center; min-height: 36px;
+  }
+  .back-link:hover { color: var(--text); border-color: var(--accent); }
+  h1 { margin: 0; font-size: 16px; }
+  .sub { font-size: 11.5px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    padding: 4px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 12px; color: var(--accent);
+  }
+  .pill.stars { color: var(--warn); }
+
+  main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(330px, 0.95fr); gap: 12px; padding: 12px; align-items: start; }
+  @media (max-width: 960px) {
+    main { grid-template-columns: 1fr; padding: 8px; gap: 10px; }
+    button { min-height: 44px; }
+  }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .canvas-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--panel-2);
+  }
+  .mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mode-tabs button { min-height: 34px; padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+  .mode-tabs button.active { background: rgba(56,189,248,.18); border-color: var(--accent); color: #e0f2fe; }
+  .canvas-wrap {
+    position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 300px;
+    background: radial-gradient(circle at 50% 45%, #162344, #090e1c 78%);
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .canvas-hud { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+  .hud-badge {
+    background: rgba(10,15,29,.8); border: 1px solid var(--border); border-radius: 8px;
+    padding: 4px 8px; font-family: var(--mono); font-size: 11.5px;
+  }
+  .telemetry {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+    padding: 10px 12px; border-top: 1px solid var(--border); background: #0d1426;
+  }
+  @media (max-width: 600px) { .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .metric { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 7px 9px; }
+  .metric .k { font-size: 11px; color: var(--muted); }
+  .metric .v { font-family: var(--mono); font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .v.accent { color: var(--accent); } .v.good { color: var(--good); } .v.warn { color: var(--warn); } .v.purp { color: var(--accent-2); }
+
+  .side { display: flex; flex-direction: column; gap: 10px; }
+  .panel-body { padding: 12px 14px; }
+  .tier-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; font-family: var(--mono); margin-right: 6px; }
+  .t-L1 { background: rgba(52,211,153,.18); color: #6ee7b7; border: 1px solid rgba(52,211,153,.4); }
+  .t-L2 { background: rgba(56,189,248,.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,.4); }
+  .t-L3 { background: rgba(192,132,252,.18); color: #e9d5ff; border: 1px solid rgba(192,132,252,.4); }
+  .t-L4 { background: rgba(251,113,133,.18); color: #fecdd3; border: 1px solid rgba(251,113,133,.4); }
+  .level-title { font-size: 16px; font-weight: 700; margin: 6px 0 4px; }
+  .eq-box { font-family: var(--mono); font-size: 13px; color: #bae6fd; background: #0b1222; border: 1px dashed #324a74; border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
+  .prompt-text { color: #dbe7f7; margin: 6px 0 10px; }
+
+  .slider-row { display: grid; grid-template-columns: 82px 1fr 58px; align-items: center; gap: 8px; margin: 7px 0; }
+  .slider-row label { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--accent-2); height: 24px; }
+  .slider-row .val { font-family: var(--mono); font-size: 12px; text-align: right; background: #0b1222; border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; }
+
+  .inputs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; margin: 10px 0; }
+  .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-family: var(--mono); }
+  .field input { width: 100%; background: #0b1222; color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-family: var(--mono); font-size: 14px; min-height: 40px; }
+  .field input:focus { outline: none; border-color: var(--accent); }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .btn-row > button { flex: 1 1 auto; }
+  .feedback { margin-top: 10px; padding: 9px 11px; border-radius: 10px; font-size: 13px; border: 1px solid var(--border); background: #0d1424; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { border-color: var(--good); background: rgba(52,211,153,.1); color: #bbf7d0; }
+  .feedback.err { border-color: var(--bad); background: rgba(251,113,133,.1); color: #fecdd3; }
+  .feedback.hint { border-color: var(--warn); background: rgba(251,191,36,.09); color: #fef08a; }
+  .sb-readout { font-family: var(--mono); font-size: 12px; background: #0b1222; border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; margin-top: 8px; display: grid; gap: 4px; }
+
+  .runs-list { display: grid; gap: 6px; margin-top: 8px; }
+  .run-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); font-family: var(--mono); font-size: 12px; }
+  .sr-hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .hidden { display: none !important; }
+
+  .overlay { position: fixed; inset: 0; z-index: 60; background: rgba(5,9,18,.82); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 14px; }
+  .overlay.show { display: flex; }
+  .modal { width: min(760px, 100%); max-height: 90vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+  .modal h2 { margin: 0 0 8px; font-size: 20px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; }
+  .lvl-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 9px; border-radius: 12px; text-align: left; min-height: 68px; }
+  .lvl-btn.active { border-color: var(--accent); background: rgba(56,189,248,.16); }
+  .lvl-btn.done { border-color: rgba(52,211,153,.55); }
+  .lvl-btn .id { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .lvl-btn .nm { font-size: 12px; line-height: 1.25; }
+  .lvl-btn .st { font-size: 12px; color: var(--warn); }
+  .codex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; }
+  .codex-item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+  .codex-item h4 { margin: 0 0 4px; font-size: 13.5px; color: var(--accent-2); }
+  .codex-item .fx { font-family: var(--mono); font-size: 12px; color: #e2e8f0; margin-bottom: 4px; }
+  .codex-item p { margin: 0; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <a class="back-link" href="../../index.html" id="backLink">← 返回总览</a>
+      <div>
+        <h1 id="appTitle">旋转变换与中心对称拼合工坊</h1>
+        <div class="sub" id="appSub">m-g9s1-03 · 绕点旋转角变换与几何拼合 · 18关</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="progPill">0 / 18</span>
+      <span class="pill stars" id="starPill">★ 0 / 54</span>
+      <button id="btnLevels" class="ghost">选关</button>
+      <button id="btnSandbox" class="ghost">沙盒</button>
+      <button id="btnCodex" class="ghost">定理图鉴</button>
+      <button id="btnPause" class="ghost">暂停</button>
+      <button id="btnMute" class="ghost">🔊</button>
+      <button id="btnLang" class="ghost">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="canvas-toolbar">
+        <div class="mode-tabs" id="viewTabs">
+          <button data-mode="campaign" class="active" id="tabCampaign">战役关卡</button>
+          <button data-mode="sandbox-rot" id="tabSbRot">沙盒：任意中心旋转</button>
+          <button data-mode="sandbox-ngon" id="tabSbNgon">沙盒：正多边形与双镜</button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button id="btnResetView" style="min-height:32px;padding:4px 9px;font-size:12px;">重置参数</button>
+          <button id="btnToggleSpin" style="min-height:32px;padding:4px 9px;font-size:12px;">旋转动画</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="sceneCanvas"></canvas>
+        <div class="canvas-hud">
+          <div class="hud-badge" id="hudEngine">ENGINE: coord</div>
+          <div class="hud-badge" id="hudAngle">θ = 90°</div>
+          <div class="hud-badge" id="hudCenter">C = (0, 0)</div>
+        </div>
+      </div>
+      <div class="telemetry">
+        <div class="metric"><div class="k" id="tk1">原像 P</div><div class="v accent" id="tv1">(4, 1)</div></div>
+        <div class="metric"><div class="k" id="tk2">像点 P'</div><div class="v purp" id="tv2">(-1, 4)</div></div>
+        <div class="metric"><div class="k" id="tk3">半径 r / 弦长 PP'</div><div class="v good" id="tv3">—</div></div>
+        <div class="metric"><div class="k" id="tk4">扫过弧长 / 指标</div><div class="v warn" id="tv4">—</div></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card" id="campaignPanel">
+        <div class="panel-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <span class="tier-chip t-L1" id="lvlTier">L1</span>
+              <span style="font-family:var(--mono);font-size:12px;color:var(--muted);" id="lvlCode">L1-1 · 1 / 18</span>
+            </div>
+            <div style="font-size:12px;color:var(--warn);" id="lvlBest">☆☆☆</div>
+          </div>
+          <div class="level-title" id="lvlTitle">原点逆时针 90° 旋转</div>
+          <div class="eq-box" id="lvlEq">P(4, 1), 绕 O(0,0) 逆时针 90°</div>
+          <div class="prompt-text" id="lvlPrompt"></div>
+          <div id="campaignSliders"></div>
+          <div class="inputs-grid" id="answerInputs"></div>
+          <div class="btn-row">
+            <button class="primary" id="btnSubmit">提交验证</button>
+            <button class="warn" id="btnHint">提示 (0/2)</button>
+            <button id="btnRetry">重玩本关</button>
+            <button id="btnNext">下一关 →</button>
+          </div>
+          <div class="sr-hint" id="metaLine"></div>
+          <div class="feedback" id="feedbackBox"></div>
+        </div>
+      </section>
+
+      <section class="card hidden" id="sandboxPanel">
+        <div class="panel-body">
+          <div class="level-title" id="sbTitle">自由实验室 · 任意中心旋转</div>
+          <div class="prompt-text" id="sbDesc" style="margin-bottom:8px;">自由调节旋转中心 C、原像点 P 与旋转角 θ，实时计算像点坐标、弦长、弧长与扇形面积。</div>
+          <div id="sbControls"></div>
+          <div class="sb-readout" id="sbReadout"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="panel-body" style="padding:10px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <strong style="font-size:13px;" id="recentTitle">最近 5 次结算记录</strong>
+            <button id="btnClearSave" class="danger" style="min-height:30px;padding:3px 8px;font-size:11.5px;">清空存档</button>
+          </div>
+          <div class="runs-list" id="recentRuns"></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal" style="max-width:600px;">
+    <div style="margin-bottom:8px;"><span class="tier-chip t-L2">MATH · G9S1</span><span class="tier-chip t-L3">18 LEVELS · 30+ MIN</span></div>
+    <h2>旋转变换与中心对称拼合工坊</h2>
+    <p style="color:var(--muted);margin:6px 0 12px;">以二维刚体旋转变换矩阵与经典旋转拼合模型（60°鸡爪模型、90°正方形内点、45°半角模型与费马点）为核心引擎，覆盖 18 个递进关卡与双模式沙盒。</p>
+    <div class="codex-grid" style="margin-bottom:14px;">
+      <div class="codex-item"><h4>L1–L2 · 坐标与对称</h4><p>10 关：90°/180°/-90° 坐标法则、中心对称、正多边形、复合旋转与双镜等价。</p></div>
+      <div class="codex-item"><h4>L3–L4 · 模型与 Boss</h4><p>8 关：等边鸡爪模型、正方形内点、扫过圆环面积、半角模型与费马点最短和。</p></div>
+    </div>
+    <div class="btn-row">
+      <button class="primary" id="btnStartPlay">开始战役</button>
+      <button id="btnStartContinue">继续上次进度</button>
+      <button id="btnStartSandbox">进入自由沙盒</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="levelsOverlay">
+  <div class="modal"><div class="modal-head"><h2 id="levelsModalTitle">选择关卡（18 关）</h2><button id="btnCloseLevels">关闭</button></div><div class="level-grid" id="levelGrid"></div></div>
+</div>
+<div class="overlay" id="codexOverlay">
+  <div class="modal"><div class="modal-head"><h2 id="codexModalTitle">旋转与中心对称定理图鉴（8 条）</h2><button id="btnCloseCodex">关闭</button></div><div class="codex-grid" id="codexGrid"></div></div>
+</div>
+<div class="overlay" id="pauseOverlay">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-head"><h2 id="pauseTitle">已暂停</h2><button id="btnResume">继续游戏</button></div>
+    <p style="color:var(--muted);margin:0 0 12px;">当前星级与进度已自动保存至 localStorage。</p>
+    <div class="btn-row"><button class="primary" id="btnPauseResume">继续</button><button id="btnPauseRetry">重玩本关</button><button id="btnPauseLevels">选关</button></div>
+  </div>
+</div>
+<div class="overlay" id="resultOverlay">
+  <div class="modal" style="max-width:480px;">
+    <h2 id="resTitle">关卡达成！</h2>
+    <div style="font-size:28px;color:var(--warn);letter-spacing:4px;margin:6px 0;" id="resStars">★★★</div>
+    <p id="resBody" style="color:#dbe7f7;margin:6px 0 12px;"></p>
+    <div class="btn-row"><button class="primary" id="btnResNext">下一关 →</button><button id="btnResRetry">重玩刷星</button><button id="btnResLevels">返回选关</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'ga_m_g9s1_03_v1';
+  let rngState = 20261220;
+  function seedRng(s) { rngState = (Number(s) || 20261220) >>> 0; }
+
+  // Web Audio
+  let audioCtx = null, muted = false;
+  function ensureAudio() {
+    if (muted) return null;
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function tone(f, d = 0.08, type = 'sine', g = 0.055, delay = 0) {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime + delay, o = ctx.createOscillator(), gn = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    gn.gain.setValueAtTime(g, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(gn); gn.connect(ctx.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  const sfxClick = () => tone(540, 0.04, 'triangle', 0.04);
+  const sfxTick = () => tone(780, 0.025, 'sine', 0.022);
+  const sfxErr = () => { tone(200, 0.14, 'sawtooth', 0.05); tone(150, 0.18, 'sawtooth', 0.04, 0.08); };
+  const sfxWin = (s) => {
+    tone(523.25, 0.11, 'triangle', 0.06, 0);
+    tone(659.25, 0.11, 'triangle', 0.06, 0.09);
+    tone(783.99, 0.18, 'triangle', 0.07, 0.18);
+    if (s >= 3) tone(1046.5, 0.24, 'sine', 0.07, 0.28);
+  };
+
+  // Geometry math
+  function rotPt(p, c, deg) {
+    const rad = deg * Math.PI / 180;
+    const dx = p[0] - c[0], dy = p[1] - c[1];
+    const co = Math.cos(rad), si = Math.sin(rad);
+    return [c[0] + dx * co - dy * si, c[1] + dx * si + dy * co];
+  }
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const fmt = (n, d = 2) => (!Number.isFinite(n) ? '—' : (Math.abs(n) < 1e-8 ? '0' : Number(n.toFixed(d)).toString()));
+
+  const CODEX = [
+    { zh: ['1. 绕原点 90°/180°', '(x,y) 旋转法则', '逆时针90°: (-y, x)；顺时针90°: (y, -x)；180°中心对称: (-x, -y)。'],
+      en: ['1. Origin 90°/180°', 'Coordinate Rule', 'CCW 90°: (-y, x); CW 90°: (y, -x); 180° central symmetry: (-x, -y).'] },
+    { zh: ['2. 任意中心旋转', '平移-旋转-反平移', 'x\' = cx + Δx·cosθ - Δy·sinθ，y\' = cy + Δx·sinθ + Δy·cosθ。'],
+      en: ['2. Arbitrary Center', 'Shift-Rotate-Unshift', 'x\' = cx + Δx·cosθ - Δy·sinθ, y\' = cy + Δx·sinθ + Δy·cosθ.'] },
+    { zh: ['3. 中心对称公式', '对称中心是连线中点', '点 P 关于 C 对称的像点 P\' = 2C - P，即 (2cx-x, 2cy-y)。'],
+      en: ['3. Central Symmetry', 'Midpoint Property', 'Reflection across center C yields P\' = 2C - P.'] },
+    { zh: ['4. 旋转对称阶数', '正 n 边形最小旋转角', '正 n 边形绕中心旋转 360°/n 即可与自身重合；偶数边才是中心对称图形。'],
+      en: ['4. Rotational Order', 'Regular n-gon', 'Minimal rotation angle is 360°/n; even n gives central symmetry.'] },
+    { zh: ['5. 双镜反射=旋转', '交角 α 的两次轴对称', '关于相交夹角为 α 的两直线依次翻折，等价于绕交点旋转 2α。'],
+      en: ['5. Double Reflection', 'Two Mirrors at α', 'Reflecting across two lines meeting at angle α equals rotating by 2α.'] },
+    { zh: ['6. 鸡爪模型 (60°)', '等边三角形内点旋转', '绕顶点旋转 60° 将分散的 PA, PB, PC 拼进同一三角形 △PP\'C，常现勾股直角。'],
+      en: ['6. 60° Claw Model', 'Equilateral Triangle', 'Rotate ΔAPB by 60° to gather PA, PB, PC into ΔPP\'C and reveal right angles.'] },
+    { zh: ['7. 半角模型 (45°)', '正方形内角 45° 旋转', '将 △ABE 绕 A 旋转 90° 至 AD 旁，可证 EF = BE + DF，△CEF 周长恒为 2a。'],
+      en: ['7. 45° Half-Angle', 'Square Rotation', 'Rotate ΔABE 90° around A to align AB with AD: EF = BE+DF, perimeter = 2a.'] },
+    { zh: ['8. 费马点最短和', 'PA + PB + PC 最小值', '将 △PAB 绕 A 旋转 60° 后三段折线拉直为线段 CB\'，取最值时三夹角均为 120°。'],
+      en: ['8. Fermat Point', 'Minimize PA+PB+PC', 'Rotating 60° straightens the 3-segment path into CB\' with 120° angles.'] }
+  ];
+
+  const LEVELS = [
+    // L1 (5)
+    { id: 'L1-1', tier: 'L1', engine: 'coord', title: { zh: '原点逆时针 90° 旋转', en: 'CCW 90° About Origin' },
+      eq: 'P(4, 1) 绕 O(0,0) 逆时针旋转 90°', prompt: { zh: '拖动旋转角 θ 至 90°，读出像点 P\'(x\', y\')。', en: 'Slide θ to 90° CCW and enter P\'(x\', y\').' },
+      p: [4, 1], c: [0, 0], targetDeg: 90, sliders: [{ key: 'deg', label: '旋转角 θ°', min: 0, max: 180, step: 15, val: 0 }],
+      fields: [{ key: 'x', label: 'x\'' }, { key: 'y', label: 'y\'' }], ans: { x: -1, y: 4 }, tol: 0.05, par: 2,
+      hints: { zh: ['逆时针 90° 法则：(x, y) → (-y, x)。', 'P(4, 1) 旋转后为 (-1, 4)。'], en: ['CCW 90° rule: (x, y) → (-y, x).', 'P(4, 1) maps to (-1, 4).'] },
+      diag: { zh: '注意横纵坐标互换且新横坐标取反。', en: 'Swap x, y and negate the new x.' } },
+    { id: 'L1-2', tier: 'L1', engine: 'coord', title: { zh: '关于原点中心对称', en: 'Central Symmetry About O' },
+      eq: 'P(3, -5) 绕 O(0,0) 旋转 180°', prompt: { zh: '旋转 180° 即关于原点中心对称，写出 P\' 坐标。', en: 'Rotate P(3, -5) by 180° about O and enter P\'.' },
+      p: [3, -5], c: [0, 0], targetDeg: 180, sliders: [{ key: 'deg', label: '旋转角 θ°', min: 0, max: 180, step: 15, val: 30 }],
+      fields: [{ key: 'x', label: 'x\'' }, { key: 'y', label: 'y\'' }], ans: { x: -3, y: 5 }, tol: 0.05, par: 2,
+      hints: { zh: ['180° 旋转法则：(x, y) → (-x, -y)。', '结果为 (-3, 5)。'], en: ['180° rule: (x, y) → (-x, -y).', 'Result: (-3, 5).'] },
+      diag: { zh: '原点是 PP\' 的中点，横纵坐标均取相反数。', en: 'Negate both coordinates.' } },
+    { id: 'L1-3', tier: 'L1', engine: 'coord', title: { zh: '顺时针 90° 坐标旋转', en: 'CW 90° Rotation' },
+      eq: 'P(2, 5) 绕 O(0,0) 顺时针 90° (-90°)', prompt: { zh: '将 θ 调至 -90°，求像点 P\'(x\', y\')。', en: 'Rotate P(2, 5) clockwise 90° (-90°). Enter P\'.' },
+      p: [2, 5], c: [0, 0], targetDeg: -90, sliders: [{ key: 'deg', label: '旋转角 θ°', min: -180, max: 0, step: 15, val: 0 }],
+      fields: [{ key: 'x', label: 'x\'' }, { key: 'y', label: 'y\'' }], ans: { x: 5, y: -2 }, tol: 0.05, par: 2,
+      hints: { zh: ['顺时针 90° 法则：(x, y) → (y, -x)。', 'P(2, 5) → (5, -2)。'], en: ['CW 90° rule: (x, y) → (y, -x).', 'P(2, 5) → (5, -2).'] },
+      diag: { zh: '顺时针为负角，第四象限 x>0, y<0。', en: 'CW 90° lands in Q4 with (y, -x).' } },
+    { id: 'L1-4', tier: 'L1', engine: 'coord', title: { zh: '非原点中心对称', en: 'Center Symmetry at C(4,-1)' },
+      eq: 'P(1, 2) 关于 C(4, -1) 中心对称', prompt: { zh: '利用中点公式 P\' = 2C - P，求 P\'(x\', y\')。', en: 'Find image of P(1,2) reflected across center C(4,-1).' },
+      p: [1, 2], c: [4, -1], targetDeg: 180, sliders: [{ key: 'deg', label: '旋转角 θ°', min: 0, max: 180, step: 15, val: 0 }],
+      fields: [{ key: 'x', label: 'x\'' }, { key: 'y', label: 'y\'' }], ans: { x: 7, y: -4 }, tol: 0.05, par: 2,
+      hints: { zh: ['(1+x\')/2 = 4，(2+y\')/2 = -1。', '解得 x\' = 7, y\' = -4。'], en: ['Use P\' = 2C - P = (8-1, -2-2).', 'Result: (7, -4).'] },
+      diag: { zh: '记住对称中心 C 必须位于 P 和 P\' 正中间。', en: 'Center C is always the midpoint of PP\'.' } },
+    { id: 'L1-5', tier: 'L1', engine: 'ngon', title: { zh: '正多边形最小旋转角', en: 'Regular n-gon Symmetry Angle' },
+      eq: '正六边形 (n=6) 与正五边形 (n=5)', prompt: { zh: '拖动边数 n 观察重合角度，输入正六边形与正五边形的最小旋转重合角。', en: 'Enter minimal rotation symmetry angle for regular hexagon (n=6) and pentagon (n=5).' },
+      n: 6, sliders: [{ key: 'n', label: '边数 n', min: 3, max: 10, step: 1, val: 6 }, { key: 'deg', label: '旋转角 θ°', min: 0, max: 180, step: 12, val: 60 }],
+      fields: [{ key: 'a6', label: '正六边形 °' }, { key: 'a5', label: '正五边形 °' }], ans: { a6: 60, a5: 72 }, tol: 0.1, par: 2,
+      hints: { zh: ['最小旋转重合角 = 360° / n。', '360/6 = 60°，360/5 = 72°。'], en: ['Angle = 360° / n.', '360/6 = 60°, 360/5 = 72°.'] },
+      diag: { zh: '整圈 360° 除以边数 n 即可。', en: 'Divide 360° by number of sides n.' } },
+
+    // L2 (5)
+    { id: 'L2-1', tier: 'L2', engine: 'coord', title: { zh: '绕 C(2,2) 逆时针 90°', en: '90° CCW Around C(2,2)' },
+      eq: 'P(5, 2) 绕 C(2, 2) 逆时针 90°', prompt: { zh: '求像点 P\'(x\', y\') 及旋转半径 r。', en: 'Rotate P(5,2) 90° CCW around C(2,2). Enter P\' and radius r.' },
+      p: [5, 2], c: [2, 2], targetDeg: 90, sliders: [{ key: 'deg', label: '旋转角 θ°', min: 0, max: 180, step: 15, val: 0 }],
+      fields: [{ key: 'x', label: 'x\'' }, { key: 'y', label: 'y\'' }, { key: 'r', label: '半径 r' }], ans: { x: 2, y: 5, r: 3 }, tol: 0.05, par: 2,
+      hints: { zh: ['相对向量 CP = (3, 0)，逆时针 90° 得 CP\' = (0, 3)。', 'P\' = C + (0,3) = (2, 5)，半径 r = 3。'], en: ['Vector CP = (3, 0) rotates to (0, 3).', 'P\' = (2, 5), r = 3.'] },
+      diag: { zh: '先减中心坐标得到向量，再旋转，最后加回中心。', en: 'Shift to C, rotate vector, shift back.' } },
+    { id: 'L2-2', tier: 'L2', engine: 'coord', title: { zh: '一般点中心对称反演', en: 'Inversion Around C(1,3)' },
+      eq: 'P(4, 1) 关于 C(1, 3) 中心对称', prompt: { zh: '求 P\'(x\', y\')。', en: 'Find P\' when P(4,1) is reflected across C(1,3).' },
+      p: [4, 1], c: [1, 3], targetDeg: 180, sliders: [{ key: 'deg', label: '旋转角 θ°', min: 0, max: 180, step: 15, val: 45 }],
+      fields: [{ key: 'x', label: 'x\'' }, { key: 'y', label: 'y\'' }], ans: { x: -2, y: 5 }, tol: 0.05, par: 2,
+      hints: { zh: ['P\' = 2×(1,3) - (4,1)。', '得 (-2, 5)。'], en: ['2×(1,3) - (4,1) = (-2, 5).', 'x\' = -2, y\' = 5.'] },
+      diag: { zh: '检查中点 ((4-2)/2, (1+5)/2) 是否等于 (1, 3)。', en: 'Verify midpoint of P and P\' equals (1, 3).' } },
+    { id: 'L2-3', tier: 'L2', engine: 'coord', title: { zh: '旋转弦长 PP\' 计算', en: 'Rotation Chord Length PP\'' },
+      eq: 'r = 6 旋转 90°；r = 5 旋转 180°', prompt: { zh: '求半径 6 旋转 90° 的弦长（保留2位）及半径 5 旋转 180° 的弦长。', en: 'Chord length for r=6, θ=90° (2 decimals) and r=5, θ=180°.' },
+      p: [6, 0], c: [0, 0], targetDeg: 90, sliders: [{ key: 'deg', label: '旋转角 θ°', min: 0, max: 180, step: 15, val: 90 }],
+      fields: [{ key: 'c90', label: 'r=6,90° 弦长' }, { key: 'c180', label: 'r=5,180° 弦长' }], ans: { c90: 8.49, c180: 10 }, tol: 0.08, par: 2,
+      hints: { zh: ['弦长公式 PP\' = 2r·sin(θ/2)。', '6√2 ≈ 8.49；180° 为直径 2×5 = 10。'], en: ['Chord = 2r·sin(θ/2).', '6√2 ≈ 8.49; at 180°, diameter = 10.'] },
+      diag: { zh: '90° 时 △OPP\' 是等腰直角三角形，斜边为 r√2。', en: 'At 90°, right isosceles hypotenuse is r√2.' } },
+    { id: 'L2-4', tier: 'L2', engine: 'coord', title: { zh: '同中心复合旋转', en: 'Composition of Rotations' },
+      eq: '绕原点先 +70° 再 +110°；先 +135° 再 -45°', prompt: { zh: '输入两次复合变换各自等价的净旋转角（度）。', en: 'Enter net equivalent rotation angles for (+70° then +110°) and (+135° then -45°).' },
+      p: [4, 2], c: [0, 0], targetDeg: 90, sliders: [{ key: 'deg', label: '总角 θ°', min: 0, max: 180, step: 15, val: 90 }],
+      fields: [{ key: 'a1', label: '复合角 1°' }, { key: 'a2', label: '复合角 2°' }], ans: { a1: 180, a2: 90 }, tol: 0.1, par: 2,
+      hints: { zh: ['同中心旋转直接相加角度。', '70+110=180°，135-45=90°。'], en: ['Same-center rotations add angles directly.', '180° and 90°.'] },
+      diag: { zh: '顺时针角度取负号再相加。', en: 'Remember CW rotations are negative.' } },
+    { id: 'L2-5', tier: 'L2', engine: 'ngon', title: { zh: '双镜翻折等价旋转', en: 'Double Reflection = Rotation' },
+      eq: '两镜夹角 α = 35° → 等价旋转 2α', prompt: { zh: '两直线夹角 35° 连续反射等价旋转多少度？若想旋转 120°，两镜夹角应为多少度？', en: 'Two mirrors at 35° equal what rotation? What mirror angle gives 120°?' },
+      n: 6, sliders: [{ key: 'deg', label: '镜夹角 α°', min: 15, max: 90, step: 5, val: 35 }],
+      fields: [{ key: 'r1', label: '等价旋转 °' }, { key: 'm2', label: '目标镜角 °' }], ans: { r1: 70, m2: 60 }, tol: 0.1, par: 2,
+      hints: { zh: ['两次相交线翻折等价于绕交点旋转 2α。', '2×35° = 70°；120°/2 = 60°。'], en: ['Double reflection rotates by 2α.', '70° and 60°.'] },
+      diag: { zh: '等价旋转角始终是镜面夹角的 2 倍。', en: 'Rotation angle is strictly twice the mirror angle.' } },
+
+    // L3 (4)
+    { id: 'L3-1', tier: 'L3', engine: 'claw', title: { zh: '等边三角形鸡爪模型', en: '60° Equilateral Claw Model' },
+      eq: 'PA=3, PB=4, PC=5（绕 A 旋转 60°）', prompt: { zh: '拖动旋转角至 60° 拼出直角三角形 △AP\'C，求 ∠AP\'C 与 ∠APB。', en: 'Rotate ΔAPB by 60° around A. Enter ∠AP\'C and ∠APB (degrees).' },
+      sliders: [{ key: 'deg', label: '旋转角 θ°', min: 0, max: 60, step: 5, val: 0 }],
+      sides: [3, 4, 5],
+      fields: [{ key: 'ac', label: '∠AP\'C °' }, { key: 'apb', label: '∠APB °' }], ans: { ac: 90, apb: 150 }, tol: 0.5, par: 2,
+      hints: { zh: ['旋转后 △APP\' 是等边三角形（∠APP\'=60°），且 3²+4²=5²。', '故 ∠AP\'C=90°，∠APB = 60°+90° = 150°。'], en: ['3²+4²=5² makes ∠AP\'C=90°.', '∠APB = 60° + 90° = 150°.'] },
+      diag: { zh: '将 3-4-5 勾股角与等边三角形 60° 相加！', en: 'Add the equilateral 60° to the 90° right angle.' } },
+    { id: 'L3-2', tier: 'L3', engine: 'sqrot', title: { zh: '正方形内点 90° 旋转', en: 'Square 90° Internal Point' },
+      eq: 'PA=1, PB=2, PC=3（绕 B 旋转 90°）', prompt: { zh: '拖动 θ 至 90° 观察 PP\'=2√2，求 ∠PP\'C 与 ∠APB。', en: 'Rotate ΔAPB 90° around B. Enter ∠PP\'C and ∠APB (degrees).' },
+      sliders: [{ key: 'deg', label: '旋转角 θ°', min: 0, max: 90, step: 5, val: 0 }],
+      fields: [{ key: 'ppc', label: '∠PP\'C °' }, { key: 'apb', label: '∠APB °' }], ans: { ppc: 90, apb: 135 }, tol: 0.5, par: 2,
+      hints: { zh: ['(PP\')² + (P\'C)² = (2√2)² + 1² = 9 = PC²，故 ∠PP\'C=90°。', '等腰直角 △PBP\' 得 ∠BP\'P=45°，所以 ∠APB=45°+90°=135°。'], en: ['8 + 1 = 9 gives ∠PP\'C=90°.', 'Add 45° of ΔPBP\' to get ∠APB=135°.'] },
+      diag: { zh: '正方形旋转角是 90°，等腰直角三角形底角是 45°。', en: 'Base angle of ΔPBP\' is 45°, not 60°.' } },
+    { id: 'L3-3', tier: 'L3', engine: 'sector', title: { zh: '旋转弧长与扇形面积', en: 'Arc Length & Sector Area' },
+      eq: 'r = 6 绕原点旋转 120°', prompt: { zh: '求 P(0, 6) 扫过的弧长 L（保留2位）与扇形面积 S（保留2位）。', en: 'For r=6, θ=120°, enter arc length L and sector area S (2 decimals).' },
+      r1: 0, r2: 6, targetDeg: 120, sliders: [{ key: 'deg', label: '旋转角 θ°', min: 0, max: 180, step: 15, val: 120 }],
+      fields: [{ key: 'L', label: '弧长 L' }, { key: 'S', label: '面积 S' }], ans: { L: 12.57, S: 37.70 }, tol: 0.15, par: 2,
+      hints: { zh: ['L = (120/360)×2π×6 = 4π ≈ 12.57。', 'S = (120/360)×π×36 = 12π ≈ 37.70。'], en: ['L = 4π ≈ 12.57.', 'S = 12π ≈ 37.70.'] },
+      diag: { zh: '120° 恰好是整圆 360° 的三分之一。', en: '120° is exactly 1/3 of a full circle.' } },
+    { id: 'L3-4', tier: 'L3', engine: 'sector', title: { zh: '线段扫过的圆环扇面', en: 'Annular Swept Area' },
+      eq: '线段 AB: r₁=2, r₂=6, 旋转 60°', prompt: { zh: '拖动 θ 至 60°，求线段 AB 扫过的环形面积 S（保留2位）。', en: 'Find annular area swept by r∈[2,6] rotated by 60° (2 decimals).' },
+      r1: 2, r2: 6, targetDeg: 60, sliders: [{ key: 'deg', label: '旋转角 θ°', min: 0, max: 180, step: 10, val: 60 }],
+      fields: [{ key: 'S', label: '扫过面积 S' }], ans: { S: 16.76 }, tol: 0.15, par: 2,
+      hints: { zh: ['S = (60/360)·π·(r₂² - r₁²) = (π/6)·(36 - 4)。', '16π/3 ≈ 16.76。'], en: ['S = (60/360)·π·(36-4) = 16π/3.', '≈ 16.76.'] },
+      diag: { zh: '记得用大扇形面积减去小扇形面积。', en: 'Subtract inner sector (r₁=2) from outer sector (r₂=6).' } },
+
+    // L4 (4)
+    { id: 'L4-1', tier: 'L4', engine: 'claw', title: { zh: '高阶鸡爪：5-12-13', en: 'Claw Model: 5-12-13' },
+      eq: 'PA=5, PB=12, PC=13（等边三角形内点）', prompt: { zh: '绕 A 旋转 60° 构造 △PP\'C，求 ∠APB 与直角三角形 △AP\'C 面积。', en: 'With PA=5, PB=12, PC=13, enter ∠APB (°) and area of right ΔAP\'C.' },
+      sliders: [{ key: 'deg', label: '旋转角 θ°', min: 0, max: 60, step: 5, val: 60 }],
+      sides: [5, 12, 13],
+      fields: [{ key: 'apb', label: '∠APB °' }, { key: 'area', label: '△AP\'C 面积' }], ans: { apb: 150, area: 30 }, tol: 0.2, par: 3,
+      hints: { zh: ['5²+12²=13²，故 ∠AP\'C=90°，∠APB=60°+90°=150°。', '面积 = ½ × 5 × 12 = 30。'], en: ['5²+12²=13² => ∠APB=150°.', 'Area = ½×5×12 = 30.'] },
+      diag: { zh: '直角三角形两直角边分别为 5 和 12。', en: 'Legs of the right triangle are 5 and 12.' } },
+    { id: 'L4-2', tier: 'L4', engine: 'sqrot', title: { zh: '正方形 45° 半角周长守恒', en: '45° Half-Angle Model' },
+      eq: '正方形边长 a=12，BE=4，DF=6，∠EAF=45°', prompt: { zh: '将 △ABE 绕 A 旋转 90° 拼合后，求 EF 长度与 △CEF 周长。', en: 'Square a=12, BE=4, DF=6, ∠EAF=45°. Enter EF and perimeter of ΔCEF.' },
+      sliders: [{ key: 'deg', label: '旋转角 θ°', min: 0, max: 90, step: 5, val: 90 }],
+      halfAngle: true,
+      fields: [{ key: 'ef', label: 'EF 长度' }, { key: 'perim', label: '△CEF 周长' }], ans: { ef: 10, perim: 24 }, tol: 0.05, par: 3,
+      hints: { zh: ['旋转拼合证得 △EAF ≌ △E\'AF，故 EF = BE + DF = 10。', '△CEF 周长 = (12-4) + (12-6) + 10 = 24 = 2a。'], en: ['EF = BE + DF = 10.', 'Perimeter = 8 + 6 + 10 = 24 = 2a.'] },
+      diag: { zh: '半角模型中 △CEF 周长恒等于正方形边长的 2 倍！', en: 'Perimeter of ΔCEF always equals 2a.' } },
+    { id: 'L4-3', tier: 'L4', engine: 'coord', title: { zh: '反求未知旋转中心 C', en: 'Find Unknown Rotation Center' },
+      eq: 'P(1,0) 逆时针 90° 旋转至 P\'(5,4)', prompt: { zh: '已知旋转角 +90° 与前后像点，反求旋转中心 C(cx, cy)。', en: 'P(1,0) rotates 90° CCW to P\'(5,4). Enter rotation center C(cx, cy).' },
+      p: [1, 0], c: [1, 4], targetDeg: 90, sliders: [{ key: 'deg', label: '旋转角 θ°', min: 0, max: 90, step: 15, val: 90 }],
+      fields: [{ key: 'cx', label: 'cx' }, { key: 'cy', label: 'cy' }], ans: { cx: 1, cy: 4 }, tol: 0.05, par: 3,
+      hints: { zh: ['列出 cx - (0 - cy) = 5 与 cy + (1 - cx) = 4。', '两式联立：cx + cy = 5, cy - cx = 3 ⇒ cx = 1, cy = 4。'], en: ['cx + cy = 5 and cy - cx = 3.', 'Solve: cx = 1, cy = 4.'] },
+      diag: { zh: '旋转中心必然在 PP\' 的垂直平分线上。', en: 'Center C lies on the perpendicular bisector of PP\'.' } },
+    { id: 'L4-4', tier: 'L4', engine: 'fermat', title: { zh: '章节 Boss：费马点最短路径', en: 'BOSS: Fermat-Torricelli Sum' },
+      eq: '△ABC: A(0,0), B(6,0), C(0,6)，绕 A 顺时针 60°', prompt: { zh: '通过 60° 旋转将 PA+PB+PC 拉直为 CB\'，求最短总长 CB\'（保留2位）及费马角 ∠APB。', en: 'Rotate B(6,0) -60° around A. Enter minimal sum CB\' (2 decimals) and Fermat angle.' },
+      sliders: [{ key: 'deg', label: '旋转角 θ°', min: 0, max: 60, step: 5, val: 60 }],
+      fields: [{ key: 'sum', label: '最短长 CB\'' }, { key: 'ang', label: '费马角 °' }], ans: { sum: 11.59, ang: 120 }, tol: 0.12, par: 3,
+      hints: { zh: ['B\' = (3, -3√3)，CB\' = √(3² + (6+3√3)²) = √(72+36√3) ≈ 11.59。', '四点共线拉直时，费马点对三边张角均为 120°。'], en: ['B\' = (3, -3√3) => CB\' ≈ 11.59.', 'All three angles at Fermat point equal 120°.'] },
+      diag: { zh: '费马点不是 90° 或 150°，三边夹角均分 360° 为 120°。', en: '360° / 3 = 120°.' } }
+  ];
+
+  let lang = 'zh', mode = 'campaign', phase = 'start';
+  let levelIdx = 0, attempts = 0, hintsUsed = 0;
+  let sliderVals = {};
+  let spinOn = false, spinRaf = 0, spinPhase = 0;
+  let sbRot = { px: 4, py: 1, cx: 1, cy: 1, deg: 90 };
+  let sbNgon = { n: 6, deg: 60, mirrorAlpha: 35 };
+
+  const defaultSave = () => ({ version: 1, stars: {}, lastIdx: 0, recentRuns: [] });
+  function loadSave() {
+    try {
+      const r = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (!r) return defaultSave();
+      return { version: 1, stars: r.stars || {}, lastIdx: r.lastIdx || 0, recentRuns: Array.isArray(r.recentRuns) ? r.recentRuns.slice(0, 5) : [] };
+    } catch { return defaultSave(); }
+  }
+  let saveData = loadSave();
+  const persistSave = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {} };
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('sceneCanvas'), ctx = canvas.getContext('2d');
+  const t = (o) => o ? (o[lang] || o.zh || o.en) : '';
+
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    $('backLink').textContent = lang === 'zh' ? '← 返回总览' : '← Hub';
+    $('appTitle').textContent = lang === 'zh' ? '旋转变换与中心对称拼合工坊' : 'Rotation & Symmetry Lab';
+    $('appSub').textContent = lang === 'zh' ? 'm-g9s1-03 · 绕点旋转角变换与几何拼合 · 18关' : 'm-g9s1-03 · Rotation & Central Symmetry · 18 Levels';
+    $('btnLevels').textContent = lang === 'zh' ? '选关' : 'Levels';
+    $('btnSandbox').textContent = lang === 'zh' ? '沙盒' : 'Sandbox';
+    $('btnCodex').textContent = lang === 'zh' ? '定理图鉴' : 'Codex';
+    $('btnPause').textContent = lang === 'zh' ? '暂停' : 'Pause';
+    $('btnLang').textContent = lang === 'zh' ? 'EN' : '中文';
+    $('tabCampaign').textContent = lang === 'zh' ? '战役关卡' : 'Campaign';
+    $('tabSbRot').textContent = lang === 'zh' ? '沙盒：任意中心旋转' : 'Sandbox: Rotation';
+    $('tabSbNgon').textContent = lang === 'zh' ? '沙盒：正多边形与双镜' : 'Sandbox: n-gon & Mirrors';
+    $('btnSubmit').textContent = lang === 'zh' ? '提交验证' : 'Check';
+    $('btnRetry').textContent = lang === 'zh' ? '重玩本关' : 'Retry';
+    $('btnNext').textContent = lang === 'zh' ? '下一关 →' : 'Next →';
+    $('btnToggleSpin').textContent = spinOn ? (lang === 'zh' ? '停止动画' : 'Stop') : (lang === 'zh' ? '旋转动画' : 'Animate');
+    $('recentTitle').textContent = lang === 'zh' ? '最近 5 次结算记录' : 'Recent 5 Runs';
+    $('btnClearSave').textContent = lang === 'zh' ? '清空存档' : 'Clear Save';
+    renderCodex(); renderRecentRuns();
+  }
+
+  function updateHeaderStats() {
+    let done = 0, stars = 0;
+    for (const lv of LEVELS) { const s = saveData.stars[lv.id] || 0; if (s > 0) done++; stars += s; }
+    $('progPill').textContent = `${done} / ${LEVELS.length}`;
+    $('starPill').textContent = `★ ${stars} / ${LEVELS.length * 3}`;
+  }
+
+  function loadLevel(idx, keepFb = false) {
+    levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    saveData.lastIdx = levelIdx; persistSave();
+    attempts = 0; hintsUsed = 0;
+    const lv = LEVELS[levelIdx];
+    sliderVals = {};
+    (lv.sliders || []).forEach(s => { sliderVals[s.key] = s.val; });
+
+    $('lvlTier').textContent = lv.tier; $('lvlTier').className = `tier-chip t-${lv.tier}`;
+    $('lvlCode').textContent = `${lv.id} · ${levelIdx + 1} / ${LEVELS.length}`;
+    const best = saveData.stars[lv.id] || 0;
+    $('lvlBest').textContent = '★'.repeat(best) + '☆'.repeat(3 - best);
+    $('lvlTitle').textContent = t(lv.title);
+    $('lvlEq').textContent = lv.eq;
+    $('lvlPrompt').textContent = t(lv.prompt);
+
+    const sBox = $('campaignSliders'); sBox.innerHTML = '';
+    (lv.sliders || []).forEach(s => {
+      const row = document.createElement('div'); row.className = 'slider-row';
+      row.innerHTML = `<label>${s.label}</label><input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.val}"><span class="val" id="sv_${s.key}">${fmt(s.val, 1)}</span>`;
+      row.querySelector('input').addEventListener('input', e => {
+        sliderVals[s.key] = parseFloat(e.target.value);
+        $(`sv_${s.key}`).textContent = fmt(sliderVals[s.key], 1);
+        sfxTick(); drawScene();
+      });
+      sBox.appendChild(row);
+    });
+
+    const aBox = $('answerInputs'); aBox.innerHTML = '';
+    lv.fields.forEach(f => {
+      const div = document.createElement('div'); div.className = 'field';
+      div.innerHTML = `<label for="ans_${f.key}">${f.label}</label><input id="ans_${f.key}" type="number" step="any" placeholder="?">`;
+      div.querySelector('input').addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
+      aBox.appendChild(div);
+    });
+    updateMeta();
+    if (!keepFb) { $('feedbackBox').className = 'feedback'; $('feedbackBox').textContent = ''; }
+    updateHeaderStats(); drawScene();
+  }
+
+  function updateMeta() {
+    const lv = LEVELS[levelIdx];
+    $('btnHint').textContent = `${lang === 'zh' ? '提示' : 'Hint'} (${hintsUsed}/2)`;
+    $('metaLine').textContent = lang === 'zh' ? `尝试: ${attempts} · 3星标准: ≤${lv.par}次且少提示` : `Attempts: ${attempts} · 3-Star Par: ≤${lv.par}`;
+  }
+  function showFb(text, kind) { const el = $('feedbackBox'); el.className = `feedback show ${kind}`; el.textContent = text; }
+
+  function recordRun(id, ok, stars, tries) {
+    saveData.recentRuns = [{ id, ok, stars, tries, ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }, ...saveData.recentRuns].slice(0, 5);
+    persistSave(); renderRecentRuns();
+  }
+  function renderRecentRuns() {
+    const box = $('recentRuns'); box.innerHTML = '';
+    if (!saveData.recentRuns.length) {
+      box.innerHTML = `<div style="font-size:12px;color:var(--muted);">${lang === 'zh' ? '暂无记录' : 'No runs yet'}</div>`;
+      return;
+    }
+    saveData.recentRuns.forEach(r => {
+      const d = document.createElement('div'); d.className = 'run-row';
+      d.innerHTML = `<span>${r.id} · ${r.tries}${lang === 'zh' ? '次' : ' tries'}</span><span style="color:${r.ok ? 'var(--warn)' : 'var(--bad)'};">${r.ok ? '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) : 'ERR'} · ${r.ts}</span>`;
+      box.appendChild(d);
+    });
+  }
+
+  function checkAnswer() {
+    const lv = LEVELS[levelIdx]; attempts++;
+    const user = {}; let complete = true;
+    for (const f of lv.fields) {
+      const v = parseFloat($(`ans_${f.key}`).value);
+      if (!Number.isFinite(v)) complete = false;
+      user[f.key] = v;
+    }
+    if (!complete) { sfxErr(); showFb(lang === 'zh' ? '请填完所有数值后再提交。' : 'Fill all fields first.', 'err'); updateMeta(); return; }
+    const wrong = Object.entries(lv.ans).filter(([k, ex]) => Math.abs((user[k] ?? Infinity) - ex) > lv.tol).map(([k]) => k);
+    if (!wrong.length) {
+      const stars = (attempts > lv.par + 1 || hintsUsed >= 2) ? 1 : (attempts > lv.par || hintsUsed === 1) ? 2 : 3;
+      if (stars > (saveData.stars[lv.id] || 0)) saveData.stars[lv.id] = stars;
+      recordRun(lv.id, true, stars, attempts); updateHeaderStats();
+      $('lvlBest').textContent = '★'.repeat(saveData.stars[lv.id]) + '☆'.repeat(3 - saveData.stars[lv.id]);
+      sfxWin(stars); showFb(lang === 'zh' ? `验证通过！获得 ${stars} 星。` : `Cleared! ${stars} star(s).`, 'ok');
+      updateMeta(); phase = 'result';
+      $('resTitle').textContent = `${lv.id} ${lang === 'zh' ? '达成！' : 'Cleared!'}`;
+      $('resStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      $('resBody').textContent = lang === 'zh' ? `尝试 ${attempts} 次，提示 ${hintsUsed} 次。` : `${attempts} try/tries, ${hintsUsed} hint(s).`;
+      $('btnResNext').style.display = levelIdx < LEVELS.length - 1 ? '' : 'none';
+      $('resultOverlay').classList.add('show');
+    } else {
+      sfxErr(); recordRun(lv.id, false, 0, attempts);
+      showFb((lang === 'zh' ? `字段 [${wrong.join(', ')}] 有误。` : `Check [${wrong.join(', ')}]. `) + t(lv.diag), 'err');
+      updateMeta();
+    }
+  }
+
+  function showHint() {
+    const hs = LEVELS[levelIdx].hints[lang] || LEVELS[levelIdx].hints.zh;
+    if (hintsUsed < hs.length) hintsUsed++;
+    sfxClick(); showFb(`${lang === 'zh' ? '提示' : 'Hint'} ${hintsUsed}: ${hs[hintsUsed - 1]}`, 'hint'); updateMeta();
+  }
+
+  function switchMode(m) {
+    mode = m;
+    document.querySelectorAll('#viewTabs button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    $('campaignPanel').classList.toggle('hidden', m !== 'campaign');
+    $('sandboxPanel').classList.toggle('hidden', m === 'campaign');
+    if (m !== 'campaign') renderSandbox();
+    drawScene();
+  }
+
+  function renderSandbox() {
+    const box = $('sbControls'); box.innerHTML = '';
+    if (mode === 'sandbox-rot') {
+      $('sbTitle').textContent = lang === 'zh' ? '自由实验室 · 任意中心旋转' : 'Sandbox · Arbitrary Rotation';
+      const defs = [
+        { k: 'px', l: '原像 x', min: -5, max: 6, step: 0.5 }, { k: 'py', l: '原像 y', min: -5, max: 6, step: 0.5 },
+        { k: 'cx', l: '中心 cx', min: -4, max: 4, step: 0.5 }, { k: 'cy', l: '中心 cy', min: -4, max: 4, step: 0.5 },
+        { k: 'deg', l: '旋转 θ°', min: -180, max: 180, step: 15 }
+      ];
+      defs.forEach(d => {
+        const row = document.createElement('div'); row.className = 'slider-row';
+        row.innerHTML = `<label>${d.l}</label><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${sbRot[d.k]}"><span class="val" id="sbr_${d.k}">${fmt(sbRot[d.k], 1)}</span>`;
+        row.querySelector('input').addEventListener('input', e => {
+          sbRot[d.k] = parseFloat(e.target.value); $(`sbr_${d.k}`).textContent = fmt(sbRot[d.k], 1); drawScene();
+        });
+        box.appendChild(row);
+      });
+    } else {
+      $('sbTitle').textContent = lang === 'zh' ? '自由实验室 · 正多边形与双镜' : 'Sandbox · n-gon & Double Mirror';
+      const defs = [
+        { k: 'n', l: '边数 n', min: 3, max: 12, step: 1 },
+        { k: 'deg', l: '旋转 θ°', min: 0, max: 180, step: 5 },
+        { k: 'mirrorAlpha', l: '镜角 α°', min: 10, max: 90, step: 5 }
+      ];
+      defs.forEach(d => {
+        const row = document.createElement('div'); row.className = 'slider-row';
+        row.innerHTML = `<label>${d.l}</label><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${sbNgon[d.k]}"><span class="val" id="sbn_${d.k}">${fmt(sbNgon[d.k], 0)}</span>`;
+        row.querySelector('input').addEventListener('input', e => {
+          sbNgon[d.k] = parseFloat(e.target.value); $(`sbn_${d.k}`).textContent = fmt(sbNgon[d.k], 0); drawScene();
+        });
+        box.appendChild(row);
+      });
+    }
+  }
+
+  function renderLevelsGrid() {
+    const g = $('levelGrid'); g.innerHTML = '';
+    LEVELS.forEach((lv, i) => {
+      const s = saveData.stars[lv.id] || 0;
+      const b = document.createElement('button');
+      b.className = `lvl-btn ${i === levelIdx ? 'active' : ''} ${s > 0 ? 'done' : ''}`;
+      b.innerHTML = `<span class="id">${lv.id} · ${lv.tier}</span><span class="nm">${t(lv.title)}</span><span class="st">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</span>`;
+      b.addEventListener('click', () => { $('levelsOverlay').classList.remove('show'); switchMode('campaign'); phase = 'playing'; loadLevel(i); sfxClick(); });
+      g.appendChild(b);
+    });
+  }
+
+  function renderCodex() {
+    const g = $('codexGrid'); g.innerHTML = '';
+    CODEX.forEach(c => {
+      const it = c[lang] || c.zh;
+      const d = document.createElement('div'); d.className = 'codex-item';
+      d.innerHTML = `<h4>${it[0]}</h4><div class="fx">${it[1]}</div><p>${it[2]}</p>`;
+      g.appendChild(d);
+    });
+  }
+
+  // ---- Canvas Drawing ----
+  function drawScene() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(300, Math.round(rect.width)), h = Math.max(220, Math.round(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const lv = LEVELS[levelIdx];
+    const animOff = spinOn ? Math.sin(spinPhase) * 20 : 0;
+
+    if (mode === 'sandbox-rot' || (mode === 'campaign' && lv.engine === 'coord')) {
+      const p = mode === 'sandbox-rot' ? [sbRot.px, sbRot.py] : lv.p;
+      const c = mode === 'sandbox-rot' ? [sbRot.cx, sbRot.cy] : lv.c;
+      const deg = (mode === 'sandbox-rot' ? sbRot.deg : (sliderVals.deg ?? 0)) + (spinOn ? animOff : 0);
+      drawCoordRot(w, h, p, c, deg);
+      $('hudEngine').textContent = 'ENGINE: coord-rotation';
+      $('hudAngle').textContent = `θ = ${fmt(deg, 1)}°`;
+      $('hudCenter').textContent = `C = (${fmt(c[0], 1)}, ${fmt(c[1], 1)})`;
+    } else if (mode === 'sandbox-ngon' || (mode === 'campaign' && lv.engine === 'ngon')) {
+      const n = mode === 'sandbox-ngon' ? sbNgon.n : (sliderVals.n ?? lv.n ?? 6);
+      const deg = (mode === 'sandbox-ngon' ? sbNgon.deg : (sliderVals.deg ?? 0)) + (spinOn ? animOff * 2 : 0);
+      const ma = mode === 'sandbox-ngon' ? sbNgon.mirrorAlpha : (lv.id === 'L2-5' ? (sliderVals.deg ?? 35) : 0);
+      drawNgon(w, h, n, deg, ma);
+      $('hudEngine').textContent = 'ENGINE: ngon-symmetry';
+      $('hudAngle').textContent = `θ = ${fmt(deg, 1)}°`;
+      $('hudCenter').textContent = `n = ${n} (${fmt(360 / n, 1)}°)`;
+    } else if (lv.engine === 'sector') {
+      const deg = (sliderVals.deg ?? lv.targetDeg ?? 90) + (spinOn ? animOff : 0);
+      drawSector(w, h, lv.r1 || 0, lv.r2 || 6, deg);
+      $('hudEngine').textContent = 'ENGINE: sector-sweep';
+      $('hudAngle').textContent = `θ = ${fmt(deg, 1)}°`;
+      $('hudCenter').textContent = `r ∈ [${lv.r1 || 0}, ${lv.r2 || 6}]`;
+    } else if (lv.engine === 'claw') {
+      drawClaw(w, h, lv.sides || [3, 4, 5], (sliderVals.deg ?? 0) + (spinOn ? Math.abs(animOff) : 0));
+      $('hudEngine').textContent = 'ENGINE: 60°-claw';
+      $('hudAngle').textContent = `θ = ${fmt(sliderVals.deg ?? 0, 0)}°`;
+      $('hudCenter').textContent = `sides: ${(lv.sides || [3,4,5]).join('-')}`;
+    } else if (lv.engine === 'sqrot') {
+      drawSqRot(w, h, sliderVals.deg ?? 0, !!lv.halfAngle);
+      $('hudEngine').textContent = lv.halfAngle ? 'ENGINE: 45°-half-angle' : 'ENGINE: 90°-square';
+      $('hudAngle').textContent = `θ = ${fmt(sliderVals.deg ?? 0, 0)}°`;
+      $('hudCenter').textContent = lv.halfAngle ? 'a = 12' : '1-2-3';
+    } else if (lv.engine === 'fermat') {
+      drawFermat(w, h, sliderVals.deg ?? 60);
+      $('hudEngine').textContent = 'ENGINE: fermat-60°';
+      $('hudAngle').textContent = `θ = ${fmt(sliderVals.deg ?? 60, 0)}°`;
+      $('hudCenter').textContent = '∠APB=120°';
+    }
+  }
+
+  function drawCoordGrid(w, h, span = 8) {
+    const pad = 28;
+    const scale = Math.min(w - pad * 2, h - pad * 2) / (span * 2);
+    const ox = w / 2, oy = h / 2;
+    const toX = x => ox + x * scale, toY = y => oy - y * scale;
+    ctx.strokeStyle = '#1b2742'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = -span; i <= span; i++) {
+      ctx.moveTo(toX(i), toY(-span)); ctx.lineTo(toX(i), toY(span));
+      ctx.moveTo(toX(-span), toY(i)); ctx.lineTo(toX(span), toY(i));
+    }
+    ctx.stroke();
+    ctx.strokeStyle = '#4e6896'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(toX(-span), oy); ctx.lineTo(toX(span), oy);
+    ctx.moveTo(ox, toY(-span)); ctx.lineTo(ox, toY(span));
+    ctx.stroke();
+    return { toX, toY, scale };
+  }
+
+  function drawDot(px, py, color, label) {
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#090e1c'; ctx.lineWidth = 1.5; ctx.stroke();
+    if (label) {
+      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.fillStyle = 'rgba(10,15,29,.82)';
+      const tw = ctx.measureText(label).width;
+      const lx = Math.max(6, Math.min(px + 8, canvas.clientWidth - tw - 12));
+      const ly = Math.max(18, py - 8);
+      ctx.fillRect(lx - 3, ly - 10, tw + 6, 13);
+      ctx.fillStyle = color; ctx.fillText(label, lx, ly);
+    }
+  }
+
+  function drawCoordRot(w, h, p, c, deg) {
+    const { toX, toY, scale } = drawCoordGrid(w, h, 8);
+    const pp = rotPt(p, c, deg);
+    const r = dist(p, c);
+    const chord = dist(p, pp);
+    const arc = Math.abs(deg) * Math.PI / 180 * r;
+
+    // Swept arc
+    if (r > 0.05) {
+      const a0 = Math.atan2(-(p[1] - c[1]), p[0] - c[0]);
+      const a1 = Math.atan2(-(pp[1] - c[1]), pp[0] - c[0]);
+      ctx.save();
+      ctx.fillStyle = 'rgba(192,132,252,.14)'; ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(toX(c[0]), toY(c[1]));
+      ctx.arc(toX(c[0]), toY(c[1]), r * scale, a0, a1, deg > 0);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(toX(c[0]), toY(c[1]), r * scale, a0, a1, deg > 0); ctx.stroke();
+      ctx.restore();
+    }
+    // Vectors
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(toX(c[0]), toY(c[1])); ctx.lineTo(toX(p[0]), toY(p[1])); ctx.stroke();
+    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(toX(c[0]), toY(c[1])); ctx.lineTo(toX(pp[0]), toY(pp[1])); ctx.stroke();
+    // Chord
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(toX(p[0]), toY(p[1])); ctx.lineTo(toX(pp[0]), toY(pp[1])); ctx.stroke(); ctx.restore();
+
+    drawDot(toX(c[0]), toY(c[1]), '#fbbf24', `C(${fmt(c[0],1)},${fmt(c[1],1)})`);
+    drawDot(toX(p[0]), toY(p[1]), '#38bdf8', `P(${fmt(p[0],1)},${fmt(p[1],1)})`);
+    drawDot(toX(pp[0]), toY(pp[1]), '#c084fc', `P'(${fmt(pp[0],2)},${fmt(pp[1],2)})`);
+
+    $('tv1').textContent = `(${fmt(p[0],1)}, ${fmt(p[1],1)})`;
+    $('tv2').textContent = `(${fmt(pp[0],2)}, ${fmt(pp[1],2)})`;
+    $('tv3').textContent = `${fmt(r,2)} / ${fmt(chord,2)}`;
+    $('tv4').textContent = `L=${fmt(arc,2)}`;
+    if (mode === 'sandbox-rot') {
+      $('sbReadout').innerHTML = `
+        <div><strong>P':</strong> (${fmt(pp[0],3)}, ${fmt(pp[1],3)})</div>
+        <div><strong>r:</strong> ${fmt(r,3)} | <strong>PP':</strong> ${fmt(chord,3)}</div>
+        <div><strong>Arc L:</strong> ${fmt(arc,3)} | <strong>Sector S:</strong> ${fmt(0.5 * arc * r,3)}</div>
+      `;
+    }
+  }
+
+  function drawNgon(w, h, n, deg, mirrorAlpha) {
+    const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.36;
+    // Reference ghost polygon
+    ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(148,163,184,.4)'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+      const x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath(); ctx.stroke(); ctx.restore();
+
+    // Rotated polygon
+    const rad = deg * Math.PI / 180;
+    const aligned = Math.abs((deg % (360 / n))) < 1.5 || Math.abs((360 / n) - (deg % (360 / n))) < 1.5;
+    ctx.fillStyle = aligned ? 'rgba(52,211,153,.18)' : 'rgba(56,189,248,.14)';
+    ctx.strokeStyle = aligned ? '#34d399' : '#38bdf8'; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / n - rad;
+      const x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    if (mirrorAlpha > 0) {
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(cx - R * 1.15, cy); ctx.lineTo(cx + R * 1.15, cy); ctx.stroke();
+      const ma = -mirrorAlpha * Math.PI / 180;
+      ctx.beginPath();
+      ctx.moveTo(cx - R * 1.15 * Math.cos(ma), cy - R * 1.15 * Math.sin(ma));
+      ctx.lineTo(cx + R * 1.15 * Math.cos(ma), cy + R * 1.15 * Math.sin(ma));
+      ctx.stroke();
+    }
+    drawDot(cx, cy, '#fbbf24', 'O');
+    $('tv1').textContent = `n = ${n}`;
+    $('tv2').textContent = `360°/n = ${fmt(360 / n, 1)}°`;
+    $('tv3').textContent = n % 2 === 0 ? (lang === 'zh' ? '中心对称' : 'Central Sym') : (lang === 'zh' ? '非中心对称' : 'No Central');
+    $('tv4').textContent = mirrorAlpha > 0 ? `2α = ${fmt(mirrorAlpha * 2, 0)}°` : (aligned ? 'ALIGNED' : `${fmt(deg, 0)}°`);
+    if (mode === 'sandbox-ngon') {
+      $('sbReadout').innerHTML = `
+        <div><strong>${lang === 'zh' ? '最小旋转角' : 'Min Angle'}:</strong> ${fmt(360 / n, 2)}° (${n % 2 === 0 ? (lang === 'zh' ? '是中心对称' : 'Central symmetric') : (lang === 'zh' ? '非中心对称' : 'Not central symmetric')})</div>
+        <div><strong>${lang === 'zh' ? '双镜夹角' : 'Mirror Angle'} α:</strong> ${mirrorAlpha}° → <strong>${lang === 'zh' ? '等价旋转' : 'Equivalent Rotation'}:</strong> ${mirrorAlpha * 2}°</div>
+      `;
+    }
+  }
+
+  function drawSector(w, h, r1, r2, deg) {
+    const cx = w / 2, cy = h * 0.64, scale = Math.min(w, h) * 0.068;
+    const a0 = 0, a1 = -deg * Math.PI / 180;
+    ctx.fillStyle = 'rgba(56,189,248,.22)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r2 * scale, a0, a1, true);
+    if (r1 > 0) ctx.arc(cx, cy, r1 * scale, a1, a0, false); else ctx.lineTo(cx, cy);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    drawDot(cx, cy, '#fbbf24', 'O');
+    drawDot(cx + r2 * scale, cy, '#34d399', `r₂=${r2}`);
+    drawDot(cx + r2 * scale * Math.cos(a1), cy + r2 * scale * Math.sin(a1), '#c084fc', `P'`);
+    const L = Math.abs(deg) / 360 * 2 * Math.PI * r2;
+    const S = Math.abs(deg) / 360 * Math.PI * (r2 * r2 - r1 * r1);
+    $('tv1').textContent = `r₁=${r1}, r₂=${r2}`;
+    $('tv2').textContent = `θ = ${fmt(deg, 0)}°`;
+    $('tv3').textContent = `L = ${fmt(L, 2)}`;
+    $('tv4').textContent = `S = ${fmt(S, 2)}`;
+  }
+
+  function drawClaw(w, h, sides, deg) {
+    const cx = w / 2, cy = h * 0.56, R = Math.min(w, h) * 0.34;
+    const A = [cx, cy - R], B = [cx - R * 0.866, cy + R * 0.5], C = [cx + R * 0.866, cy + R * 0.5];
+    ctx.strokeStyle = '#4e6896'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.closePath(); ctx.stroke();
+    const P = [cx - R * 0.14, cy + R * 0.08];
+    const rad = -deg * Math.PI / 180;
+    const rp = (pt) => [A[0] + (pt[0] - A[0]) * Math.cos(rad) - (pt[1] - A[1]) * Math.sin(rad),
+                        A[1] + (pt[0] - A[0]) * Math.sin(rad) + (pt[1] - A[1]) * Math.cos(rad)];
+    const Pp = rp(P), Bp = rp(B);
+    ctx.fillStyle = 'rgba(56,189,248,.16)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(P[0], P[1]); ctx.lineTo(B[0], B[1]); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(192,132,252,.22)'; ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(Pp[0], Pp[1]); ctx.lineTo(Bp[0], Bp[1]); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(P[0], P[1]); ctx.lineTo(Pp[0], Pp[1]); ctx.lineTo(C[0], C[1]); ctx.stroke();
+    drawDot(A[0], A[1], '#fbbf24', 'A'); drawDot(B[0], B[1], '#38bdf8', 'B'); drawDot(C[0], C[1], '#34d399', 'C');
+    drawDot(P[0], P[1], '#38bdf8', 'P'); drawDot(Pp[0], Pp[1], '#c084fc', "P'");
+    $('tv1').textContent = `PA=${sides[0]}, PB=${sides[1]}`;
+    $('tv2').textContent = `PC=${sides[2]}`;
+    $('tv3').textContent = `∠APP'=60°`;
+    $('tv4').textContent = `∠APB=150°`;
+  }
+
+  function drawSqRot(w, h, deg, halfAngle) {
+    const s = Math.min(w, h) * 0.44, x0 = (w - s) / 2, y0 = (h - s) / 2;
+    ctx.strokeStyle = '#4e6896'; ctx.lineWidth = 2.2;
+    ctx.strokeRect(x0, y0, s, s);
+    const A = [x0, y0], B = [x0 + s, y0], C = [x0 + s, y0 + s], D = [x0, y0 + s];
+    const P = halfAngle ? [x0 + s, y0 + s * 0.33] : [x0 + s * 0.36, y0 + s * 0.25];
+    const rad = deg * Math.PI / 180;
+    const pivot = halfAngle ? A : B;
+    const rp = (pt) => [pivot[0] + (pt[0] - pivot[0]) * Math.cos(rad) - (pt[1] - pivot[1]) * Math.sin(rad),
+                        pivot[1] + (pt[0] - pivot[0]) * Math.sin(rad) + (pt[1] - pivot[1]) * Math.cos(rad)];
+    const Pp = rp(P);
+    ctx.fillStyle = 'rgba(56,189,248,.16)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pivot[0], pivot[1]); ctx.lineTo(P[0], P[1]); ctx.lineTo(halfAngle ? B[0] : A[0], halfAngle ? B[1] : A[1]); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(192,132,252,.22)'; ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.2;
+    const q1 = rp(halfAngle ? B : A);
+    ctx.beginPath(); ctx.moveTo(pivot[0], pivot[1]); ctx.lineTo(Pp[0], Pp[1]); ctx.lineTo(q1[0], q1[1]); ctx.closePath(); ctx.fill(); ctx.stroke();
+    drawDot(A[0], A[1], '#fbbf24', 'A'); drawDot(B[0], B[1], '#38bdf8', 'B'); drawDot(C[0], C[1], '#34d399', 'C'); drawDot(D[0], D[1], '#93a6c8', 'D');
+    drawDot(P[0], P[1], '#38bdf8', halfAngle ? 'E' : 'P'); drawDot(Pp[0], Pp[1], '#c084fc', halfAngle ? "E'" : "P'");
+    $('tv1').textContent = halfAngle ? 'BE=4, DF=6' : 'PA=1, PB=2';
+    $('tv2').textContent = halfAngle ? 'EF = BE+DF' : 'PC=3';
+    $('tv3').textContent = halfAngle ? 'EF=10' : '∠PP\'C=90°';
+    $('tv4').textContent = halfAngle ? 'P△CEF=24' : '∠APB=135°';
+  }
+
+  function drawFermat(w, h, deg) {
+    const { toX, toY } = drawCoordGrid(w, h, 8);
+    const A = [0, 0], B = [6, 0], C = [0, 6];
+    const Bp = rotPt(B, A, -deg);
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(toX(A[0]), toY(A[1])); ctx.lineTo(toX(B[0]), toY(B[1])); ctx.lineTo(toX(C[0]), toY(C[1])); ctx.closePath(); ctx.stroke();
+    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(toX(A[0]), toY(A[1])); ctx.lineTo(toX(Bp[0]), toY(Bp[1])); ctx.stroke();
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(toX(C[0]), toY(C[1])); ctx.lineTo(toX(Bp[0]), toY(Bp[1])); ctx.stroke();
+    drawDot(toX(A[0]), toY(A[1]), '#fbbf24', 'A(0,0)');
+    drawDot(toX(B[0]), toY(B[1]), '#38bdf8', 'B(6,0)');
+    drawDot(toX(C[0]), toY(C[1]), '#34d399', 'C(0,6)');
+    drawDot(toX(Bp[0]), toY(Bp[1]), '#c084fc', `B'(${fmt(Bp[0],1)},${fmt(Bp[1],1)})`);
+    $('tv1').textContent = `A(0,0), B(6,0)`;
+    $('tv2').textContent = `C(0,6)`;
+    $('tv3').textContent = `CB'=${fmt(dist(C, Bp), 2)}`;
+    $('tv4').textContent = `∠APB=120°`;
+  }
+
+  function tickSpin() {
+    if (!spinOn) return;
+    spinPhase += 0.04; drawScene(); spinRaf = requestAnimationFrame(tickSpin);
+  }
+
+  // Wire events
+  $('btnStartPlay').addEventListener('click', () => { $('startOverlay').classList.remove('show'); phase = 'playing'; sfxClick(); loadLevel(0); });
+  $('btnStartContinue').addEventListener('click', () => { $('startOverlay').classList.remove('show'); phase = 'playing'; sfxClick(); loadLevel(saveData.lastIdx || 0); });
+  $('btnStartSandbox').addEventListener('click', () => { $('startOverlay').classList.remove('show'); phase = 'playing'; switchMode('sandbox-rot'); });
+  $('btnLevels').addEventListener('click', () => { renderLevelsGrid(); $('levelsOverlay').classList.add('show'); sfxClick(); });
+  $('btnCloseLevels').addEventListener('click', () => $('levelsOverlay').classList.remove('show'));
+  $('btnSandbox').addEventListener('click', () => switchMode(mode === 'campaign' ? 'sandbox-rot' : 'campaign'));
+  $('btnCodex').addEventListener('click', () => { renderCodex(); $('codexOverlay').classList.add('show'); sfxClick(); });
+  $('btnCloseCodex').addEventListener('click', () => $('codexOverlay').classList.remove('show'));
+  $('btnPause').addEventListener('click', () => { phase = 'paused'; $('pauseOverlay').classList.add('show'); });
+  $('btnResume').addEventListener('click', () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); });
+  $('btnPauseResume').addEventListener('click', () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); });
+  $('btnPauseRetry').addEventListener('click', () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); loadLevel(levelIdx); });
+  $('btnPauseLevels').addEventListener('click', () => { $('pauseOverlay').classList.remove('show'); renderLevelsGrid(); $('levelsOverlay').classList.add('show'); });
+  $('btnMute').addEventListener('click', () => { muted = !muted; $('btnMute').textContent = muted ? '🔇' : '🔊'; });
+  $('btnLang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; applyLang(); if (mode === 'campaign') loadLevel(levelIdx, true); else renderSandbox(); drawScene(); });
+  document.querySelectorAll('#viewTabs button').forEach(b => b.addEventListener('click', () => switchMode(b.dataset.mode)));
+  $('btnResetView').addEventListener('click', () => {
+    if (mode === 'campaign') loadLevel(levelIdx);
+    else { sbRot = { px: 4, py: 1, cx: 1, cy: 1, deg: 90 }; sbNgon = { n: 6, deg: 60, mirrorAlpha: 35 }; renderSandbox(); drawScene(); }
+  });
+  $('btnToggleSpin').addEventListener('click', () => {
+    spinOn = !spinOn;
+    $('btnToggleSpin').textContent = spinOn ? (lang === 'zh' ? '停止动画' : 'Stop') : (lang === 'zh' ? '旋转动画' : 'Animate');
+    if (spinOn) tickSpin(); else { cancelAnimationFrame(spinRaf); drawScene(); }
+  });
+  $('btnSubmit').addEventListener('click', checkAnswer);
+  $('btnHint').addEventListener('click', showHint);
+  $('btnRetry').addEventListener('click', () => { phase = 'playing'; loadLevel(levelIdx); });
+  $('btnNext').addEventListener('click', () => { phase = 'playing'; loadLevel((levelIdx + 1) % LEVELS.length); });
+  $('btnResNext').addEventListener('click', () => { $('resultOverlay').classList.remove('show'); phase = 'playing'; loadLevel((levelIdx + 1) % LEVELS.length); });
+  $('btnResRetry').addEventListener('click', () => { $('resultOverlay').classList.remove('show'); phase = 'playing'; loadLevel(levelIdx); });
+  $('btnResLevels').addEventListener('click', () => { $('resultOverlay').classList.remove('show'); renderLevelsGrid(); $('levelsOverlay').classList.add('show'); });
+  $('btnClearSave').addEventListener('click', () => { saveData = defaultSave(); persistSave(); updateHeaderStats(); renderRecentRuns(); loadLevel(0); });
+  window.addEventListener('resize', drawScene);
+
+  // window.__GA__ v1 contract
+  window.__GA__ = {
+    version: '1.0', gameId: 'm-g9s1-03', levelCount: LEVELS.length, hasSandbox: true, hasAutoSave: true,
+    reset(seed) { seedRng(seed); mode = 'campaign'; phase = 'playing'; $('startOverlay').classList.remove('show'); $('resultOverlay').classList.remove('show'); $('pauseOverlay').classList.remove('show'); loadLevel(0); return this.state(); },
+    state() { return { gameId: 'm-g9s1-03', phase, mode, levelIdx, levelId: LEVELS[levelIdx].id, attempts, hintsUsed, sliderVals: { ...sliderVals }, starsEarned: Object.values(saveData.stars).reduce((a, b) => a + b, 0), completedCount: Object.values(saveData.stars).filter(s => s > 0).length }; },
+    status() { return phase === 'result' ? 'won' : phase === 'paused' ? 'paused' : 'playing'; },
+    phase() { return phase; },
+    progress() { return { completed: Object.values(saveData.stars).filter(s => s > 0).length, total: LEVELS.length, stars: Object.values(saveData.stars).reduce((a, b) => a + b, 0), maxStars: LEVELS.length * 3 }; },
+    legalActions() { return [{ type: 'hint' }, { type: 'retry' }, { type: 'next_level' }, { type: 'switch_mode', values: ['campaign', 'sandbox-rot', 'sandbox-ngon'] }, { type: 'submit', fields: LEVELS[levelIdx].fields.map(f => f.key) }]; },
+    actionTags(a) { return [a?.type || 'unknown', 'rotation', 'geometry', 'math']; },
+    step(a) {
+      if (!a) return this.state();
+      if (a.type === 'hint') showHint();
+      else if (a.type === 'retry') loadLevel(levelIdx);
+      else if (a.type === 'next_level') loadLevel((levelIdx + 1) % LEVELS.length);
+      else if (a.type === 'switch_mode' && a.mode) switchMode(a.mode);
+      else if (a.type === 'load_level' && Number.isInteger(a.idx)) loadLevel(a.idx);
+      else if (a.type === 'submit' && a.values) { for (const [k, v] of Object.entries(a.values)) { const el = $(`ans_${k}`); if (el) el.value = String(v); } checkAnswer(); }
+      return this.state();
+    },
+    snapshot() { return JSON.parse(JSON.stringify({ lang, mode, phase, levelIdx, attempts, hintsUsed, sliderVals, sbRot, sbNgon, saveData })); },
+    restore(s) { if (!s) return this.state(); lang = s.lang || 'zh'; mode = s.mode || 'campaign'; phase = s.phase || 'playing'; levelIdx = s.levelIdx || 0; attempts = s.attempts || 0; hintsUsed = s.hintsUsed || 0; sliderVals = s.sliderVals || {}; sbRot = s.sbRot || sbRot; sbNgon = s.sbNgon || sbNgon; saveData = s.saveData || defaultSave(); applyLang(); loadLevel(levelIdx, true); return this.state(); }
+  };
+  window.__GA_READY__ = true;
+
+  applyLang(); loadLevel(saveData.lastIdx || 0);
+})();
+</script>
+</body>
+</html>

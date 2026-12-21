@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>液压与深海耐压舱：固体压强、帕斯卡裂桶与连通器工坊</title>
+<style>
+:root{
+  --bg:#06111c; --panel:#0d1c2e; --panel2:#13263e; --border:#213d5e;
+  --text:#e2e8f0; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399;
+  --amber:#fbbf24; --rose:#fb7185; --violet:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:radial-gradient(circle at 20% 0%,#0f2942 0%,#06111c 68%);
+  color:var(--text); min-height:100vh; display:flex; flex-direction:column; overflow-x:hidden;
+}
+header{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  padding:10px 16px; background:rgba(13,28,46,.92); border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:20; backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand a{
+  color:var(--cyan); text-decoration:none; font-size:13px; padding:5px 10px;
+  border:1px solid rgba(56,189,248,.35); border-radius:8px; background:rgba(56,189,248,.08);
+}
+.brand a:hover{background:rgba(56,189,248,.18);}
+.brand h1{font-size:16px;font-weight:700;letter-spacing:.3px;}
+.brand .sub{font-size:11px;color:var(--muted);}
+.top-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+button{
+  font-family:inherit; cursor:pointer; border:1px solid var(--border);
+  background:var(--panel2); color:var(--text); border-radius:8px;
+  padding:6px 11px; font-size:13px; transition:all .15s ease;
+}
+button:hover:not(:disabled){border-color:var(--cyan);background:#193556;}
+button:disabled{opacity:.42;cursor:not-allowed;}
+button.primary{background:linear-gradient(135deg,#0284c7,#0ea5e9);border-color:#38bdf8;color:#031525;font-weight:700;}
+button.warn{background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.45);color:var(--amber);}
+button.danger{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.45);color:var(--rose);}
+button.active-tab{background:rgba(56,189,248,.2);border-color:var(--cyan);color:var(--cyan);font-weight:600;}
+
+.hud-bar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding:8px 16px; background:rgba(9,21,36,.8); border-bottom:1px solid rgba(33,61,94,.7);
+  font-size:13px;
+}
+.hud-group{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--panel);
+}
+.badge.L1{color:#34d399;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1);}
+.badge.L2{color:#38bdf8;border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.1);}
+.badge.L3{color:#fbbf24;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1);}
+.badge.L4{color:#fb7185;border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.1);}
+
+main{
+  flex:1; display:grid; grid-template-columns:1.38fr 1fr; gap:14px;
+  padding:14px 16px; max-width:1420px; width:100%; margin:0 auto;
+}
+@media(max-width:960px){main{grid-template-columns:1fr;}}
+
+.card{
+  background:rgba(13,28,46,.92); border:1px solid var(--border); border-radius:14px;
+  padding:14px; display:flex; flex-direction:column; gap:12px;
+  box-shadow:0 12px 30px rgba(0,0,0,.35);
+}
+.canvas-wrap{
+  position:relative; width:100%; aspect-ratio:16/11; min-height:320px;
+  background:#040c16; border:1px solid var(--border); border-radius:12px; overflow:hidden;
+}
+canvas{width:100%;height:100%;display:block;touch-action:none;}
+
+.mission-box{
+  background:rgba(19,38,62,.84); border-left:3px solid var(--cyan);
+  border-radius:8px; padding:10px 12px; font-size:13.5px; line-height:1.55;
+}
+.mission-box .title{font-weight:700;color:#fff;margin-bottom:4px;font-size:15px;}
+
+.controls-area{display:flex;flex-direction:column;gap:10px;}
+.slider-row{
+  display:flex;flex-direction:column;gap:6px;background:rgba(9,21,36,.7);
+  border:1px solid var(--border);border-radius:10px;padding:10px 12px;
+}
+.slider-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;}
+.slider-head .val{font-family:ui-monospace,monospace;font-weight:700;color:var(--cyan);font-size:15px;}
+input[type=range]{width:100%;accent-color:var(--cyan);height:6px;cursor:pointer;}
+.orient-row{display:flex;gap:8px;flex-wrap:wrap;}
+.orient-row button{flex:1;padding:10px 8px;font-weight:600;}
+
+.diag-panel{
+  background:#050f1b; border:1px solid var(--border); border-radius:10px;
+  padding:10px 12px; font-size:12.5px; line-height:1.5;
+}
+.diag-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed rgba(33,61,94,.6);}
+.diag-row:last-child{border-bottom:none;}
+
+.feedback-banner{
+  padding:9px 12px; border-radius:10px; font-size:13px; line-height:1.45; display:none;
+}
+.feedback-banner.show{display:block;}
+.feedback-banner.ok{background:rgba(52,211,153,.14);border:1px solid var(--emerald);color:#a7f3d0;}
+.feedback-banner.err{background:rgba(251,113,133,.14);border:1px solid var(--rose);color:#fecdd3;}
+.feedback-banner.hint{background:rgba(251,191,36,.13);border:1px solid var(--amber);color:#fde68a;}
+
+.action-row{display:flex;gap:8px;flex-wrap:wrap;}
+.action-row button{flex:1;min-width:95px;padding:9px 12px;}
+
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(2,7,14,.84);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;z-index:50;padding:16px;
+}
+.modal-backdrop.open{display:flex;}
+.modal{
+  background:var(--panel);border:1px solid var(--border);border-radius:16px;
+  max-width:740px;width:100%;max-height:88vh;overflow-y:auto;padding:20px;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:14px;
+}
+.modal h2{font-size:20px;color:#fff;}
+.level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;}
+.lvl-card{
+  padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);
+  text-align:left;display:flex;flex-direction:column;gap:4px;
+}
+.lvl-card.current{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan);}
+.lvl-card.cleared{border-color:rgba(52,211,153,.5);}
+.lvl-card .l-top{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);}
+.lvl-card .l-name{font-size:12.5px;font-weight:600;color:#fff;}
+.stars{color:var(--amber);letter-spacing:1px;}
+
+.codex-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;}
+.codex-item{
+  padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);font-size:12.5px;
+}
+.codex-item.locked{opacity:.45;filter:grayscale(.7);}
+.codex-item .c-formula{font-family:ui-monospace,monospace;color:var(--cyan);font-weight:700;margin:4px 0;}
+.history-list{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px;}
+.history-item{
+  display:flex;justify-content:space-between;padding:5px 8px;border-radius:6px;background:rgba(9,21,36,.65);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a href="../../index.html" id="backLink">← 返回知识图谱</a>
+    <div>
+      <h1 id="gameTitle">液压与深海耐压舱</h1>
+      <div class="sub" id="gameSub">固体压强 p=F/S · 液体压强 ρgh · 帕斯卡裂桶 · 连通器工坊 (g = 10 N/kg)</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnCampaign" class="active-tab" onclick="setMode('campaign')">🎯 18关战役</button>
+    <button id="btnSandbox" onclick="setMode('sandbox')">🧪 自由沙盒</button>
+    <button id="btnLevels" onclick="openModal('levelsModal')">🗺 选关</button>
+    <button id="btnCodex" onclick="openModal('codexModal')">📜 定律库</button>
+    <button id="btnPause" onclick="openModal('pauseModal')">⏸ 暂停</button>
+    <button id="btnMute" onclick="toggleMute()">🔊</button>
+    <button id="btnLang" onclick="toggleLang()">EN</button>
+  </div>
+</header>
+
+<div class="hud-bar">
+  <div class="hud-group">
+    <span class="badge L1" id="tierBadge">L1 基础</span>
+    <strong id="hudLevel">第 1 / 18 关</strong>
+    <span id="hudModeTag" style="color:var(--muted)">模式：固体压强与形变</span>
+  </div>
+  <div class="hud-group">
+    <span id="hudSteps">操作步数：0 (三星 ≤ 3)</span>
+    <span id="hudStars" class="stars">★ 0 / 54</span>
+  </div>
+</div>
+
+<main>
+  <section class="card">
+    <div class="canvas-wrap">
+      <canvas id="mainCanvas" width="760" height="520"></canvas>
+    </div>
+    <div class="diag-panel" id="diagPanel"></div>
+  </section>
+
+  <section class="card">
+    <div class="mission-box">
+      <div class="title" id="missionTitle">加载中...</div>
+      <div id="missionDesc"></div>
+      <div id="missionExtra"></div>
+    </div>
+
+    <div class="controls-area" id="controlsArea"></div>
+    <div class="feedback-banner" id="feedbackBanner"></div>
+
+    <div class="action-row" id="campaignActions">
+      <button class="primary" id="btnVerify" onclick="verifyLevel()">✅ 提交验证 (Enter)</button>
+      <button class="warn" id="btnHint" onclick="showNextHint()">💡 提示 (H)</button>
+      <button id="btnReset" onclick="resetLevel()">↺ 重置 (R)</button>
+    </div>
+
+    <div class="diag-panel">
+      <div style="font-weight:600;margin-bottom:6px;color:var(--cyan)" id="recentTitle">最近 5 次结算记录</div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Start Modal -->
+<div class="modal-backdrop open" id="startModal">
+  <div class="modal">
+    <h2>液压与深海耐压舱 · 物理深度工坊</h2>
+    <p style="color:var(--muted);font-size:14px;line-height:1.65;">
+      围绕八年级下册物理核心《压强与液体压强》（统一取 <strong>g = 10 N/kg</strong>），通过<strong>实时冰面/海绵受力形变与 p–S 曲线</strong>、<strong>深海液柱/倾斜管/帕斯卡裂桶与 p–h 曲线</strong>、以及<strong>液压千斤顶与多液 U 形连通器</strong>三套真实物理引擎，带你用 18 关彻底击破“异形容器压强悖论”、“有效接触面积”和“柱体切割等压”等经典难题。
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;font-size:12.5px;">
+      <div class="codex-item"><strong style="color:var(--emerald)">L1 基础 (5关)</strong><br>冰面救援、砖块三态、深海 ρgh、换液同压、液压千斤顶</div>
+      <div class="codex-item"><strong style="color:var(--cyan)">L2 进阶 (5关)</strong><br>有效接触面陷阱、倾斜管竖直深度、油水双层、U 形管、柱体切割</div>
+      <div class="codex-item"><strong style="color:var(--amber)">L3 强基 (4关)</strong><br>锥形瓶压强悖论、帕斯卡裂桶、液压功守恒、托里拆利校准</div>
+      <div class="codex-item"><strong style="color:var(--rose)">L4 BOSS (4关)</strong><br>固液桌面总压强、双柱切等压、三液 U 形管、深海液压舱双锁 BOSS</div>
+    </div>
+    <div class="action-row">
+      <button class="primary" onclick="closeModal('startModal');playSfx('click');">🚀 开始 / 继续挑战</button>
+      <button onclick="closeModal('startModal');setMode('sandbox');">🧪 进入自由沙盒</button>
+    </div>
+  </div>
+</div>
+
+<!-- Level Select Modal -->
+<div class="modal-backdrop" id="levelsModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>选择关卡 (18 关战役)</h2>
+      <button onclick="closeModal('levelsModal')">✕</button>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+    <div class="action-row">
+      <button class="danger" onclick="clearAllProgress()">🗑 清空本地存档</button>
+      <button onclick="closeModal('levelsModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Modal -->
+<div class="modal-backdrop" id="codexModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>压强与流体力学定律图鉴 (8 条)</h2>
+      <button onclick="closeModal('codexModal')">✕</button>
+    </div>
+    <div class="codex-list" id="codexList"></div>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="modal-backdrop" id="pauseModal">
+  <div class="modal" style="max-width:460px;">
+    <h2>游戏已暂停</h2>
+    <p style="color:var(--muted);font-size:13.5px;">关卡星级与记录已自动保存至本地存储。</p>
+    <div class="action-row">
+      <button class="primary" onclick="closeModal('pauseModal')">▶ 继续</button>
+      <button onclick="closeModal('pauseModal');resetLevel();">↺ 重置本关</button>
+      <button onclick="closeModal('pauseModal');openModal('levelsModal');">🗺 选关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Victory Modal -->
+<div class="modal-backdrop" id="winModal">
+  <div class="modal" style="max-width:520px;">
+    <h2 id="winTitle">🎉 关卡通过！</h2>
+    <div id="winStars" class="stars" style="font-size:28px;">★★★</div>
+    <p id="winSummary" style="font-size:14px;line-height:1.6;"></p>
+    <div id="winTheorem" class="mission-box" style="display:none;"></div>
+    <div class="action-row">
+      <button class="primary" id="btnNextLevel" onclick="nextLevel()">下一关 →</button>
+      <button onclick="closeModal('winModal');resetLevel();">重玩刷三星</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+const G = 10.0; // N/kg
+
+// ============================================================
+// 1. i18n
+// ============================================================
+let lang = 'zh';
+const I18N = {
+  zh: {
+    back: '← 返回知识图谱', title: '液压与深海耐压舱',
+    sub: '固体压强 p=F/S · 液体压强 ρgh · 帕斯卡裂桶 · 连通器工坊 (g = 10 N/kg)',
+    campaign: '🎯 18关战役', sandbox: '🧪 自由沙盒', levels: '🗺 选关', codex: '📜 定律库', pause: '⏸ 暂停',
+    verify: '✅ 提交验证 (Enter)', hint: '💡 提示 (H)', reset: '↺ 重置 (R)',
+    recent: '最近 5 次结算记录', noRecent: '暂无通关记录，完成任意关卡后自动写入。',
+    lvlFmt: (i,n) => `第 ${i} / ${n} 关`,
+    stepFmt: (s,p) => `操作步数：${s} (三星 ≤ ${p})`,
+    modeSolid: '模式：固体压强与形变', modeHydro: '模式：液体压强与 p–h 曲线', modePascal: '模式：帕斯卡液压与连通器', modeSand: '模式：自由沙盒实验室',
+    tierNames: { L1:'L1 基础', L2:'L2 进阶', L3:'L3 强基', L4:'L4 BOSS' },
+    sandHydro: '异形容器与 p–h 实验室', sandPascal: '液压机与 U 形管沙盒'
+  },
+  en: {
+    back: '← Back to Graph', title: 'Hydrostatic Vault & Pascal Press',
+    sub: 'Solid p=F/S · Hydrostatic ρgh · Pascal Barrel · Communicating Vessels',
+    campaign: '🎯 18-Level Campaign', sandbox: '🧪 Sandbox', levels: '🗺 Levels', codex: '📜 Laws', pause: '⏸ Pause',
+    verify: '✅ Verify (Enter)', hint: '💡 Hint (H)', reset: '↺ Reset (R)',
+    recent: 'Recent 5 Cleared Runs', noRecent: 'No cleared runs yet.',
+    lvlFmt: (i,n) => `Level ${i} / ${n}`,
+    stepFmt: (s,p) => `Steps: ${s} (3★ ≤ ${p})`,
+    modeSolid: 'Mode: Solid Pressure', modeHydro: 'Mode: Hydrostatic Depth & p-h', modePascal: 'Mode: Hydraulic & U-Tube', modeSand: 'Mode: Free Sandbox',
+    tierNames: { L1:'L1 Basic', L2:'L2 Variant', L3:'L3 Deep', L4:'L4 BOSS' },
+    sandHydro: 'Hydrostatic Paradox Lab', sandPascal: 'Hydraulic & U-Tube Lab'
+  }
+};
+const T = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v; };
+
+// ============================================================
+// 2. Web Audio SFX
+// ============================================================
+let muted = false, audioCtx = null;
+function playSfx(type) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    if (type === 'click') {
+      o.type = 'sine'; o.frequency.setValueAtTime(480, now); o.frequency.exponentialRampToValueAtTime(640, now + 0.05);
+      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      o.start(now); o.stop(now + 0.06);
+    } else if (type === 'err') {
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(175, now); o.frequency.linearRampToValueAtTime(120, now + 0.18);
+      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      o.start(now); o.stop(now + 0.2);
+    } else if (type === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        const os = audioCtx.createOscillator(), ga = audioCtx.createGain();
+        os.type = 'triangle'; os.frequency.setValueAtTime(f, now + idx * 0.075);
+        ga.gain.setValueAtTime(0.1, now + idx * 0.075); ga.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.24);
+        os.connect(ga); ga.connect(audioCtx.destination);
+        os.start(now + idx * 0.075); os.stop(now + idx * 0.075 + 0.25);
+      });
+    }
+  } catch (e) {}
+}
+
+// ============================================================
+// 3. Unlockable Physics Laws (8)
+// ============================================================
+const THEOREMS = [
+  { id: 1, unlockAt: 1, zh: '固体压强公式与有效面积', en: 'Solid Pressure & Contact Area', formula: 'p = F / S_有效', desc: '压力 F 垂直作用于实际接触面积 S_有效 = min(S_物, S_台) 上；增大面积可有效防冰面破裂。' },
+  { id: 2, unlockAt: 3, zh: '液体静压强定律', en: 'Hydrostatic Pressure Law', formula: 'p = ρ · g · h_竖直', desc: '同种静止液体内部压强只与液体密度 ρ 和自由液面以下的竖直深度 h 有关，与容器形状无关。' },
+  { id: 3, unlockAt: 5, zh: '帕斯卡液压放大定律', en: 'Pascal Hydraulic Law', formula: 'F₁/S₁ = F₂/S₂  且  F₁d₁ = F₂d₂', desc: '密闭液体能大小不变地向各个方向传递压强；省力必费距离，机械功严格守恒。' },
+  { id: 4, unlockAt: 7, zh: '倾斜液柱竖直深度法则', en: 'Tilted Column Vertical Depth', formula: 'h = L · sin θ', desc: '管子倾斜时液柱长度 L 不变，但竖直高度 h = L·sinθ 减小，底部压强随之减小。' },
+  { id: 5, unlockAt: 9, zh: '异液 U 形管等压面法', en: 'U-Tube Iso-Pressure Balance', formula: 'ρ₁ · g · h₁ = ρ₂ · g · h₂', desc: '在连通器两液交界面取水平等压面，密度小的液柱更高（h₁/h₂ = ρ₂/ρ₁）。' },
+  { id: 6, unlockAt: 10, zh: '均匀柱体压强公式', en: 'Uniform Prism Pressure', formula: 'p = F/S = ρShg/S = ρgh', desc: '均匀实心柱体对水平面的压强仅与密度 ρ 和高度 h 有关，竖切不改变压强，横切才改变。' },
+  { id: 7, unlockAt: 11, zh: '液体压强悖论（F_底 vs G_液）', en: 'Hydrostatic Paradox', formula: 'F_底 = p·S_底 = ρghS_底 ≠ G_液', desc: '上窄下宽容器中 F_底 > G_液（侧壁向下压液体）；上宽下窄容器中 F_底 < G_液！' },
+  { id: 8, unlockAt: 15, zh: '容器对桌面总压强（固+液分离）', en: 'Container Table Pressure', formula: 'p_桌 = (G_杯 + G_液) / S_外', desc: '算液体对杯底先算 p=ρgh 再算 F=pS；算杯子对桌面先算总重 F=G_杯+G_液 再算 p=F/S！' }
+];
+
+// ============================================================
+// 4. 18 Python-Verified Physics Levels (L1:5, L2:5, L3:4, L4:4)
+// ============================================================
+const LEVELS = [
+  // --- L1 (5) ---
+  {
+    id: 1, tier: 'L1', mode: 'solid', kind: 'ice', par: 3,
+    zhTitle: '冰面救援：增大受力面积', enTitle: 'Ice Rescue Skid',
+    zhDesc: '救援雪橇总重 F = 1200 N，冰面极限耐压 p_max = 3000 Pa。调节底板接触面积 S ∈ [0.1, 1.0] m²，找到刚好不压裂冰面的【最小安全面积】！',
+    enDesc: 'Sled force F = 1200 N, ice limit 3000 Pa. Tune skid area S ∈ [0.1, 1.0] m² to the MINIMUM safe area!',
+    F: 1200, pMax: 3000, init: { S: 0.2 },
+    sliders: [{ k: 'S', lbl: '接触面积 S (m²)', min: 0.1, max: 1.0, step: 0.1 }],
+    check: (st) => Math.abs(st.S - 0.4) < 1e-6,
+    hints: ['由 p = F/S ≤ 3000 Pa，得 S ≥ F / p_max = 1200 / 3000。', '最小安全面积 S = 0.4 m²（此时 p = 3000 Pa 刚好达临界）。'],
+    theoremId: 1
+  },
+  {
+    id: 2, tier: 'L1', mode: 'solid', kind: 'brick', par: 2,
+    zhTitle: '砖块三态：精准定向压强', enTitle: 'Brick 3 Orientations',
+    zhDesc: '均匀砖块重 G = 24 N，长×宽×高 = 0.2m × 0.1m × 0.05m。切换平放、侧放、竖放三种姿态，使地面压强恰好为【2400 Pa】！',
+    enDesc: 'Brick G = 24 N (0.2×0.1×0.05 m). Switch orientation (flat / side / standing) to hit EXACTLY 2400 Pa!',
+    F: 24, init: { orient: 0 },
+    orients: [
+      { name: '平放 (0.2×0.1)', S: 0.02, w: 180, h: 48 },
+      { name: '侧放 (0.2×0.05)', S: 0.01, w: 180, h: 96 },
+      { name: '竖放 (0.1×0.05)', S: 0.005, w: 92, h: 170 }
+    ],
+    check: (st) => st.orient === 1,
+    hints: ['目标压强 2400 Pa 对应的接触面积 S = F/p = 24 / 2400 = 0.01 m²。', '0.2 m × 0.05 m = 0.01 m²，选择“侧放”即可！']
+  },
+  {
+    id: 3, tier: 'L1', mode: 'hydro', kind: 'depth', par: 3,
+    zhTitle: '深海耐压计：p = ρgh', enTitle: 'Deep Sea Probe',
+    zhDesc: '纯水密度 ρ = 1000 kg/m³（g = 10 N/kg）。控制潜水探测器下潜深度 h ∈ [0, 10] m，使水压表精准锁定【45 kPa】！',
+    enDesc: 'Water ρ = 1000 kg/m³. Dive probe to h ∈ [0, 10] m to lock onto EXACTLY 45 kPa!',
+    rho: 1000, init: { h: 2.0 },
+    sliders: [{ k: 'h', lbl: '竖直深度 h (m)', min: 0, max: 10, step: 0.5 }],
+    check: (st) => Math.abs(st.h - 4.5) < 1e-6,
+    hints: ['液体压强公式 p = ρgh = 1000 × 10 × h = 10·h (kPa)。', '45 kPa 对应深度 h = 4.5 m。'],
+    theoremId: 2
+  },
+  {
+    id: 4, tier: 'L1', mode: 'hydro', kind: 'depth', par: 3,
+    zhTitle: '不同液体的同压深度', enTitle: 'Oil Tank Pressure',
+    zhDesc: '换用工业煤油（ρ = 800 kg/m³）。调节液面高度 h ∈ [0, 10] m，使容器底部液体压强恰好达到【32 kPa】！',
+    enDesc: 'Oil density ρ = 800 kg/m³. Tune depth h ∈ [0, 10] m so bottom pressure equals EXACTLY 32 kPa!',
+    rho: 800, color: '#fbbf24', init: { h: 2.0 },
+    sliders: [{ k: 'h', lbl: '煤油深度 h (m)', min: 0, max: 10, step: 0.5 }],
+    check: (st) => Math.abs(st.h - 4.0) < 1e-6,
+    hints: ['煤油每深 1 m 增加压强 800 × 10 = 8 kPa。', 'h = 32 / 8 = 4.0 m。']
+  },
+  {
+    id: 5, tier: 'L1', mode: 'pascal', kind: 'hydraulic', par: 3,
+    zhTitle: '液压千斤顶初体验', enTitle: 'Hydraulic Jack',
+    zhDesc: '用小活塞（S₁ = 20 cm²）施加 F₁ = 500 N 的力，托起大活塞上 G₂ = 10,000 N 的汽车。调节大活塞面积 S₂ ∈ [100, 600] cm² 使系统平衡！',
+    enDesc: 'Lift a 10,000 N car with S₁ = 20 cm² and F₁ = 500 N. Tune large piston S₂ ∈ [100, 600] cm² for equilibrium!',
+    S1: 20, F1: 500, G2: 10000, init: { S2: 200 },
+    sliders: [{ k: 'S2', lbl: '大活塞面积 S₂ (cm²)', min: 100, max: 600, step: 50 }],
+    check: (st) => Math.abs(st.S2 - 400) < 1e-6,
+    hints: ['由帕斯卡定律 F₁/S₁ = F₂/S₂，面积放大倍数需等于力的放大倍数 10000 / 500 = 20。', 'S₂ = 20 × 20 = 400 cm²。'],
+    theoremId: 3
+  },
+
+  // --- L2 (5) ---
+  {
+    id: 6, tier: 'L2', mode: 'solid', kind: 'pedestal', par: 3,
+    zhTitle: '有效接触面积陷阱', enTitle: 'Effective Contact Area',
+    zhDesc: '钢块重 G = 600 N，自身底面积 S_物 = 0.30 m²，放置在可调顶面面积 S_台 ∈ [0.05, 0.50] m² 的底座上。调节 S_台 使实际接触压强为【4000 Pa】！',
+    enDesc: 'Steel block (G=600 N, base 0.30 m²) sits on a pedestal of area S_台. Tune S_台 to produce EXACTLY 4000 Pa!',
+    F: 600, Sobj: 0.30, init: { S: 0.40 },
+    sliders: [{ k: 'S', lbl: '底座顶面积 S_台 (m²)', min: 0.05, max: 0.50, step: 0.05 }],
+    check: (st) => Math.abs(st.S - 0.15) < 1e-6,
+    hints: ['实际受力面积取两者重叠的较小值：S_有效 = min(0.30, S_台)。当 S_台 > 0.30 时压强锁死在 2000 Pa！', '需要 S_有效 = 600 / 4000 = 0.15 m²，调小底座至 S_台 = 0.15 m²。']
+  },
+  {
+    id: 7, tier: 'L2', mode: 'hydro', kind: 'tilt', par: 3,
+    zhTitle: '倾斜试管：只看竖直深度', enTitle: 'Tilted Pipe Vertical Depth',
+    zhDesc: '倾斜长管内水柱斜长固定为 L = 5.0 m（ρ = 1000 kg/m³）。旋转倾角 θ ∈ [0°, 90°]（步长 15°），使管底水压恰好等于【25 kPa】！',
+    enDesc: 'Water column slant length L = 5.0 m. Rotate tilt angle θ ∈ [0°, 90°] so bottom pressure is EXACTLY 25 kPa!',
+    rho: 1000, L: 5.0, init: { theta: 90 },
+    sliders: [{ k: 'theta', lbl: '倾斜角 θ (°)', min: 0, max: 90, step: 15 }],
+    check: (st) => Math.abs(st.theta - 30) < 1e-6,
+    hints: ['液体压强只取决于竖直高度 h = L·sinθ，满竖直 90° 时为 50 kPa。', '要得 25 kPa 需 sinθ = 0.5 ⇒ θ = 30°（h = 2.5 m）。'],
+    theoremId: 4
+  },
+  {
+    id: 8, tier: 'L2', mode: 'hydro', kind: 'twolayer', par: 3,
+    zhTitle: '油水双层叠加压强', enTitle: 'Two-Layer Oil & Water',
+    zhDesc: '容器底层为 2.0 m 深纯水（ρ₁ = 1000），在其上方缓缓注入不相溶的煤油（ρ₂ = 800）。调节油层厚度 h₂ ∈ [0, 5] m，使容器底部总压强达【40 kPa】！',
+    enDesc: 'Bottom layer: 2.0 m water (ρ₁=1000). Pour oil (ρ₂=800) of thickness h₂ so total bottom pressure hits 40 kPa!',
+    rho1: 1000, h1: 2.0, rho2: 800, init: { h2: 1.0 },
+    sliders: [{ k: 'h2', lbl: '上层煤油厚度 h₂ (m)', min: 0, max: 5, step: 0.5 }],
+    check: (st) => Math.abs(st.h2 - 2.5) < 1e-6,
+    hints: ['底层 2 m 水已提供 20 kPa，还需上层煤油额外提供 20 kPa。', 'h₂ = 20000 / (800 × 10) = 2.5 m。']
+  },
+  {
+    id: 9, tier: 'L2', mode: 'pascal', kind: 'utube', par: 3,
+    zhTitle: 'U 形管油水平衡', enTitle: 'U-Tube Oil & Water Balance',
+    zhDesc: 'U 形连通器右管装有高 h₂ = 5.0 m 的煤油柱（ρ₂ = 800），左管装纯水（ρ₁ = 1000）。调节左管高出交界面的水柱高度 h₁ ∈ [1, 7] m，使红色等压面两侧平衡！',
+    enDesc: 'Right arm has 5.0 m oil (ρ₂=800). Tune left arm water height h₁ above interface to balance the U-tube!',
+    rho1: 1000, rho2: 800, h2: 5.0, init: { h1: 5.0 },
+    sliders: [{ k: 'h1', lbl: '左管水柱高度 h₁ (m)', min: 1, max: 7, step: 0.5 }],
+    check: (st) => Math.abs(st.h1 - 4.0) < 1e-6,
+    hints: ['在两液交界面取等压面：ρ₁gh₁ = ρ₂gh₂，密度大的水柱更矮！', '1000 × h₁ = 800 × 5.0 ⇒ h₁ = 4.0 m。'],
+    theoremId: 5
+  },
+  {
+    id: 10, tier: 'L2', mode: 'solid', kind: 'prism', par: 4,
+    zhTitle: '均匀柱体压强 p = ρgh', enTitle: 'Uniform Iron Prism Cut',
+    zhDesc: '均匀铁柱（ρ = 8000 kg/m³）立在地面上。同时调节高度 h ∈ [0.5, 2.5] m 与底面积 S ∈ [0.2, 2.0] m²，使对地压强恰好为【80 kPa】且总质量 m ≤ 4800 kg！',
+    enDesc: 'Iron prism (ρ=8000 kg/m³). Tune height h and area S so ground pressure = 80 kPa AND mass m ≤ 4800 kg!',
+    rho: 8000, init: { h: 1.5, S: 1.0 },
+    sliders: [
+      { k: 'h', lbl: '铁柱高度 h (m)', min: 0.5, max: 2.5, step: 0.25 },
+      { k: 'S', lbl: '底面积 S (m²)', min: 0.2, max: 2.0, step: 0.2 }
+    ],
+    check: (st) => Math.abs(8000 * G * st.h - 80000) < 1e-6 && (8000 * st.S * st.h <= 4800 + 1e-6),
+    hints: ['均匀柱体压强 p = ρgh 与底面积 S 无关！令 8000×10×h = 80000 ⇒ 唯一高度 h = 1.0 m。', '保持 h = 1.0 m，再把底面积 S 缩减至 ≤ 0.6 m² 即可满足总质量 ≤ 4800 kg。'],
+    theoremId: 6
+  },
+
+  // --- L3 (4) ---
+  {
+    id: 11, tier: 'L3', mode: 'hydro', kind: 'cone', par: 3,
+    zhTitle: '压强悖论：上窄下宽锥形瓶', enTitle: 'Conical Hydrostatic Paradox',
+    zhDesc: '上窄下宽锥形容器（底面积 S = 0.5 m²，装水 ρ = 1000），其实际水重仅为同高圆柱的 60%。调节水深 h ∈ [1, 6] m，使【水对杯底的压力 F_底】恰好为 15,000 N！',
+    enDesc: 'Narrow-top conical tank (base S=0.5 m², actual water weight is only 60% of cylinder). Tune h so bottom force F_bot = 15,000 N!',
+    rho: 1000, S: 0.5, init: { h: 1.5 },
+    sliders: [{ k: 'h', lbl: '锥形瓶水深 h (m)', min: 1, max: 6, step: 0.5 }],
+    check: (st) => Math.abs(st.h - 3.0) < 1e-6,
+    hints: ['液体对底部的压力必须先算压强 p = ρgh，再算 F_底 = p·S（绝不能用 G_液 替代！）。', '1000×10×h×0.5 = 15000 ⇒ h = 3.0 m（此时水重仅 9000 N，却产生 15000 N 底部压力！）。'],
+    theoremId: 7
+  },
+  {
+    id: 12, tier: 'L3', mode: 'hydro', kind: 'barrel', par: 3,
+    zhTitle: '帕斯卡裂桶实验', enTitle: 'Pascal Bursting Barrel',
+    zhDesc: '密封木桶顶面积 S = 0.5 m²，耐压上限 50 kPa（顶盖总推力 25,000 N）。向顶部细管（S_管 = 0.001 m²）注水，调节细管水柱高度 h ∈ [0, 8] m 至【恰好裂桶临界值】！',
+    enDesc: 'Sealed barrel bursts at 50 kPa (25,000 N on lid). Pour water into the ultra-thin tube (0.001 m²) to hit the EXACT burst threshold!',
+    rho: 1000, S: 0.5, Stube: 0.001, pBurst: 50000, init: { h: 1.0 },
+    sliders: [{ k: 'h', lbl: '细管水柱高度 h (m)', min: 0, max: 8, step: 0.5 }],
+    check: (st) => Math.abs(st.h - 5.0) < 1e-6,
+    hints: ['细管虽细，但液体压强只看竖直高度 p = ρgh！', 'h = 50000 / (1000 × 10) = 5.0 m（仅用 5 kg 水就撑爆了承受 25,000 N 的大木桶！）。']
+  },
+  {
+    id: 13, tier: 'L3', mode: 'pascal', kind: 'hydraulic_work', par: 4,
+    zhTitle: '液压机力-位移功守恒', enTitle: 'Hydraulic Work Conservation',
+    zhDesc: '举起 G₂ = 24,000 N 舱门上升 d₂ = 0.25 m。小活塞 S₁ = 25 cm²，人力上限 F₁ ≤ 1200 N，手柄最大行程 d₁ ≤ 5.0 m。调节 S₂ 与 F₁ 找到同时满足省力与行程限制的【唯一精确解】！',
+    enDesc: 'Lift 24,000 N door by 0.25 m (S₁=25 cm²). Constraints: F₁ ≤ 1200 N AND stroke d₁ ≤ 5.0 m. Find the unique optimal (S₂, F₁)!',
+    S1: 25, G2: 24000, d2: 0.25, init: { S2: 250, F1: 1000 },
+    sliders: [
+      { k: 'S2', lbl: '大活塞面积 S₂ (cm²)', min: 100, max: 800, step: 50 },
+      { k: 'F1', lbl: '输入推力 F₁ (N)', min: 400, max: 1600, step: 200 }
+    ],
+    check: (st) => Math.abs(st.S2 - 500) < 1e-6 && Math.abs(st.F1 - 1200) < 1e-6,
+    hints: ['F₁ ≤ 1200 N 要求面积比 S₂/S₁ ≥ 20；而行程 d₁ = d₂·(S₂/S₁) ≤ 5.0 m 要求 S₂/S₁ ≤ 20！', '上下界重合在唯一解：S₂/S₁ = 20 ⇒ S₂ = 500 cm²，F₁ = 1200 N。']
+  },
+  {
+    id: 14, tier: 'L3', mode: 'hydro', kind: 'torricelli', par: 4,
+    zhTitle: '托里拆利大气压校准', enTitle: 'Torricelli Barometer Calibration',
+    zhDesc: '标准大气压 p₀ = 100 kPa。实验室层高限制玻璃管高度 h ≤ 4.0 m。调节液体密度 ρ ∈ [1000, 5000] kg/m³ 与液柱高 h，用【最低密度】精准平衡 100 kPa 大气压！',
+    enDesc: 'Balance p₀ = 100 kPa inside a 4.0 m ceiling (h ≤ 4.0 m) using the MINIMUM liquid density ρ!',
+    p0: 100000, init: { rho: 1000, h: 4.0 },
+    sliders: [
+      { k: 'rho', lbl: '液体密度 ρ (kg/m³)', min: 1000, max: 5000, step: 500 },
+      { k: 'h', lbl: '液柱高度 h (m)', min: 1.0, max: 8.0, step: 0.5 }
+    ],
+    check: (st) => Math.abs(st.rho - 2500) < 1e-6 && Math.abs(st.h - 4.0) < 1e-6,
+    hints: ['要让 ρ 最小且满足 ρgh = 100,000 Pa，必须把高度 h 拉到层高上限 4.0 m。', 'ρ = 100000 / (10 × 4.0) = 2500 kg/m³，h = 4.0 m。']
+  },
+
+  // --- L4 BOSS (4) ---
+  {
+    id: 15, tier: 'L4', mode: 'hydro', kind: 'table', par: 3,
+    zhTitle: '桌面总压强（固+液分离法）', enTitle: 'Table Total Pressure',
+    zhDesc: '圆柱水槽自重 m_杯 = 20 kg（G_杯 = 200 N），底面积 S = 0.2 m²，内盛纯水（ρ = 1000）。调节水深 h ∈ [0, 5] m，使【水槽对桌面的总压强 p_桌】恰好为 31 kPa！',
+    enDesc: 'Cylindrical tank (m=20 kg, S=0.2 m²) holds water. Tune h so TOTAL table pressure p_table equals EXACTLY 31 kPa!',
+    rho: 1000, S: 0.2, mCup: 20, init: { h: 1.0 },
+    sliders: [{ k: 'h', lbl: '杯内水深 h (m)', min: 0, max: 5, step: 0.5 }],
+    check: (st) => Math.abs(st.h - 3.0) < 1e-6,
+    hints: ['空杯对桌面压强为 G_杯/S = 200/0.2 = 1 kPa；水对桌面贡献压强 ρgh。', '总压强 1 + 10·h = 31 kPa ⇒ h = 3.0 m（注意杯底水压是 30 kPa，桌面总压是 31 kPa！）。'],
+    theoremId: 8
+  },
+  {
+    id: 16, tier: 'L4', mode: 'solid', kind: 'dual_cut', par: 3,
+    zhTitle: '奥赛经典：双柱水平切等压', enTitle: 'Dual Prism Equal-Cut',
+    zhDesc: '柱体 A（ρ_A=4000, h_A=2.0 m → 80 kPa）与柱体 B（ρ_B=2000, h_B=3.0 m → 60 kPa）并排而立。从两者顶部水平切去【相同厚度 Δh】，使剩余压强 p_A′ = p_B′！',
+    enDesc: 'Prism A (ρ=4000, h=2m) & B (ρ=2000, h=3m). Slice the SAME thickness Δh from both tops so remaining pressures become EQUAL!',
+    rhoA: 4000, hA: 2.0, rhoB: 2000, hB: 3.0, init: { dh: 0.0 },
+    sliders: [{ k: 'dh', lbl: '水平切去厚度 Δh (m)', min: 0, max: 1.8, step: 0.2 }],
+    check: (st) => Math.abs(st.dh - 1.0) < 1e-6,
+    hints: ['切去 Δh 后，p_A′ = 40(2−Δh) kPa，p_B′ = 20(3−Δh) kPa。', '解方程 80 − 40Δh = 60 − 20Δh ⇒ 20Δh = 20 ⇒ Δh = 1.0 m（两者同为 40 kPa）。']
+  },
+  {
+    id: 17, tier: 'L4', mode: 'pascal', kind: 'utube3', par: 3,
+    zhTitle: '三液 U 形管静压平衡', enTitle: '3-Liquid U-Tube Balance',
+    zhDesc: 'U 形管左臂下层 3.6 m 纯水（ρ₁=1000）+ 上层 1.5 m 煤油（ρ₂=800）；右臂为高密度盐水（ρ₃=1200）。调节右臂盐水柱高度 h₃ ∈ [1, 6] m 使底部等压面平衡！',
+    enDesc: 'Left arm: 3.6 m water (1000) + 1.5 m oil (800). Right arm: brine (1200). Tune h₃ to balance the iso-pressure line!',
+    rho1: 1000, h1: 3.6, rho2: 800, h2: 1.5, rho3: 1200, init: { h3: 2.0 },
+    sliders: [{ k: 'h3', lbl: '右臂盐水高度 h₃ (m)', min: 1, max: 6, step: 0.5 }],
+    check: (st) => Math.abs(st.h3 - 4.0) < 1e-6,
+    hints: ['左臂总压强 = 1000×10×3.6 + 800×10×1.5 = 36 + 12 = 48 kPa。', '右臂盐水 1200×10×h₃ = 48000 ⇒ h₃ = 4.0 m。']
+  },
+  {
+    id: 18, tier: 'L4', mode: 'pascal', kind: 'boss', par: 5,
+    zhTitle: '终极 BOSS：深海液压舱双压联锁', enTitle: 'FINAL BOSS: Deep-Sea Airlock',
+    zhDesc: '潜艇舱门位于海深 6.0 m（海水压 p_外 = 60 kPa）。舱内液压推杆小活塞 S₁ = 0.02 m²（人力上限 F₁ ≤ 800 N），并叠加高度 ≤ 3.0 m 的液压油柱（ρ_油 = 800）。调节 F₁ 与 h_油 使 p_内 = F₁/S₁ + ρ_油gh_油 精准等于 60 kPa！',
+    enDesc: 'Submarine hatch at 6.0 m ocean depth (p_out = 60 kPa). Tune F₁ (≤ 800 N, S₁=0.02 m²) and oil head h_oil (≤ 3.0 m, ρ=800) so p_in = 60 kPa!',
+    pOut: 60000, S1: 0.02, rhoOil: 800, init: { F1: 400, hOil: 1.0 },
+    sliders: [
+      { k: 'F1', lbl: '推杆输入力 F₁ (N) [上限 800]', min: 400, max: 800, step: 200 },
+      { k: 'hOil', lbl: '液压油柱高 h_油 (m) [上限 3.0]', min: 0, max: 3.0, step: 0.5 }
+    ],
+    check: (st) => Math.abs(st.F1 - 800) < 1e-6 && Math.abs(st.hOil - 2.5) < 1e-6,
+    hints: ['推杆贡献压强 F₁/0.02：若 F₁ = 600 N 得 30 kPa，油柱需 3.75 m 超过舱高 3.0 m！', '唯一解：F₁ = 800 N（提供 40 kPa）+ h_油 = 2.5 m（800×10×2.5 = 20 kPa）= 60 kPa！']
+  }
+];
+
+// ============================================================
+// 5. Persistence & State
+// ============================================================
+const SAVE_KEY = 'steam_ga_p_g8s2_04_v1';
+let save = { currentIdx: 0, stars: {}, recentRuns: [] };
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      save.currentIdx = Math.min(LEVELS.length - 1, Math.max(0, p.currentIdx || 0));
+      save.stars = p.stars || {};
+      save.recentRuns = Array.isArray(p.recentRuns) ? p.recentRuns.slice(0, 5) : [];
+    }
+  } catch (e) {}
+}
+function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+
+let appMode = 'campaign', sandboxSub = 'hydro';
+let curIdx = 0, steps = 0, hintStage = 0;
+let st = {};
+let sandHydro = { rho: 1000, h: 3.0, shape: 'cone', S: 0.5 };
+let sandPascal = { F1: 500, S1: 20, S2: 300 };
+
+// ============================================================
+// 6. Canvas Renderer
+// ============================================================
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+
+function draw() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#040c16'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(33,61,94,0.22)'; ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  if (appMode === 'sandbox') {
+    if (sandboxSub === 'hydro') drawSandboxHydro();
+    else drawHydraulicVisual(sandPascal.F1, sandPascal.S1, sandPascal.S2, (sandPascal.F1 * sandPascal.S2 / sandPascal.S1), null, true);
+    return;
+  }
+  const lvl = LEVELS[curIdx];
+  if (lvl.mode === 'solid') drawSolidScene(lvl);
+  else if (lvl.mode === 'hydro') drawHydroScene(lvl);
+  else drawPascalScene(lvl);
+}
+
+function drawSolidScene(lvl) {
+  const W = canvas.width, H = canvas.height;
+  const floorY = 340;
+
+  if (lvl.kind === 'dual_cut') {
+    const hA2 = lvl.hA - st.dh, hB2 = lvl.hB - st.dh;
+    const pA = lvl.rhoA * G * hA2 / 1000, pB = lvl.rhoB * G * hB2 / 1000;
+    const eq = Math.abs(pA - pB) < 0.01;
+    // Floor
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(40, floorY, W - 80, 22);
+    // Block A
+    const scaleH = 75;
+    const drawBlock = (x, rho, hOrig, hNow, pNow, col, name) => {
+      const w = 130;
+      const fullH = hOrig * scaleH, nowH = hNow * scaleH;
+      // Ghost cut top
+      ctx.strokeStyle = 'rgba(148,163,184,0.4)'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+      ctx.strokeRect(x, floorY - fullH, w, fullH - nowH); ctx.setLineDash([]);
+      // Remaining block
+      ctx.fillStyle = col + '44'; ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+      ctx.fillRect(x, floorY - nowH, w, nowH); ctx.strokeRect(x, floorY - nowH, w, nowH);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px ui-monospace,monospace'; ctx.textAlign = 'center';
+      ctx.fillText(name, x + w / 2, floorY - nowH / 2 - 8);
+      ctx.fillStyle = col; ctx.fillText(`h=${hNow.toFixed(1)}m`, x + w / 2, floorY - nowH / 2 + 12);
+      ctx.fillStyle = eq ? '#34d399' : '#fbbf24'; ctx.font = 'bold 16px ui-monospace,monospace';
+      ctx.fillText(`p = ${pNow.toFixed(1)} kPa`, x + w / 2, floorY + 52);
+    };
+    drawBlock(150, lvl.rhoA, lvl.hA, hA2, pA, '#38bdf8', '柱体 A (ρ=4000)');
+    drawBlock(460, lvl.rhoB, lvl.hB, hB2, pB, '#a78bfa', '柱体 B (ρ=2000)');
+    ctx.textAlign = 'left';
+    ctx.fillStyle = eq ? '#34d399' : '#fb7185'; ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(eq ? '● 两柱剩余压强完全相等！' : `压强差 Δp = ${Math.abs(pA - pB).toFixed(1)} kPa (切去厚度 Δh = ${st.dh.toFixed(1)} m)`, 46, 46);
+    return;
+  }
+
+  let F = lvl.F || 0, S = st.S || 0.2, p = 0, cracked = false;
+  if (lvl.kind === 'ice') { p = F / S; cracked = p > lvl.pMax + 1e-6; }
+  else if (lvl.kind === 'brick') { const o = lvl.orients[st.orient]; S = o.S; p = F / S; }
+  else if (lvl.kind === 'pedestal') { S = Math.min(lvl.Sobj, st.S); p = F / S; }
+  else if (lvl.kind === 'prism') { F = lvl.rho * st.S * st.h * G; S = st.S; p = lvl.rho * G * st.h; }
+
+  // Left half: physical setup; Right half: live p-S curve or gauge
+  const sink = Math.min(28, (p / 6000) * 18);
+  // Surface / Ice / Floor
+  ctx.fillStyle = lvl.kind === 'ice' ? (cracked ? 'rgba(251,113,133,0.28)' : 'rgba(56,189,248,0.22)') : '#1e293b';
+  ctx.strokeStyle = cracked ? '#fb7185' : '#38bdf8'; ctx.lineWidth = 2;
+  ctx.fillRect(36, floorY + sink * 0.4, 380, 32); ctx.strokeRect(36, floorY + sink * 0.4, 380, 32);
+  if (cracked) {
+    ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(190, floorY + sink * 0.4); ctx.lineTo(208, floorY + 20); ctx.lineTo(196, floorY + 38); ctx.stroke();
+    ctx.fillStyle = '#fb7185'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('⚠ 冰面超压破裂！', 160, floorY + 60);
+  }
+
+  // Object
+  const cx = 226;
+  if (lvl.kind === 'brick') {
+    const o = lvl.orients[st.orient];
+    ctx.fillStyle = 'rgba(251,191,36,0.28)'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+    ctx.fillRect(cx - o.w / 2, floorY - o.h, o.w, o.h); ctx.strokeRect(cx - o.w / 2, floorY - o.h, o.w, o.h);
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(o.name, cx, floorY - o.h / 2); ctx.textAlign = 'left';
+  } else if (lvl.kind === 'pedestal') {
+    const pedW = Math.max(40, st.S * 440);
+    const objW = lvl.Sobj * 440;
+    ctx.fillStyle = '#334155'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+    ctx.fillRect(cx - pedW / 2, floorY - 50, pedW, 50); ctx.strokeRect(cx - pedW / 2, floorY - 50, pedW, 50);
+    ctx.fillStyle = 'rgba(56,189,248,0.28)'; ctx.strokeStyle = '#38bdf8';
+    ctx.fillRect(cx - objW / 2, floorY - 140, objW, 90); ctx.strokeRect(cx - objW / 2, floorY - 140, objW, 90);
+    // Highlight effective contact zone
+    const effW = Math.min(pedW, objW);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(cx - effW / 2, floorY - 50); ctx.lineTo(cx + effW / 2, floorY - 50); ctx.stroke();
+    ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center'; ctx.font = 'bold 12px ui-monospace,monospace';
+    ctx.fillText(`S_有效 = ${S.toFixed(2)} m²`, cx, floorY - 22); ctx.textAlign = 'left';
+  } else {
+    const bw = lvl.kind === 'prism' ? Math.max(44, st.S * 110) : Math.max(50, S * 260);
+    const bh = lvl.kind === 'prism' ? st.h * 90 : 92;
+    ctx.fillStyle = 'rgba(56,189,248,0.26)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+    ctx.fillRect(cx - bw / 2, floorY + sink * 0.4 - bh, bw, bh);
+    ctx.strokeRect(cx - bw / 2, floorY + sink * 0.4 - bh, bw, bh);
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 13px ui-monospace,monospace';
+    ctx.fillText(`F = ${Math.round(F)} N`, cx, floorY + sink * 0.4 - bh / 2); ctx.textAlign = 'left';
+  }
+
+  // Right Panel: Live Pressure Gauge & p-S Curve
+  const gx = 452, gy = 68, gw = 276, gh = 330;
+  ctx.fillStyle = 'rgba(13,28,46,0.9)'; ctx.strokeStyle = '#213d5e'; ctx.lineWidth = 1.5;
+  ctx.fillRect(gx, gy, gw, gh); ctx.strokeRect(gx, gy, gw, gh);
+  ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('实时压强仪表与关系曲线', gx + 14, gy + 26);
+  ctx.fillStyle = cracked ? '#fb7185' : '#34d399';
+  ctx.font = 'bold 28px ui-monospace,monospace';
+  ctx.fillText(p >= 10000 ? `${(p / 1000).toFixed(1)} kPa` : `${Math.round(p)} Pa`, gx + 14, gy + 72);
+  ctx.fillStyle = '#cbd5e1'; ctx.font = '12.5px ui-monospace,monospace';
+  ctx.fillText(`F = ${Math.round(F)} N`, gx + 14, gy + 106);
+  ctx.fillText(`S_有效 = ${S.toFixed(3)} m²`, gx + 14, gy + 130);
+  if (lvl.kind === 'prism') ctx.fillText(`总质量 m = ${Math.round(F / G)} kg (≤4800)`, gx + 14, gy + 154);
+
+  // Mini inverse curve p = F/S
+  const cx0 = gx + 28, cy0 = gy + 295, cw = 220, ch = 110;
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(cx0, cy0 - ch); ctx.lineTo(cx0, cy0); ctx.lineTo(cx0 + cw, cy0); ctx.stroke();
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  for (let i = 1; i <= 40; i++) {
+    const t = i / 40;
+    const px = cx0 + t * cw;
+    const py = cy0 - Math.min(ch, (0.22 / t) * ch);
+    if (i === 1) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.fillStyle = '#94a3b8'; ctx.font = '11px ui-monospace,monospace';
+  ctx.fillText('p ∝ 1/S', cx0 + 150, cy0 - 85);
+}
+
+function drawHydroScene(lvl) {
+  const W = canvas.width, H = canvas.height;
+  const baseY = 395;
+  let pPa = 0, rho = lvl.rho || st.rho || 1000, h = st.h || 0;
+  const liqCol = lvl.color || '#38bdf8';
+
+  if (lvl.kind === 'tilt') {
+    const rad = st.theta * Math.PI / 180;
+    h = lvl.L * Math.sin(rad);
+    pPa = rho * G * h;
+    const ox = 110, oy = 370, lenPx = 260;
+    const ex = ox + lenPx * Math.cos(rad), ey = oy - lenPx * Math.sin(rad);
+    // Tube
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 22; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ex, ey); ctx.stroke();
+    // Vertical depth projection line
+    ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex, oy); ctx.lineTo(ox, oy); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 14px ui-monospace,monospace';
+    ctx.fillText(`h = L·sin(${st.theta}°) = ${h.toFixed(2)} m`, ex + 12, (oy + ey) / 2);
+  } else if (lvl.kind === 'twolayer') {
+    const p1 = lvl.rho1 * G * lvl.h1, p2 = lvl.rho2 * G * st.h2;
+    pPa = p1 + p2;
+    const tx = 90, tw = 220, scale = 42;
+    const h1px = lvl.h1 * scale, h2px = st.h2 * scale;
+    ctx.fillStyle = 'rgba(56,189,248,0.45)'; ctx.fillRect(tx, baseY - h1px, tw, h1px);
+    ctx.fillStyle = 'rgba(251,191,36,0.52)'; ctx.fillRect(tx, baseY - h1px - h2px, tw, h2px);
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(tx, 90); ctx.lineTo(tx, baseY); ctx.lineTo(tx + tw, baseY); ctx.lineTo(tx + tw, 90); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px ui-monospace,monospace';
+    ctx.fillText(`纯水 h₁=${lvl.h1}m (20 kPa)`, tx + 18, baseY - h1px / 2);
+    if (st.h2 > 0) ctx.fillText(`煤油 h₂=${st.h2}m (${(p2/1000).toFixed(0)} kPa)`, tx + 18, baseY - h1px - h2px / 2);
+  } else if (lvl.kind === 'cone') {
+    pPa = rho * G * h;
+    const Fbot = pPa * lvl.S, Gliq = 0.6 * Fbot;
+    const tx = 95, tw = 220, hPx = h * 46;
+    const topW = tw * 0.36;
+    ctx.beginPath();
+    ctx.moveTo(tx, baseY); ctx.lineTo(tx + tw, baseY);
+    ctx.lineTo(tx + tw / 2 + topW / 2, baseY - hPx); ctx.lineTo(tx + tw / 2 - topW / 2, baseY - hPx);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(56,189,248,0.42)'; ctx.fill();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6; ctx.stroke();
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 13px ui-monospace,monospace';
+    ctx.fillText(`底部总压力 F_底 = ${Math.round(Fbot)} N`, 60, 435);
+    ctx.fillStyle = '#34d399';
+    ctx.fillText(`实际水重 G_液 = ${Math.round(Gliq)} N (F_底 > G_液!)`, 60, 460);
+  } else if (lvl.kind === 'barrel') {
+    pPa = rho * G * h;
+    const burst = pPa >= lvl.pBurst - 1e-6;
+    const bx = 115, bw = 170, bh = 110;
+    ctx.fillStyle = burst ? 'rgba(251,113,133,0.32)' : 'rgba(56,189,248,0.35)';
+    ctx.strokeStyle = burst ? '#fb7185' : '#94a3b8'; ctx.lineWidth = 3;
+    ctx.fillRect(bx, baseY - bh, bw, bh); ctx.strokeRect(bx, baseY - bh, bw, bh);
+    // Thin vertical tube
+    const tubeH = h * 34;
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(bx + bw / 2 - 5, baseY - bh - tubeH, 10, tubeH);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5; ctx.strokeRect(bx + bw / 2 - 6, baseY - bh - 260, 12, 260);
+    ctx.fillStyle = burst ? '#fb7185' : '#e2e8f0'; ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(burst ? '💥 达到 50 kPa 裂桶临界！' : `细管注水仅 ${(h * 1).toFixed(1)} kg`, 105, 438);
+  } else {
+    // depth / torricelli / table
+    pPa = rho * G * h;
+    const tx = 105, tw = 190, maxH = 290;
+    const hPx = Math.min(maxH, (h / 10) * maxH);
+    ctx.fillStyle = liqCol + '66'; ctx.fillRect(tx, baseY - hPx, tw, hPx);
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(tx, baseY - maxH); ctx.lineTo(tx, baseY); ctx.lineTo(tx + tw, baseY); ctx.lineTo(tx + tw, baseY - maxH); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 14px ui-monospace,monospace';
+    ctx.fillText(`h = ${h.toFixed(1)} m`, tx + 52, baseY - hPx / 2);
+    if (lvl.kind === 'table') {
+      const pTable = (lvl.mCup * G + rho * lvl.S * h * G) / lvl.S;
+      ctx.fillStyle = '#fbbf24'; ctx.fillText(`杯底水压: ${(pPa/1000).toFixed(1)} kPa | 桌面总压: ${(pTable/1000).toFixed(1)} kPa`, 42, 445);
+    }
+  }
+
+  // Right Panel: Live p-h Linear Chart
+  const gx = 438, gy = 68, gw = 292, gh = 345;
+  ctx.fillStyle = 'rgba(13,28,46,0.9)'; ctx.strokeStyle = '#213d5e'; ctx.lineWidth = 1.5;
+  ctx.fillRect(gx, gy, gw, gh); ctx.strokeRect(gx, gy, gw, gh);
+  ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('实时液体压强与 p–h 线性图', gx + 14, gy + 26);
+  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 28px ui-monospace,monospace';
+  ctx.fillText(`${(pPa / 1000).toFixed(1)} kPa`, gx + 14, gy + 70);
+  ctx.fillStyle = '#cbd5e1'; ctx.font = '12px ui-monospace,monospace';
+  ctx.fillText(`ρ = ${rho} kg/m³,  g = 10 N/kg`, gx + 14, gy + 98);
+
+  // p-h line
+  const ox = gx + 32, oy = gy + 306, pw = 230, ph = 165;
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(ox, oy - ph); ctx.lineTo(ox, oy); ctx.lineTo(ox + pw, oy); ctx.stroke();
+  ctx.strokeStyle = liqCol; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + pw, oy - Math.min(ph, (rho / 1500) * ph * 0.75)); ctx.stroke();
+  // Current point
+  const hx = ox + Math.min(1, h / 10) * pw;
+  const hy = oy - Math.min(1, (pPa / 100000)) * ph;
+  ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(hx, hy, 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#94a3b8'; ctx.font = '11px ui-monospace,monospace';
+  ctx.fillText('h (m)', ox + pw - 28, oy + 16);
+  ctx.fillText('p (kPa)', ox - 18, oy - ph - 6);
+}
+
+function drawSandboxHydro() {
+  const { rho, h, shape, S } = sandHydro;
+  const p = rho * G * h, Fbot = p * S;
+  const Gliq = shape === 'cyl' ? Fbot : (shape === 'cone' ? 0.6 * Fbot : 1.45 * Fbot);
+  const baseY = 390, tx = 110, tw = 210, hPx = h * 46;
+  ctx.beginPath();
+  if (shape === 'cyl') { ctx.rect(tx, baseY - hPx, tw, hPx); }
+  else if (shape === 'cone') {
+    ctx.moveTo(tx, baseY); ctx.lineTo(tx + tw, baseY); ctx.lineTo(tx + tw * 0.72, baseY - hPx); ctx.lineTo(tx + tw * 0.28, baseY - hPx); ctx.closePath();
+  } else {
+    ctx.moveTo(tx + 35, baseY); ctx.lineTo(tx + tw - 35, baseY); ctx.lineTo(tx + tw + 20, baseY - hPx); ctx.lineTo(tx - 20, baseY - hPx); ctx.closePath();
+  }
+  ctx.fillStyle = 'rgba(56,189,248,0.42)'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6; ctx.stroke();
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 15px ui-monospace,monospace';
+  ctx.fillText(`p = ρgh = ${(p/1000).toFixed(1)} kPa (与形状无关!)`, 380, 140);
+  ctx.fillStyle = '#fbbf24'; ctx.fillText(`底部压力 F_底 = p·S = ${Math.round(Fbot)} N`, 380, 190);
+  ctx.fillStyle = '#34d399'; ctx.fillText(`液体实际重力 G_液 = ${Math.round(Gliq)} N`, 380, 240);
+  ctx.fillStyle = '#a78bfa'; ctx.font = 'bold 14px sans-serif';
+  const rel = shape === 'cyl' ? '柱形：F_底 = G_液' : (shape === 'cone' ? '上窄下宽：F_底 > G_液' : '上宽下窄：F_底 < G_液');
+  ctx.fillText(`结论：${rel}`, 380, 295);
+}
+
+function drawPascalScene(lvl) {
+  if (lvl.kind === 'hydraulic' || lvl.kind === 'hydraulic_work') {
+    const F1 = lvl.kind === 'hydraulic' ? lvl.F1 : st.F1;
+    const F2 = F1 * (st.S2 / lvl.S1);
+    drawHydraulicVisual(F1, lvl.S1, st.S2, F2, lvl.G2, false, lvl.d2);
+  } else if (lvl.kind === 'utube' || lvl.kind === 'utube3') {
+    drawUTubeVisual(lvl);
+  } else if (lvl.kind === 'boss') {
+    const pMech = st.F1 / lvl.S1;
+    const pOil = lvl.rhoOil * G * st.hOil;
+    const pIn = pMech + pOil;
+    const bal = Math.abs(pIn - lvl.pOut) < 1;
+    // Left: Ocean 6m (60 kPa) | Center: Hatch | Right: Hydraulic + Oil Head
+    ctx.fillStyle = 'rgba(2,132,199,0.35)'; ctx.fillRect(36, 70, 270, 340);
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 15px ui-monospace,monospace';
+    ctx.fillText('深海海水 h = 6.0 m', 70, 115);
+    ctx.font = 'bold 26px ui-monospace,monospace'; ctx.fillText('p_外 = 60.0 kPa', 62, 230);
+    // Hatch wall
+    ctx.fillStyle = bal ? '#34d399' : '#fb7185';
+    ctx.fillRect(306, 70, 24, 340);
+    // Right cabin
+    ctx.fillStyle = 'rgba(13,28,46,0.9)'; ctx.strokeStyle = '#213d5e';
+    ctx.fillRect(330, 70, 394, 340); ctx.strokeRect(330, 70, 394, 340);
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px ui-monospace,monospace';
+    ctx.fillText(`推杆压强 F₁/S₁ = ${(pMech/1000).toFixed(1)} kPa`, 360, 130);
+    ctx.fillText(`油柱静压 ρgh = ${(pOil/1000).toFixed(1)} kPa`, 360, 175);
+    ctx.fillStyle = bal ? '#34d399' : '#fb7185'; ctx.font = 'bold 26px ui-monospace,monospace';
+    ctx.fillText(`p_内 = ${(pIn/1000).toFixed(1)} kPa`, 360, 245);
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText(bal ? '● 舱门内外压差归零，安全解锁！' : `压差 Δp = ${((pIn - lvl.pOut)/1000).toFixed(1)} kPa`, 360, 305);
+  }
+}
+
+function drawHydraulicVisual(F1, S1, S2, F2, targetG2, isSand, d2) {
+  const W = canvas.width;
+  const p = (F1 / (S1 * 1e-4)) / 1000; // kPa
+  const ok = targetG2 ? Math.abs(F2 - targetG2) < 1 : true;
+  // U-shaped hydraulic oil chamber
+  ctx.fillStyle = 'rgba(251,191,36,0.32)'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+  ctx.fillRect(110, 210, 80, 170); ctx.fillRect(110, 340, 480, 40); ctx.fillRect(410, 210, 180, 170);
+  ctx.strokeRect(110, 210, 80, 170); ctx.strokeRect(410, 210, 180, 170);
+  // Pistons
+  ctx.fillStyle = '#38bdf8'; ctx.fillRect(110, 190, 80, 22);
+  ctx.fillStyle = ok ? '#34d399' : '#fb7185'; ctx.fillRect(410, 190, 180, 22);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 14px ui-monospace,monospace';
+  ctx.fillText(`F₁ = ${F1} N`, 112, 165); ctx.fillText(`S₁ = ${S1} cm²`, 108, 245);
+  ctx.fillText(`输出举力 F₂ = ${Math.round(F2)} N`, 414, 155);
+  if (targetG2) ctx.fillText(`目标负载 G₂ = ${targetG2} N`, 414, 180);
+  ctx.fillText(`S₂ = ${S2} cm² (放大 ${(S2/S1).toFixed(1)}×)`, 414, 245);
+  ctx.fillStyle = '#fde68a'; ctx.fillText(`内部油压 p = ${p.toFixed(1)} kPa`, 240, 366);
+  if (d2) {
+    const d1 = d2 * (S2 / S1);
+    ctx.fillStyle = d1 <= 5.0 + 1e-6 ? '#34d399' : '#fb7185';
+    ctx.fillText(`小活塞所需行程 d₁ = ${d1.toFixed(2)} m (上限 5.0 m) | 功 W = ${Math.round(F1 * d1)} J`, 110, 435);
+  }
+}
+
+function drawUTubeVisual(lvl) {
+  const baseY = 390, scale = 42;
+  let pL = 0, pR = 0;
+  // Draw U-tube outline
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 4;
+  ctx.strokeRect(160, 100, 90, 290); ctx.strokeRect(460, 100, 90, 290);
+  ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.fillRect(160, 355, 390, 35);
+
+  if (lvl.kind === 'utube') {
+    pL = lvl.rho1 * G * st.h1; pR = lvl.rho2 * G * lvl.h2;
+    ctx.fillStyle = 'rgba(56,189,248,0.5)'; ctx.fillRect(162, 355 - st.h1 * scale, 86, st.h1 * scale);
+    ctx.fillStyle = 'rgba(251,191,36,0.55)'; ctx.fillRect(462, 355 - lvl.h2 * scale, 86, lvl.h2 * scale);
+  } else {
+    pL = lvl.rho1 * G * lvl.h1 + lvl.rho2 * G * lvl.h2;
+    pR = lvl.rho3 * G * st.h3;
+    ctx.fillStyle = 'rgba(56,189,248,0.5)'; ctx.fillRect(162, 355 - lvl.h1 * scale, 86, lvl.h1 * scale);
+    ctx.fillStyle = 'rgba(251,191,36,0.55)'; ctx.fillRect(162, 355 - (lvl.h1 + lvl.h2) * scale, 86, lvl.h2 * scale);
+    ctx.fillStyle = 'rgba(167,139,250,0.55)'; ctx.fillRect(462, 355 - st.h3 * scale, 86, st.h3 * scale);
+  }
+  // Red iso-pressure line
+  ctx.strokeStyle = '#fb7185'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(120, 355); ctx.lineTo(590, 355); ctx.stroke(); ctx.setLineDash([]);
+  const bal = Math.abs(pL - pR) < 1;
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 15px ui-monospace,monospace';
+  ctx.fillText(`左臂压强 = ${(pL/1000).toFixed(1)} kPa`, 135, 435);
+  ctx.fillText(`右臂压强 = ${(pR/1000).toFixed(1)} kPa`, 435, 435);
+  ctx.fillStyle = bal ? '#34d399' : '#fb7185';
+  ctx.fillText(bal ? '● 等压面平衡！' : '○ 两侧压强不等，液面失衡', 280, 475);
+}
+
+// ============================================================
+// 7. UI Controls
+// ============================================================
+function renderUI() {
+  document.getElementById('backLink').textContent = T('back');
+  document.getElementById('gameTitle').textContent = T('title');
+  document.getElementById('gameSub').textContent = T('sub');
+  document.getElementById('btnCampaign').textContent = T('campaign');
+  document.getElementById('btnSandbox').textContent = T('sandbox');
+  document.getElementById('btnLevels').textContent = T('levels');
+  document.getElementById('btnCodex').textContent = T('codex');
+  document.getElementById('btnPause').textContent = T('pause');
+  document.getElementById('btnVerify').textContent = T('verify');
+  document.getElementById('btnHint').textContent = T('hint');
+  document.getElementById('btnReset').textContent = T('reset');
+  document.getElementById('recentTitle').textContent = T('recent');
+  document.getElementById('btnCampaign').classList.toggle('active-tab', appMode === 'campaign');
+  document.getElementById('btnSandbox').classList.toggle('active-tab', appMode === 'sandbox');
+  document.getElementById('campaignActions').style.display = appMode === 'campaign' ? 'flex' : 'none';
+
+  const totalStars = Object.values(save.stars).reduce((a, b) => a + b, 0);
+  document.getElementById('hudStars').textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
+
+  const controls = document.getElementById('controlsArea');
+  const diag = document.getElementById('diagPanel');
+
+  if (appMode === 'sandbox') {
+    document.getElementById('tierBadge').className = 'badge L2';
+    document.getElementById('tierBadge').textContent = 'SANDBOX';
+    document.getElementById('hudLevel').textContent = T('sandbox');
+    document.getElementById('hudModeTag').textContent = T('modeSand');
+    document.getElementById('hudSteps').textContent = '';
+    document.getElementById('missionTitle').textContent = '自由物理实验室：异形容器压强悖论 & 液压放大器';
+    document.getElementById('missionDesc').textContent = '自由切换容器形状（柱形/上窄下宽/上宽下窄）、液体密度与深度，或调节液压机面积比，实时对比 F_底 与 G_液。';
+    document.getElementById('missionExtra').innerHTML = `
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="${sandboxSub==='hydro'?'active-tab':''}" onclick="setSandboxSub('hydro')">${T('sandHydro')}</button>
+        <button class="${sandboxSub==='pascal'?'active-tab':''}" onclick="setSandboxSub('pascal')">${T('sandPascal')}</button>
+      </div>`;
+    if (sandboxSub === 'hydro') {
+      controls.innerHTML = `
+        <div class="orient-row">
+          <button class="${sandHydro.shape==='cyl'?'active-tab':''}" onclick="setSandShape('cyl')">圆柱形</button>
+          <button class="${sandHydro.shape==='cone'?'active-tab':''}" onclick="setSandShape('cone')">上窄下宽</button>
+          <button class="${sandHydro.shape==='wide'?'active-tab':''}" onclick="setSandShape('wide')">上宽下窄</button>
+        </div>
+        <div class="slider-row"><div class="slider-head"><span>液体深度 h (m)</span><span class="val">${sandHydro.h} m</span></div>
+          <input type="range" min="0.5" max="6" step="0.5" value="${sandHydro.h}" oninput="setSandHydro('h',parseFloat(this.value))"></div>
+        <div class="slider-row"><div class="slider-head"><span>液体密度 ρ (kg/m³)</span><span class="val">${sandHydro.rho}</span></div>
+          <input type="range" min="600" max="2000" step="200" value="${sandHydro.rho}" oninput="setSandHydro('rho',parseFloat(this.value))"></div>`;
+      diag.innerHTML = `<div class="diag-row"><span>理论底部压强 p = ρgh</span><strong style="color:var(--cyan)">${(sandHydro.rho*G*sandHydro.h/1000).toFixed(1)} kPa</strong></div>`;
+    } else {
+      controls.innerHTML = `
+        <div class="slider-row"><div class="slider-head"><span>小活塞输入力 F₁ (N)</span><span class="val">${sandPascal.F1} N</span></div>
+          <input type="range" min="100" max="1500" step="100" value="${sandPascal.F1}" oninput="setSandPascal('F1',parseFloat(this.value))"></div>
+        <div class="slider-row"><div class="slider-head"><span>大活塞面积 S₂ (cm²)</span><span class="val">${sandPascal.S2} cm²</span></div>
+          <input type="range" min="40" max="600" step="20" value="${sandPascal.S2}" oninput="setSandPascal('S2',parseFloat(this.value))"></div>`;
+      diag.innerHTML = `<div class="diag-row"><span>力放大倍数 S₂/S₁</span><strong style="color:var(--amber)">${(sandPascal.S2/sandPascal.S1).toFixed(1)} ×</strong></div>
+        <div class="diag-row"><span>输出举力 F₂</span><strong style="color:var(--emerald)">${Math.round(sandPascal.F1*sandPascal.S2/sandPascal.S1)} N</strong></div>`;
+    }
+  } else {
+    const lvl = LEVELS[curIdx];
+    const badge = document.getElementById('tierBadge');
+    badge.className = `badge ${lvl.tier}`;
+    badge.textContent = T('tierNames')[lvl.tier];
+    document.getElementById('hudLevel').textContent = T('lvlFmt', curIdx + 1, LEVELS.length);
+    document.getElementById('hudModeTag').textContent = lvl.mode === 'solid' ? T('modeSolid') : (lvl.mode === 'hydro' ? T('modeHydro') : T('modePascal'));
+    document.getElementById('hudSteps').textContent = T('stepFmt', steps, lvl.par);
+    document.getElementById('missionTitle').textContent = `${lvl.tier}-${lvl.id} · ${lang === 'zh' ? lvl.zhTitle : lvl.enTitle}`;
+    document.getElementById('missionDesc').textContent = lang === 'zh' ? lvl.zhDesc : lvl.enDesc;
+    document.getElementById('missionExtra').innerHTML = '';
+
+    if (lvl.kind === 'brick') {
+      controls.innerHTML = `<div class="orient-row">${lvl.orients.map((o, i) => `<button class="${st.orient===i?'active-tab':''}" onclick="setOrient(${i})">${o.name}</button>`).join('')}</div>`;
+    } else {
+      controls.innerHTML = (lvl.sliders || []).map(sl => `
+        <div class="slider-row">
+          <div class="slider-head"><span>${sl.lbl}</span><span class="val">${st[sl.k]}</span></div>
+          <input type="range" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${st[sl.k]}" oninput="updateParam('${sl.k}', parseFloat(this.value))">
+        </div>`).join('');
+    }
+    diag.innerHTML = `<div class="diag-row"><span>重力加速度常数</span><strong>g = 10 N/kg</strong></div>
+      <div class="diag-row"><span>当前调节参数</span><strong style="color:var(--cyan)">${Object.entries(st).map(([k,v])=>`${k}=${v}`).join(' , ')}</strong></div>`;
+  }
+
+  renderHistory();
+  draw();
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!save.recentRuns.length) { el.innerHTML = `<div style="color:var(--muted)">${T('noRecent')}</div>`; return; }
+  el.innerHTML = save.recentRuns.map(r => `<div class="history-item"><span>#${r.levelId} ${r.title}</span><span><span class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</span> · ${r.steps}步</span></div>`).join('');
+}
+
+// ============================================================
+// 8. Actions & Verification
+// ============================================================
+window.updateParam = (k, v) => { st[k] = v; steps++; hideFeedback(); renderUI(); };
+window.setOrient = (i) => { playSfx('click'); st.orient = i; steps++; hideFeedback(); renderUI(); };
+window.setSandShape = (s) => { playSfx('click'); sandHydro.shape = s; renderUI(); };
+window.setSandHydro = (k, v) => { sandHydro[k] = v; renderUI(); };
+window.setSandPascal = (k, v) => { sandPascal[k] = v; renderUI(); };
+
+function showFeedback(type, msg) {
+  const el = document.getElementById('feedbackBanner');
+  el.className = `feedback-banner show ${type}`;
+  el.textContent = msg;
+}
+function hideFeedback() { document.getElementById('feedbackBanner').className = 'feedback-banner'; }
+
+window.verifyLevel = function() {
+  if (appMode !== 'campaign') return;
+  const lvl = LEVELS[curIdx];
+  if (!lvl.check(st)) {
+    playSfx('err');
+    showFeedback('err', '当前物理量尚未达到目标平衡或精确临界值，请观察左侧实时仪表与曲线微调参数！');
+    return;
+  }
+  playSfx('win');
+  const earned = steps <= lvl.par ? 3 : (steps <= lvl.par + 3 ? 2 : 1);
+  save.stars[lvl.id] = Math.max(save.stars[lvl.id] || 0, earned);
+  save.recentRuns.unshift({ levelId: lvl.id, title: lvl.zhTitle, stars: earned, steps });
+  save.recentRuns = save.recentRuns.slice(0, 5);
+  if (curIdx + 1 < LEVELS.length) save.currentIdx = Math.max(save.currentIdx, curIdx + 1);
+  persistSave();
+
+  document.getElementById('winTitle').textContent = `🎉 第 ${lvl.id} 关通过：${lvl.zhTitle}`;
+  document.getElementById('winStars').textContent = '★'.repeat(earned) + '☆'.repeat(3 - earned);
+  document.getElementById('winSummary').textContent = `本次操作 ${steps} 步（三星标准 ≤ ${lvl.par} 步），已自动存档！`;
+  const thBox = document.getElementById('winTheorem');
+  if (lvl.theoremId) {
+    const th = THEOREMS.find(t => t.id === lvl.theoremId);
+    thBox.style.display = 'block';
+    thBox.innerHTML = `<div class="title">📜 解锁物理定律：${th.zh}</div><div style="color:var(--cyan);font-family:ui-monospace,monospace;">${th.formula}</div><div>${th.desc}</div>`;
+  } else thBox.style.display = 'none';
+  document.getElementById('btnNextLevel').style.display = curIdx + 1 < LEVELS.length ? 'inline-block' : 'none';
+  openModal('winModal');
+  renderUI();
+};
+
+window.showNextHint = function() {
+  if (appMode !== 'campaign') return;
+  playSfx('click');
+  const lvl = LEVELS[curIdx];
+  const idx = Math.min(hintStage, lvl.hints.length - 1);
+  showFeedback('hint', `💡 提示 ${idx + 1}/${lvl.hints.length}：${lvl.hints[idx]}`);
+  if (hintStage < lvl.hints.length - 1) hintStage++;
+};
+
+function loadLevel(index) {
+  curIdx = Math.max(0, Math.min(LEVELS.length - 1, index));
+  appMode = 'campaign'; steps = 0; hintStage = 0;
+  st = { ...LEVELS[curIdx].init };
+  hideFeedback(); renderUI();
+}
+
+window.resetLevel = () => { playSfx('click'); loadLevel(curIdx); };
+window.nextLevel = () => { closeModal('winModal'); loadLevel(curIdx + 1); };
+window.setMode = (m) => { playSfx('click'); appMode = m; hideFeedback(); renderUI(); };
+window.setSandboxSub = (s) => { playSfx('click'); sandboxSub = s; renderUI(); };
+window.toggleMute = () => { muted = !muted; document.getElementById('btnMute').textContent = muted ? '🔇' : '🔊'; };
+window.toggleLang = () => { lang = lang === 'zh' ? 'en' : 'zh'; document.getElementById('btnLang').textContent = lang === 'zh' ? 'EN' : '中文'; renderUI(); };
+window.openModal = (id) => {
+  if (id === 'levelsModal') {
+    document.getElementById('levelGrid').innerHTML = LEVELS.map((l, i) => {
+      const s = save.stars[l.id] || 0;
+      return `<button class="lvl-card ${i===curIdx?'current':''} ${s>0?'cleared':''}" onclick="closeModal('levelsModal');window.__jumpLevel(${i});">
+        <div class="l-top"><span class="badge ${l.tier}" style="padding:1px 6px;font-size:10px;">${l.tier}</span><span class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span></div>
+        <div class="l-name">${l.id}. ${lang==='zh'?l.zhTitle:l.enTitle}</div></button>`;
+    }).join('');
+  }
+  if (id === 'codexModal') {
+    const cnt = Object.keys(save.stars).length;
+    document.getElementById('codexList').innerHTML = THEOREMS.map(t => {
+      const ok = cnt >= t.unlockAt || save.stars[t.unlockAt] > 0;
+      return `<div class="codex-item ${ok?'':'locked'}"><strong>${ok?'🔓':'🔒'} ${lang==='zh'?t.zh:t.en}</strong>
+        <div class="c-formula">${ok?t.formula:'通关第 '+t.unlockAt+' 关解锁'}</div>
+        <div style="color:var(--muted)">${ok?t.desc:'...'}</div></div>`;
+    }).join('');
+  }
+  document.getElementById(id).classList.add('open');
+};
+window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+window.__jumpLevel = (i) => { playSfx('click'); loadLevel(i); };
+window.clearAllProgress = () => {
+  if (!confirm('确定清空所有关卡进度、星级和记录吗？')) return;
+  save = { currentIdx: 0, stars: {}, recentRuns: [] };
+  persistSave(); openModal('levelsModal'); loadLevel(0);
+};
+
+document.addEventListener('keydown', (e) => {
+  if (document.querySelector('.modal-backdrop.open')) {
+    if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    return;
+  }
+  if (e.key === 'Enter') verifyLevel();
+  else if (e.key === 'h' || e.key === 'H') showNextHint();
+  else if (e.key === 'r' || e.key === 'R') resetLevel();
+  else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') openModal('pauseModal');
+});
+
+// ============================================================
+// 9. Deterministic window.__GA__ v1 Interface
+// ============================================================
+window.__GA__ = {
+  version: 1,
+  gameId: 'p-g8s2-04',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  getState: () => ({
+    mode: appMode, levelIndex: curIdx, levelId: LEVELS[curIdx].id, tier: LEVELS[curIdx].tier,
+    steps, stars: { ...save.stars },
+    totalStars: Object.values(save.stars).reduce((a, b) => a + b, 0),
+    params: { ...st }
+  }),
+  setLevel: (idx) => { loadLevel(idx); return window.__GA__.getState(); },
+  setMode: (m) => { setMode(m); return window.__GA__.getState(); }
+};
+window.__GA_READY__ = true;
+
+loadSave();
+loadLevel(save.currentIdx);
+})();
+</script>
+</body>
+</html>

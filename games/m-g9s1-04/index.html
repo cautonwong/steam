@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>圆的基本性质、垂径定理与切线工坊 | Circle Properties, Chords & Tangents Lab</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --panel2: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --pink: #f472b6;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --violet: #a78bfa;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh; overflow-x: hidden;
+  }
+  button, input, select { font-family: inherit; }
+  a { color: var(--cyan); text-decoration: none; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 16px;
+    background: rgba(17, 24, 39, 0.96);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 40; flex-wrap: wrap;
+  }
+  .top-left, .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 12px; min-height: 44px;
+    border-radius: 10px; background: var(--panel2);
+    border: 1px solid var(--border); color: var(--text);
+    font-size: 13px; font-weight: 600;
+  }
+  .back-link:hover { border-color: var(--cyan); color: var(--cyan); }
+  .brand-title { font-size: 16px; font-weight: 700; line-height: 1.2; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+
+  .mode-tabs {
+    display: flex; gap: 6px; background: #0f172a;
+    padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+  }
+  .tab-btn {
+    min-height: 38px; padding: 6px 12px; border-radius: 8px;
+    border: none; background: transparent; color: var(--muted);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--cyan); color: #0b1120; }
+
+  .icon-btn {
+    min-width: 44px; min-height: 44px; padding: 6px 12px;
+    border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--text);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:hover { border-color: var(--cyan); }
+  .pill {
+    padding: 6px 10px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--cyan); font-size: 12px; font-weight: 700;
+  }
+  .pill.star { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); color: var(--amber); }
+
+  .container { max-width: 1420px; margin: 0 auto; padding: 14px 16px 28px; }
+  .hidden { display: none !important; }
+
+  .play-grid, .sandbox-grid {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
+    gap: 16px; align-items: start;
+  }
+  @media (max-width: 960px) {
+    .play-grid, .sandbox-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px;
+  }
+  .card-title {
+    font-size: 14px; font-weight: 700; display: flex;
+    align-items: center; justify-content: space-between;
+    margin-bottom: 10px; gap: 8px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; padding: 3px 8px;
+    border-radius: 6px; font-size: 11px; font-weight: 700;
+    background: rgba(56, 189, 248, 0.16); color: var(--cyan);
+  }
+  .badge.L1 { background: rgba(52, 211, 153, 0.18); color: var(--emerald); }
+  .badge.L2 { background: rgba(56, 189, 248, 0.18); color: var(--cyan); }
+  .badge.L3 { background: rgba(167, 139, 250, 0.2); color: var(--violet); }
+  .badge.L4 { background: rgba(244, 114, 182, 0.2); color: var(--pink); }
+
+  .canvas-stack { display: flex; flex-direction: column; gap: 12px; }
+  .canvas-wrap {
+    background: #070d19; border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: auto; touch-action: none; }
+  .legend-bar {
+    display: flex; flex-wrap: wrap; gap: 12px; padding: 8px 12px;
+    background: rgba(15, 23, 42, 0.85); border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
+
+  .formula-box {
+    background: #070d19; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
+    font-family: "Cambria Math", "Times New Roman", Consolas, monospace;
+    font-size: 15px; color: var(--cyan); line-height: 1.45;
+  }
+  .mission-text { font-size: 13.5px; color: #e2e8f0; line-height: 1.55; margin: 0 0 12px; }
+
+  .telemetry {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px; margin-bottom: 12px;
+  }
+  .metric {
+    background: #0f172a; border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 10px;
+  }
+  .metric-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .metric-val { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .metric-val.ok { color: var(--emerald); }
+  .metric-val.warn { color: var(--amber); }
+  .metric-val.bad { color: var(--red); }
+
+  .controls-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+  .ctrl-row {
+    background: #0f172a; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .ctrl-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px; font-size: 13px;
+  }
+  .ctrl-name { font-weight: 700; }
+  .ctrl-val { font-family: Consolas, monospace; font-weight: 700; color: var(--amber); font-size: 14px; }
+  .slider-line { display: flex; align-items: center; gap: 8px; }
+  .step-btn {
+    min-width: 44px; min-height: 44px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--panel2);
+    color: var(--text); font-size: 18px; font-weight: 700; cursor: pointer;
+  }
+  .step-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  input[type="range"] { flex: 1; height: 8px; accent-color: var(--cyan); cursor: pointer; }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .btn {
+    min-height: 44px; padding: 10px 16px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--panel2);
+    color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; color: #fff; }
+  .btn.primary:hover { filter: brightness(1.1); }
+  .btn.danger { background: rgba(248, 113, 113, 0.15); border-color: rgba(248, 113, 113, 0.45); color: var(--red); }
+
+  .hint-box {
+    background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.35);
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #fde68a;
+    line-height: 1.5; margin-top: 8px;
+  }
+  .feedback-box {
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.5;
+    margin-top: 10px; border: 1px solid var(--border); background: #0f172a;
+  }
+  .feedback-box.ok { background: rgba(16, 185, 129, 0.12); border-color: rgba(52, 211, 153, 0.5); color: #a7f3d0; }
+  .feedback-box.bad { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
+
+  .level-strip {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 8px; margin-top: 12px;
+  }
+  .lvl-chip {
+    min-height: 52px; padding: 8px; border-radius: 10px;
+    border: 1px solid var(--border); background: #0f172a;
+    color: var(--text); cursor: pointer; text-align: left;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .lvl-chip.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); }
+  .lvl-chip.done { border-color: rgba(52, 211, 153, 0.55); }
+  .lvl-chip-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; }
+  .lvl-chip-name { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .codex-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px;
+  }
+  .codex-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+  }
+  .codex-card h3 { margin: 0 0 6px; font-size: 15px; color: var(--cyan); }
+  .codex-card .eq {
+    font-family: Consolas, monospace; font-size: 13px; color: var(--amber);
+    background: #070d19; padding: 6px 8px; border-radius: 8px; margin-bottom: 8px;
+  }
+  .codex-card p { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.55; }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84);
+    backdrop-filter: blur(6px); z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal {
+    width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  }
+  .modal h1, .modal h2 { margin: 0 0 10px; font-size: 22px; }
+  .modal p { color: #cbd5e1; font-size: 14px; line-height: 1.6; }
+  .rule-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 14px 0; }
+  .rule-item {
+    background: #0f172a; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; font-size: 12.5px; color: #cbd5e1;
+  }
+  .rule-item strong { display: block; color: var(--cyan); margin-bottom: 4px; font-size: 13px; }
+  .runs-list { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .run-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed rgba(51, 65, 85, 0.6); }
+  .kbd-hint { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-left">
+    <a class="back-link" href="../../index.html" id="backLink">← 返回总览</a>
+    <div class="brand">
+      <div class="brand-title" id="brandTitle">圆的基本性质、垂径定理与切线工坊</div>
+      <div class="brand-sub" id="brandSub">九年级上 · 数学 #61 · 垂径定理、圆周角与切线垂直</div>
+    </div>
+  </div>
+  <div class="mode-tabs">
+    <button class="tab-btn active" id="tabCampaign" data-mode="campaign">战役关卡</button>
+    <button class="tab-btn" id="tabSandbox" data-mode="sandbox">自由沙盒</button>
+    <button class="tab-btn" id="tabCodex" data-mode="codex">定理图鉴</button>
+  </div>
+  <div class="top-right">
+    <span class="pill" id="pillProgress">0 / 18</span>
+    <span class="pill star" id="pillStars">★ 0 / 54</span>
+    <button class="icon-btn" id="btnMute">🔊</button>
+    <button class="icon-btn" id="btnLang">EN</button>
+    <button class="icon-btn" id="btnPause">⏸</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- CAMPAIGN -->
+  <section id="viewCampaign">
+    <div class="play-grid">
+      <div class="canvas-stack">
+        <div class="card" style="padding:10px;">
+          <div class="card-title">
+            <span id="stageTitle">欧几里得圆几何画板 · 弦、弧、圆周角与切线</span>
+            <span class="badge" id="tierBadge">L1</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="mainCanvas" width="760" height="430"></canvas>
+            <div class="legend-bar" id="mainLegend"></div>
+          </div>
+        </div>
+        <div class="card" style="padding:10px;">
+          <div class="card-title">
+            <span id="diagTitle">实时几何关系曲线 · 弦长/切线长/圆周角响应</span>
+            <span class="badge" id="parBadge">Par 3</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="diagCanvas" width="760" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="lvlTitle">L1-1 垂径定理求弦心距</span>
+          <span id="lvlMoveBadge" class="pill">步数 0 / Par 3</span>
+        </div>
+        <div class="formula-box" id="formulaBox">...</div>
+        <p class="mission-text" id="missionText"></p>
+        <div class="telemetry" id="telemetryGrid"></div>
+        <div class="controls-list" id="controlsList"></div>
+
+        <div class="btn-row">
+          <button class="btn primary" id="btnVerify">提交验证 (Enter)</button>
+          <button class="btn" id="btnReset">重置 (R)</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btnHint1">提示 1 · 几何直觉</button>
+          <button class="btn" id="btnHint2">提示 2 · 定理计算</button>
+          <button class="btn" id="btnLevels">选关目录</button>
+        </div>
+        <div class="hint-box hidden" id="hintBox"></div>
+        <div class="feedback-box hidden" id="feedbackBox"></div>
+        <div class="kbd-hint" id="kbdHint">快捷键：←/→ 微调当前参数 · Enter 提交验证 · H 提示 · R 重置 · P 暂停</div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="levelDrawer" style="margin-top:14px;">
+      <div class="card-title">
+        <span id="drawerTitle">全部 18 关战役目录 (L1–L4)</span>
+        <button class="icon-btn" id="btnCloseDrawer" style="min-height:36px;">✕</button>
+      </div>
+      <div class="level-strip" id="levelStrip"></div>
+    </div>
+  </section>
+
+  <!-- SANDBOX -->
+  <section id="viewSandbox" class="hidden">
+    <div class="sandbox-grid">
+      <div class="canvas-stack">
+        <div class="card" style="padding:10px;">
+          <div class="card-title">
+            <span id="sbStageTitle">自由圆几何实验室 · 弦心距、圆周角与切线长实时求解</span>
+            <div style="display:flex;gap:6px;">
+              <button class="tab-btn active" id="sbModeSingle" style="border:1px solid var(--border);">单圆与切线</button>
+              <button class="tab-btn" id="sbModeDual" style="border:1px solid var(--border);">双圆公切线</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="sbCanvas" width="760" height="430"></canvas>
+          </div>
+        </div>
+        <div class="card" style="padding:10px;">
+          <div class="card-title"><span id="sbDiagTitle">沙盒关系曲线 · L(d) 与 PT(OP)</span></div>
+          <div class="canvas-wrap">
+            <canvas id="sbDiagCanvas" width="760" height="195"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span id="sbPanelTitle">实验室参数控制台</span>
+          <button class="icon-btn" id="sbResetBtn" style="min-height:36px;">重置</button>
+        </div>
+        <div class="telemetry" id="sbTelemetry"></div>
+        <div class="controls-list" id="sbControls"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CODEX -->
+  <section id="viewCodex" class="hidden">
+    <div class="card" style="margin-bottom:12px;">
+      <div class="card-title" style="margin-bottom:4px;"><span id="codexHeader">圆的基本性质与切线 · 八大核心定理图鉴</span></div>
+      <p style="margin:0;color:var(--muted);font-size:13px;" id="codexSub">全部关卡几何渲染与数值校验均由以下欧几里得圆定理严格驱动。</p>
+    </div>
+    <div class="codex-grid" id="codexGrid"></div>
+  </section>
+</main>
+
+<!-- START OVERLAY -->
+<div class="overlay" id="startOverlay">
+  <div class="modal">
+    <h1 id="startTitle">圆的基本性质、垂径定理与切线工坊</h1>
+    <p id="startDesc">通过动态欧几里得圆几何画板与实时解析曲线，亲手调节弦心距、圆心角、切线外点与双圆圆心距，从直觉到强基/奥赛贯通垂径定理、圆周角、切线垂直与圆幂定理。</p>
+    <div class="rule-list">
+      <div class="rule-item"><strong>1. 垂径定理</strong>垂直于弦的直径平分弦与弧，构造 r² = d² + (L/2)² 黄金直角三角形。</div>
+      <div class="rule-item"><strong>2. 圆周角与内接</strong>同弧圆周角等于圆心角一半；直径所对圆周角恒为 90°；内接四边形对角互补。</div>
+      <div class="rule-item"><strong>3. 切线与圆幂</strong>切线垂直于过切点半径；两切线等长；相交弦与切割线满足乘积定值。</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" id="btnStartPlay">开始 / 继续战役</button>
+      <button class="btn" id="btnStartSandbox">进入自由沙盒</button>
+      <button class="btn danger" id="btnClearSave">清空存档</button>
+    </div>
+    <div class="runs-list" id="recentRunsBox"></div>
+  </div>
+</div>
+
+<!-- PAUSE OVERLAY -->
+<div class="overlay hidden" id="pauseOverlay">
+  <div class="modal" style="max-width:460px;">
+    <h2 id="pauseTitle">游戏已暂停</h2>
+    <p id="pauseDesc">当前几何图形与步数已冻结。</p>
+    <div class="btn-row">
+      <button class="btn primary" id="btnResume">继续游戏 (P)</button>
+      <button class="btn" id="btnPauseReset">重置本关</button>
+      <button class="btn" id="btnPauseHome">返回封面</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT OVERLAY -->
+<div class="overlay hidden" id="resultOverlay">
+  <div class="modal" style="max-width:520px;">
+    <h2 id="resTitle">关卡达成！</h2>
+    <div style="font-size:28px;color:var(--amber);margin:6px 0;" id="resStars">★★★</div>
+    <p id="resDesc"></p>
+    <div class="telemetry" id="resMetrics"></div>
+    <div class="btn-row">
+      <button class="btn primary" id="btnNextLevel">下一关 →</button>
+      <button class="btn" id="btnRetryLevel">再试一次</button>
+      <button class="btn" id="btnResLevels">选关</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'ga_m_g9s1_04_v1';
+
+  const I18N = {
+    'zh-CN': {
+      back: '← 返回总览',
+      brandTitle: '圆的基本性质、垂径定理与切线工坊',
+      brandSub: '九年级上 · 数学 #61 · 垂径定理、圆周角与切线垂直',
+      tabCampaign: '战役关卡', tabSandbox: '自由沙盒', tabCodex: '定理图鉴',
+      stageTitle: '欧几里得圆几何画板 · 弦、弧、圆周角与切线',
+      diagTitle: '实时几何关系曲线 · 弦长 / 切线长 / 角度响应',
+      verify: '提交验证 (Enter)', reset: '重置 (R)',
+      hint1: '提示 1 · 几何直觉', hint2: '提示 2 · 定理计算', levels: '选关目录',
+      drawerTitle: '全部 18 关战役目录 (L1–L4)',
+      kbdHint: '快捷键：←/→ 微调当前参数 · Enter 提交验证 · H 提示 · R 重置 · P 暂停',
+      moves: '步数',
+      startTitle: '圆的基本性质、垂径定理与切线工坊',
+      startDesc: '通过动态欧几里得圆几何画板与实时解析曲线，亲手调节弦心距、圆心角、切线外点与双圆圆心距，从直觉到强基/奥赛贯通垂径定理、圆周角、切线垂直与圆幂定理。',
+      startPlay: '开始 / 继续战役', startSandbox: '进入自由沙盒', clearSave: '清空存档',
+      clearConfirm: '确定清空所有关卡进度与最近记录吗？',
+      recentHeader: '最近 5 次结算记录', noRuns: '暂无结算记录，开始第一关吧。',
+      pauseTitle: '游戏已暂停', pauseDesc: '当前几何图形与步数已冻结。',
+      resume: '继续游戏 (P)', pauseReset: '重置本关', pauseHome: '返回封面',
+      winTitle: '关卡达成！', nextLevel: '下一关 →', allDone: '全部 18 关通关！', retry: '再试一次',
+      sbStageTitle: '自由圆几何实验室 · 弦心距、圆周角与切线长实时求解',
+      sbDiagTitle: '沙盒关系曲线 · L(d) 与 PT(OP)',
+      sbPanelTitle: '实验室参数控制台',
+      sbModeSingle: '单圆与切线', sbModeDual: '双圆公切线',
+      codexHeader: '圆的基本性质与切线 · 八大核心定理图鉴',
+      codexSub: '全部关卡几何渲染与数值校验均由以下欧几里得圆定理严格驱动。',
+      langBtn: 'EN', passMsg: '几何约束精确达成！', failPrefix: '未通过：',
+      legendMain: '圆 / 弦 / 切线', legendAux: '半径 / 垂径 / 直角', legendTarget: '目标高亮 / 临界线'
+    },
+    'en': {
+      back: '← Back to Hub',
+      brandTitle: 'Circle Properties, Chords & Tangents Lab',
+      brandSub: 'Grade 9 Math #61 · Chords, Inscribed Angles & Tangents',
+      tabCampaign: 'Campaign', tabSandbox: 'Sandbox', tabCodex: 'Codex',
+      stageTitle: 'Euclidean Circle Board · Chords, Arcs, Angles & Tangents',
+      diagTitle: 'Live Geometric Relation Curve · Chord / Tangent / Angle Response',
+      verify: 'Verify (Enter)', reset: 'Reset (R)',
+      hint1: 'Hint 1 · Intuition', hint2: 'Hint 2 · Theorem', levels: 'Levels',
+      drawerTitle: 'All 18 Campaign Levels (L1–L4)',
+      kbdHint: 'Keys: ←/→ Nudge active parameter · Enter Verify · H Hint · R Reset · P Pause',
+      moves: 'Moves',
+      startTitle: 'Circle Properties, Chords & Tangents Lab',
+      startDesc: 'Manipulate chord distances, central/inscribed angles, tangent segments, and dual-circle tangents on a live Euclidean board coupled with analytical curves.',
+      startPlay: 'Start / Resume Campaign', startSandbox: 'Open Free Sandbox', clearSave: 'Clear Save',
+      clearConfirm: 'Clear all saved progress and recent run history?',
+      recentHeader: 'Recent 5 Runs', noRuns: 'No runs recorded yet. Start Level 1!',
+      pauseTitle: 'Paused', pauseDesc: 'Geometry state and move counter are frozen.',
+      resume: 'Resume (P)', pauseReset: 'Reset Level', pauseHome: 'Title Screen',
+      winTitle: 'Level Cleared!', nextLevel: 'Next Level →', allDone: 'All 18 Levels Cleared!', retry: 'Try Again',
+      sbStageTitle: 'Free Circle Sandbox · Live Chord, Angle & Tangent Solver',
+      sbDiagTitle: 'Sandbox Curves · L(d) & PT(OP)',
+      sbPanelTitle: 'Sandbox Controls',
+      sbModeSingle: 'Single Circle', sbModeDual: 'Common Tangent',
+      codexHeader: 'Circle Properties & Tangents · 8 Core Theorems',
+      codexSub: 'Every level and sandbox mode runs on these exact Euclidean circle theorems.',
+      langBtn: '中', passMsg: 'Geometric invariant satisfied!', failPrefix: 'Not met: ',
+      legendMain: 'Circle / Chord / Tangent', legendAux: 'Radius / Apothem / Right Angle', legendTarget: 'Target / Critical Line'
+    }
+  };
+
+  let audioCtx = null;
+  function playTone(freq, dur, type = 'sine', vol = 0.07) {
+    if (state.muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+  function sfxTick() { playTone(540, 0.04, 'triangle', 0.04); }
+  function sfxWin() {
+    playTone(523.25, 0.12, 'triangle', 0.09);
+    setTimeout(() => playTone(659.25, 0.12, 'triangle', 0.09), 90);
+    setTimeout(() => playTone(783.99, 0.22, 'triangle', 0.1), 180);
+  }
+  function sfxFail() { playTone(210, 0.16, 'sawtooth', 0.06); }
+
+  const CODEX = [
+    { t: { 'zh-CN': '1. 垂径定理与勾股关系', en: '1. Perpendicular Bisector of a Chord' }, eq: 'r² = d² + (L / 2)²  |  拱高 h = r - d', d: { 'zh-CN': '垂直于弦的直径平分这条弦并平分弦所对的两条弧，半径、弦心距与半弦长构成直角三角形。', en: 'A diameter perpendicular to a chord bisects both the chord and its subtended arcs, forming a right triangle with r, d, and L/2.' } },
+    { t: { 'zh-CN': '2. 圆周角定理与泰勒斯定理', en: '2. Inscribed Angle & Thales Theorem' }, eq: '∠APB = ½ ∠AOB  |  直径所对圆周角 = 90°', d: { 'zh-CN': '同弧所对的圆周角等于圆心角的一半；半圆（直径）所对的圆周角恒为直角。', en: 'An inscribed angle is half its central angle subtending the same arc; an angle inscribed in a semicircle is always 90°.' } },
+    { t: { 'zh-CN': '3. 切线的判定与性质', en: '3. Tangent Line Theorem' }, eq: 'd = r ⇔ 相切  |  OT ⊥ l  |  PT = √(OP² - r²)', d: { 'zh-CN': '圆心到直线的距离等于半径时直线与圆相切；切线垂直于经过切点的半径。', en: 'A line is tangent iff its distance to the center equals r, and it is perpendicular to the radius at the point of tangency.' } },
+    { t: { 'zh-CN': '4. 切线长定理与张角互补', en: '4. Two-Tangent Segments & Kite' }, eq: 'PA = PB  |  ∠APB + ∠AOB = 180°', d: { 'zh-CN': '从圆外一点引圆的两条切线，它们的切线长相等，且圆心角与切线夹角互补。', en: 'Two tangents from an external point P have equal length PA=PB and their angle supplements the central angle ∠AOB.' } },
+    { t: { 'zh-CN': '5. 圆内接四边形定理', en: '5. Cyclic Quadrilateral' }, eq: '∠A + ∠C = 180°  |  ∠B + ∠D = 180°', d: { 'zh-CN': '圆内接四边形的任意一组对角之和恒为 180°。', en: 'Opposite angles of a quadrilateral inscribed in a circle always sum to 180°.' } },
+    { t: { 'zh-CN': '6. 直角三角形内切圆半径', en: '6. Right Triangle Inradius' }, eq: 'r = (a + b - c) / 2', d: { 'zh-CN': '利用切线长定理将三边拆分为切线段，可得直角三角形内切圆半径的简洁公式。', en: 'By tangent-segment equality, the inradius of a right triangle with legs a, b and hypotenuse c is (a+b-c)/2.' } },
+    { t: { 'zh-CN': '7. 圆幂定理（相交弦/切割线）', en: '7. Power of a Point' }, eq: 'AP·PB = CP·PD  |  PT² = PA·PB', d: { 'zh-CN': '过定点 P 任作割线或切线，截得的线段乘积恒为 |OP² - r²|。', en: 'For any chord/secant/tangent through P, the product of directed segment lengths equals |OP² - r²|.' } },
+    { t: { 'zh-CN': '8. 双圆外公切线与同心圆环', en: '8. Common Tangent & Annulus' }, eq: 'L = √(d² - (R-r)²)  |  外切: L = 2√(Rr)', d: { 'zh-CN': '两圆外公切线长可平移半径差构造直角三角形求得；大圆与小圆相切的弦长亦决定圆环面积 π(L/2)²。', en: 'Translate the radius difference to compute external common tangents; a chord tangent to the inner circle sets the annulus area.' } }
+  ];
+
+  const LEVELS = [
+    // L1 (5)
+    {
+      id: 'L1-1', tier: 'L1', par: 3, kind: 'chord', r: 5, targetL: 8,
+      title: { 'zh-CN': 'L1-1 垂径定理求弦心距', en: 'L1-1 Apothem of a Chord' },
+      formula: p => `r = 5,  d = ${fmt(p.d)}  ⇒  L = 2√(r² - d²) = ${fmt(2 * Math.sqrt(Math.max(0, 25 - p.d * p.d)))}`,
+      mission: { 'zh-CN': '已知圆半径 r = 5，调节弦心距 d，使弦 AB 的长度精确等于 8。', en: 'With radius r = 5, adjust chord distance d so chord AB has length 8.' },
+      hint1: { 'zh-CN': '垂径定理将弦 AB 平分成两段长 4 的半弦，和半径 5、弦心距 d 构成直角三角形。', en: 'The perpendicular bisector splits AB into two halves of length 4.' },
+      hint2: { 'zh-CN': 'd = √(r² - (L/2)²) = √(25 - 16) = 3。', en: 'd = √(5² - 4²) = √9 = 3.' },
+      params: [{ key: 'd', label: { 'zh-CN': '弦心距 d', en: 'Distance d' }, min: 0, max: 4.8, step: 0.5, init: 1 }],
+      check(p) {
+        const L = 2 * Math.sqrt(Math.max(0, 25 - p.d * p.d));
+        const ok = Math.abs(p.d - 3) < 1e-4;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': '当前弦长 L', en: 'Chord L' }, v: fmt(L), c: ok ? 'ok' : 'warn' }, { l: { 'zh-CN': '目标弦长', en: 'Target L' }, v: '8', c: 'ok' }], reason: { 'zh-CN': `当前弦长 L = ${fmt(L)} ≠ 8`, en: `Chord L = ${fmt(L)} ≠ 8` } };
+      }
+    },
+    {
+      id: 'L1-2', tier: 'L1', par: 3, kind: 'arch', r: 10, Lfixed: 16,
+      title: { 'zh-CN': 'L1-2 赵州桥拱高计算', en: 'L1-2 Bridge Arch Height' },
+      formula: p => `R = 10,  L = 16  ⇒  d = 6,  拱高 h = ${fmt(p.h)}`,
+      mission: { 'zh-CN': '石拱桥半径 R = 10，水面弦宽 L = 16。拖动拱高 h 使其与真实几何拱高 R - d 完全吻合。', en: 'Arch radius R = 10 and span L = 16. Match sagitta h to R - d.' },
+      hint1: { 'zh-CN': '半弦长为 8，先用勾股定理求出圆心到水面的距离 d，再从半径 R 中减去 d。', en: 'Half-span is 8. Compute d from R² = d² + 8², then h = R - d.' },
+      hint2: { 'zh-CN': 'd = √(10² - 8²) = 6，故拱高 h = 10 - 6 = 4。', en: 'd = √(100 - 64) = 6, so h = 10 - 6 = 4.' },
+      params: [{ key: 'h', label: { 'zh-CN': '拱高 h', en: 'Arch h' }, min: 1, max: 9, step: 0.5, init: 7 }],
+      check(p) {
+        const ok = Math.abs(p.h - 4) < 1e-4;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': '圆心距 R-h', en: 'd = R-h' }, v: fmt(10 - p.h), c: ok ? 'ok' : 'warn' }, { l: { 'zh-CN': '理论拱高', en: 'Exact h' }, v: '4 (d=6)', c: 'ok' }], reason: { 'zh-CN': `h=${fmt(p.h)} 时对应弦长 ≠ 16`, en: `h=${fmt(p.h)} does not match span L=16` } };
+      }
+    },
+    {
+      id: 'L1-3', tier: 'L1', par: 3, kind: 'inscribed', central: 120,
+      title: { 'zh-CN': 'L1-3 圆周角与圆心角', en: 'L1-3 Inscribed Angle Theorem' },
+      formula: p => `圆心角 ∠AOB = 120°  |  设定圆周角 ∠APB = ${fmt(p.ang)}°`,
+      mission: { 'zh-CN': '同弧 AB 所对圆心角 ∠AOB = 120°。调整标尺角 ∠APB，使其等于理论圆周角大小。', en: 'Central angle ∠AOB = 120°. Tune ∠APB to the exact inscribed angle.' },
+      hint1: { 'zh-CN': '无论点 P 在优弧 AB 上如何滑动，∠APB 始终是 ∠AOB 的一半。', en: 'Every point P on the major arc subtends half the central angle.' },
+      hint2: { 'zh-CN': '∠APB = ½ × 120° = 60°。', en: '∠APB = ½ × 120° = 60°.' },
+      params: [{ key: 'ang', label: { 'zh-CN': '圆周角 ∠APB (°)', en: 'Angle ∠APB (°)' }, min: 20, max: 110, step: 5, init: 90 }],
+      check(p) {
+        const ok = Math.abs(p.ang - 60) < 1e-4;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': '当前 2·∠APB', en: '2·∠APB' }, v: `${fmt(2 * p.ang)}°`, c: ok ? 'ok' : 'warn' }, { l: { 'zh-CN': '目标 ∠AOB', en: '∠AOB' }, v: '120°', c: 'ok' }], reason: { 'zh-CN': `2×${fmt(p.ang)}° ≠ 120°`, en: `2×${fmt(p.ang)}° ≠ 120°` } };
+      }
+    },
+    {
+      id: 'L1-4', tier: 'L1', par: 3, kind: 'thales',
+      title: { 'zh-CN': 'L1-4 直径所对圆周角', en: "L1-4 Thales' Theorem" },
+      formula: p => `圆心角 ∠AOB = ${fmt(p.arc)}°  ⇒  圆周角 ∠APB = ${fmt(p.arc / 2)}°`,
+      mission: { 'zh-CN': '调整弦 AB 所对的圆心角 ∠AOB，使圆周角 ∠APB 恰好成为直角 90°。', en: 'Adjust central angle ∠AOB so the inscribed angle ∠APB is exactly 90°.' },
+      hint1: { 'zh-CN': '当 AB 恰好穿过圆心 O 成为直径时，∠APB 就是直角。', en: '∠APB hits 90° exactly when AB passes through the center O.' },
+      hint2: { 'zh-CN': '∠AOB = 2 × 90° = 180°（半圆弧）。', en: '∠AOB = 2 × 90° = 180°.' },
+      params: [{ key: 'arc', label: { 'zh-CN': '圆心角 ∠AOB (°)', en: 'Arc ∠AOB (°)' }, min: 90, max: 210, step: 10, init: 130 }],
+      check(p) {
+        const ok = Math.abs(p.arc - 180) < 1e-4;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': '当前 ∠APB', en: '∠APB' }, v: `${fmt(p.arc / 2)}°`, c: ok ? 'ok' : 'warn' }, { l: { 'zh-CN': '目标角度', en: 'Target' }, v: '90°', c: 'ok' }], reason: { 'zh-CN': `∠APB = ${fmt(p.arc / 2)}° ≠ 90°`, en: `∠APB = ${fmt(p.arc / 2)}° ≠ 90°` } };
+      }
+    },
+    {
+      id: 'L1-5', tier: 'L1', par: 3, kind: 'tangent', r: 6, op: 10,
+      title: { 'zh-CN': 'L1-5 切线垂直于半径', en: 'L1-5 Tangent Perpendicular to Radius' },
+      formula: p => `r = 6, OP = 10, ∠OTP = 90°  ⇒  PT = ${fmt(p.pt)}`,
+      mission: { 'zh-CN': '过圆外一点 P 作圆 O 的切线 PT（切点 T）。已知 r=6, OP=10，调节切线长 PT 使其精确闭合直角三角形 OTP。', en: 'Given r=6 and OP=10 with ∠OTP=90°, tune tangent length PT to close right triangle OTP.' },
+      hint1: { 'zh-CN': '切线 PT 垂直于半径 OT，所以斜边是 OP = 10，直角边是 r = 6。', en: 'OT ⊥ PT makes OP = 10 the hypotenuse and r = 6 a leg.' },
+      hint2: { 'zh-CN': 'PT = √(10² - 6²) = √64 = 8。', en: 'PT = √(100 - 36) = 8.' },
+      params: [{ key: 'pt', label: { 'zh-CN': '切线长 PT', en: 'Tangent PT' }, min: 4, max: 11, step: 0.5, init: 5.5 }],
+      check(p) {
+        const hyp = Math.hypot(6, p.pt);
+        const ok = Math.abs(p.pt - 8) < 1e-4;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': '验算斜边 √(r²+PT²)', en: 'Check OP' }, v: fmt(hyp), c: ok ? 'ok' : 'warn' }, { l: { 'zh-CN': '实际 OP', en: 'Actual OP' }, v: '10', c: 'ok' }], reason: { 'zh-CN': `√(6²+${fmt(p.pt)}²) = ${fmt(hyp)} ≠ 10`, en: `Hypotenuse ${fmt(hyp)} ≠ 10` } };
+      }
+    },
+
+    // L2 (5)
+    {
+      id: 'L2-1', tier: 'L2', par: 3, kind: 'linePos', r: 5,
+      title: { 'zh-CN': 'L2-1 直线与圆相切临界', en: 'L2-1 Tangency Critical Distance' },
+      formula: p => `圆半径 r = 5  |  圆心到直线距离 d = ${fmt(p.d)}`,
+      mission: { 'zh-CN': '平移直线，寻找它从相交（2 个交点）过渡到相离（0 个交点）的唯一相切临界距离 d。', en: 'Slide the line to find the exact critical distance d for tangency (1 intersection).' },
+      hint1: { 'zh-CN': 'd < r 时相交有两个交点，d > r 时相离没有交点，只有唯一一个位置恰好擦过圆周！', en: 'd < r intersects twice, d > r misses completely, d = r touches once.' },
+      hint2: { 'zh-CN': '直线与圆相切的充要条件是 d = r = 5。', en: 'Tangency requires d = r = 5.' },
+      params: [{ key: 'd', label: { 'zh-CN': '距离 d', en: 'Line Dist d' }, min: 1, max: 8, step: 0.5, init: 2.5 }],
+      check(p) {
+        const cnt = p.d < 5 - 1e-4 ? 2 : (Math.abs(p.d - 5) < 1e-4 ? 1 : 0);
+        const ok = cnt === 1;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': '交点数', en: 'Intersections' }, v: String(cnt), c: ok ? 'ok' : 'warn' }, { l: { 'zh-CN': '位置关系', en: 'Relation' }, v: cnt === 2 ? '相交' : cnt === 1 ? '相切 ✓' : '相离', c: ok ? 'ok' : 'bad' }], reason: { 'zh-CN': `当前 d=${fmt(p.d)}，直线处于${cnt===2?'相交':'相离'}状态`, en: `Line is not tangent at d=${fmt(p.d)}` } };
+      }
+    },
+    {
+      id: 'L2-2', tier: 'L2', par: 3, kind: 'twoTan', r: 3, op: 5,
+      title: { 'zh-CN': 'L2-2 切线长定理与风筝周长', en: 'L2-2 Two-Tangent Kite Perimeter' },
+      formula: p => `r = 3, OP = 5  ⇒  PA = PB = 4,  四边形 OAPB 周长 = ${fmt(p.perim)}`,
+      mission: { 'zh-CN': '从 P 向圆 O（r=3, OP=5）作两条切线 PA、PB。调节并锁定四边形 OAPB 的精确周长。', en: 'From P (OP=5) draw tangents PA, PB to circle (r=3). Set the exact perimeter of kite OAPB.' },
+      hint1: { 'zh-CN': 'OA = OB = r = 3，由切线长定理 PA = PB，先算出单条切线长。', en: 'OA=OB=3 and PA=PB by symmetry.' },
+      hint2: { 'zh-CN': 'PA = PB = √(5²-3²) = 4，周长 = 3 + 3 + 4 + 4 = 14。', en: 'PA=PB=4 ⇒ perimeter = 3+3+4+4 = 14.' },
+      params: [{ key: 'perim', label: { 'zh-CN': '周长 P', en: 'Perimeter P' }, min: 8, max: 20, step: 1, init: 10 }],
+      check(p) {
+        const ok = Math.abs(p.perim - 14) < 1e-4;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': '当前设定', en: 'Current' }, v: fmt(p.perim), c: ok ? 'ok' : 'warn' }, { l: { 'zh-CN': 'PA + PB', en: 'PA + PB' }, v: '8 (4+4)', c: 'ok' }], reason: { 'zh-CN': `周长应为 2×(3+4) = 14`, en: `Perimeter should be 2×(3+4) = 14` } };
+      }
+    },
+    {
+      id: 'L2-3', tier: 'L2', par: 3, kind: 'twoTanAng', central: 110,
+      title: { 'zh-CN': 'L2-3 双切线夹角互补', en: 'L2-3 Tangent Angle Supplement' },
+      formula: p => `∠AOB = 110°, ∠OAP = ∠OBP = 90°  ⇒  ∠APB = ${fmt(p.ang)}°`,
+      mission: { 'zh-CN': '在切线四边形 OAPB 中，已知圆心角 ∠AOB = 110°。调整两切线夹角 ∠APB 使其满足四边形内角和 360°。', en: 'In kite OAPB with ∠AOB = 110°, tune ∠APB so the interior angles sum to 360°.' },
+      hint1: { 'zh-CN': '两个切点角都是 90°，合计 180°，所以剩下两个角 ∠AOB 与 ∠APB 一定互补。', en: 'The two right angles use 180°, so ∠AOB + ∠APB = 180°.' },
+      hint2: { 'zh-CN': '∠APB = 180° - 110° = 70°。', en: '∠APB = 180° - 110° = 70°.' },
+      params: [{ key: 'ang', label: { 'zh-CN': '切线夹角 ∠APB (°)', en: 'Angle ∠APB (°)' }, min: 30, max: 130, step: 5, init: 100 }],
+      check(p) {
+        const ok = Math.abs(p.ang - 70) < 1e-4;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': '内角和', en: 'Angle Sum' }, v: `${fmt(180 + 110 + p.ang)}°`, c: ok ? 'ok' : 'warn' }, { l: { 'zh-CN': '互补和', en: '∠AOB+∠APB' }, v: `${fmt(110 + p.ang)}°`, c: ok ? 'ok' : 'bad' }], reason: { 'zh-CN': `∠AOB + ∠APB = ${fmt(110+p.ang)}° ≠ 180°`, en: `Sum ≠ 180°` } };
+      }
+    },
+    {
+      id: 'L2-4', tier: 'L2', par: 3, kind: 'cyclic', angA: 72,
+      title: { 'zh-CN': 'L2-4 圆内接四边形对角互补', en: 'L2-4 Cyclic Quadrilateral Angles' },
+      formula: p => `圆内接 ABCD: ∠A = 72°  ⇒  对角 ∠C = ${fmt(p.angC)}°`,
+      mission: { 'zh-CN': '四点 A, B, C, D 共圆，已知 ∠A = 72°。调节 ∠C 使其满足圆内接四边形对角定理。', en: 'A, B, C, D are concyclic with ∠A = 72°. Tune opposite angle ∠C.' },
+      hint1: { 'zh-CN': '∠A 和 ∠C 对应的两条弧正好拼成一个完整的圆（360°）。', en: 'Angles A and C subtend complementary arcs totaling 360°.' },
+      hint2: { 'zh-CN': '∠C = 180° - 72° = 108°。', en: '∠C = 180° - 72° = 108°.' },
+      params: [{ key: 'angC', label: { 'zh-CN': '对角 ∠C (°)', en: 'Angle ∠C (°)' }, min: 60, max: 140, step: 4, init: 88 }],
+      check(p) {
+        const ok = Math.abs(p.angC - 108) < 1e-4;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': '∠A + ∠C', en: '∠A + ∠C' }, v: `${fmt(72 + p.angC)}°`, c: ok ? 'ok' : 'warn' }, { l: { 'zh-CN': '目标对角和', en: 'Target Sum' }, v: '180°', c: 'ok' }], reason: { 'zh-CN': `72° + ${fmt(p.angC)}° ≠ 180°`, en: `Opposite angles must sum to 180°` } };
+      }
+    },
+    {
+      id: 'L2-5', tier: 'L2', par: 3, kind: 'parallelChords', side: 'same', r: 5,
+      title: { 'zh-CN': 'L2-5 同侧平行弦间距', en: 'L2-5 Parallel Chords (Same Side)' },
+      formula: p => `r = 5, 弦 L₁=8, L₂=6 (圆心同侧)  ⇒  弦间距 = ${fmt(p.gap)}`,
+      mission: { 'zh-CN': '半径 r=5 的圆内有两条位于圆心「同侧」的平行弦 L₁=8 和 L₂=6。算出并锁定两弦之间的距离。', en: 'Two parallel chords (L₁=8, L₂=6) lie on the SAME side of center (r=5). Find their spacing.' },
+      hint1: { 'zh-CN': '长弦离圆心近，短弦离圆心远。同侧时两弦距离等于弦心距之差。', en: 'Longer chord is closer to O. On the same side, gap = d₂ - d₁.' },
+      hint2: { 'zh-CN': 'd₁ = √(25-16)=3，d₂ = √(25-9)=4 ⇒ gap = 4 - 3 = 1。', en: 'd₁=3, d₂=4 ⇒ gap = 4 - 3 = 1.' },
+      params: [{ key: 'gap', label: { 'zh-CN': '平行弦间距', en: 'Chord Gap' }, min: 0.5, max: 8, step: 0.5, init: 3 }],
+      check(p) {
+        const ok = Math.abs(p.gap - 1) < 1e-4;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': 'd₁ / d₂', en: 'd₁ / d₂' }, v: '3 / 4', c: 'ok' }, { l: { 'zh-CN': '当前间距', en: 'Gap' }, v: fmt(p.gap), c: ok ? 'ok' : 'warn' }], reason: { 'zh-CN': `同侧应取差值 d₂ - d₁ = 1`, en: `Same-side chords use |d₂ - d₁| = 1` } };
+      }
+    },
+
+    // L3 (4)
+    {
+      id: 'L3-1', tier: 'L3', par: 3, kind: 'parallelChords', side: 'opp', r: 5,
+      title: { 'zh-CN': 'L3-1 异侧平行弦间距', en: 'L3-1 Parallel Chords (Opposite Sides)' },
+      formula: p => `r = 5, 弦 L₁=8, L₂=6 (圆心异侧)  ⇒  弦间距 = ${fmt(p.gap)}`,
+      mission: { 'zh-CN': '同样的两条平行弦 L₁=8 与 L₂=6，这次分布在圆心 O 的「两侧」！锁定两弦的总距离。', en: 'Same chords L₁=8 and L₂=6, now on OPPOSITE sides of center O. Find their total distance.' },
+      hint1: { 'zh-CN': '圆心夹在两条平行弦之间，所以总距离等于两弦心距之和！', en: 'Center O sits between the chords, so total distance = d₁ + d₂.' },
+      hint2: { 'zh-CN': 'd₁ = 3, d₂ = 4 ⇒ gap = 3 + 4 = 7。', en: 'd₁ = 3, d₂ = 4 ⇒ gap = 7.' },
+      params: [{ key: 'gap', label: { 'zh-CN': '异侧总间距', en: 'Total Gap' }, min: 1, max: 9, step: 0.5, init: 3 }],
+      check(p) {
+        const ok = Math.abs(p.gap - 7) < 1e-4;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': 'd₁ / d₂', en: 'd₁ / d₂' }, v: '3 / 4', c: 'ok' }, { l: { 'zh-CN': '当前间距', en: 'Gap' }, v: fmt(p.gap), c: ok ? 'ok' : 'warn' }], reason: { 'zh-CN': `异侧应取和 d₁ + d₂ = 7`, en: `Opposite sides give d₁ + d₂ = 7` } };
+      }
+    },
+    {
+      id: 'L3-2', tier: 'L3', par: 3, kind: 'incircle',
+      title: { 'zh-CN': 'L3-2 直角三角形内切圆', en: 'L3-2 Right Triangle Incircle' },
+      formula: p => `Rt△ 三边 6, 8, 10  ⇒  内切圆半径 r = ${fmt(p.r)}`,
+      mission: { 'zh-CN': '调节内切圆半径 r，使其恰好同时与直角三角形（三边 6, 8, 10）的三条边相切。', en: 'Tune incircle radius r to be simultaneously tangent to all three sides of a 6-8-10 right triangle.' },
+      hint1: { 'zh-CN': '直角顶点处的两条切线段构成边长为 r 的正方形，其余切线段满足切线长相等。', en: 'At the right angle, the two tangent segments form a square of side r.' },
+      hint2: { 'zh-CN': 'r = (a + b - c) / 2 = (6 + 8 - 10) / 2 = 2。', en: 'r = (6 + 8 - 10) / 2 = 2.' },
+      params: [{ key: 'r', label: { 'zh-CN': '内切圆半径 r', en: 'Inradius r' }, min: 0.5, max: 3.5, step: 0.25, init: 1 }],
+      check(p) {
+        const ok = Math.abs(p.r - 2) < 1e-4;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': '(6-r)+(8-r)', en: 'Hyp check' }, v: fmt(14 - 2 * p.r), c: ok ? 'ok' : 'warn' }, { l: { 'zh-CN': '斜边 c', en: 'Hypotenuse' }, v: '10', c: 'ok' }], reason: { 'zh-CN': `r=${fmt(p.r)} 未能同时相切三边`, en: `r=${fmt(p.r)} does not match (6+8-10)/2 = 2` } };
+      }
+    },
+    {
+      id: 'L3-3', tier: 'L3', par: 3, kind: 'powerChord',
+      title: { 'zh-CN': 'L3-3 相交弦定理', en: 'L3-3 Intersecting Chords Theorem' },
+      formula: p => `AP=3, PB=8, CP=4  |  PD = ${fmt(p.pd)}`,
+      mission: { 'zh-CN': '圆内两弦 AB 与 CD 相交于 P。已知 AP=3, PB=8, CP=4，调节 PD 使圆幂乘积平衡。', en: 'Chords AB and CD intersect at P with AP=3, PB=8, CP=4. Balance PD by AP·PB = CP·PD.' },
+      hint1: { 'zh-CN': '观察两侧乘积仪表盘：AP·PB 已经固定为 24。', en: 'Watch the product meter: AP·PB is fixed at 24.' },
+      hint2: { 'zh-CN': 'CP · PD = 24 ⇒ 4 · PD = 24 ⇒ PD = 6。', en: '4 · PD = 24 ⇒ PD = 6.' },
+      params: [{ key: 'pd', label: { 'zh-CN': '线段 PD', en: 'Segment PD' }, min: 2, max: 10, step: 0.5, init: 3 }],
+      check(p) {
+        const prod = 4 * p.pd;
+        const ok = Math.abs(prod - 24) < 1e-4;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': 'AP·PB', en: 'AP·PB' }, v: '24', c: 'ok' }, { l: { 'zh-CN': 'CP·PD', en: 'CP·PD' }, v: fmt(prod), c: ok ? 'ok' : 'warn' }], reason: { 'zh-CN': `CP·PD = ${fmt(prod)} ≠ 24`, en: `CP·PD = ${fmt(prod)} ≠ 24` } };
+      }
+    },
+    {
+      id: 'L3-4', tier: 'L3', par: 3, kind: 'powerTanSec',
+      title: { 'zh-CN': 'L3-4 切割线定理', en: 'L3-4 Tangent-Secant Theorem' },
+      formula: p => `PA=4, AB=5 (PB=9)  ⇒  PT² = PA·PB = 36, PT = ${fmt(p.pt)}`,
+      mission: { 'zh-CN': '从圆外点 P 引切线 PT 与割线 PAB（PA=4, 弦长 AB=5）。调节切线长 PT 满足切割线定理。', en: 'From P, draw tangent PT and secant PAB (PA=4, AB=5). Match PT using PT² = PA·PB.' },
+      hint1: { 'zh-CN': '注意切割线定理用的是外段 PA 乘以「全长」PB = PA + AB = 9，不是 PA × AB！', en: 'Use full secant PB = PA + AB = 9, NOT AB = 5!' },
+      hint2: { 'zh-CN': 'PT² = 4 × 9 = 36 ⇒ PT = 6。', en: 'PT² = 4 × 9 = 36 ⇒ PT = 6.' },
+      params: [{ key: 'pt', label: { 'zh-CN': '切线长 PT', en: 'Tangent PT' }, min: 3, max: 9, step: 0.5, init: 4.5 }],
+      check(p) {
+        const ok = Math.abs(p.pt * p.pt - 36) < 1e-4;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': 'PT²', en: 'PT²' }, v: fmt(p.pt * p.pt), c: ok ? 'ok' : 'warn' }, { l: { 'zh-CN': 'PA·PB', en: 'PA·PB' }, v: '36 (4×9)', c: 'ok' }], reason: { 'zh-CN': `PT² = ${fmt(p.pt*p.pt)} ≠ 36`, en: `PT² ≠ 36` } };
+      }
+    },
+
+    // L4 (4)
+    {
+      id: 'L4-1', tier: 'L4', par: 4, kind: 'dualTangent', R: 9, r: 4,
+      title: { 'zh-CN': 'L4-1 外切双圆公切线', en: 'L4-1 External Common Tangent' },
+      formula: p => `R=9, r=4, 外切 d=13  ⇒  公切线长 L = ${fmt(p.L)}`,
+      mission: { 'zh-CN': '两圆外切（半径 R=9, r=4，圆心距 d=13）。调节并精确锁定外公切线 AB 的长度。', en: 'Two externally tangent circles (R=9, r=4, d=13). Lock the external common tangent length L.' },
+      hint1: { 'zh-CN': '过小圆圆心作公切线的平行线，可构造斜边 d=R+r=13、直角边 R-r=5 的直角三角形。', en: 'Translate the tangent to O₂ to form a right triangle with hypotenuse 13 and leg R-r = 5.' },
+      hint2: { 'zh-CN': 'L = √(13² - 5²) = 2√(9×4) = 12。', en: 'L = √(169 - 25) = 2√(Rr) = 12.' },
+      params: [{ key: 'L', label: { 'zh-CN': '外公切线长 L', en: 'Tangent L' }, min: 6, max: 15, step: 0.5, init: 9 }],
+      check(p) {
+        const ok = Math.abs(p.L - 12) < 1e-4;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': '当前 L', en: 'Current L' }, v: fmt(p.L), c: ok ? 'ok' : 'warn' }, { l: { 'zh-CN': '2√(Rr)', en: '2√(Rr)' }, v: '12', c: 'ok' }], reason: { 'zh-CN': `公切线长应为 √(13²-5²) = 12`, en: `External tangent length is 12` } };
+      }
+    },
+    {
+      id: 'L4-2', tier: 'L4', par: 3, kind: 'tanChord', arcAC: 110,
+      title: { 'zh-CN': 'L4-2 弦切角定理', en: 'L4-2 Alternate Segment Theorem' },
+      formula: p => `弧 AC = 110°, 圆周角 ∠ABC = 55°  ⇒  弦切角 ∠TAC = ${fmt(p.ang)}°`,
+      mission: { 'zh-CN': '直线 AT 与圆相切于 A，弧 AC 度数为 110°。调节弦切角 ∠TAC 使其等于所夹弧对应的圆周角。', en: 'AT is tangent at A and arc AC = 110°. Match tangent-chord angle ∠TAC to ∠ABC.' },
+      hint1: { 'zh-CN': '弦切角与它所夹的弧对应的圆周角完全相等！', en: 'The tangent-chord angle equals the inscribed angle in the alternate segment.' },
+      hint2: { 'zh-CN': '∠TAC = ∠ABC = ½ × 110° = 55°。', en: '∠TAC = ½ × 110° = 55°.' },
+      params: [{ key: 'ang', label: { 'zh-CN': '弦切角 ∠TAC (°)', en: 'Angle ∠TAC (°)' }, min: 25, max: 90, step: 5, init: 75 }],
+      check(p) {
+        const ok = Math.abs(p.ang - 55) < 1e-4;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': '∠ABC', en: '∠ABC' }, v: '55°', c: 'ok' }, { l: { 'zh-CN': '当前 ∠TAC', en: '∠TAC' }, v: `${fmt(p.ang)}°`, c: ok ? 'ok' : 'warn' }], reason: { 'zh-CN': `∠TAC 应等于 55°`, en: `∠TAC must equal 55°` } };
+      }
+    },
+    {
+      id: 'L4-3', tier: 'L4', par: 4, kind: 'twoTan', r: 3, op: 5, isArea: true,
+      title: { 'zh-CN': 'L4-3 切线风筝面积标定', en: 'L4-3 Tangent Kite Area' },
+      formula: p => `r = 3, OP = ${fmt(p.op)}  ⇒  S(OAPB) = r·√(OP²-r²) = ${fmt(3 * Math.sqrt(Math.max(0, p.op * p.op - 9)))}`,
+      mission: { 'zh-CN': '固定圆半径 r = 3，动态拉动圆外点 P 的距离 OP，使切线四边形 OAPB 的面积精确等于 12。', en: 'With r = 3 fixed, slide OP until the area of two-tangent kite OAPB equals 12.' },
+      hint1: { 'zh-CN': '风筝 OAPB 由两个全等的直角三角形 OAP 与 OBP 拼成，面积 = r × PT。', en: 'Kite OAPB is two congruent right triangles: Area = r × PT.' },
+      hint2: { 'zh-CN': '3 · PT = 12 ⇒ PT = 4 ⇒ OP = √(3² + 4²) = 5。', en: 'PT = 4 ⇒ OP = √(9 + 16) = 5.' },
+      params: [{ key: 'op', label: { 'zh-CN': '圆外距离 OP', en: 'Dist OP' }, min: 3.5, max: 8, step: 0.5, init: 7 }],
+      check(p) {
+        const pt = Math.sqrt(Math.max(0, p.op * p.op - 9));
+        const area = 3 * pt;
+        const ok = Math.abs(area - 12) < 1e-3;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': '当前面积', en: 'Area' }, v: fmt(area), c: ok ? 'ok' : 'warn' }, { l: { 'zh-CN': '目标面积', en: 'Target' }, v: '12', c: 'ok' }], reason: { 'zh-CN': `当前面积 ${fmt(area)} ≠ 12`, en: `Area ${fmt(area)} ≠ 12` } };
+      }
+    },
+    {
+      id: 'L4-4', tier: 'L4', par: 5, kind: 'annulus', R: 10,
+      title: { 'zh-CN': 'L4-4 BOSS：同心圆环与切弦', en: 'L4-4 BOSS: Annulus & Tangent Chord' },
+      formula: p => `外圆 R=10, 内圆 r=${fmt(p.r)}  ⇒  切弦 L = ${fmt(2 * Math.sqrt(Math.max(0, 100 - p.r * p.r)))}, 环面积 = ${fmt(100 - p.r * p.r)}π`,
+      mission: { 'zh-CN': '章节终极考验！外圆半径 R=10 固定，调节内圆半径 r，使恰好与内圆相切的大圆弦长 L 等于 16（同时圆环面积为 64π）！', en: 'BOSS! Outer R=10 fixed. Tune inner r so a chord tangent to the inner circle has length L = 16 (annulus area 64π).' },
+      hint1: { 'zh-CN': '圆环面积 π(R²-r²) = π(L/2)²，它只取决于切弦的长度 L！', en: 'Annulus area π(R²-r²) equals π(L/2)², set solely by the tangent chord!' },
+      hint2: { 'zh-CN': 'R² - r² = (16/2)² = 64 ⇒ r² = 100 - 64 = 36 ⇒ r = 6。', en: '100 - r² = 64 ⇒ r = 6.' },
+      params: [{ key: 'r', label: { 'zh-CN': '内圆半径 r', en: 'Inner r' }, min: 2, max: 9, step: 0.5, init: 3 }],
+      check(p) {
+        const L = 2 * Math.sqrt(Math.max(0, 100 - p.r * p.r));
+        const coeff = 100 - p.r * p.r;
+        const ok = Math.abs(p.r - 6) < 1e-4;
+        return { pass: ok, metrics: [{ l: { 'zh-CN': '切弦长 L', en: 'Tangent Chord' }, v: fmt(L), c: ok ? 'ok' : 'warn' }, { l: { 'zh-CN': '圆环面积', en: 'Annulus Area' }, v: `${fmt(coeff)}π`, c: ok ? 'ok' : 'warn' }], reason: { 'zh-CN': `当前切弦 L=${fmt(L)} ≠ 16`, en: `Chord L=${fmt(L)} ≠ 16` } };
+      }
+    }
+  ];
+
+  // --- State ---
+  let state = {
+    lang: 'zh-CN', muted: false, mode: 'campaign', phase: 'start',
+    levelIdx: 0, params: {}, activeParamIdx: 0, moves: 0, hintsUsed: 0,
+    completed: {}, recentRuns: [], seed: 1,
+    sbMode: 'single',
+    sbSingle: { r: 5, d: 3, ang: 110, op: 8.5 },
+    sbDual: { R: 6, r: 3, dist: 11 }
+  };
+
+  function fmt(v) {
+    if (typeof v !== 'number' || !isFinite(v)) return '—';
+    const r = Math.round(v * 100) / 100;
+    return Object.is(r, -0) ? '0' : String(r);
+  }
+  function t(k) { return (I18N[state.lang] && I18N[state.lang][k]) || I18N['zh-CN'][k] || k; }
+  function loc(o) { return typeof o === 'string' ? o : (o[state.lang] || o['zh-CN']); }
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d.completed) state.completed = d.completed;
+      if (Array.isArray(d.recentRuns)) state.recentRuns = d.recentRuns.slice(0, 5);
+      if (typeof d.levelIdx === 'number' && d.levelIdx >= 0 && d.levelIdx < LEVELS.length) state.levelIdx = d.levelIdx;
+      if (d.lang === 'en' || d.lang === 'zh-CN') state.lang = d.lang;
+      if (typeof d.muted === 'boolean') state.muted = d.muted;
+    } catch (e) {}
+  }
+  function persistSave() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        completed: state.completed, recentRuns: state.recentRuns.slice(0, 5),
+        levelIdx: state.levelIdx, lang: state.lang, muted: state.muted
+      }));
+    } catch (e) {}
+  }
+  function clearSave() {
+    state.completed = {}; state.recentRuns = []; state.levelIdx = 0;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    initLevel(0); renderRecentRuns(); updateTopStats();
+  }
+
+  function initLevel(idx) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const lv = LEVELS[state.levelIdx];
+    state.params = {};
+    lv.params.forEach(p => { state.params[p.key] = p.init; });
+    state.activeParamIdx = 0; state.moves = 0; state.hintsUsed = 0;
+    document.getElementById('hintBox').classList.add('hidden');
+    document.getElementById('feedbackBox').classList.add('hidden');
+    renderControls(); renderAll(); persistSave();
+  }
+
+  function setParam(key, val) {
+    const lv = LEVELS[state.levelIdx];
+    const sp = lv.params.find(p => p.key === key);
+    if (!sp) return;
+    const clamped = Math.max(sp.min, Math.min(sp.max, Math.round(val / sp.step) * sp.step));
+    if (Math.abs(clamped - state.params[key]) > 1e-9) {
+      state.params[key] = Number(clamped.toFixed(4));
+      state.moves++; sfxTick(); renderControlsValues(); renderAll();
+    }
+  }
+
+  function verifyCurrentLevel() {
+    const lv = LEVELS[state.levelIdx];
+    const res = lv.check(state.params);
+    const fb = document.getElementById('feedbackBox');
+    fb.classList.remove('hidden', 'ok', 'bad');
+    if (res.pass) {
+      sfxWin();
+      const stars = (state.moves <= lv.par + 2 && state.hintsUsed === 0) ? 3 : (state.moves <= lv.par + 5 ? 2 : 1);
+      const prev = state.completed[lv.id];
+      state.completed[lv.id] = { stars: prev ? Math.max(prev.stars, stars) : stars, bestMoves: prev ? Math.min(prev.bestMoves, state.moves) : state.moves };
+      state.recentRuns.unshift({ id: lv.id, stars, moves: state.moves, pass: true, ts: Date.now() });
+      state.recentRuns = state.recentRuns.slice(0, 5);
+      persistSave(); updateTopStats(); renderLevelStrip();
+      fb.classList.add('ok'); fb.textContent = `${t('passMsg')} (${'★'.repeat(stars)}${'☆'.repeat(3-stars)})`;
+      state.phase = 'result';
+      document.getElementById('resultOverlay').classList.remove('hidden');
+      document.getElementById('resTitle').textContent = t('winTitle');
+      document.getElementById('resStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      document.getElementById('resDesc').textContent = `${loc(lv.title)} · ${t('moves')}: ${state.moves} (Par ${lv.par})`;
+      document.getElementById('resMetrics').innerHTML = res.metrics.map(m => `<div class="metric"><div class="metric-label">${loc(m.l)}</div><div class="metric-val ${m.c||''}">${m.v}</div></div>`).join('');
+      document.getElementById('btnNextLevel').textContent = state.levelIdx < LEVELS.length - 1 ? t('nextLevel') : t('allDone');
+    } else {
+      sfxFail();
+      state.recentRuns.unshift({ id: lv.id, stars: 0, moves: state.moves, pass: false, ts: Date.now() });
+      state.recentRuns = state.recentRuns.slice(0, 5);
+      persistSave();
+      fb.classList.add('bad'); fb.textContent = t('failPrefix') + loc(res.reason);
+    }
+    return res;
+  }
+
+  // --- Drawing Primitives ---
+  function bgClear(ctx, w, h) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#070d19'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(51,65,85,0.22)'; ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  }
+  function dot(ctx, x, y, r, color, label, dx = 8, dy = -6) {
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    if (label) { ctx.fillStyle = color; ctx.font = 'bold 13px Consolas, monospace'; ctx.fillText(label, x + dx, y + dy); }
+  }
+  function rightAngle(ctx, px, py, ux, uy, vx, vy, sz = 11) {
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(px + ux * sz, py + uy * sz);
+    ctx.lineTo(px + ux * sz + vx * sz, py + uy * sz + vy * sz);
+    ctx.lineTo(px + vx * sz, py + vy * sz);
+    ctx.stroke();
+  }
+
+  function renderMainCanvas() {
+    const mc = document.getElementById('mainCanvas');
+    const ctx = mc.getContext('2d');
+    const w = mc.width, h = mc.height;
+    bgClear(ctx, w, h);
+    const lv = LEVELS[state.levelIdx];
+    const p = state.params;
+    const cx = w * 0.48, cy = h * 0.52;
+
+    if (lv.kind === 'chord' || lv.kind === 'arch') {
+      const R = lv.kind === 'chord' ? 145 : 150;
+      const scale = R / (lv.r || 10);
+      const dVal = lv.kind === 'chord' ? p.d : (10 - p.h);
+      const dPx = dVal * scale;
+      const halfL = Math.sqrt(Math.max(0, R * R - dPx * dPx));
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      // Chord AB
+      const yC = cy + (lv.kind === 'arch' ? -dPx : dPx);
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(cx - halfL, yC); ctx.lineTo(cx + halfL, yC); ctx.stroke();
+      // Apothem OM
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, yC); ctx.stroke(); ctx.setLineDash([]);
+      // Radius OA
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + halfL, yC); ctx.stroke();
+      rightAngle(ctx, cx, yC, 1, 0, 0, lv.kind === 'arch' ? 1 : -1, 12);
+      if (lv.kind === 'arch') {
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx, yC); ctx.lineTo(cx, cy - R); ctx.stroke();
+        ctx.fillStyle = '#a7f3d0'; ctx.font = 'bold 13px sans-serif';
+        ctx.fillText(`h = ${fmt(p.h)}`, cx + 10, (yC + cy - R) / 2);
+      }
+      dot(ctx, cx, cy, 4.5, '#f1f5f9', 'O', -18, 4);
+      dot(ctx, cx - halfL, yC, 5, '#f472b6', 'A', -18, 16);
+      dot(ctx, cx + halfL, yC, 5, '#f472b6', 'B', 10, 16);
+      dot(ctx, cx, yC, 4, '#fbbf24', 'M', -14, lv.kind === 'arch' ? 16 : -8);
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px Consolas, monospace';
+      ctx.fillText(`L = ${fmt(2 * halfL / scale)}`, cx + 12, yC + 18);
+    } else if (lv.kind === 'inscribed' || lv.kind === 'thales') {
+      const R = 148;
+      const centDeg = lv.kind === 'inscribed' ? lv.central : p.arc;
+      const halfRad = (centDeg * Math.PI / 180) / 2;
+      const ax = cx + R * Math.cos(Math.PI / 2 - halfRad), ay = cy + R * Math.sin(Math.PI / 2 - halfRad);
+      const bx = cx + R * Math.cos(Math.PI / 2 + halfRad), by = cy + R * Math.sin(Math.PI / 2 + halfRad);
+      const pAng = -Math.PI / 2 + 0.35;
+      const px = cx + R * Math.cos(pAng), py = cy + R * Math.sin(pAng);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      // Highlight arc
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI / 2 - halfRad, Math.PI / 2 + halfRad); ctx.stroke();
+      // Central OA, OB
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(cx, cy); ctx.lineTo(bx, by); ctx.stroke();
+      // Inscribed PA, PB
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(px, py); ctx.lineTo(bx, by); ctx.stroke();
+      dot(ctx, cx, cy, 4.5, '#f1f5f9', 'O', 8, -4);
+      dot(ctx, ax, ay, 5, '#f472b6', 'A', 8, 12);
+      dot(ctx, bx, by, 5, '#f472b6', 'B', -20, 12);
+      dot(ctx, px, py, 5.5, '#34d399', 'P', 8, -8);
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 14px Consolas, monospace';
+      ctx.fillText(`∠AOB = ${fmt(centDeg)}°`, cx - 44, cy + 36);
+      ctx.fillStyle = '#a7f3d0';
+      ctx.fillText(`∠APB = ${fmt(lv.kind === 'inscribed' ? p.ang : centDeg / 2)}°`, px - 36, py - 18);
+    } else if (lv.kind === 'tangent' || lv.kind === 'twoTan' || lv.kind === 'twoTanAng') {
+      const R = 105;
+      const opVal = lv.isArea ? p.op : (lv.op || 10);
+      const rVal = lv.r || 6;
+      const sc = R / rVal;
+      const ox = cx - 80;
+      const px = ox + opVal * sc, py = cy;
+      const d = opVal * sc;
+      const alpha = Math.acos(Math.min(0.99, R / Math.max(R + 1, d)));
+      const t1x = ox + R * Math.cos(alpha), t1y = cy - R * Math.sin(alpha);
+      const t2x = ox + R * Math.cos(alpha), t2y = cy + R * Math.sin(alpha);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(ox, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(t1x, t1y); ctx.stroke();
+      if (lv.kind !== 'tangent') {
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(t2x, t2y); ctx.stroke();
+        ctx.strokeStyle = 'rgba(52,211,153,0.12)';
+        ctx.fillStyle = 'rgba(52,211,153,0.12)';
+        ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(t1x, t1y); ctx.lineTo(px, py); ctx.lineTo(t2x, t2y); ctx.closePath(); ctx.fill();
+      }
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(t1x, t1y); ctx.stroke();
+      if (lv.kind !== 'tangent') { ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(t2x, t2y); ctx.stroke(); }
+      ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(px, py); ctx.stroke(); ctx.setLineDash([]);
+      dot(ctx, ox, cy, 4.5, '#f1f5f9', 'O', -18, 4);
+      dot(ctx, t1x, t1y, 5, '#34d399', 'T', -6, -12);
+      dot(ctx, px, py, 5.5, '#f472b6', 'P', 10, 4);
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13px Consolas, monospace';
+      ctx.fillText(`r=${rVal}, OP=${fmt(opVal)}`, ox - 20, cy + R + 28);
+    } else if (lv.kind === 'linePos') {
+      const R = 120, sc = R / 5;
+      const ly = cy + p.d * sc;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = Math.abs(p.d - 5) < 1e-4 ? '#34d399' : '#f472b6'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx - 240, ly); ctx.lineTo(cx + 240, ly); ctx.stroke();
+      ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, ly); ctx.stroke(); ctx.setLineDash([]);
+      dot(ctx, cx, cy, 4.5, '#f1f5f9', 'O', -18, 4);
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13px Consolas, monospace';
+      ctx.fillText(`d = ${fmt(p.d)}  vs  r = 5`, cx + 10, (cy + ly) / 2);
+    } else if (lv.kind === 'cyclic') {
+      const R = 145;
+      const pts = [
+        [cx - R * 0.78, cy - R * 0.62, 'A'],
+        [cx + R * 0.7, cy - R * 0.71, 'B'],
+        [cx + R * 0.85, cy + R * 0.52, 'C'],
+        [cx - R * 0.55, cy + R * 0.83, 'D']
+      ];
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.stroke();
+      pts.forEach(([x, y, lbl]) => dot(ctx, x, y, 5, '#fbbf24', lbl, lbl==='A'||lbl==='D'?-18:10, lbl==='A'||lbl==='B'?-8:16));
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13px Consolas, monospace';
+      ctx.fillText(`∠A = 72°`, pts[0][0] + 14, pts[0][1] + 24);
+      ctx.fillText(`∠C = ${fmt(p.angC)}°`, pts[2][0] - 86, pts[2][1] - 12);
+    } else if (lv.kind === 'parallelChords') {
+      const R = 145, sc = R / 5;
+      const d1 = 3 * sc, d2 = 4 * sc;
+      const l1 = 4 * sc, l2 = 3 * sc;
+      const y1 = cy - d1, y2 = lv.side === 'same' ? cy - d2 : cy + d2;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx - l1, y1); ctx.lineTo(cx + l1, y1); ctx.stroke();
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx - l2, y2); ctx.lineTo(cx + l2, y2); ctx.stroke();
+      ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, y1); ctx.lineTo(cx, y2); ctx.stroke(); ctx.setLineDash([]);
+      dot(ctx, cx, cy, 4.5, '#f1f5f9', 'O', 10, 4);
+      ctx.fillStyle = '#a7f3d0'; ctx.font = 'bold 12px Consolas, monospace'; ctx.fillText('L₁=8 (d₁=3)', cx + 10, y1 - 6);
+      ctx.fillStyle = '#f9a8d4'; ctx.fillText('L₂=6 (d₂=4)', cx + 10, y2 + 16);
+    } else if (lv.kind === 'incircle') {
+      const sc = 36;
+      const x0 = cx - 140, y0 = cy + 120;
+      const bx = x0 + 8 * sc, by = y0;
+      const ax = x0, ay = y0 - 6 * sc;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(bx, by); ctx.lineTo(ax, ay); ctx.closePath(); ctx.stroke();
+      const rp = p.r * sc;
+      ctx.strokeStyle = Math.abs(p.r - 2) < 1e-4 ? '#34d399' : '#f472b6'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(x0 + rp, y0 - rp, rp, 0, Math.PI * 2); ctx.stroke();
+      dot(ctx, x0 + rp, y0 - rp, 4, '#fbbf24', `I (r=${fmt(p.r)})`, 8, -4);
+      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 13px Consolas, monospace';
+      ctx.fillText('a = 6', x0 - 48, (y0 + ay) / 2);
+      ctx.fillText('b = 8', (x0 + bx) / 2 - 14, y0 + 22);
+      ctx.fillText('c = 10', (ax + bx) / 2 + 8, (ay + by) / 2 - 6);
+    } else if (lv.kind === 'powerChord') {
+      const R = 148;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      const px = cx - 35, py = cy + 10;
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(px - 60, py); ctx.lineTo(px + 160, py); ctx.stroke();
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(px - 30, py - 80); ctx.lineTo(px + 45, py + 120); ctx.stroke();
+      dot(ctx, px, py, 5.5, '#fbbf24', 'P', 10, -8);
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13px Consolas, monospace';
+      ctx.fillText(`AP·PB = 24  |  CP·PD = ${fmt(4 * p.pd)}`, cx - 120, cy + R + 28);
+    } else if (lv.kind === 'powerTanSec') {
+      const R = 95, ox = cx + 80;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(ox, cy, R, 0, Math.PI * 2); ctx.stroke();
+      const px = ox - 210, py = cy + 20;
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(ox - 10, cy - 82); ctx.stroke();
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(ox + 90, cy + 45); ctx.stroke();
+      dot(ctx, px, py, 5.5, '#fbbf24', 'P', -18, 4);
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13px Consolas, monospace';
+      ctx.fillText(`PT² = ${fmt(p.pt * p.pt)}  vs  PA·PB = 36`, cx - 120, cy + R + 55);
+    } else if (lv.kind === 'dualTangent') {
+      const sc = 13;
+      const R = 9 * sc, r = 4 * sc;
+      const o1x = cx - 90, o2x = o1x + 13 * sc;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(o1x, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(o2x, cy, r, 0, Math.PI * 2); ctx.stroke();
+      const sinT = (R - r) / (13 * sc), cosT = Math.sqrt(1 - sinT * sinT);
+      const ax = o1x + R * sinT, ay = cy - R * cosT;
+      const bx = o2x + r * sinT, by = cy - r * cosT;
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(o1x, cy); ctx.lineTo(o2x, cy); ctx.stroke(); ctx.setLineDash([]);
+      dot(ctx, o1x, cy, 4, '#f1f5f9', 'O₁', -22, 4);
+      dot(ctx, o2x, cy, 4, '#f1f5f9', 'O₂', 8, 4);
+      ctx.fillStyle = '#f9a8d4'; ctx.font = 'bold 13px Consolas, monospace';
+      ctx.fillText(`L = ${fmt(p.L)} (Target 12)`, (ax + bx) / 2 - 40, (ay + by) / 2 - 12);
+    } else if (lv.kind === 'tanChord') {
+      const R = 140;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      const ax = cx, ay = cy + R;
+      const cAng = Math.PI / 2 - 110 * Math.PI / 180;
+      const ccx = cx + R * Math.cos(cAng), ccy = cy + R * Math.sin(cAng);
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(cx - 200, ay); ctx.lineTo(cx + 200, ay); ctx.stroke();
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ccx, ccy); ctx.stroke();
+      dot(ctx, ax, ay, 5.5, '#fbbf24', 'A', -4, 20);
+      dot(ctx, ccx, ccy, 5, '#34d399', 'C', 10, -4);
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13px Consolas, monospace';
+      ctx.fillText(`∠TAC = ${fmt(p.ang)}°`, ax + 24, ay - 12);
+    } else if (lv.kind === 'annulus') {
+      const R = 150, sc = R / 10;
+      const rPx = p.r * sc;
+      const halfL = Math.sqrt(Math.max(0, R * R - rPx * rPx));
+      ctx.fillStyle = 'rgba(56,189,248,0.12)';
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.arc(cx, cy, rPx, 0, Math.PI * 2, true); ctx.fill();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(cx - halfL, cy - rPx); ctx.lineTo(cx + halfL, cy - rPx); ctx.stroke();
+      dot(ctx, cx, cy, 4.5, '#f1f5f9', 'O', -16, 6);
+      ctx.fillStyle = '#f9a8d4'; ctx.font = 'bold 13px Consolas, monospace';
+      ctx.fillText(`L = ${fmt(2 * halfL / sc)}`, cx + 10, cy - rPx - 10);
+    }
+  }
+
+  function renderDiagCanvas() {
+    const dc = document.getElementById('diagCanvas');
+    const ctx = dc.getContext('2d');
+    const w = dc.width, h = dc.height;
+    bgClear(ctx, w, h);
+    const lv = LEVELS[state.levelIdx];
+    const pad = { l: 50, r: 24, t: 22, b: 28 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const sp = lv.params[0];
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b); ctx.stroke();
+
+    const evalY = v => {
+      if (lv.kind === 'chord') return 2 * Math.sqrt(Math.max(0, 25 - v * v));
+      if (lv.kind === 'annulus') return 2 * Math.sqrt(Math.max(0, 100 - v * v));
+      if (lv.kind === 'twoTan' && lv.isArea) return 3 * Math.sqrt(Math.max(0, v * v - 9));
+      if (lv.kind === 'powerTanSec') return v * v;
+      if (lv.kind === 'powerChord') return 4 * v;
+      if (lv.kind === 'thales') return v / 2;
+      return Math.abs(v - (lv.kind === 'arch' ? 4 : lv.kind === 'inscribed' ? 60 : lv.kind === 'tangent' ? 8 : lv.kind === 'linePos' ? 5 : lv.kind === 'twoTan' ? 14 : lv.kind === 'twoTanAng' ? 70 : lv.kind === 'cyclic' ? 108 : lv.kind === 'parallelChords' ? (lv.side === 'same' ? 1 : 7) : lv.kind === 'incircle' ? 2 : lv.kind === 'dualTangent' ? 12 : 55));
+    };
+    const ys = [];
+    for (let i = 0; i <= 100; i++) ys.push(evalY(sp.min + (i / 100) * (sp.max - sp.min)));
+    const ymin = 0, ymax = Math.max(1, ...ys) * 1.12;
+    const toX = v => pad.l + ((v - sp.min) / (sp.max - sp.min)) * pw;
+    const toY = y => pad.t + (1 - (y - ymin) / (ymax - ymin)) * ph;
+
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const v = sp.min + (i / 100) * (sp.max - sp.min);
+      const px = toX(v), py = toY(ys[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    const curV = state.params[sp.key];
+    const curY = evalY(curV);
+    dot(ctx, toX(curV), toY(curY), 6, '#fbbf24', `${fmt(curV)} → ${fmt(curY)}`, 8, -8);
+  }
+
+  // --- Sandbox ---
+  function renderSandbox() {
+    const sc = document.getElementById('sbCanvas');
+    const ctx = sc.getContext('2d');
+    const w = sc.width, h = sc.height;
+    bgClear(ctx, w, h);
+    const cx = w * 0.5, cy = h * 0.5;
+
+    if (state.sbMode === 'single') {
+      const s = state.sbSingle;
+      const scale = 22;
+      const R = s.r * scale;
+      const dClamped = Math.min(s.d, s.r);
+      const dPx = dClamped * scale;
+      const halfL = Math.sqrt(Math.max(0, R * R - dPx * dPx));
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(cx - 70, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx - 70 - halfL, cy + dPx); ctx.lineTo(cx - 70 + halfL, cy + dPx); ctx.stroke();
+      const opVal = Math.max(s.r + 0.5, s.op);
+      const px = cx - 70 + opVal * scale;
+      const pt = Math.sqrt(Math.max(0, opVal * opVal - s.r * s.r));
+      const alpha = Math.acos(s.r / opVal);
+      const tx = cx - 70 + R * Math.cos(alpha), ty = cy - R * Math.sin(alpha);
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(px, cy); ctx.lineTo(tx, ty); ctx.stroke();
+      dot(ctx, cx - 70, cy, 4.5, '#f1f5f9', 'O', -16, 4);
+      dot(ctx, px, cy, 5, '#fbbf24', 'P', 8, 4);
+      dot(ctx, tx, ty, 5, '#34d399', 'T', 6, -8);
+
+      document.getElementById('sbTelemetry').innerHTML = [
+        { l: '弦长 L', v: fmt(2 * Math.sqrt(Math.max(0, s.r * s.r - dClamped * dClamped))) },
+        { l: '拱高 h = r - d', v: fmt(s.r - dClamped) },
+        { l: '切线长 PT', v: fmt(pt) },
+        { l: '圆周角 ½∠AOB', v: `${fmt(s.ang / 2)}°` }
+      ].map(m => `<div class="metric"><div class="metric-label">${m.l}</div><div class="metric-val ok">${m.v}</div></div>`).join('');
+    } else {
+      const s = state.sbDual;
+      const sc = 18;
+      const R = s.R * sc, r = s.r * sc;
+      const d = Math.max(Math.abs(s.R - s.r) + 0.5, s.dist);
+      const o1x = cx - d * sc * 0.45, o2x = o1x + d * sc;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(o1x, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(o2x, cy, r, 0, Math.PI * 2); ctx.stroke();
+      const Lext = Math.sqrt(Math.max(0, d * d - (s.R - s.r) * (s.R - s.r)));
+      const rel = d > s.R + s.r ? '外离' : Math.abs(d - (s.R + s.r)) < 0.05 ? '外切' : d > Math.abs(s.R - s.r) ? '相交' : '内切/内含';
+      document.getElementById('sbTelemetry').innerHTML = [
+        { l: '位置关系', v: rel },
+        { l: '圆心距 d', v: fmt(d) },
+        { l: '外公切线长', v: fmt(Lext) },
+        { l: '内公切线长', v: d >= s.R + s.r ? fmt(Math.sqrt(d * d - (s.R + s.r) ** 2)) : '无' }
+      ].map(m => `<div class="metric"><div class="metric-label">${m.l}</div><div class="metric-val ok">${m.v}</div></div>`).join('');
+    }
+
+    // Sandbox curve
+    const dc = document.getElementById('sbDiagCanvas');
+    const dctx = dc.getContext('2d');
+    bgClear(dctx, dc.width, dc.height);
+    const pad = { l: 48, r: 24, t: 20, b: 26 };
+    const pw = dc.width - pad.l - pad.r, ph = dc.height - pad.t - pad.b;
+    const r = state.sbSingle.r;
+    dctx.strokeStyle = '#38bdf8'; dctx.lineWidth = 2.5;
+    dctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const dd = (i / 100) * r;
+      const L = 2 * Math.sqrt(Math.max(0, r * r - dd * dd));
+      const x = pad.l + (dd / r) * pw;
+      const y = pad.t + (1 - L / (2 * r)) * ph;
+      if (i === 0) dctx.moveTo(x, y); else dctx.lineTo(x, y);
+    }
+    dctx.stroke();
+    dctx.fillStyle = '#94a3b8'; dctx.font = '12px sans-serif';
+    dctx.fillText('L(d) = 2√(r² - d²)', pad.l + 8, pad.t + 16);
+  }
+
+  function renderSandboxControls() {
+    const isSingle = state.sbMode === 'single';
+    const defs = isSingle ? [
+      { k: 'r', l: '圆半径 r', min: 2, max: 8, step: 0.5 },
+      { k: 'd', l: '弦心距 d', min: 0, max: 7.5, step: 0.5 },
+      { k: 'ang', l: '圆心角 ∠AOB (°)', min: 30, max: 200, step: 5 },
+      { k: 'op', l: '圆外点距离 OP', min: 3, max: 14, step: 0.5 }
+    ] : [
+      { k: 'R', l: '大圆半径 R', min: 3, max: 9, step: 0.5 },
+      { k: 'r', l: '小圆半径 r', min: 1, max: 6, step: 0.5 },
+      { k: 'dist', l: '圆心距 d', min: 3, max: 18, step: 0.5 }
+    ];
+    const obj = isSingle ? state.sbSingle : state.sbDual;
+    document.getElementById('sbControls').innerHTML = defs.map(d => `
+      <div class="ctrl-row">
+        <div class="ctrl-head"><span class="ctrl-name">${d.l}</span><span class="ctrl-val" id="sbv_${d.k}">${fmt(obj[d.k])}</span></div>
+        <div class="slider-line"><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${obj[d.k]}" data-sbk="${d.k}" /></div>
+      </div>
+    `).join('');
+    document.querySelectorAll('#sbControls input[data-sbk]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const k = inp.dataset.sbk; obj[k] = parseFloat(inp.value);
+        document.getElementById('sbv_' + k).textContent = fmt(obj[k]);
+        renderSandbox();
+      });
+    });
+    renderSandbox();
+  }
+
+  // --- UI ---
+  function renderControls() {
+    const lv = LEVELS[state.levelIdx];
+    const wrap = document.getElementById('controlsList');
+    wrap.innerHTML = lv.params.map((sp, idx) => `
+      <div class="ctrl-row" data-pidx="${idx}">
+        <div class="ctrl-head"><span class="ctrl-name">${loc(sp.label)}</span><span class="ctrl-val" id="pval_${sp.key}">${fmt(state.params[sp.key])}</span></div>
+        <div class="slider-line">
+          <button class="step-btn" data-dec="${sp.key}">−</button>
+          <input type="range" id="rng_${sp.key}" min="${sp.min}" max="${sp.max}" step="${sp.step}" value="${state.params[sp.key]}" />
+          <button class="step-btn" data-inc="${sp.key}">+</button>
+        </div>
+      </div>
+    `).join('');
+    lv.params.forEach((sp, idx) => {
+      document.getElementById('rng_' + sp.key).addEventListener('input', e => {
+        state.activeParamIdx = idx; setParam(sp.key, parseFloat(e.target.value));
+      });
+    });
+    wrap.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.dec; const idx = lv.params.findIndex(x => x.key === k);
+      state.activeParamIdx = idx; setParam(k, state.params[k] - lv.params[idx].step);
+    }));
+    wrap.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.inc; const idx = lv.params.findIndex(x => x.key === k);
+      state.activeParamIdx = idx; setParam(k, state.params[k] + lv.params[idx].step);
+    }));
+  }
+  function renderControlsValues() {
+    LEVELS[state.levelIdx].params.forEach(sp => {
+      const e1 = document.getElementById('pval_' + sp.key), e2 = document.getElementById('rng_' + sp.key);
+      if (e1) e1.textContent = fmt(state.params[sp.key]);
+      if (e2) e2.value = state.params[sp.key];
+    });
+  }
+  function renderLevelStrip() {
+    const strip = document.getElementById('levelStrip');
+    strip.innerHTML = LEVELS.map((lv, idx) => {
+      const rec = state.completed[lv.id];
+      const stars = rec ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : '☆☆☆';
+      return `<button class="lvl-chip ${idx === state.levelIdx ? 'active' : ''} ${rec ? 'done' : ''}" data-lidx="${idx}">
+        <div class="lvl-chip-top"><span>${lv.id}</span><span style="color:var(--amber)">${stars}</span></div>
+        <div class="lvl-chip-name">${loc(lv.title).replace(/^L\d-\d\s*/, '')}</div>
+      </button>`;
+    }).join('');
+    strip.querySelectorAll('[data-lidx]').forEach(b => b.addEventListener('click', () => {
+      initLevel(parseInt(b.dataset.lidx, 10));
+      document.getElementById('levelDrawer').classList.add('hidden');
+    }));
+  }
+  function renderCodex() {
+    document.getElementById('codexGrid').innerHTML = CODEX.map(it => `<div class="codex-card"><h3>${loc(it.t)}</h3><div class="eq">${it.eq}</div><p>${loc(it.d)}</p></div>`).join('');
+  }
+  function renderRecentRuns() {
+    const box = document.getElementById('recentRunsBox');
+    if (!state.recentRuns.length) { box.innerHTML = `<strong>${t('recentHeader')}</strong><div>${t('noRuns')}</div>`; return; }
+    box.innerHTML = `<strong>${t('recentHeader')}</strong>` + state.recentRuns.map(r => `<div class="run-row"><span>${r.id} · ${r.pass ? '✓' : '✗'}</span><span>${t('moves')}: ${r.moves} · ${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</span></div>`).join('');
+  }
+  function updateTopStats() {
+    const done = Object.keys(state.completed).length;
+    const stars = Object.values(state.completed).reduce((a, b) => a + (b.stars || 0), 0);
+    document.getElementById('pillProgress').textContent = `${done} / ${LEVELS.length}`;
+    document.getElementById('pillStars').textContent = `★ ${stars} / ${LEVELS.length * 3}`;
+  }
+  function applyTexts() {
+    document.getElementById('backLink').textContent = t('back');
+    document.getElementById('brandTitle').textContent = t('brandTitle');
+    document.getElementById('brandSub').textContent = t('brandSub');
+    document.getElementById('tabCampaign').textContent = t('tabCampaign');
+    document.getElementById('tabSandbox').textContent = t('tabSandbox');
+    document.getElementById('tabCodex').textContent = t('tabCodex');
+    document.getElementById('stageTitle').textContent = t('stageTitle');
+    document.getElementById('diagTitle').textContent = t('diagTitle');
+    document.getElementById('btnVerify').textContent = t('verify');
+    document.getElementById('btnReset').textContent = t('reset');
+    document.getElementById('btnHint1').textContent = t('hint1');
+    document.getElementById('btnHint2').textContent = t('hint2');
+    document.getElementById('btnLevels').textContent = t('levels');
+    document.getElementById('drawerTitle').textContent = t('drawerTitle');
+    document.getElementById('kbdHint').textContent = t('kbdHint');
+    document.getElementById('startTitle').textContent = t('startTitle');
+    document.getElementById('startDesc').textContent = t('startDesc');
+    document.getElementById('btnStartPlay').textContent = t('startPlay');
+    document.getElementById('btnStartSandbox').textContent = t('startSandbox');
+    document.getElementById('btnClearSave').textContent = t('clearSave');
+    document.getElementById('pauseTitle').textContent = t('pauseTitle');
+    document.getElementById('pauseDesc').textContent = t('pauseDesc');
+    document.getElementById('btnResume').textContent = t('resume');
+    document.getElementById('btnPauseReset').textContent = t('pauseReset');
+    document.getElementById('btnPauseHome').textContent = t('pauseHome');
+    document.getElementById('btnRetryLevel').textContent = t('retry');
+    document.getElementById('btnResLevels').textContent = t('levels');
+    document.getElementById('sbStageTitle').textContent = t('sbStageTitle');
+    document.getElementById('sbDiagTitle').textContent = t('sbDiagTitle');
+    document.getElementById('sbPanelTitle').textContent = t('sbPanelTitle');
+    document.getElementById('sbModeSingle').textContent = t('sbModeSingle');
+    document.getElementById('sbModeDual').textContent = t('sbModeDual');
+    document.getElementById('codexHeader').textContent = t('codexHeader');
+    document.getElementById('codexSub').textContent = t('codexSub');
+    document.getElementById('btnLang').textContent = t('langBtn');
+    document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊';
+    document.getElementById('mainLegend').innerHTML = `
+      <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>${t('legendMain')}</span>
+      <span class="legend-item"><span class="swatch" style="background:#34d399"></span>${t('legendAux')}</span>
+      <span class="legend-item"><span class="swatch" style="background:#fbbf24"></span>${t('legendTarget')}</span>`;
+    renderCodex(); renderRecentRuns();
+  }
+  function renderAll() {
+    const lv = LEVELS[state.levelIdx];
+    const res = lv.check(state.params);
+    document.getElementById('lvlTitle').textContent = loc(lv.title);
+    const tb = document.getElementById('tierBadge'); tb.textContent = lv.tier; tb.className = 'badge ' + lv.tier;
+    document.getElementById('parBadge').textContent = `Par ${lv.par}`;
+    document.getElementById('lvlMoveBadge').textContent = `${t('moves')} ${state.moves} / Par ${lv.par}`;
+    document.getElementById('formulaBox').textContent = lv.formula(state.params);
+    document.getElementById('missionText').textContent = loc(lv.mission);
+    document.getElementById('telemetryGrid').innerHTML = res.metrics.map(m => `<div class="metric"><div class="metric-label">${loc(m.l)}</div><div class="metric-val ${m.c||''}">${m.v}</div></div>`).join('');
+    renderMainCanvas(); renderDiagCanvas(); updateTopStats();
+  }
+  function switchMode(mode) {
+    state.mode = mode;
+    document.getElementById('viewCampaign').classList.toggle('hidden', mode !== 'campaign');
+    document.getElementById('viewSandbox').classList.toggle('hidden', mode !== 'sandbox');
+    document.getElementById('viewCodex').classList.toggle('hidden', mode !== 'codex');
+    document.querySelectorAll('.mode-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    if (mode === 'sandbox') renderSandboxControls();
+    if (mode === 'campaign') renderAll();
+  }
+
+  // Wire events
+  document.querySelectorAll('.mode-tabs .tab-btn').forEach(b => b.addEventListener('click', () => switchMode(b.dataset.mode)));
+  document.getElementById('btnMute').addEventListener('click', () => { state.muted = !state.muted; document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊'; persistSave(); });
+  document.getElementById('btnLang').addEventListener('click', () => { state.lang = state.lang === 'zh-CN' ? 'en' : 'zh-CN'; applyTexts(); renderControls(); renderLevelStrip(); renderAll(); persistSave(); });
+  document.getElementById('btnPause').addEventListener('click', () => {
+    if (state.phase === 'playing') { state.phase = 'paused'; document.getElementById('pauseOverlay').classList.remove('hidden'); }
+    else if (state.phase === 'paused') { state.phase = 'playing'; document.getElementById('pauseOverlay').classList.add('hidden'); }
+  });
+  document.getElementById('btnResume').addEventListener('click', () => { state.phase = 'playing'; document.getElementById('pauseOverlay').classList.add('hidden'); });
+  document.getElementById('btnPauseReset').addEventListener('click', () => { state.phase = 'playing'; document.getElementById('pauseOverlay').classList.add('hidden'); initLevel(state.levelIdx); });
+  document.getElementById('btnPauseHome').addEventListener('click', () => { state.phase = 'start'; document.getElementById('pauseOverlay').classList.add('hidden'); renderRecentRuns(); document.getElementById('startOverlay').classList.remove('hidden'); });
+  document.getElementById('btnStartPlay').addEventListener('click', () => { state.phase = 'playing'; document.getElementById('startOverlay').classList.add('hidden'); switchMode('campaign'); });
+  document.getElementById('btnStartSandbox').addEventListener('click', () => { state.phase = 'playing'; document.getElementById('startOverlay').classList.add('hidden'); switchMode('sandbox'); });
+  document.getElementById('btnClearSave').addEventListener('click', () => { if (confirm(t('clearConfirm'))) clearSave(); });
+  document.getElementById('btnVerify').addEventListener('click', () => verifyCurrentLevel());
+  document.getElementById('btnReset').addEventListener('click', () => initLevel(state.levelIdx));
+  document.getElementById('btnHint1').addEventListener('click', () => { state.hintsUsed = Math.max(state.hintsUsed, 1); const h = document.getElementById('hintBox'); h.classList.remove('hidden'); h.textContent = loc(LEVELS[state.levelIdx].hint1); });
+  document.getElementById('btnHint2').addEventListener('click', () => { state.hintsUsed = Math.max(state.hintsUsed, 2); const h = document.getElementById('hintBox'); h.classList.remove('hidden'); h.textContent = loc(LEVELS[state.levelIdx].hint2); });
+  document.getElementById('btnLevels').addEventListener('click', () => { renderLevelStrip(); document.getElementById('levelDrawer').classList.toggle('hidden'); });
+  document.getElementById('btnCloseDrawer').addEventListener('click', () => document.getElementById('levelDrawer').classList.add('hidden'));
+  document.getElementById('btnNextLevel').addEventListener('click', () => { document.getElementById('resultOverlay').classList.add('hidden'); state.phase = 'playing'; initLevel(state.levelIdx < LEVELS.length - 1 ? state.levelIdx + 1 : 0); });
+  document.getElementById('btnRetryLevel').addEventListener('click', () => { document.getElementById('resultOverlay').classList.add('hidden'); state.phase = 'playing'; initLevel(state.levelIdx); });
+  document.getElementById('btnResLevels').addEventListener('click', () => { document.getElementById('resultOverlay').classList.add('hidden'); state.phase = 'playing'; renderLevelStrip(); document.getElementById('levelDrawer').classList.remove('hidden'); });
+
+  document.getElementById('sbModeSingle').addEventListener('click', () => { state.sbMode = 'single'; document.getElementById('sbModeSingle').classList.add('active'); document.getElementById('sbModeDual').classList.remove('active'); renderSandboxControls(); });
+  document.getElementById('sbModeDual').addEventListener('click', () => { state.sbMode = 'dual'; document.getElementById('sbModeDual').classList.add('active'); document.getElementById('sbModeSingle').classList.remove('active'); renderSandboxControls(); });
+  document.getElementById('sbResetBtn').addEventListener('click', () => { state.sbSingle = { r: 5, d: 3, ang: 110, op: 8.5 }; state.sbDual = { R: 6, r: 3, dist: 11 }; renderSandboxControls(); });
+
+  window.addEventListener('keydown', e => {
+    if (state.mode !== 'campaign') return;
+    if (e.key === 'p' || e.key === 'P') { document.getElementById('btnPause').click(); return; }
+    if (state.phase !== 'playing') return;
+    const lv = LEVELS[state.levelIdx]; const sp = lv.params[state.activeParamIdx] || lv.params[0];
+    if (e.key === 'ArrowLeft') { e.preventDefault(); setParam(sp.key, state.params[sp.key] - sp.step); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); setParam(sp.key, state.params[sp.key] + sp.step); }
+    else if (e.key === 'Enter') { e.preventDefault(); verifyCurrentLevel(); }
+    else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); initLevel(state.levelIdx); }
+    else if (e.key === 'h' || e.key === 'H') { e.preventDefault(); document.getElementById(state.hintsUsed === 0 ? 'btnHint1' : 'btnHint2').click(); }
+  });
+
+  // Deterministic window.__GA__ v1 contract
+  window.__GA__ = {
+    version: '1.0', gameId: 'm-g9s1-04', levelCount: LEVELS.length, hasSandbox: true, hasAutoSave: true,
+    reset(seed = 1, levelIdx = 0) {
+      state.seed = Number(seed) || 1; state.phase = 'playing';
+      document.getElementById('startOverlay').classList.add('hidden');
+      document.getElementById('pauseOverlay').classList.add('hidden');
+      document.getElementById('resultOverlay').classList.add('hidden');
+      switchMode('campaign'); initLevel(levelIdx); return this.state();
+    },
+    state() {
+      const lv = LEVELS[state.levelIdx];
+      return { seed: state.seed, mode: state.mode, phase: state.phase, levelIndex: state.levelIdx, levelId: lv.id, tier: lv.tier, params: Object.assign({}, state.params), moves: state.moves, par: lv.par, hintsUsed: state.hintsUsed };
+    },
+    status() { return state.phase === 'result' && LEVELS[state.levelIdx].check(state.params).pass ? 'won' : 'playing'; },
+    phase() { return state.phase; },
+    legalActions() {
+      const lv = LEVELS[state.levelIdx]; const acts = ['verify', 'reset', 'hint1', 'hint2'];
+      lv.params.forEach(p => { if (state.params[p.key] - p.step >= p.min - 1e-9) acts.push(`dec:${p.key}`); if (state.params[p.key] + p.step <= p.max + 1e-9) acts.push(`inc:${p.key}`); });
+      return acts;
+    },
+    actionTags(a) { return a === 'verify' ? ['evaluate', 'commit'] : a === 'reset' ? ['reset'] : a.startsWith('hint') ? ['hint'] : ['parameter', 'geometry']; },
+    step(action) {
+      const lv = LEVELS[state.levelIdx];
+      if (typeof action === 'string') {
+        if (action === 'verify') verifyCurrentLevel();
+        else if (action === 'reset') initLevel(state.levelIdx);
+        else if (action === 'hint1') document.getElementById('btnHint1').click();
+        else if (action === 'hint2') document.getElementById('btnHint2').click();
+        else if (action.startsWith('inc:')) { const k = action.slice(4); const sp = lv.params.find(x => x.key === k); if (sp) setParam(k, state.params[k] + sp.step); }
+        else if (action.startsWith('dec:')) { const k = action.slice(4); const sp = lv.params.find(x => x.key === k); if (sp) setParam(k, state.params[k] - sp.step); }
+      } else if (action && action.type === 'set') setParam(action.key, Number(action.value));
+      return this.state();
+    },
+    progress() {
+      const done = Object.keys(state.completed).length;
+      const stars = Object.values(state.completed).reduce((a, b) => a + (b.stars || 0), 0);
+      return { completed: done, total: LEVELS.length, stars, maxStars: LEVELS.length * 3 };
+    },
+    snapshot() { return JSON.stringify({ seed: state.seed, mode: state.mode, phase: state.phase, levelIdx: state.levelIdx, params: state.params, moves: state.moves, hintsUsed: state.hintsUsed }); },
+    restore(snap) {
+      const d = typeof snap === 'string' ? JSON.parse(snap) : snap;
+      state.seed = d.seed; state.mode = d.mode || 'campaign'; state.phase = d.phase || 'playing';
+      state.levelIdx = d.levelIdx || 0; state.params = Object.assign({}, d.params);
+      state.moves = d.moves || 0; state.hintsUsed = d.hintsUsed || 0;
+      renderControls(); renderAll(); return this.state();
+    }
+  };
+  window.__GA_READY__ = true;
+
+  loadSave(); applyTexts(); initLevel(state.levelIdx); renderLevelStrip();
+})();
+</script>
+</body>
+</html>

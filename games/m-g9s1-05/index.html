@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>概率熔炉：样本空间与树状图工坊 | Probability Forge</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: #0e1628;
+    --panel2: #15213a;
+    --panel3: #1d2d4e;
+    --line: #283d63;
+    --text: #eef4ff;
+    --muted: #93a8c8;
+    --cyan: #38bdf8;
+    --violet: #a78bfa;
+    --gold: #fbbf24;
+    --emerald: #34d399;
+    --red: #f43f5e;
+    --blue: #3b82f6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { min-height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 16px; background: rgba(14, 22, 40, 0.94); border-bottom: 1px solid var(--line);
+    flex-wrap: wrap; position: sticky; top: 0; z-index: 20; backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link {
+    color: var(--cyan); text-decoration: none; font-size: 13px; padding: 6px 10px;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--panel2);
+  }
+  .back-link:hover { border-color: var(--cyan); }
+  .brand h1 { font-size: 17px; letter-spacing: 0.2px; }
+  .brand .sub { font-size: 12px; color: var(--muted); }
+  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  button {
+    font: inherit; font-size: 13px; color: var(--text); background: var(--panel2);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px;
+    cursor: pointer; transition: all .14s; min-height: 36px;
+  }
+  button:hover:not(:disabled) { border-color: var(--cyan); background: var(--panel3); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary { background: var(--cyan); color: #04111f; border-color: var(--cyan); font-weight: 700; }
+  button.active { border-color: var(--gold); color: var(--gold); background: rgba(251, 191, 36, 0.12); }
+  button.ok-btn { background: var(--emerald); color: #031c14; border-color: var(--emerald); font-weight: 700; }
+  button.danger { border-color: #7f1d1d; color: #fca5a5; }
+
+  main {
+    width: 100%; max-width: 1360px; margin: 0 auto; padding: 14px 16px 28px;
+    display: grid; grid-template-columns: 1.48fr 1fr; gap: 14px; flex: 1; align-items: start;
+  }
+  @media (max-width: 1020px) { main { grid-template-columns: 1fr; } }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: 0 10px 28px rgba(0,0,0,.3); }
+  .stage-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .stage-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .view-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .view-tabs button { font-size: 12px; padding: 5px 10px; min-height: 32px; }
+
+  .canvas-box { position: relative; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #050912; }
+  canvas { width: 100%; height: auto; display: block; touch-action: manipulation; }
+
+  .urn-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .urn-box {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .urn-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+  .ball-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; }
+  .ball-tag { display: flex; align-items: center; gap: 6px; min-width: 72px; }
+  .dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px currentColor; }
+  .dot.r { background: var(--red); color: var(--red); }
+  .dot.b { background: var(--blue); color: var(--blue); }
+  .dot.g { background: var(--gold); color: var(--gold); }
+  .stepper { display: flex; align-items: center; gap: 6px; }
+  .stepper button { min-width: 34px; min-height: 32px; padding: 3px 8px; font-weight: 700; }
+  .stepper .cnt { min-width: 24px; text-align: center; font-family: ui-monospace, monospace; font-weight: 700; font-size: 14px; }
+
+  .sim-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ctrl-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  .diag-strip {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.1), rgba(167, 139, 250, 0.08));
+    border: 1px solid var(--line); border-left: 3px solid var(--cyan);
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.55;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .diag-strip.solved { background: rgba(52, 211, 153, 0.12); border-left-color: var(--emerald); color: #d1fae5; }
+
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 520px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+  .metric { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .metric .k { font-size: 11px; color: var(--muted); }
+  .metric .v { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .metric .subv { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .level-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .tier-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.16); color: var(--cyan); border: 1px solid rgba(56,189,248,.35); }
+  .tier-badge.L2 { background: rgba(167,139,250,.16); color: var(--violet); border-color: rgba(167,139,250,.35); }
+  .tier-badge.L3 { background: rgba(251,191,36,.16); color: var(--gold); border-color: rgba(251,191,36,.35); }
+  .tier-badge.L4 { background: rgba(244,63,94,.16); color: #fda4af; border-color: rgba(244,63,94,.35); }
+
+  .story-box { font-size: 13px; color: #dbeafe; line-height: 1.6; margin-bottom: 10px; background: var(--panel2); padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line); }
+  .goal-chips { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .goal-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 9px; font-size: 13px; background: var(--panel2); border: 1px solid var(--line); }
+  .goal-chip.ok { border-color: var(--emerald); background: rgba(52,211,153,.12); color: #d1fae5; }
+  .goal-chip .delta { font-family: ui-monospace, monospace; font-size: 12px; color: var(--gold); }
+  .goal-chip.ok .delta { color: var(--emerald); font-weight: 700; }
+
+  .hint-box { display: none; margin-top: 8px; padding: 9px 11px; border-radius: 9px; background: rgba(251,191,36,.1); border-left: 3px solid var(--gold); font-size: 12.5px; line-height: 1.55; color: #fef3c7; white-space: pre-line; }
+  .hint-box.show { display: block; }
+
+  .section-title { font-size: 12px; color: var(--muted); letter-spacing: 0.4px; margin: 12px 0 6px; display: flex; justify-content: space-between; }
+  .level-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  @media (max-width: 520px) { .level-grid { grid-template-columns: repeat(3, 1fr); } }
+  .lvl-btn { padding: 5px 3px; font-size: 11.5px; text-align: center; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .lvl-btn.cur { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan) inset; background: rgba(56,189,248,.12); }
+  .lvl-btn.done { border-color: var(--emerald); }
+  .lvl-stars { font-size: 10px; color: var(--gold); min-height: 11px; }
+
+  .mastery-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  @media (max-width: 520px) { .mastery-list { grid-template-columns: 1fr; } }
+  .mastery-item { font-size: 11.5px; padding: 6px 8px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .mastery-item.unlocked { border-color: rgba(52,211,153,.5); color: #d1fae5; background: rgba(52,211,153,.08); }
+
+  .recent-list { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  .recent-item { display: flex; justify-content: space-between; padding: 5px 8px; border-radius: 6px; background: var(--panel2); }
+
+  .sandbox-pane { display: none; flex-direction: column; gap: 10px; }
+  .sandbox-pane.show { display: flex; }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(4,8,16,.84); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .overlay.show { display: flex; }
+  .modal { width: 100%; max-width: 550px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+  .modal h2 { font-size: 20px; margin-bottom: 8px; }
+  .modal p { font-size: 13.5px; color: #cbd5e1; line-height: 1.65; margin-bottom: 12px; }
+  .insight-card { background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.45); border-radius: 10px; padding: 12px; margin: 12px 0; font-size: 13.5px; line-height: 1.6; color: #ecfdf5; }
+  .insight-card strong { color: var(--emerald); display: block; margin-bottom: 4px; }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .pill { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); color: #e2e8f0; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <a class="back-link" href="../../index.html" id="lblBack">← 知识图谱</a>
+    <div>
+      <h1 id="lblTitle">概率熔炉：样本空间与树状图工坊</h1>
+      <div class="sub" id="lblSub">九年级上 · 概率初步 · 真实样本空间矩阵 × 概率树 × 蒙特卡洛收敛 × 18关战役</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnCampaign" class="active">战役关卡</button>
+    <button id="btnSandbox">自由实验室</button>
+    <button id="btnPause">⏸ 暂停</button>
+    <button id="btnLang">EN / 中文</button>
+    <button id="btnMute">🔊 音效</button>
+    <button id="btnResetSave" class="danger">重置存档</button>
+  </div>
+</header>
+
+<main>
+  <!-- Left Stage -->
+  <section class="card stage-wrap">
+    <div class="stage-bar">
+      <div class="view-tabs">
+        <button id="tabGrid" class="active">🟦 2D 样本空间矩阵 (列表法)</button>
+        <button id="tabTree">🌳 概率树状图 (分支权重)</button>
+        <button id="tabSim">📈 蒙特卡洛频率收敛</button>
+      </div>
+      <div class="ctrl-group">
+        <button id="btnRepToggle" title="切换放回 / 不放回">🔄 模式：放回</button>
+      </div>
+    </div>
+
+    <div class="canvas-box">
+      <canvas id="simCanvas" width="880" height="500"></canvas>
+    </div>
+
+    <!-- Interactive Marble Drop Controls -->
+    <div class="urn-controls" id="urnControls"></div>
+
+    <div class="diag-strip" id="diagStrip">
+      <span id="diagIcon" style="font-size:16px;">🧭</span>
+      <div id="diagText">往玻璃袋中增减红/蓝/金球，实时观察 2D 样本空间网格、树状图分支以及放回/不放回对角线消失的因果变化！</div>
+    </div>
+
+    <div class="sim-bar">
+      <div class="ctrl-group">
+        <button id="btnDraw1">🎲 实抽 1 次</button>
+        <button id="btnDraw50">⚡ 实抽 50 次</button>
+        <button id="btnDraw500">🚀 实抽 500 次</button>
+        <button id="btnClearSim">清空实验曲线</button>
+      </div>
+      <div class="ctrl-group">
+        <button id="btnUndo">↶ 撤销 (Z)</button>
+        <button id="btnRestart">↻ 重开 (R)</button>
+        <button id="btnHint">💡 提示 (0/2)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Panel -->
+  <section class="card">
+    <div class="metrics-grid">
+      <div class="metric">
+        <div class="k" data-i18n="mSpace">样本空间总数</div>
+        <div class="v" id="valSpace" style="color:var(--cyan);">16</div>
+        <div class="subv" id="subSpace">等可能基本事件</div>
+      </div>
+      <div class="metric">
+        <div class="k" data-i18n="mMainP">核心事件概率</div>
+        <div class="v" id="valMainP" style="color:var(--emerald);">1/4</div>
+        <div class="subv" id="subMainP">25.0%</div>
+      </div>
+      <div class="metric">
+        <div class="k" data-i18n="mEmp">实测频率 fn</div>
+        <div class="v" id="valEmp" style="color:var(--gold);">-</div>
+        <div class="subv" id="subEmp">0 / 0 次</div>
+      </div>
+      <div class="metric">
+        <div class="k" data-i18n="mSame">两球同色 P</div>
+        <div class="v" id="valSame" style="color:var(--violet);">-</div>
+        <div class="subv" id="subSame">异色 = 1 − P</div>
+      </div>
+      <div class="metric">
+        <div class="k" data-i18n="mEv">单抽期望 E</div>
+        <div class="v" id="valEv" style="color:#fb923c;">0</div>
+        <div class="subv" id="subEv">红+3 / 蓝−1 / 金0</div>
+      </div>
+      <div class="metric">
+        <div class="k" data-i18n="mMoves">步数 / Par</div>
+        <div class="v" id="valMoves">0 / 3</div>
+        <div class="subv" id="subStars">0 / 54 ★</div>
+      </div>
+    </div>
+
+    <!-- Campaign Pane -->
+    <div id="campaignPane">
+      <div class="level-head">
+        <div>
+          <span class="tier-badge" id="tierBadge">L1</span>
+          <strong id="lblLevelTitle" style="margin-left:6px; font-size:15px;">L1-1 均匀摸球</strong>
+        </div>
+        <span style="font-size:12px; color:var(--muted);" id="lblLevelCode">1 / 18</span>
+      </div>
+
+      <div class="story-box" id="lblStory"></div>
+      <div class="goal-chips" id="goalChips"></div>
+      <div class="hint-box" id="hintBox"></div>
+
+      <div class="section-title">
+        <span id="lblMapTitle">18 关深度战役（L1古典 → L4奥赛Boss）</span>
+        <span id="lblClearedCount">0 / 18</span>
+      </div>
+      <div class="level-grid" id="levelGrid"></div>
+
+      <div class="section-title"><span id="lblMasteryTitle">核心概率定理掌握图谱</span></div>
+      <div class="mastery-list" id="masteryList"></div>
+
+      <div class="section-title"><span id="lblRecentTitle">最近 5 次结算</span></div>
+      <div class="recent-list" id="recentList"></div>
+    </div>
+
+    <!-- Sandbox Pane -->
+    <div id="sandboxPane" class="sandbox-pane">
+      <div class="story-box" id="lblSandboxDesc">
+        自由实验室：自由切换单袋/双袋、放回/不放回，任意增减红/蓝/金球，并用 500 次蒙特卡洛实验亲眼验证大数定律！
+      </div>
+      <div class="ctrl-group">
+        <button id="sbModeToggle" class="primary">切换：单袋连抽 / 双袋独立</button>
+        <button id="sbTargetCycle">追踪事件：两球同红</button>
+      </div>
+      <div class="section-title"><span id="lblPresetTitle">经典概率误区与奥赛预设</span></div>
+      <div class="preset-grid">
+        <button data-preset="coins">🪙 两枚硬币 1/3 陷阱</button>
+        <button data-preset="norep">❌ 不放回对角线消失</button>
+        <button data-preset="olympiad9">🏆 奥赛 9 球完美平方</button>
+        <button data-preset="fairEv">🎰 期望公平抽奖箱</button>
+      </div>
+      <div class="story-box" id="sbReadout" style="font-family:ui-monospace,monospace; font-size:12px; white-space:pre-line;"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal">
+    <h2 id="ovStartTitle">🎲 概率熔炉：样本空间与树状图工坊</h2>
+    <p id="ovStartDesc">
+      背“分子除以分母”永远学不会概率。在这里，你亲手往玻璃袋里投放彩球，直接看见每一个等可能基本事件如何织成 2D 样本空间矩阵与概率树：
+    </p>
+    <div class="pill-list">
+      <span class="pill">🟦 列表法：把抽象概率变成看得见的格子</span>
+      <span class="pill">❌ 不放回：亲眼看对角线 (i,i) 被锁死消失</span>
+      <span class="pill">🌳 树状图：分支乘法与条件分母缩减</span>
+      <span class="pill">📈 蒙特卡洛：500 次实抽验证频率收敛</span>
+    </div>
+    <p style="font-size:12.5px; color:var(--muted);">
+      操作：点击红/蓝/金球的 + / − 按钮配球（键盘 1/2/3 加球、Z 撤销、R 重开、Space 暂停），随时点击“实抽 50/500 次”检验理论值！
+    </p>
+    <div class="modal-actions">
+      <button id="btnStartSandbox">先去自由实验室</button>
+      <button id="btnStartPlay" class="primary">开始第 1 关 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div class="overlay" id="pauseOverlay">
+  <div class="modal">
+    <h2>⏸ 实验已暂停</h2>
+    <p>当前配球方案与样本空间状态已保留。</p>
+    <div class="modal-actions">
+      <button id="btnPauseRestart">↻ 重开本关</button>
+      <button id="btnResume" class="primary">▶ 继续实验</button>
+    </div>
+  </div>
+</div>
+
+<!-- Win / Insight Overlay -->
+<div class="overlay" id="winOverlay">
+  <div class="modal">
+    <h2 id="ovWinTitle">🎉 关卡达成！</h2>
+    <div id="ovWinStars" style="font-size:26px; color:var(--gold); letter-spacing:4px; margin-bottom:6px;">★★★</div>
+    <p id="ovWinSummary"></p>
+    <div class="insight-card">
+      <strong id="ovInsightLabel">🔓 本关亲手验证的概率规律</strong>
+      <div id="ovInsightText"></div>
+    </div>
+    <div class="modal-actions">
+      <button id="btnWinReplay">↻ 重玩刷三星</button>
+      <button id="btnWinNext" class="primary">下一关 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SAVE_KEY = 'steam_m_g9s1_05_v2';
+
+  // Exact Rational Arithmetic Helpers
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; }
+  function frac(num, den = 1) {
+    if (den === 0) return { n: 0, d: 1 };
+    if (den < 0) { num = -num; den = -den; }
+    const g = gcd(num, den);
+    return { n: num / g, d: den / g };
+  }
+  function fEq(f, n, d) { const t = frac(n, d); return f.n === t.n && f.d === t.d; }
+  function fStr(f) { return f.d === 1 ? String(f.n) : `${f.n}/${f.d}`; }
+  function fVal(f) { return f.n / f.d; }
+
+  // 8 Core Probability Theorems
+  const THEOREMS = [
+    { id: 't_classical', levels: [0, 1], zh: '古典概型：等可能基本事件计数', en: 'Classical: Equally Likely Outcomes' },
+    { id: 't_product', levels: [2, 4], zh: '独立分步乘法与“两正一反”非1/3', en: 'Product Rule & Two-Coin 1/4-2/4-1/4' },
+    { id: 't_comp', levels: [3, 12], zh: '正难则反：P(至少1个)=1−P(全无)', en: 'Complement: P(≥1) = 1 − P(none)' },
+    { id: 't_norep', levels: [6, 7], zh: '不放回抽样：对角线消失，分母 N(N−1)', en: 'No Replacement: Diagonal Gone, N(N−1)' },
+    { id: 't_cond', levels: [10], zh: '条件概率：已知第一球后样本空间缩减', en: 'Conditional: Reduced Space P(B|A)' },
+    { id: 't_fair', levels: [11, 13], zh: '公平博弈与数学期望 E = 0', en: 'Fair Games & Expected Value E = 0' },
+    { id: 't_inv', levels: [14], zh: '由概率反推未知总数与配比', en: 'Inverse Deduction of Unknown Total N' },
+    { id: 't_sq', levels: [15, 16, 17], zh: '奥赛对称定理：(r−b)² = r+b 完美平方', en: 'Olympiad: (r−b)² = r+b Perfect Square' }
+  ];
+
+  // 18 Python-Verified Levels (L1: 5, L2: 6, L3: 4, L4: 3)
+  // urnMode: 'single1' (1 draw), 'single2' (2 draws from 1 urn), 'dual' (1 from A, 1 from B)
+  const LEVELS = [
+    {
+      id: 'L1-1', tier: 'L1', par: 2, urnMode: 'single1', withRep: true, canToggleRep: false,
+      colors: ['r', 'b'], minA: [2, 2, 0], initA: [2, 2, 0], maxA: 10,
+      highlightEvent: 'pR',
+      title: { zh: '均匀摸球（古典概型）', en: 'Classical Uniform Draw' },
+      story: {
+        zh: '袋中已有 2 红 2 蓝（不可少于初始球数，总数 ≤10）。继续加球，使单次摸出红球的精确概率 P(红) = 3/5。',
+        en: 'Urn A starts with 2 Red & 2 Blue (min 2 each, max total 10). Add marbles so P(Red) = 3/5.'
+      },
+      goals: [{ type: 'pR', n: 3, d: 5 }],
+      hints: {
+        zh: ['红球占比 3/5，意味着红球与蓝球数量之比必须是 3 : 2！', '已有 2 红 2 蓝，只需再加 1 个红球 → 3 红 2 蓝，P(红) = 3/5！'],
+        en: ['P(Red) = 3/5 means Red : Blue = 3 : 2.', 'Simply add 1 Red marble → 3 Red, 2 Blue → 3/5!']
+      },
+      insight: {
+        zh: '古典概型核心：P(A) = 目标等可能事件数 / 样本空间总事件数。每个球大小质地相同，都是独立且等可能的基本事件。',
+        en: 'Classical Probability: P(A) = favorable equally likely outcomes / total equally likely outcomes.'
+      }
+    },
+    {
+      id: 'L1-2', tier: 'L1', par: 3, urnMode: 'single1', withRep: true, canToggleRep: false,
+      colors: ['r', 'b', 'g'], minA: [1, 1, 1], initA: [3, 2, 1], maxA: 10, minTotalA: 4,
+      highlightEvent: 'pG',
+      title: { zh: '概率归一与三色配比', en: 'Probability Partition (Sum = 1)' },
+      story: {
+        zh: '袋中有红、蓝、金三色球（各至少 1 个，总数 4~10）。调配数量，同时满足 P(金) = 1/4 且 P(红) = 1/2。',
+        en: 'Urn A holds Red, Blue, and Gold (≥1 each, total 4–10). Tune counts so P(Gold) = 1/4 AND P(Red) = 1/2.'
+      },
+      goals: [{ type: 'pG', n: 1, d: 4 }, { type: 'pR', n: 1, d: 2 }],
+      hints: {
+        zh: ['既然 P(红)=1/2、P(金)=1/4，根据概率之和必为 1，P(蓝) 自动等于 1 − 1/2 − 1/4 = 1/4！', '红:蓝:金 = 2:1:1，最简配比是 2 红、1 蓝、1 金（共 4 球）！'],
+        en: ['Since probabilities sum to 1, P(Blue) must equal 1 − 1/2 − 1/4 = 1/4!', 'Ratio R:B:G = 2:1:1 → try 2 Red, 1 Blue, 1 Gold (total 4)!']
+      },
+      insight: {
+        zh: '互斥且完备事件的概率之和恒为 1：P(红)+P(蓝)+P(金)=1，确定两项就锁定了第三项。',
+        en: 'Mutually exclusive exhaustive probabilities always sum to 1: fixing two locks the third.'
+      }
+    },
+    {
+      id: 'L1-3', tier: 'L1', par: 2, urnMode: 'dual', withRep: true, canToggleRep: false,
+      colors: ['r', 'b'], minA: [1, 1, 0], initA: [1, 1, 0], maxA: 6, minB: [1, 2, 0], initB: [1, 2, 0], maxB: 6,
+      highlightEvent: 'pRR',
+      title: { zh: '双袋独立乘积（列表法）', en: 'Dual-Urn Product Grid' },
+      story: {
+        zh: '从 A 袋和 B 袋各抽 1 球（A 袋初始 1红1蓝，B 袋初始 1红2蓝）。观察下方 2D 样本空间矩阵，调整球数使 P(两球都红) = 1/4！',
+        en: 'Draw 1 marble from Urn A and 1 from Urn B. Watch the 2D sample space grid and tune marbles so P(Both Red) = 1/4!'
+      },
+      goals: [{ type: 'pRR', n: 1, d: 4 }],
+      hints: {
+        zh: ['两袋相互独立：P(两红) = P(A红) × P(B红)。A 袋目前 P(A红) = 1/2。', '只要让 B 袋也达到 P(B红) = 1/2（给 B 袋加 1 个红球变 2红2蓝），乘积就是 1/2 × 1/2 = 1/4！'],
+        en: ['Urns are independent: P(RR) = P(A Red) × P(B Red). Urn A already has 1/2.', 'Add 1 Red to Urn B (2R, 2B → 1/2) so 1/2 × 1/2 = 1/4!']
+      },
+      insight: {
+        zh: '独立分步乘法原理：样本空间总格子数 = N_A × N_B，同时发生的概率等于各步概率直接相乘。',
+        en: 'Independent Product Rule: total grid cells = N_A × N_B, and joint probability multiplies step probabilities.'
+      }
+    },
+    {
+      id: 'L1-4', tier: 'L1', par: 3, urnMode: 'dual', withRep: true, canToggleRep: false,
+      colors: ['r', 'b'], minA: [1, 1, 0], initA: [2, 1, 0], maxA: 6, minB: [1, 1, 0], initB: [2, 1, 0], maxB: 6,
+      highlightEvent: 'pAtLeastR',
+      title: { zh: '至少一红（正难则反）', en: 'At Least One Red (Complement)' },
+      story: {
+        zh: '从 A、B 两袋各抽 1 球。调整两袋配比（每袋 2~6 球），使 P(至少抽到 1 个红球) = 5/9！注意看网格右下角“全蓝”的补集区域。',
+        en: 'Draw 1 from each urn. Tune both urns (2–6 marbles each) so P(At least 1 Red) = 5/9! Watch the All-Blue complement corner.'
+      },
+      goals: [{ type: 'pAtLeastR', n: 5, d: 9 }],
+      hints: {
+        zh: ['“至少一红”的反面就是“两球全蓝”！P(至少一红) = 5/9 等价于 P(全蓝) = 1 − 5/9 = 4/9。', '4/9 = 2/3 × 2/3！让 A、B 两袋都配成 1 红 2 蓝，全蓝格子占 4/9，其余 5/9 全是至少一红！'],
+        en: ['Complement of "at least 1 Red" is "All Blue": P(BB) = 1 − 5/9 = 4/9.', '4/9 = (2/3) × (2/3)! Set both urns to 1 Red, 2 Blue!']
+      },
+      insight: {
+        zh: '正难则反（补集公式）：遇到“至少 1 个”，先算“一个都没有”再用 1 减去，往往一步秒杀！',
+        en: 'Complement Rule: P(at least one) = 1 − P(none) turns multi-case counting into a single corner.'
+      }
+    },
+    {
+      id: 'L1-5', tier: 'L1', par: 3, urnMode: 'dual', withRep: true, canToggleRep: false,
+      colors: ['r', 'b'], minA: [1, 1, 0], initA: [2, 1, 0], maxA: 6, minB: [1, 1, 0], initB: [1, 2, 0], maxB: 6,
+      highlightEvent: 'pRB',
+      title: { zh: '两枚硬币的“1/3”陷阱', en: 'The Two-Coin 1/3 Fallacy' },
+      story: {
+        zh: '很多人误以为“两红、一红一蓝、两蓝”各占 1/3！把 A、B 两袋调成均匀对称，亲眼在 2×2 矩阵里验证为何 P(一红一蓝) = 1/2 而 P(两红) = 1/4！',
+        en: 'Many mistakenly think {RR, RB, BB} are 1/3 each! Balance Urns A & B and see in the 2×2 grid why P(One Red One Blue) = 1/2 while P(RR) = 1/4!'
+      },
+      goals: [{ type: 'pRB', n: 1, d: 2 }, { type: 'pRR', n: 1, d: 4 }],
+      hints: {
+        zh: ['把 A 袋和 B 袋都配成 1 红 1 蓝（各 50%），观察下方 2×2 样本空间！', '你会看到 (红,蓝) 和 (蓝,红) 占了 4 格中的 2 格 = 1/2，而 (红,红) 只占 1 格 = 1/4！'],
+        en: ['Make both Urn A and Urn B 1 Red, 1 Blue (50/50 each).', 'In the 2×2 grid, (R,B) and (B,R) are TWO distinct cells (2/4 = 1/2), whereas (R,R) is only 1/4!']
+      },
+      insight: {
+        zh: '破除直觉陷阱：(红,蓝) 与 (蓝,红) 是两个不同的有序基本事件，因此“一红一蓝”概率是“两红”的两倍！',
+        en: '(Red, Blue) and (Blue, Red) are two distinct ordered outcomes — making mixed outcomes twice as likely as both Red!'
+      }
+    },
+    {
+      id: 'L2-1', tier: 'L2', par: 2, urnMode: 'single2', withRep: true, canToggleRep: false,
+      colors: ['r', 'b'], minA: [1, 1, 0], initA: [1, 2, 0], maxA: 8,
+      highlightEvent: 'pRR',
+      title: { zh: '放回连抽（对角线有效）', en: 'With Replacement (Diagonal Live)' },
+      story: {
+        zh: '单袋【有放回】连抽 2 次（第 1 次抽完放回袋中，所以矩阵对角线 (i,i) 全部有效！）。调配红蓝球（总数 ≤8），使 P(两次都红) = 4/9。',
+        en: 'Draw twice WITH replacement from one urn (diagonal (i,i) stays live!). Tune Red & Blue (total ≤8) so P(Both Red) = 4/9.'
+      },
+      goals: [{ type: 'pRR', n: 4, d: 9 }],
+      hints: {
+        zh: ['有放回连抽两次相互独立：P(两红) = [P(红)]² = 4/9 → 单次 P(红) = 2/3！', '把红球加到 2 个（2 红 1 蓝，共 3 球），3×3 = 9 格中有 2×2 = 4 格为两红！'],
+        en: ['With replacement, P(RR) = P(R)² = 4/9 → P(R) = 2/3!', 'Set 2 Red, 1 Blue (total 3): 2×2 = 4 winning cells out of 3×3 = 9!']
+      },
+      insight: {
+        zh: '有放回抽样每次面对的袋子完全一样，总样本数 = N²，同一颗球可以被连续抽中两次。',
+        en: 'With replacement, the urn resets after each draw: total outcomes = N² and the same marble can be drawn twice.'
+      }
+    },
+    {
+      id: 'L2-2', tier: 'L2', par: 2, urnMode: 'single2', withRep: false, canToggleRep: false,
+      colors: ['r', 'b'], minA: [1, 1, 0], initA: [3, 1, 0], maxA: 8,
+      highlightEvent: 'pRR',
+      title: { zh: '不放回的对角线消失', en: 'No Replacement: Diagonal Vanishes' },
+      story: {
+        zh: '已切换为【不放回】连抽 2 球！注意看 2D 网格里标红锁死的对角线——同一颗球不能被抽两次！调配红蓝球（总数 ≤8），使 P(两球同红) = 1/6。',
+        en: 'Now drawing WITHOUT replacement! Notice the red crossed-out diagonal — a marble cannot be drawn twice! Tune marbles (total ≤8) so P(RR) = 1/6.'
+      },
+      goals: [{ type: 'pRR', n: 1, d: 6 }],
+      hints: {
+        zh: ['不放回时，P(两红) = r(r−1) / [N(N−1)]。试想如果 2 红 2 蓝（N=4），总格数 = 4×3 = 12。', '2 红中抽两红有 2×1 = 2 种，2/12 = 1/6！把红减 1、蓝加 1 配成 2 红 2 蓝即可！'],
+        en: ['Without replacement, P(RR) = r(r−1) / [N(N−1)]. Try N = 4 (12 valid cells).', '2 Red & 2 Blue gives (2×1)/(4×3) = 2/12 = 1/6!']
+      },
+      insight: {
+        zh: '不放回抽样的视觉本质：样本空间从 N×N 挖掉 N 个对角线格，只剩 N(N−1) 格；第二次抽球时分子分母同步减 1！',
+        en: 'Without replacement deletes the N diagonal cells from the N×N grid, leaving N(N−1) ordered pairs.'
+      }
+    },
+    {
+      id: 'L2-3', tier: 'L2', par: 2, urnMode: 'single2', withRep: true, canToggleRep: true,
+      colors: ['r', 'b'], minA: [1, 1, 0], initA: [2, 2, 0], maxA: 8,
+      highlightEvent: 'pRB',
+      title: { zh: '放回 vs 不放回阀门切换', en: 'Replacement Valve Switch' },
+      story: {
+        zh: '上方“放回/不放回”阀门已解锁！当前 2 红 2 蓝在【放回】下 P(一红一蓝) = 1/2。请切到【不放回】并微调球数，使 P(一红一蓝) 精确等于 3/5！',
+        en: 'The Replacement Valve is unlocked! Switch to WITHOUT replacement and tune marbles (total ≤8) so P(One Red One Blue) = 3/5!'
+      },
+      goals: [{ type: 'noRepOnly' }, { type: 'pRB', n: 3, d: 5 }],
+      hints: {
+        zh: ['先点上方阀门切换到【不放回】！你会看到 2 红 2 蓝时 P(一红一蓝) 立刻从 1/2 涨到了 2/3（因为同色对角线被删掉了）。', '要让 2rb / [N(N−1)] = 3/5，取 N=5（分母 20），需 2rb = 12 → rb = 6 → 3 红 2 蓝（或 2 红 3 蓝）！'],
+        en: ['Flip the valve to WITHOUT replacement first! Watch P(RB) jump from 1/2 to 2/3 as same-color diagonal cells vanish.', 'For N = 5 (20 cells), 2rb = 12 → rb = 6 → set 3 Red, 2 Blue (or 2 Red, 3 Blue)!']
+      },
+      insight: {
+        zh: '不放回会删掉“自己抽自己”的同色对角线，因此相比有放回，不放回总是让“抽到异色”的概率升高！',
+        en: 'Removing the same-marble diagonal always boosts the probability of drawing different colors compared to with-replacement!'
+      }
+    },
+    {
+      id: 'L2-4', tier: 'L2', par: 2, urnMode: 'single2', withRep: false, canToggleRep: false,
+      colors: ['r', 'b'], minA: [1, 1, 0], initA: [2, 2, 0], maxA: 8, minTotalA: 4,
+      highlightEvent: 'pSame',
+      title: { zh: '不放回同色平衡（4球解）', en: 'No-Replacement Same-Color 1/2' },
+      story: {
+        zh: '单袋【不放回】抽 2 球（总数 4~8 球）。当前 2 红 2 蓝时 P(同色) = 1/3 < 1/2（因为不放回压低了同色概率！）。如何配球让 P(两球同色) 刚好回到 1/2？',
+        en: 'Single urn WITHOUT replacement (4–8 marbles). At 2R 2B, P(Same) is only 1/3! Tune marbles so P(Same Color) = 1/2.'
+      },
+      goals: [{ type: 'pSame', n: 1, d: 2 }],
+      hints: {
+        zh: ['直观误区：以为 2 红 2 蓝同色概率是 1/2，但对角线消失后其实只有 4/12 = 1/3！要拉高同色概率必须让一种颜色占优势。', '试试 3 红 1 蓝（共 4 球，分母 12）：同色只有两红 3×2 = 6 格 → 6/12 = 1/2！'],
+        en: ['2R 2B only gives 4/12 = 1/3 without replacement! One color must outnumber the other.', 'Try 3 Red, 1 Blue (12 cells): RR gives 3×2 = 6 cells → 6/12 = 1/2!']
+      },
+      insight: {
+        zh: '反直觉结论：不放回抽两球时，50/50 均分反而让“同色”概率低于 1/2，必须不对称配比才能让同色与异色打平！',
+        en: 'Counterintuitive fact: under non-replacement, an even 50/50 split makes same-color < 1/2; asymmetry is required for 50/50!'
+      }
+    },
+    {
+      id: 'L2-5', tier: 'L2', par: 3, urnMode: 'single2', withRep: false, canToggleRep: false,
+      colors: ['r', 'b', 'g'], minA: [1, 1, 1], initA: [1, 1, 1], maxA: 8,
+      highlightEvent: 'pRB',
+      title: { zh: '三色不放回双锁', en: '3-Color Non-Replacement Lock' },
+      story: {
+        zh: '单袋三色【不放回】抽 2 球（红/蓝/金各 ≥1，总数 ≤8）。同时满足 P(两球同红) = 1/15 且 P(一红一蓝) = 2/5！',
+        en: '3-color single urn WITHOUT replacement (≥1 each, total ≤8). Hit P(RR) = 1/15 AND P(One Red One Blue) = 2/5!'
+      },
+      goals: [{ type: 'pRR', n: 1, d: 15 }, { type: 'pRB', n: 2, d: 5 }],
+      hints: {
+        zh: ['看分母 15：N(N−1) 必须是 15 的倍数 → N = 6（分母 6×5 = 30）！', 'N=6 时，P(两红)=2/30=1/15 → r=2；P(一红一蓝)=2rb/30=12/30=2/5 → b=3，剩下 g=1！'],
+        en: ['Denominator 15 means N(N−1) is a multiple of 15 → N = 6 (30 cells)!', 'With N=6: r(r−1)=2 → r=2; 2rb=12 → b=3; so Gold = 1 → (2R, 3B, 1G)!']
+      },
+      insight: {
+        zh: '分母因式分解法：看到不放回概率分母含 15 或 30，立刻想到 N(N−1) = 6×5 = 30，瞬间锁定总球数！',
+        en: 'Denominator factoring: seeing 15 in a non-replacement denominator immediately points to N(N−1) = 6×5 = 30.'
+      }
+    },
+    {
+      id: 'L2-6', tier: 'L2', par: 3, urnMode: 'single2', withRep: false, canToggleRep: false,
+      colors: ['r', 'b'], minA: [1, 1, 0], initA: [2, 2, 0], maxA: 9,
+      highlightEvent: 'pR2_given_R1',
+      title: { zh: '条件概率·分母缩减', en: 'Conditional Probability Shrink' },
+      story: {
+        zh: '切换到【概率树状图】观察第二层分支！配球（不放回，总数 ≤9），使第一球抽红概率 P(红₁) = 1/2，且“已知第一球是红的条件下，第二球仍为红” P(红₂ | 红₁) = 2/5！',
+        en: 'Switch to the Probability Tree view! Tune marbles (no replacement, total ≤9) so P(Red₁) = 1/2 AND conditional P(Red₂ | Red₁) = 2/5!'
+      },
+      goals: [{ type: 'pR', n: 1, d: 2 }, { type: 'pR2_given_R1', n: 2, d: 5 }],
+      hints: {
+        zh: ['已知第一球抽走 1 颗红球后，袋中剩 N−1 颗球、红球剩 r−1 颗，故 (r−1)/(N−1) = 2/5！', '因为 r/N = 1/2（N=2r），代入 (r−1)/(2r−1) = 2/5 → r = 3, N = 6 → 3 红 3 蓝！'],
+        en: ['After drawing 1 Red, (r−1)/(N−1) = 2/5 while r/N = 1/2.', 'Solve (r−1)/(2r−1) = 2/5 → r = 3, N = 6 → 3 Red, 3 Blue!']
+      },
+      insight: {
+        zh: '条件概率 P(B|A) 就是“在事件 A 已经发生的分支上，重新计算剩余样本空间的比例”——样本空间变小了，概率随之更新！',
+        en: 'Conditional probability P(B|A) simply zooms into the sub-branch where A already occurred, shrinking the sample space.'
+      }
+    },
+    {
+      id: 'L3-1', tier: 'L3', par: 3, urnMode: 'dual', withRep: true, canToggleRep: false,
+      colors: ['r', 'b'], minA: [1, 1, 0], initA: [2, 1, 0], maxA: 6, minB: [1, 1, 0], initB: [2, 1, 0], maxB: 6,
+      highlightEvent: 'pSame',
+      title: { zh: '公平博弈的隐藏秘诀', en: 'Hidden Fair-Game Symmetry' },
+      story: {
+        zh: '甲乙打赌：从 A、B 两袋各抽 1 球，同色甲胜、异色乙胜。要求 A 袋【不能】是 50/50（即 P(A红) ≠ 1/2），但整个游戏必须绝对公平 P(同色) = 1/2！能做到吗？',
+        en: 'Alice wins on Same Color, Bob on Different. Urn A must NOT be 50/50 (P(A Red) ≠ 1/2), yet the game must be strictly fair: P(Same) = 1/2!'
+      },
+      goals: [{ type: 'pA_not_half' }, { type: 'pSame', n: 1, d: 2 }],
+      hints: {
+        zh: ['把 P(同色) 写开：p₁p₂ + (1−p₁)(1−p₂)。如果 B 袋是 50/50（p₂ = 1/2），这个式子会变成多少？', 'p₁(1/2) + (1−p₁)(1/2) = 1/2！无论 A 袋多偏，只要 B 袋配成 1 红 1 蓝，游戏就永远绝对公平！'],
+        en: ['Expand P(Same) = p₁p₂ + (1−p₁)(1−p₂). What happens if Urn B has p₂ = 1/2?', 'It simplifies to 1/2 identically! Just make Urn B 1 Red, 1 Blue while keeping Urn A skewed!']
+      },
+      insight: {
+        zh: '惊艳的代数抵消：只要其中一个独立袋是 1:1 均匀的，无论另一个袋多偏，同色与异色永远各占 1/2！',
+        en: 'Algebraic magic: if either independent urn is 50/50, Same vs Different is guaranteed 50/50 no matter how skewed the other urn is!'
+      }
+    },
+    {
+      id: 'L3-2', tier: 'L3', par: 2, urnMode: 'single2', withRep: false, canToggleRep: false,
+      colors: ['b', 'g'], minA: [0, 1, 1], initA: [0, 2, 1], maxA: 8,
+      highlightEvent: 'pAtLeastG',
+      title: { zh: '不放回补集法（至少一金）', en: 'No-Rep Complement (≥1 Gold)' },
+      story: {
+        zh: '宝箱里只有蓝球与金球（各 ≥1，总数 ≤8），【不放回】连抽 2 球。调整数量，使 P(至少抽中 1 颗金球) = 7/10！',
+        en: 'Single urn of Blue & Gold (≥1 each, total ≤8), 2 draws WITHOUT replacement. Hit P(At least 1 Gold) = 7/10!'
+      },
+      goals: [{ type: 'pAtLeastG', n: 7, d: 10 }],
+      hints: {
+        zh: ['正难则反！P(至少一金) = 7/10 ⇔ P(两球全蓝) = 3/10 = 6/20！', 'N(N−1) = 20 → N = 5 球！全蓝占 6 格 → b(b−1) = 6 → b = 3 蓝、g = 2 金！'],
+        en: ['Use complement: P(At least 1 Gold) = 7/10 ⇔ P(Both Blue) = 3/10 = 6/20!', 'N(N−1) = 20 → N = 5; b(b−1) = 6 → 3 Blue, 2 Gold!']
+      },
+      insight: {
+        zh: '不放回场景下用补集法，能把“金蓝 + 蓝金 + 金金”三类合并成只需算“全蓝”一类，大幅降低出错率！',
+        en: 'Complement counting collapses 3 winning cases (GB, BG, GG) into a single easy calculation (BB).'
+      }
+    },
+    {
+      id: 'L3-3', tier: 'L3', par: 3, urnMode: 'single1', withRep: true, canToggleRep: false,
+      colors: ['r', 'b', 'g'], minA: [1, 1, 1], initA: [1, 1, 1], maxA: 10,
+      highlightEvent: 'pR',
+      title: { zh: '期望公平抽奖箱', en: 'Zero-Expected-Value Raffle' },
+      story: {
+        zh: '设计一个单抽抽奖箱（三色各 ≥1，总数 ≤10）：摸红球得 +3 分，摸蓝球扣 −1 分，摸金球得 0 分。调配球数使数学期望 E = 0（绝对公平），且中奖率 P(红) = 1/5！',
+        en: 'Design a fair 1-draw raffle (≥1 each, total ≤10): Red = +3 pts, Blue = −1 pt, Gold = 0 pts. Hit Expected Value E = 0 AND P(Red) = 1/5!'
+      },
+      goals: [{ type: 'ev', n: 0, d: 1 }, { type: 'pR', n: 1, d: 5 }],
+      hints: {
+        zh: ['期望 E = (3r − 1b + 0g) / N = 0 意味着蓝球数量必须是红球的 3 倍：b = 3r！', '同时 P(红) = r/N = 1/5 → N = 5r。取 r = 1 → 1 红、3 蓝、1 金（共 5 球），期望 = (3−3+0)/5 = 0！'],
+        en: ['E = (3r − b)/N = 0 forces b = 3r!', 'With P(R) = r/N = 1/5 → N = 5r. Try 1 Red, 3 Blue, 1 Gold!']
+      },
+      insight: {
+        zh: '公平游戏的本质不是“赢和输概率相等”，而是“平均每次收益（数学期望）= 0”：小概率大奖配大概率小扣分照样公平！',
+        en: 'Fairness means zero Expected Value (E = 0), not equal win/loss probability — rare big wins balance frequent small losses!'
+      }
+    },
+    {
+      id: 'L3-4', tier: 'L3', par: 3, urnMode: 'single2', withRep: false, canToggleRep: false,
+      colors: ['r', 'b', 'g'], minA: [1, 1, 2], maxG: 2, initA: [1, 1, 2], maxA: 9,
+      highlightEvent: 'pGG',
+      title: { zh: '逆向推理·盲袋定总数', en: 'Inverse Deduction of Total N' },
+      story: {
+        zh: '袋中已固定 2 颗金球（金球数锁定为 2）。添加红球与蓝球（各 ≥1，不放回抽 2 球），使 P(两球同金) = 1/15 且 P(两球均无红) = 2/5！',
+        en: 'Urn A has exactly 2 fixed Gold marbles. Add Red & Blue (≥1 each, no replacement) so P(GG) = 1/15 AND P(No Red) = 2/5!'
+      },
+      goals: [{ type: 'pGG', n: 1, d: 15 }, { type: 'pNoR', n: 2, d: 5 }],
+      hints: {
+        zh: ['金球固定为 2：P(两金) = (2×1) / [N(N−1)] = 1/15 → N(N−1) = 30 → 总球数必为 N = 6！', '再看无红球数 k = b + g：k(k−1)/30 = 2/5 = 12/30 → k = 4 → 蓝球 = 2，红球 = 6 − 4 = 2！'],
+        en: ['With 2 Gold: 2 / [N(N−1)] = 1/15 → N(N−1) = 30 → Total N = 6!', 'No-Red count k satisfies k(k−1)/30 = 12/30 → k = 4 → 2 Blue, 2 Red, 2 Gold!']
+      },
+      insight: {
+        zh: '已知部分球数和抽中概率，可通过方程 N(N−1) = 分子/概率 精确反推出盲袋的总容量！',
+        en: 'Knowing one color count and its pair probability lets you invert N(N−1) to recover the exact hidden total N.'
+      }
+    },
+    {
+      id: 'L4-1', tier: 'L4', par: 5, urnMode: 'single2', withRep: false, canToggleRep: false,
+      colors: ['r', 'b'], minA: [2, 2, 0], initA: [2, 2, 0], maxA: 10,
+      highlightEvent: 'pSame',
+      title: { zh: '奥赛·完美平方对称定理', en: 'Olympiad: Perfect-Square Urn' },
+      story: {
+        zh: '经典奥赛名题！单袋只有红、蓝两色（红 ≥2 且蓝 ≥2，总数 ≤10），【不放回】抽 2 球，如何配球才能让 P(同色) = P(异色) = 1/2？',
+        en: 'Classic Olympiad gem! Single urn of Red & Blue (both ≥2, total ≤10), 2 draws WITHOUT replacement. Make P(Same) = P(Different) = 1/2!'
+      },
+      goals: [{ type: 'pSame', n: 1, d: 2 }],
+      hints: {
+        zh: ['列方程：r(r−1) + b(b−1) = 2rb → 整理得 (r − b)² = r + b！这意味着总球数 r + b 必须是完全平方数！', '4 球被“各 ≥2”排除了，下一个完全平方数是 N = 9！令 r+b=9 且 |r−b|=3 → 6 红 3 蓝（或 3 红 6 蓝）！'],
+        en: ['Set r(r−1)+b(b−1) = 2rb → simplifies to (r − b)² = r + b! Total marbles MUST be a perfect square!', 'N = 4 is blocked by r,b ≥ 2, so N = 9! Solve r+b = 9, |r−b| = 3 → 6 Red, 3 Blue (or 3R, 6B)!']
+      },
+      insight: {
+        zh: '美妙的数论×概率交汇：不放回抽两球使同色=异色=1/2，充要条件是 (r−b)² = r+b，总球数必为完全平方数（4, 9, 16, 25…）！',
+        en: 'Probability meets Number Theory: P(Same)=1/2 without replacement iff (r−b)² = r+b, so total N must be a perfect square (4, 9, 16...)!'
+      }
+    },
+    {
+      id: 'L4-2', tier: 'L4', par: 4, urnMode: 'single2', withRep: false, canToggleRep: false,
+      colors: ['r', 'b', 'g'], minA: [1, 1, 1], initA: [1, 2, 1], maxA: 8,
+      highlightEvent: 'pDiff',
+      title: { zh: '奥赛·三色高异色均衡', en: 'Olympiad: 3-Color Diversity' },
+      story: {
+        zh: '三色单袋【不放回】抽 2 球（红/蓝/金各 ≥1，总数 ≤8）。同时满足 P(两球异色) = 4/5 且 P(至少一红) = 3/5！',
+        en: '3-color single urn WITHOUT replacement (≥1 each, total ≤8). Hit P(Different Colors) = 4/5 AND P(At least 1 Red) = 3/5!'
+      },
+      goals: [{ type: 'pDiff', n: 4, d: 5 }, { type: 'pAtLeastR', n: 3, d: 5 }],
+      hints: {
+        zh: ['P(至少一红) = 3/5 ⇒ P(无红) = 2/5。当 N = 6（分母 30）时，无红占 12 格 → 非红球 k = 4 → 红球 r = 2！', '余下 4 球分给蓝与金，要使同色概率 = 1 − 4/5 = 1/5 = 6/30：2红占 2 格，剩下 4 格 = 2 + 2 → 2 蓝 2 金！'],
+        en: ['P(No Red) = 2/5. At N = 6 (30 cells), k(k−1) = 12 → k = 4 non-Red → r = 2!', 'P(Same) = 1/5 = 6/30: Red gives 2 cells, so Blue & Gold must contribute 2+2 → (2R, 2B, 2G)!']
+      },
+      insight: {
+        zh: '三色完全均衡 (2, 2, 2) 在不放回下能最大化异色概率（达到 4/5），对称性往往对应离散极值！',
+        en: 'Balanced symmetry (2, 2, 2) maximizes color diversity under non-replacement, hitting 4/5!'
+      }
+    },
+    {
+      id: 'L4-3', tier: 'L4', par: 6, urnMode: 'dual', withRep: true, canToggleRep: false,
+      colors: ['r', 'b', 'g'], minA: [1, 1, 1], initA: [1, 1, 1], maxA: 6, minB: [1, 1, 1], initB: [1, 1, 1], maxB: 6,
+      highlightEvent: 'pAtLeastG',
+      title: { zh: '章节 Boss · 概率建筑师', en: 'Chapter Boss: Probability Architect' },
+      story: {
+        zh: '终极验收！A、B 两袋各有红、蓝、金三色（各 ≥1，每袋 ≤6 球），且要求 A 袋红蓝不等（r_A ≠ b_A）。一次性满足 3 条严苛红线：P(两红)=1/8、P(两蓝)=1/8、P(至少一金)=7/16！',
+        en: 'Final Boss! Both Urns A & B have R, B, G (≥1 each, ≤6/urn) with r_A ≠ b_A. Satisfy all 3 specs: P(RR)=1/8, P(BB)=1/8, AND P(At least 1 Gold)=7/16!'
+      },
+      goals: [
+        { type: 'aRB_neq' },
+        { type: 'pRR', n: 1, d: 8 },
+        { type: 'pBB', n: 1, d: 8 },
+        { type: 'pAtLeastG', n: 7, d: 16 }
+      ],
+      hints: {
+        zh: ['先用补集破局！P(至少一金) = 7/16 ⇒ P(无金) = 9/16 = 3/4 × 3/4！说明 A、B 两袋都是 4 球且各有 1 颗金球！', '每袋剩 3 球分给红蓝，且 r_A ≠ b_A：配成 A=(2红1蓝1金) 与 B=(1红2蓝1金) → P(两红)=2/16=1/8、P(两蓝)=2/16=1/8！'],
+        en: ['Complement first! P(No Gold) = 9/16 = (3/4)×(3/4) → both urns have 4 marbles with 1 Gold each!', 'Split the remaining 3 per urn asymmetrically: A=(2R,1B,1G) & B=(1R,2B,1G) → P(RR)=2/16=1/8, P(BB)=2/16=1/8!']
+      },
+      insight: {
+        zh: '恭喜通关《概率初步》全章！你已彻底打通古典概型、2D样本空间矩阵、概率树、放回与不放回、条件概率、补集法与期望公平设计！',
+        en: 'Chapter Mastered! You now command Classical Spaces, 2D Grids, Trees, Replacement vs Non-Replacement, Conditionals, Complements, and Fair EV!'
+      }
+    }
+  ];
+
+  // App State
+  const state = {
+    lang: 'zh',
+    mode: 'campaign', // 'campaign' | 'sandbox'
+    phase: 'start',   // 'start' | 'playing' | 'paused' | 'won'
+    view: 'grid',     // 'grid' | 'tree' | 'sim'
+    muted: false,
+    levelIdx: 0,
+    urnMode: 'single1',
+    withRep: true,
+    urnA: [2, 2, 0],  // [R, B, G]
+    urnB: [1, 2, 0],
+    sbEvent: 'pRR',
+    moves: 0,
+    hintTier: 0,
+    undoStack: [],
+    winTriggered: false,
+    // Monte Carlo simulation state
+    simTrials: 0,
+    simHits: 0,
+    simHistory: [],   // [{n, freq}]
+    lastDraw: null,   // { c1, c2, i1, i2, hit }
+    rngSeed: 20261219,
+    save: { stars: {}, recent: [] }
+  };
+
+  let audioCtx = null;
+
+  function seededRand() {
+    state.rngSeed = (state.rngSeed * 1664525 + 1013904223) >>> 0;
+    return state.rngSeed / 4294967296;
+  }
+
+  function playTone(freq = 500, dur = 0.07, type = 'sine', vol = 0.07) {
+    if (state.muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  function playChord() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'triangle', 0.08), i * 65));
+  }
+
+  function loadSave() {
+    try {
+      const r = localStorage.getItem(SAVE_KEY);
+      if (r) {
+        const p = JSON.parse(r);
+        state.save = { stars: p.stars || {}, recent: Array.isArray(p.recent) ? p.recent.slice(0, 5) : [] };
+      }
+    } catch (_) {}
+  }
+  function persistSave() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state.save)); } catch (_) {}
+  }
+
+  // Exact Probability Engine
+  function computeProb() {
+    const [r1, b1, g1] = state.urnA;
+    const n1 = r1 + b1 + g1;
+    const [r2, b2, g2] = state.urnB;
+    const n2 = r2 + b2 + g2;
+
+    if (state.urnMode === 'single1') {
+      const den = Math.max(1, n1);
+      return {
+        spaceSize: n1,
+        pR: frac(r1, den), pB: frac(b1, den), pG: frac(g1, den),
+        pRR: frac(r1, den), pBB: frac(b1, den), pGG: frac(g1, den), pRB: frac(0, 1),
+        pSame: frac(1, 1), pDiff: frac(0, 1),
+        pAtLeastR: frac(r1, den), pAtLeastG: frac(g1, den), pNoR: frac(den - r1, den),
+        pR2_given_R1: frac(r1, den), pA_R: frac(r1, den),
+        ev: frac(3 * r1 - b1, den)
+      };
+    }
+
+    if (state.urnMode === 'single2') {
+      const den = state.withRep ? n1 * n1 : n1 * Math.max(0, n1 - 1);
+      if (den <= 0) {
+        const z = frac(0, 1);
+        return { spaceSize: 0, pR: z, pB: z, pG: z, pRR: z, pBB: z, pGG: z, pRB: z, pSame: z, pDiff: z, pAtLeastR: z, pAtLeastG: z, pNoR: z, pR2_given_R1: z, pA_R: z, ev: z };
+      }
+      const rr = state.withRep ? r1 * r1 : r1 * (r1 - 1);
+      const bb = state.withRep ? b1 * b1 : b1 * (b1 - 1);
+      const gg = state.withRep ? g1 * g1 : g1 * (g1 - 1);
+      const rb = 2 * r1 * b1;
+      const same = rr + bb + gg;
+      const nr = n1 - r1, ng = n1 - g1;
+      const noR = state.withRep ? nr * nr : nr * (nr - 1);
+      const noG = state.withRep ? ng * ng : ng * (ng - 1);
+      return {
+        spaceSize: den,
+        pR: frac(r1, n1), pB: frac(b1, n1), pG: frac(g1, n1),
+        pRR: frac(rr, den), pBB: frac(bb, den), pGG: frac(gg, den), pRB: frac(rb, den),
+        pSame: frac(same, den), pDiff: frac(den - same, den),
+        pAtLeastR: frac(den - noR, den), pAtLeastG: frac(den - noG, den), pNoR: frac(noR, den),
+        pR2_given_R1: state.withRep ? frac(r1, n1) : (r1 >= 1 && n1 > 1 ? frac(r1 - 1, n1 - 1) : frac(0, 1)),
+        pA_R: frac(r1, n1),
+        ev: frac(3 * r1 - b1, n1)
+      };
+    }
+
+    // dual urn
+    const den = Math.max(1, n1 * n2);
+    const rr = r1 * r2, bb = b1 * b2, gg = g1 * g2;
+    const rb = r1 * b2 + b1 * r2;
+    const same = rr + bb + gg;
+    const noR = (n1 - r1) * (n2 - r2);
+    const noG = (n1 - g1) * (n2 - g2);
+    return {
+      spaceSize: n1 * n2,
+      pR: frac(r1, Math.max(1, n1)), pB: frac(b1, Math.max(1, n1)), pG: frac(g1, Math.max(1, n1)),
+      pRR: frac(rr, den), pBB: frac(bb, den), pGG: frac(gg, den), pRB: frac(rb, den),
+      pSame: frac(same, den), pDiff: frac(den - same, den),
+      pAtLeastR: frac(den - noR, den), pAtLeastG: frac(den - noG, den), pNoR: frac(noR, den),
+      pR2_given_R1: frac(r2, Math.max(1, n2)),
+      pA_R: frac(r1, Math.max(1, n1)),
+      ev: frac(3 * r1 - b1, Math.max(1, n1))
+    };
+  }
+
+  function activeEventKey() {
+    if (state.mode === 'campaign') return LEVELS[state.levelIdx].highlightEvent;
+    return state.sbEvent;
+  }
+
+  function cellMatchesEvent(c1, c2, evKey) {
+    if (state.urnMode === 'single1') {
+      if (evKey === 'pR') return c1 === 'r';
+      if (evKey === 'pB') return c1 === 'b';
+      if (evKey === 'pG') return c1 === 'g';
+      return c1 === 'r';
+    }
+    if (evKey === 'pRR') return c1 === 'r' && c2 === 'r';
+    if (evKey === 'pBB') return c1 === 'b' && c2 === 'b';
+    if (evKey === 'pGG') return c1 === 'g' && c2 === 'g';
+    if (evKey === 'pRB') return (c1 === 'r' && c2 === 'b') || (c1 === 'b' && c2 === 'r');
+    if (evKey === 'pSame') return c1 === c2;
+    if (evKey === 'pDiff') return c1 !== c2;
+    if (evKey === 'pAtLeastR') return c1 === 'r' || c2 === 'r';
+    if (evKey === 'pAtLeastG') return c1 === 'g' || c2 === 'g';
+    if (evKey === 'pNoR') return c1 !== 'r' && c2 !== 'r';
+    if (evKey === 'pR2_given_R1') return c1 === 'r' && c2 === 'r';
+    return c1 === 'r';
+  }
+
+  function evalGoal(g, pr) {
+    if (g.type === 'noRepOnly') return { ok: !state.withRep, curStr: state.withRep ? '放回' : '不放回' };
+    if (g.type === 'pA_not_half') return { ok: !fEq(pr.pA_R, 1, 2), curStr: fStr(pr.pA_R) };
+    if (g.type === 'aRB_neq') return { ok: state.urnA[0] !== state.urnA[1], curStr: `红${state.urnA[0]}:蓝${state.urnA[1]}` };
+    const f = pr[g.type] || frac(0, 1);
+    return { ok: fEq(f, g.n, g.d), curStr: fStr(f) };
+  }
+
+  function allGoalsMet(lvl, pr) {
+    return lvl.goals.every(g => evalGoal(g, pr).ok);
+  }
+
+  function loadLevel(idx, keepPhase = false) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const lvl = LEVELS[state.levelIdx];
+    state.urnMode = lvl.urnMode;
+    state.withRep = lvl.withRep;
+    state.urnA = [...lvl.initA];
+    state.urnB = lvl.initB ? [...lvl.initB] : [1, 1, 0];
+    state.moves = 0;
+    state.hintTier = 0;
+    state.undoStack = [];
+    state.winTriggered = false;
+    clearSim();
+    if (!keepPhase && state.phase !== 'start') state.phase = 'playing';
+    renderUI();
+    drawScene();
+  }
+
+  function clearSim() {
+    state.simTrials = 0; state.simHits = 0; state.simHistory = []; state.lastDraw = null;
+  }
+
+  function expandUrn(arr) {
+    const out = [];
+    for (let i = 0; i < arr[0]; i++) out.push('r');
+    for (let i = 0; i < arr[1]; i++) out.push('b');
+    for (let i = 0; i < arr[2]; i++) out.push('g');
+    return out;
+  }
+
+  function runSimDraws(count) {
+    const ballsA = expandUrn(state.urnA);
+    const ballsB = state.urnMode === 'dual' ? expandUrn(state.urnB) : ballsA;
+    if (!ballsA.length || (state.urnMode === 'single2' && !state.withRep && ballsA.length < 2)) return;
+    const evKey = activeEventKey();
+    for (let k = 0; k < count; k++) {
+      let i1 = Math.floor(seededRand() * ballsA.length);
+      let c1 = ballsA[i1], c2 = c1, i2 = i1;
+      if (state.urnMode === 'dual') {
+        i2 = Math.floor(seededRand() * ballsB.length);
+        c2 = ballsB[i2];
+      } else if (state.urnMode === 'single2') {
+        if (state.withRep) {
+          i2 = Math.floor(seededRand() * ballsA.length);
+        } else {
+          let j = Math.floor(seededRand() * (ballsA.length - 1));
+          i2 = j >= i1 ? j + 1 : j;
+        }
+        c2 = ballsA[i2];
+      }
+      const hit = cellMatchesEvent(c1, c2, evKey);
+      state.simTrials++;
+      if (hit) state.simHits++;
+      state.lastDraw = { c1, c2, i1, i2, hit };
+      if (count <= 50 || k % Math.max(1, Math.floor(count / 80)) === 0 || k === count - 1) {
+        state.simHistory.push({ n: state.simTrials, freq: state.simHits / state.simTrials });
+        if (state.simHistory.length > 260) state.simHistory.shift();
+      }
+    }
+    playTone(state.lastDraw?.hit ? 680 : 340, 0.06, 'triangle', 0.06);
+    renderUI();
+    drawScene();
+  }
+
+  function pushUndo() {
+    state.undoStack.push({ urnA: [...state.urnA], urnB: [...state.urnB], withRep: state.withRep });
+    if (state.undoStack.length > 40) state.undoStack.shift();
+  }
+
+  function adjustBall(which, colorIdx, delta) {
+    const arr = which === 'A' ? state.urnA : state.urnB;
+    const lvl = state.mode === 'campaign' ? LEVELS[state.levelIdx] : null;
+    const minArr = lvl ? (which === 'A' ? (lvl.minA || [0,0,0]) : (lvl.minB || [0,0,0])) : [0, 0, 0];
+    const maxTotal = lvl ? (which === 'A' ? (lvl.maxA || 10) : (lvl.maxB || 6)) : 10;
+    const minTotal = lvl && which === 'A' ? (lvl.minTotalA || 1) : 1;
+
+    const nextVal = arr[colorIdx] + delta;
+    const nextTotal = arr[0] + arr[1] + arr[2] + delta;
+    if (nextVal < minArr[colorIdx] || nextTotal > maxTotal || nextTotal < minTotal) {
+      playTone(170, 0.08, 'sawtooth', 0.05);
+      return false;
+    }
+    if (lvl && which === 'A' && colorIdx === 2 && lvl.maxG !== undefined && nextVal > lvl.maxG) {
+      playTone(170, 0.08, 'sawtooth', 0.05);
+      return false;
+    }
+    pushUndo();
+    arr[colorIdx] = nextVal;
+    state.moves++;
+    clearSim();
+    playTone(delta > 0 ? 520 : 380, 0.05, 'sine', 0.06);
+    checkWin();
+    renderUI();
+    drawScene();
+    return true;
+  }
+
+  function toggleReplacement() {
+    if (state.mode === 'campaign' && !LEVELS[state.levelIdx].canToggleRep) return;
+    if (state.urnMode !== 'single2') return;
+    pushUndo();
+    state.withRep = !state.withRep;
+    state.moves++;
+    clearSim();
+    playTone(state.withRep ? 440 : 620, 0.09, 'triangle', 0.07);
+    checkWin();
+    renderUI();
+    drawScene();
+  }
+
+  function undoMove() {
+    if (!state.undoStack.length) return;
+    const prev = state.undoStack.pop();
+    state.urnA = prev.urnA; state.urnB = prev.urnB; state.withRep = prev.withRep;
+    if (state.moves > 0) state.moves--;
+    clearSim();
+    playTone(300, 0.06);
+    renderUI();
+    drawScene();
+  }
+
+  function checkWin() {
+    if (state.mode !== 'campaign' || state.phase !== 'playing') return;
+    const lvl = LEVELS[state.levelIdx];
+    const pr = computeProb();
+    if (allGoalsMet(lvl, pr) && !state.winTriggered) {
+      state.winTriggered = true;
+      const stars = state.moves <= lvl.par ? 3 : (state.moves <= lvl.par + 3 ? 2 : 1);
+      if (stars > (state.save.stars[lvl.id] || 0)) state.save.stars[lvl.id] = stars;
+      state.save.recent.unshift({
+        levelId: lvl.id, title: lvl.title.zh, stars, moves: state.moves, par: lvl.par,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      state.save.recent = state.save.recent.slice(0, 5);
+      persistSave();
+      playChord();
+      state.phase = 'won';
+      const zh = state.lang === 'zh';
+      document.getElementById('ovWinTitle').textContent = zh ? `🎉 ${lvl.id} ${lvl.title.zh} · 达成！` : `🎉 ${lvl.id} ${lvl.title.en} · Cleared!`;
+      document.getElementById('ovWinStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      const cfg = state.urnMode === 'dual'
+        ? `A(${state.urnA.join(',')}) · B(${state.urnB.join(',')})`
+        : `A(${state.urnA.join(',')}) · ${state.withRep ? '放回' : '不放回'}`;
+      document.getElementById('ovWinSummary').textContent = zh
+        ? `配球方案 ${cfg} · 样本空间 ${pr.spaceSize} 格 · 用时 ${state.moves} 步（三星标准 ${lvl.par} 步）`
+        : `Config ${cfg} · Sample Space ${pr.spaceSize} · ${state.moves} moves (Par ${lvl.par})`;
+      document.getElementById('ovInsightLabel').textContent = zh ? '🔓 本关亲手验证的概率规律' : '🔓 Core Probability Insight';
+      document.getElementById('ovInsightText').textContent = lvl.insight[state.lang];
+      document.getElementById('btnWinNext').textContent = state.levelIdx < LEVELS.length - 1 ? (zh ? '下一关 →' : 'Next Level →') : (zh ? '进入自由实验室 →' : 'Open Sandbox →');
+      document.getElementById('winOverlay').classList.add('show');
+    }
+  }
+
+  // Canvas Drawing
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 880, H = 500;
+  const COLOR_HEX = { r: '#f43f5e', b: '#3b82f6', g: '#fbbf24' };
+
+  function drawUrn(cx, cy, w, h, label, arr) {
+    // Glass jar
+    ctx.save();
+    ctx.fillStyle = 'rgba(21, 33, 58, 0.72)';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 14);
+    ctx.fill(); ctx.stroke();
+
+    // Label
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    const tot = arr[0] + arr[1] + arr[2];
+    ctx.fillText(`${label} (共 ${tot} 球)`, cx, cy - h / 2 - 8);
+
+    // Draw marbles inside jar
+    const balls = expandUrn(arr);
+    const cols = Math.min(5, Math.max(1, balls.length));
+    const r = balls.length > 8 ? 11 : 13;
+    balls.forEach((c, idx) => {
+      const row = Math.floor(idx / 5);
+      const col = idx % 5;
+      const rowLen = Math.min(5, balls.length - row * 5);
+      const bx = cx + (col - (rowLen - 1) / 2) * (r * 2.35);
+      const by = cy + h / 2 - 18 - row * (r * 2.25);
+      const grad = ctx.createRadialGradient(bx - 3, by - 3, 2, bx, by, r);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.35, COLOR_HEX[c]);
+      grad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = 1; ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function drawScene() {
+    const pr = computeProb();
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#050912';
+    ctx.fillRect(0, 0, W, H);
+
+    // Upper Apparatus Zone (y: 0..158)
+    if (state.urnMode === 'dual') {
+      drawUrn(260, 84, 210, 108, 'A 袋 (第1步)', state.urnA);
+      drawUrn(620, 84, 210, 108, 'B 袋 (第2步)', state.urnB);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 16px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('× 独立分步', 440, 88);
+    } else {
+      drawUrn(260, 84, 250, 108, state.urnMode === 'single1' ? 'A 袋 (单次摸球)' : `A 袋 (${state.withRep ? '放回连抽2次' : '不放回连抽2次'})`, state.urnA);
+      // Right info badge showing last draw
+      ctx.fillStyle = '#0e1628';
+      ctx.strokeStyle = '#283d63';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(435, 32, 410, 106, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#93a8c8';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(state.urnMode === 'single2'
+        ? (state.withRep ? '🔄 放回阀门：第1球放回，样本空间 = N × N' : '❌ 不放回阀门：第1球移除，对角线锁死，样本空间 = N(N−1)')
+        : '🎯 单次古典概型：每个球均为等可能基本事件', 452, 56);
+
+      if (state.lastDraw) {
+        ctx.fillStyle = state.lastDraw.hit ? '#34d399' : '#cbd5e1';
+        ctx.font = 'bold 14px ui-monospace, monospace';
+        const nm = { r: '红', b: '蓝', g: '金' };
+        const txt = state.urnMode === 'single1'
+          ? `最近实抽：${nm[state.lastDraw.c1]}球 → ${state.lastDraw.hit ? '命中目标 ✓' : '未命中'}`
+          : `最近实抽：(${nm[state.lastDraw.c1]}, ${nm[state.lastDraw.c2]}) → ${state.lastDraw.hit ? '命中目标 ✓' : '未命中'}`;
+        ctx.fillText(txt, 452, 86);
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '12px ui-monospace, monospace';
+        ctx.fillText(`累计实测：${state.simHits} / ${state.simTrials} = ${(state.simHits / state.simTrials * 100).toFixed(1)}%`, 452, 114);
+      } else {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '12.5px sans-serif';
+        ctx.fillText('点击下方「实抽 1/50/500 次」即可驱动真实随机抽球并验证频率收敛', 452, 92);
+      }
+    }
+
+    // Divider
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(20, 158); ctx.lineTo(W - 20, 158); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Lower Mathematical Proof Zone (y: 168..490)
+    if (state.view === 'grid') drawSampleSpaceGrid(pr);
+    else if (state.view === 'tree') drawProbabilityTree(pr);
+    else drawMonteCarloChart(pr);
+  }
+
+  function drawSampleSpaceGrid(pr) {
+    const ballsA = expandUrn(state.urnA);
+    const ballsB = state.urnMode === 'dual' ? expandUrn(state.urnB) : ballsA;
+    const evKey = activeEventKey();
+    const targetF = pr[evKey] || frac(0, 1);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`🟦 2D 样本空间矩阵（列表法）：绿色高亮 = 命中目标事件（${fStr(targetF)} = ${(fVal(targetF)*100).toFixed(1)}%）`, 24, 180);
+
+    if (state.urnMode === 'single1') {
+      const n = ballsA.length;
+      if (!n) return;
+      const cellW = Math.min(72, (W - 120) / n);
+      const startX = (W - cellW * n) / 2;
+      const y = 260;
+      ballsA.forEach((c, i) => {
+        const hit = cellMatchesEvent(c, c, evKey);
+        const x = startX + i * cellW;
+        ctx.fillStyle = hit ? 'rgba(52, 211, 153, 0.22)' : 'rgba(21, 33, 58, 0.8)';
+        ctx.strokeStyle = hit ? '#34d399' : '#283d63';
+        ctx.lineWidth = hit ? 2 : 1;
+        ctx.beginPath(); ctx.roundRect(x + 3, y, cellW - 6, 86, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = COLOR_HEX[c];
+        ctx.beginPath(); ctx.arc(x + cellW / 2, y + 36, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '11px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`#${i + 1}`, x + cellW / 2, y + 70);
+      });
+      return;
+    }
+
+    const rows = ballsA.length, cols = ballsB.length;
+    if (!rows || !cols) return;
+    const gridW = Math.min(620, W - 180);
+    const gridH = 264;
+    const cw = Math.min(54, gridW / cols);
+    const ch = Math.min(44, gridH / rows);
+    const ox = (W - cw * cols) / 2 + 14;
+    const oy = 216;
+
+    // Column headers (2nd draw / Urn B)
+    ballsB.forEach((c, j) => {
+      ctx.fillStyle = COLOR_HEX[c];
+      ctx.beginPath(); ctx.arc(ox + j * cw + cw / 2, oy - 14, 7, 0, Math.PI * 2); ctx.fill();
+    });
+    // Row headers (1st draw / Urn A)
+    ballsA.forEach((c, i) => {
+      ctx.fillStyle = COLOR_HEX[c];
+      ctx.beginPath(); ctx.arc(ox - 16, oy + i * ch + ch / 2, 7, 0, Math.PI * 2); ctx.fill();
+    });
+
+    for (let i = 0; i < rows; i++) {
+      for (let j = 0; j < cols; j++) {
+        const x = ox + j * cw, y = oy + i * ch;
+        const disabled = (state.urnMode === 'single2' && !state.withRep && i === j);
+        const isLast = state.lastDraw && state.lastDraw.i1 === i && state.lastDraw.i2 === j;
+        if (disabled) {
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.12)';
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+          ctx.lineWidth = 1;
+          ctx.fillRect(x + 2, y + 2, cw - 4, ch - 4);
+          ctx.strokeRect(x + 2, y + 2, cw - 4, ch - 4);
+          ctx.beginPath();
+          ctx.moveTo(x + 6, y + 6); ctx.lineTo(x + cw - 6, y + ch - 6);
+          ctx.moveTo(x + cw - 6, y + 6); ctx.lineTo(x + 6, y + ch - 6);
+          ctx.stroke();
+          continue;
+        }
+        const hit = cellMatchesEvent(ballsA[i], ballsB[j], evKey);
+        ctx.fillStyle = hit ? 'rgba(52, 211, 153, 0.24)' : 'rgba(21, 33, 58, 0.85)';
+        ctx.strokeStyle = isLast ? '#fbbf24' : (hit ? '#34d399' : '#283d63');
+        ctx.lineWidth = isLast ? 2.5 : (hit ? 1.6 : 1);
+        ctx.fillRect(x + 2, y + 2, cw - 4, ch - 4);
+        ctx.strokeRect(x + 2, y + 2, cw - 4, ch - 4);
+
+        const rDot = Math.min(7, cw * 0.17);
+        ctx.fillStyle = COLOR_HEX[ballsA[i]];
+        ctx.beginPath(); ctx.arc(x + cw * 0.35, y + ch / 2, rDot, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = COLOR_HEX[ballsB[j]];
+        ctx.beginPath(); ctx.arc(x + cw * 0.65, y + ch / 2, rDot, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+
+  function drawProbabilityTree(pr) {
+    const evKey = activeEventKey();
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('🌳 概率树状图：沿着分支相乘得到路径概率，高亮绿线之和 = 目标事件总概率', 24, 180);
+
+    const n1 = state.urnA[0] + state.urnA[1] + state.urnA[2];
+    if (!n1) return;
+    const cols1 = ['r', 'b', 'g'].map((c, idx) => ({ c, cnt: state.urnA[idx] })).filter(x => x.cnt > 0);
+    const rootX = 82, rootY = 335;
+    const s1X = 330, s2X = 640;
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(rootX, rootY, 9, 0, Math.PI * 2); ctx.fill();
+
+    const span1 = 260;
+    cols1.forEach((b1, i) => {
+      const y1 = cols1.length === 1 ? rootY : (rootY - span1 / 2 + (span1 * i) / (cols1.length - 1));
+      const p1 = frac(b1.cnt, n1);
+      ctx.strokeStyle = COLOR_HEX[b1.c];
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(rootX, rootY); ctx.lineTo(s1X, y1); ctx.stroke();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 12px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(fStr(p1), (rootX + s1X) / 2, (rootY + y1) / 2 - 6);
+
+      ctx.fillStyle = COLOR_HEX[b1.c];
+      ctx.beginPath(); ctx.arc(s1X, y1, 10, 0, Math.PI * 2); ctx.fill();
+
+      if (state.urnMode === 'single1') {
+        const hit = cellMatchesEvent(b1.c, b1.c, evKey);
+        ctx.fillStyle = hit ? '#34d399' : '#94a3b8';
+        ctx.textAlign = 'left';
+        ctx.fillText(`P = ${fStr(p1)} ${hit ? '✓' : ''}`, s1X + 20, y1 + 4);
+        return;
+      }
+
+      // Stage 2 branches
+      let rem;
+      if (state.urnMode === 'dual') rem = [...state.urnB];
+      else {
+        rem = [...state.urnA];
+        if (!state.withRep) {
+          const ci = b1.c === 'r' ? 0 : (b1.c === 'b' ? 1 : 2);
+          rem[ci] = Math.max(0, rem[ci] - 1);
+        }
+      }
+      const n2 = rem[0] + rem[1] + rem[2];
+      const cols2 = ['r', 'b', 'g'].map((c, idx) => ({ c, cnt: rem[idx] })).filter(x => x.cnt > 0);
+      const subSpan = Math.min(76, 210 / cols1.length);
+      cols2.forEach((b2, j) => {
+        const y2 = cols2.length === 1 ? y1 : (y1 - subSpan / 2 + (subSpan * j) / (cols2.length - 1));
+        const p2 = frac(b2.cnt, Math.max(1, n2));
+        const joint = frac(p1.n * p2.n, p1.d * p2.d);
+        const hit = cellMatchesEvent(b1.c, b2.c, evKey);
+
+        ctx.strokeStyle = hit ? '#34d399' : 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = hit ? 2.8 : 1.4;
+        ctx.beginPath(); ctx.moveTo(s1X, y1); ctx.lineTo(s2X, y2); ctx.stroke();
+
+        ctx.fillStyle = hit ? '#d1fae5' : '#94a3b8';
+        ctx.font = '11px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(fStr(p2), (s1X + s2X) / 2, (y1 + y2) / 2 - 4);
+
+        ctx.fillStyle = COLOR_HEX[b2.c];
+        ctx.beginPath(); ctx.arc(s2X, y2, 7, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = hit ? '#34d399' : '#64748b';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${fStr(p1)}×${fStr(p2)} = ${fStr(joint)} ${hit ? '✓' : ''}`, s2X + 14, y2 + 4);
+      });
+    });
+  }
+
+  function drawMonteCarloChart(pr) {
+    const evKey = activeEventKey();
+    const theo = fVal(pr[evKey] || frac(0, 1));
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`📈 大数定律验证：黄色折线 = 实测频率 fn，绿色虚线 = 精确理论概率 P = ${fStr(pr[evKey] || frac(0,1))} (${(theo*100).toFixed(1)}%)`, 24, 180);
+
+    const x0 = 64, y0 = 205, cw = W - 104, ch = 250;
+    ctx.strokeStyle = '#283d63';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x0, y0, cw, ch);
+
+    // Y ticks 0..1
+    for (let k = 0; k <= 4; k++) {
+      const y = y0 + ch - (k / 4) * ch;
+      ctx.strokeStyle = 'rgba(40,61,99,0.4)';
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + cw, y); ctx.stroke();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${k * 25}%`, x0 - 8, y + 4);
+    }
+
+    // Theoretical line
+    const ty = y0 + ch - theo * ch;
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(x0, ty); ctx.lineTo(x0 + cw, ty); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Empirical frequency curve
+    if (state.simHistory.length > 1) {
+      const maxN = state.simHistory[state.simHistory.length - 1].n;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      state.simHistory.forEach((pt, idx) => {
+        const px = x0 + (pt.n / Math.max(1, maxN)) * cw;
+        const py = y0 + ch - pt.freq * ch;
+        if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#64748b';
+      ctx.font = '13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('点击下方「⚡ 实抽 50 次」或「🚀 实抽 500 次」，亲眼观察频率曲线震荡收敛到理论虚线！', x0 + cw / 2, y0 + ch / 2);
+    }
+  }
+
+  function buildUrnControls() {
+    const wrap = document.getElementById('urnControls');
+    wrap.innerHTML = '';
+    const lvl = state.mode === 'campaign' ? LEVELS[state.levelIdx] : null;
+    const allowedColors = lvl ? lvl.colors : ['r', 'b', 'g'];
+    const urns = state.urnMode === 'dual'
+      ? [{ key: 'A', name: state.lang === 'zh' ? 'A 袋（第 1 步）' : 'Urn A (Step 1)', arr: state.urnA, max: lvl ? lvl.maxA : 10 },
+         { key: 'B', name: state.lang === 'zh' ? 'B 袋（第 2 步）' : 'Urn B (Step 2)', arr: state.urnB, max: lvl ? lvl.maxB : 6 }]
+      : [{ key: 'A', name: state.lang === 'zh' ? 'A 袋配球台' : 'Urn A Controls', arr: state.urnA, max: lvl ? lvl.maxA : 10 }];
+
+    const labels = { r: [0, state.lang === 'zh' ? '红球' : 'Red', 'r'], b: [1, state.lang === 'zh' ? '蓝球' : 'Blue', 'b'], g: [2, state.lang === 'zh' ? '金球' : 'Gold', 'g'] };
+
+    urns.forEach(u => {
+      const box = document.createElement('div');
+      box.className = 'urn-box';
+      const tot = u.arr[0] + u.arr[1] + u.arr[2];
+      box.innerHTML = `<div class="urn-head"><span>${u.name}</span><span style="color:var(--muted); font-weight:400;">${tot} / ${u.max}</span></div>`;
+      allowedColors.forEach(ck => {
+        const [ci, cname, cls] = labels[ck];
+        const row = document.createElement('div');
+        row.className = 'ball-row';
+        row.innerHTML = `<span class="ball-tag"><span class="dot ${cls}"></span>${cname}</span>`;
+        const stp = document.createElement('div');
+        stp.className = 'stepper';
+        const bm = document.createElement('button'); bm.textContent = '−'; bm.onclick = () => adjustBall(u.key, ci, -1);
+        const cnt = document.createElement('span'); cnt.className = 'cnt'; cnt.textContent = String(u.arr[ci]);
+        const bp = document.createElement('button'); bp.textContent = '+'; bp.onclick = () => adjustBall(u.key, ci, +1);
+        stp.append(bm, cnt, bp);
+        row.appendChild(stp);
+        box.appendChild(row);
+      });
+      wrap.appendChild(box);
+    });
+  }
+
+  function goalLabel(g) {
+    const map = {
+      pR: `P(红) = ${g.n}/${g.d}`, pB: `P(蓝) = ${g.n}/${g.d}`, pG: `P(金) = ${g.n}/${g.d}`,
+      pRR: `P(两红) = ${g.n}/${g.d}`, pBB: `P(两蓝) = ${g.n}/${g.d}`, pGG: `P(两金) = ${g.n}/${g.d}`,
+      pRB: `P(一红一蓝) = ${g.n}/${g.d}`, pSame: `P(两球同色) = ${g.n}/${g.d}`, pDiff: `P(两球异色) = ${g.n}/${g.d}`,
+      pAtLeastR: `P(至少一红) = ${g.n}/${g.d}`, pAtLeastG: `P(至少一金) = ${g.n}/${g.d}`,
+      pNoR: `P(均无红) = ${g.n}/${g.d}`, pR2_given_R1: `P(红₂ | 红₁) = ${g.n}/${g.d}`,
+      ev: `期望 E = ${g.n}`, noRepOnly: '阀门切换为【不放回】',
+      pA_not_half: 'A 袋不可为 50/50（P(A红) ≠ 1/2）', aRB_neq: 'A 袋红蓝不等（r_A ≠ b_A）'
+    };
+    return map[g.type] || g.type;
+  }
+
+  function renderUI() {
+    const pr = computeProb();
+    buildUrnControls();
+
+    const evKey = activeEventKey();
+    const mainF = pr[evKey] || pr.pR;
+    document.getElementById('valSpace').textContent = String(pr.spaceSize);
+    document.getElementById('subSpace').textContent = state.urnMode === 'single2'
+      ? (state.withRep ? 'N²（放回）' : 'N(N−1)（不放回）')
+      : (state.urnMode === 'dual' ? 'N_A × N_B（独立）' : '单次等可能');
+    document.getElementById('valMainP').textContent = fStr(mainF);
+    document.getElementById('subMainP').textContent = `${(fVal(mainF) * 100).toFixed(1)}%`;
+    document.getElementById('valEmp').textContent = state.simTrials ? `${(state.simHits / state.simTrials * 100).toFixed(1)}%` : '-';
+    document.getElementById('subEmp').textContent = `${state.simHits} / ${state.simTrials} 次`;
+    document.getElementById('valSame').textContent = state.urnMode === 'single1' ? '-' : fStr(pr.pSame);
+    document.getElementById('subSame').textContent = state.urnMode === 'single1' ? '单抽无同色' : `异色 ${fStr(pr.pDiff)}`;
+    document.getElementById('valEv').textContent = fStr(pr.ev);
+
+    const repBtn = document.getElementById('btnRepToggle');
+    repBtn.style.display = state.urnMode === 'single2' ? 'inline-block' : 'none';
+    repBtn.textContent = state.withRep ? '🔄 阀门：放回 (N²)' : '❌ 阀门：不放回 N(N−1)';
+    repBtn.disabled = state.mode === 'campaign' && !LEVELS[state.levelIdx].canToggleRep;
+
+    document.getElementById('btnCampaign').classList.toggle('active', state.mode === 'campaign');
+    document.getElementById('btnSandbox').classList.toggle('active', state.mode === 'sandbox');
+    document.getElementById('campaignPane').style.display = state.mode === 'campaign' ? 'block' : 'none';
+    document.getElementById('sandboxPane').classList.toggle('show', state.mode === 'sandbox');
+    document.getElementById('tabGrid').classList.toggle('active', state.view === 'grid');
+    document.getElementById('tabTree').classList.toggle('active', state.view === 'tree');
+    document.getElementById('tabSim').classList.toggle('active', state.view === 'sim');
+    document.getElementById('btnMute').textContent = state.muted ? '🔇 静音' : '🔊 音效';
+    document.getElementById('btnHint').textContent = `💡 提示 (${state.hintTier}/2)`;
+
+    const totalStars = Object.values(state.save.stars).reduce((a, b) => a + b, 0);
+    const clearedCnt = Object.keys(state.save.stars).length;
+
+    // Diagnostic strip
+    const dStrip = document.getElementById('diagStrip');
+    const dText = document.getElementById('diagText');
+    if (state.mode === 'campaign') {
+      const lvl = LEVELS[state.levelIdx];
+      const solved = allGoalsMet(lvl, pr);
+      dStrip.classList.toggle('solved', solved);
+      document.getElementById('diagIcon').textContent = solved ? '✅' : '🧭';
+      if (solved) {
+        dText.textContent = `全部概率红线完美达成！你可以点「实抽 500 次」验证大数定律，或进入下一关。`;
+      } else {
+        const firstBad = lvl.goals.find(g => !evalGoal(g, pr).ok);
+        const ev = evalGoal(firstBad, pr);
+        dText.textContent = `当前样本空间共 ${pr.spaceSize} 个等可能基本事件。未达标项【${goalLabel(firstBad)}】，当前为 ${ev.curStr}。结合下方矩阵/树状图调整球数！`;
+      }
+
+      document.getElementById('valMoves').textContent = `${state.moves} / ${lvl.par}`;
+      document.getElementById('subStars').textContent = `${totalStars} / ${LEVELS.length * 3} ★`;
+      const tb = document.getElementById('tierBadge');
+      tb.textContent = lvl.tier; tb.className = `tier-badge ${lvl.tier}`;
+      document.getElementById('lblLevelTitle').textContent = `${lvl.id} ${lvl.title[state.lang]}`;
+      document.getElementById('lblLevelCode').textContent = `${state.levelIdx + 1} / ${LEVELS.length}`;
+      document.getElementById('lblStory').textContent = lvl.story[state.lang];
+
+      const gWrap = document.getElementById('goalChips');
+      gWrap.innerHTML = '';
+      lvl.goals.forEach(g => {
+        const ev = evalGoal(g, pr);
+        const div = document.createElement('div');
+        div.className = `goal-chip ${ev.ok ? 'ok' : ''}`;
+        div.innerHTML = `<span>${ev.ok ? '✅' : '🎯'} ${goalLabel(g)}</span><span class="delta">${ev.ok ? 'OK' : `当前 ${ev.curStr}`}</span>`;
+        gWrap.appendChild(div);
+      });
+
+      const hb = document.getElementById('hintBox');
+      if (state.hintTier > 0) {
+        hb.classList.add('show');
+        hb.textContent = lvl.hints[state.lang].slice(0, state.hintTier).map((h, i) => `提示 ${i + 1}: ${h}`).join('\n');
+      } else hb.classList.remove('show');
+
+      document.getElementById('lblClearedCount').textContent = `${clearedCnt} / ${LEVELS.length}`;
+      const lg = document.getElementById('levelGrid');
+      lg.innerHTML = '';
+      LEVELS.forEach((L, i) => {
+        const s = state.save.stars[L.id] || 0;
+        const b = document.createElement('button');
+        b.className = `lvl-btn ${i === state.levelIdx ? 'cur' : ''} ${s > 0 ? 'done' : ''}`;
+        b.innerHTML = `<span>${L.id}</span><span class="lvl-stars">${s ? '★'.repeat(s) : L.tier}</span>`;
+        b.onclick = () => { document.getElementById('winOverlay').classList.remove('show'); loadLevel(i); };
+        lg.appendChild(b);
+      });
+
+      const ml = document.getElementById('masteryList');
+      ml.innerHTML = '';
+      THEOREMS.forEach(th => {
+        const u = th.levels.some(li => (state.save.stars[LEVELS[li].id] || 0) > 0);
+        const d = document.createElement('div');
+        d.className = `mastery-item ${u ? 'unlocked' : ''}`;
+        d.textContent = `${u ? '🔓' : '🔒'} ${th[state.lang]}`;
+        ml.appendChild(d);
+      });
+
+      const rl = document.getElementById('recentList');
+      rl.innerHTML = state.save.recent.length ? '' : `<div class="recent-item"><span>暂无通关记录</span></div>`;
+      state.save.recent.forEach(r => {
+        const d = document.createElement('div');
+        d.className = 'recent-item';
+        d.innerHTML = `<span>${r.levelId} ${r.title} (${r.moves}/${r.par})</span><span style="color:var(--gold);">${'★'.repeat(r.stars)} · ${r.time}</span>`;
+        rl.appendChild(d);
+      });
+    } else {
+      dStrip.classList.remove('solved');
+      document.getElementById('diagIcon').textContent = '🧪';
+      dText.textContent = `自由实验室：样本空间 ${pr.spaceSize} 格。点击「⚡ 实抽 50 次」或「🚀 实抽 500 次」并切到【蒙特卡洛频率收敛】标签观察大数定律！`;
+      document.getElementById('valMoves').textContent = state.urnMode === 'dual' ? '双袋' : (state.withRep ? '放回' : '不放回');
+      document.getElementById('sbReadout').textContent =
+        `样本空间总格数: ${pr.spaceSize}\n` +
+        `P(两红) = ${fStr(pr.pRR)} | P(一红一蓝) = ${fStr(pr.pRB)}\n` +
+        `P(同色) = ${fStr(pr.pSame)} | P(异色) = ${fStr(pr.pDiff)}\n` +
+        `P(至少一红) = ${fStr(pr.pAtLeastR)} | P(红₂|红₁) = ${fStr(pr.pR2_given_R1)}\n` +
+        `单抽期望 E(+3R, -1B, 0G) = ${fStr(pr.ev)}`;
+    }
+  }
+
+  // Event Handlers
+  document.getElementById('btnStartPlay').onclick = () => {
+    document.getElementById('startOverlay').classList.remove('show');
+    state.mode = 'campaign'; state.phase = 'playing'; playTone(580, 0.1); renderUI(); drawScene();
+  };
+  document.getElementById('btnStartSandbox').onclick = () => {
+    document.getElementById('startOverlay').classList.remove('show');
+    state.mode = 'sandbox'; state.phase = 'playing'; state.urnMode = 'single2'; state.withRep = false; state.urnA = [6, 3, 0];
+    clearSim(); renderUI(); drawScene();
+  };
+  document.getElementById('btnCampaign').onclick = () => {
+    state.mode = 'campaign'; state.phase = 'playing';
+    document.getElementById('startOverlay').classList.remove('show');
+    loadLevel(state.levelIdx);
+  };
+  document.getElementById('btnSandbox').onclick = () => {
+    state.mode = 'sandbox'; state.phase = 'playing';
+    document.getElementById('startOverlay').classList.remove('show');
+    state.urnMode = 'single2'; state.withRep = false; state.urnA = [6, 3, 0];
+    clearSim(); renderUI(); drawScene();
+  };
+  document.getElementById('btnPause').onclick = () => {
+    if (state.phase === 'playing') { state.phase = 'paused'; document.getElementById('pauseOverlay').classList.add('show'); }
+    else if (state.phase === 'paused') { state.phase = 'playing'; document.getElementById('pauseOverlay').classList.remove('show'); }
+  };
+  document.getElementById('btnResume').onclick = () => { state.phase = 'playing'; document.getElementById('pauseOverlay').classList.remove('show'); };
+  document.getElementById('btnPauseRestart').onclick = () => { document.getElementById('pauseOverlay').classList.remove('show'); state.phase = 'playing'; loadLevel(state.levelIdx); };
+  document.getElementById('btnWinReplay').onclick = () => { document.getElementById('winOverlay').classList.remove('show'); state.phase = 'playing'; loadLevel(state.levelIdx); };
+  document.getElementById('btnWinNext').onclick = () => {
+    document.getElementById('winOverlay').classList.remove('show');
+    if (state.levelIdx < LEVELS.length - 1) { state.phase = 'playing'; loadLevel(state.levelIdx + 1); }
+    else { state.mode = 'sandbox'; state.phase = 'playing'; renderUI(); drawScene(); }
+  };
+  document.getElementById('btnLang').onclick = () => { state.lang = state.lang === 'zh' ? 'en' : 'zh'; renderUI(); drawScene(); };
+  document.getElementById('btnMute').onclick = () => { state.muted = !state.muted; renderUI(); };
+  document.getElementById('btnResetSave').onclick = () => { state.save = { stars: {}, recent: [] }; persistSave(); renderUI(); };
+
+  document.getElementById('tabGrid').onclick = () => { state.view = 'grid'; renderUI(); drawScene(); };
+  document.getElementById('tabTree').onclick = () => { state.view = 'tree'; renderUI(); drawScene(); };
+  document.getElementById('tabSim').onclick = () => { state.view = 'sim'; renderUI(); drawScene(); };
+  document.getElementById('btnRepToggle').onclick = toggleReplacement;
+
+  document.getElementById('btnDraw1').onclick = () => runSimDraws(1);
+  document.getElementById('btnDraw50').onclick = () => { state.view = 'sim'; runSimDraws(50); };
+  document.getElementById('btnDraw500').onclick = () => { state.view = 'sim'; runSimDraws(500); };
+  document.getElementById('btnClearSim').onclick = () => { clearSim(); renderUI(); drawScene(); };
+  document.getElementById('btnUndo').onclick = undoMove;
+  document.getElementById('btnRestart').onclick = () => { if (state.mode === 'campaign') loadLevel(state.levelIdx); else { clearSim(); renderUI(); drawScene(); } };
+  document.getElementById('btnHint').onclick = () => { if (state.mode === 'campaign' && state.hintTier < 2) { state.hintTier++; playTone(660, 0.08); renderUI(); } };
+
+  document.getElementById('sbModeToggle').onclick = () => {
+    state.urnMode = state.urnMode === 'single2' ? 'dual' : 'single2';
+    clearSim(); renderUI(); drawScene();
+  };
+  const SB_EVS = [['pRR', '两球同红'], ['pSame', '两球同色'], ['pDiff', '两球异色'], ['pRB', '一红一蓝'], ['pAtLeastR', '至少一红']];
+  let sbEvIdx = 0;
+  document.getElementById('sbTargetCycle').onclick = () => {
+    sbEvIdx = (sbEvIdx + 1) % SB_EVS.length;
+    state.sbEvent = SB_EVS[sbEvIdx][0];
+    document.getElementById('sbTargetCycle').textContent = `追踪事件：${SB_EVS[sbEvIdx][1]}`;
+    clearSim(); renderUI(); drawScene();
+  };
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.onclick = () => {
+      const p = btn.dataset.preset;
+      if (p === 'coins') { state.urnMode = 'dual'; state.urnA = [1,1,0]; state.urnB = [1,1,0]; state.sbEvent = 'pRB'; }
+      else if (p === 'norep') { state.urnMode = 'single2'; state.withRep = false; state.urnA = [2,2,0]; state.sbEvent = 'pSame'; }
+      else if (p === 'olympiad9') { state.urnMode = 'single2'; state.withRep = false; state.urnA = [6,3,0]; state.sbEvent = 'pSame'; }
+      else if (p === 'fairEv') { state.urnMode = 'single1'; state.urnA = [1,3,1]; state.sbEvent = 'pR'; }
+      clearSim(); renderUI(); drawScene();
+    };
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (state.phase === 'start' && (e.key === 'Enter' || e.key === ' ')) { document.getElementById('btnStartPlay').click(); return; }
+    if (e.key === 'm' || e.key === 'M') { state.muted = !state.muted; renderUI(); return; }
+    if (e.key === ' ') { e.preventDefault(); document.getElementById('btnPause').click(); return; }
+    if (state.phase !== 'playing') return;
+    if (e.key === '1') adjustBall('A', 0, 1);
+    else if (e.key === '2') adjustBall('A', 1, 1);
+    else if (e.key === '3') adjustBall('A', 2, 1);
+    else if (e.key === 'z' || e.key === 'Z') undoMove();
+    else if (e.key === 'r' || e.key === 'R') document.getElementById('btnRestart').click();
+    else if (e.key === 'h' || e.key === 'H') document.getElementById('btnHint').click();
+  });
+
+  // Deterministic window.__GA__ v1 Contract
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'm-g9s1-05',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    reset(seed = 0) {
+      state.rngSeed = (Math.abs(Math.floor(seed)) || 20261219) >>> 0;
+      const idx = Math.abs(Math.floor(seed)) % LEVELS.length;
+      state.mode = 'campaign'; state.phase = 'playing';
+      document.getElementById('startOverlay').classList.remove('show');
+      document.getElementById('winOverlay').classList.remove('show');
+      loadLevel(idx, true);
+      return this.state();
+    },
+    state() {
+      const pr = computeProb();
+      const lvl = LEVELS[state.levelIdx];
+      return {
+        mode: state.mode, phase: state.phase, levelIndex: state.levelIdx, levelId: lvl.id,
+        urnMode: state.urnMode, withRep: state.withRep,
+        urnA: [...state.urnA], urnB: [...state.urnB],
+        spaceSize: pr.spaceSize, pR: fStr(pr.pR), pRR: fStr(pr.pRR), pSame: fStr(pr.pSame),
+        moves: state.moves, par: lvl.par
+      };
+    },
+    status() {
+      const pr = computeProb();
+      if (state.mode === 'campaign' && allGoalsMet(LEVELS[state.levelIdx], pr)) return 'won';
+      return state.phase === 'paused' ? 'paused' : 'playing';
+    },
+    phase() { return state.phase; },
+    legalActions() {
+      const acts = [];
+      ['r', 'b', 'g'].forEach((_, ci) => {
+        acts.push({ type: 'adjust', urn: 'A', color: ci, delta: 1 }, { type: 'adjust', urn: 'A', color: ci, delta: -1 });
+        if (state.urnMode === 'dual') {
+          acts.push({ type: 'adjust', urn: 'B', color: ci, delta: 1 }, { type: 'adjust', urn: 'B', color: ci, delta: -1 });
+        }
+      });
+      if (LEVELS[state.levelIdx].canToggleRep) acts.push({ type: 'toggleRep' });
+      return acts;
+    },
+    step(action) {
+      if (!action) return this.state();
+      if (action.type === 'adjust') adjustBall(action.urn || 'A', action.color, action.delta);
+      else if (action.type === 'toggleRep') toggleReplacement();
+      else if (action.type === 'loadLevel') loadLevel(action.index, true);
+      return this.state();
+    },
+    progress() {
+      return { cleared: Object.keys(state.save.stars).length, total: LEVELS.length, stars: Object.values(state.save.stars).reduce((a, b) => a + b, 0) };
+    },
+    snapshot() { return JSON.parse(JSON.stringify({ levelIdx: state.levelIdx, urnA: state.urnA, urnB: state.urnB, withRep: state.withRep, moves: state.moves })); },
+    restore(snap) {
+      if (!snap) return;
+      state.levelIdx = snap.levelIdx ?? 0; state.urnA = snap.urnA || [2,2,0]; state.urnB = snap.urnB || [1,1,0];
+      state.withRep = !!snap.withRep; state.moves = snap.moves || 0;
+      renderUI(); drawScene();
+    },
+    actionTags(action) { return action ? [action.type] : []; }
+  };
+  window.__GA_READY__ = true;
+
+  loadSave();
+  loadLevel(0, true);
+})();
+</script>
+</body>
+</html>

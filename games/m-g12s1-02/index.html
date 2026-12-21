@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>最小二乘回归与卡方独立性工坊 | Least-Squares Regression &amp; Chi-Square Lab</title>
+<style>
+:root {
+  --bg: #080d1a;
+  --panel: #10182b;
+  --panel2: #16223c;
+  --border: #263659;
+  --text: #e6eefc;
+  --muted: #8ea3c9;
+  --cyan: #38bdf8;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #fb7185;
+  --violet: #a78bfa;
+  --font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; min-height: 100%; background: var(--bg); color: var(--text);
+  font-family: var(--font); overflow-x: hidden; -webkit-tap-highlight-color: transparent;
+}
+button, input, select { font-family: inherit; color: inherit; }
+a { color: var(--cyan); text-decoration: none; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 16px; background: rgba(16, 24, 43, 0.94); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 30; backdrop-filter: blur(8px); flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-badge {
+  background: linear-gradient(135deg, #0284c7, #6366f1); color: #fff;
+  font-weight: 800; font-size: 12px; padding: 4px 8px; border-radius: 6px; letter-spacing: 0.5px;
+}
+.brand-title { font-size: 16px; font-weight: 700; }
+.top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.btn {
+  background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+  padding: 6px 11px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .15s ease; display: inline-flex; align-items: center; gap: 5px;
+}
+.btn:hover { border-color: var(--cyan); background: #1c2c4d; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; color: #fff; }
+.btn.primary:hover { filter: brightness(1.1); }
+.btn.success { background: linear-gradient(135deg, #059669, #10b981); border-color: #34d399; color: #fff; }
+.btn.amber { background: rgba(245, 158, 11, 0.16); border-color: var(--amber); color: #fcd34d; }
+.btn.rose { background: rgba(251, 113, 133, 0.14); border-color: var(--rose); color: #fda4af; }
+.btn.active { background: rgba(56, 189, 248, 0.2); border-color: var(--cyan); color: #e0f2fe; }
+.btn.sm { padding: 4px 8px; font-size: 12px; }
+
+.shell { max-width: 1420px; margin: 0 auto; padding: 12px 14px 26px; display: flex; flex-direction: column; gap: 12px; }
+
+.hud-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;
+}
+.metric-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px 12px; display: flex; flex-direction: column; gap: 2px;
+}
+.metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.metric-val { font-family: var(--mono); font-size: 17px; font-weight: 700; color: var(--cyan); }
+.metric-val.good { color: var(--emerald); }
+.metric-val.warn { color: var(--amber); }
+.metric-val.bad { color: var(--rose); }
+
+.mission-banner {
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.12), rgba(99, 102, 241, 0.1));
+  border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 12px; padding: 11px 14px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.mission-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.tier-pill { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+.tier-L1 { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid #10b981; }
+.tier-L2 { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid #38bdf8; }
+.tier-L3 { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid #f59e0b; }
+.tier-L4 { background: rgba(251, 113, 133, 0.2); color: #fda4af; border: 1px solid #fb7185; }
+.mission-desc { font-size: 13px; color: #cbd5e1; line-height: 1.5; max-width: 900px; }
+
+.main-grid {
+  display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 12px; align-items: start;
+}
+@media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+
+.canvas-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  font-size: 13px; font-weight: 700; color: #dbeafe;
+}
+.canvas-wrap {
+  position: relative; width: 100%; aspect-ratio: 16 / 10; background: #060a14;
+  border: 1px solid #1e2d4d; border-radius: 9px; overflow: hidden;
+}
+canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+
+.controls-panel {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.ctrl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.ctrl-box {
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.ctrl-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.ctrl-row strong { font-family: var(--mono); color: var(--cyan); }
+input[type="range"] {
+  width: 100%; accent-color: var(--cyan); cursor: pointer; height: 6px;
+}
+.step-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.table-2x2 {
+  width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 4px;
+}
+.table-2x2 th, .table-2x2 td {
+  border: 1px solid var(--border); padding: 6px 8px; text-align: center; font-family: var(--mono);
+}
+.table-2x2 th { background: rgba(56, 189, 248, 0.1); color: #bae6fd; font-family: var(--font); font-weight: 600; }
+.table-2x2 td.hl { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; font-weight: 700; }
+
+.hint-box {
+  background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 9px; padding: 9px 12px; font-size: 13px; color: #fde68a; line-height: 1.5;
+  display: none;
+}
+.hint-box.show { display: block; }
+
+.feedback-bar {
+  border-radius: 9px; padding: 9px 12px; font-size: 13px; font-weight: 600; display: none;
+}
+.feedback-bar.ok { display: block; background: rgba(16, 185, 129, 0.16); border: 1px solid var(--emerald); color: #a7f3d0; }
+.feedback-bar.err { display: block; background: rgba(251, 113, 133, 0.16); border: 1px solid var(--rose); color: #fecdd3; }
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(3, 6, 14, 0.82); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; z-index: 60; padding: 14px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  max-width: 820px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 18px 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.55); display: flex; flex-direction: column; gap: 12px;
+}
+.modal h2 { font-size: 18px; display: flex; align-items: center; justify-content: space-between; }
+.level-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px;
+}
+.lvl-card {
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 10px; cursor: pointer; text-align: left; transition: all .15s;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.lvl-card:hover { border-color: var(--cyan); transform: translateY(-1px); }
+.lvl-card.current { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); }
+.lvl-card .stars { color: var(--amber); font-size: 13px; letter-spacing: 1px; }
+
+.codex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 9px; }
+.codex-item {
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+}
+.codex-item h4 { color: var(--cyan); font-size: 13px; margin-bottom: 4px; }
+.codex-item .formula { font-family: var(--mono); font-size: 12px; color: #fcd34d; margin-bottom: 4px; }
+.codex-item p { font-size: 12px; color: #cbd5e1; line-height: 1.45; }
+
+.runs-list { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-family: var(--mono); }
+.run-row {
+  display: flex; justify-content: space-between; gap: 8px; padding: 6px 9px;
+  background: var(--panel2); border-radius: 7px; border: 1px solid var(--border);
+}
+.pill-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+.kbd-help { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-badge">M-G12S1-02</span>
+    <span class="brand-title" id="ui-brand">最小二乘回归与卡方独立性工坊</span>
+  </div>
+  <div class="top-actions">
+    <a class="btn sm" href="../../index.html" id="ui-back">← 知识图谱</a>
+    <button class="btn sm" id="btn-levels">选关 (18)</button>
+    <button class="btn sm" id="btn-sandbox">自由沙盒</button>
+    <button class="btn sm" id="btn-codex">统计图鉴</button>
+    <button class="btn sm" id="btn-pause">暂停</button>
+    <button class="btn sm" id="btn-mute">🔊 音效</button>
+    <button class="btn sm" id="btn-lang">EN / 中文</button>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="hud-strip">
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-stage">当前关卡</span>
+      <span class="metric-val" id="hud-stage">L1-1 / 18</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-stars">累计星级</span>
+      <span class="metric-val warn" id="hud-stars">0 / 54 ★</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-steps">调参步数 / Par</span>
+      <span class="metric-val" id="hud-steps">0 / 6</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-m1">残差平方和 Q (SSE)</span>
+      <span class="metric-val" id="hud-m1">--</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-m2">相关系数 r / 决定系数 R²</span>
+      <span class="metric-val good" id="hud-m2">--</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-m3">样本中心 / 卡方值</span>
+      <span class="metric-val" id="hud-m3">--</span>
+    </div>
+  </section>
+
+  <section class="mission-banner">
+    <div>
+      <div class="mission-title">
+        <span class="tier-pill tier-L1" id="ui-tier">L1</span>
+        <span id="ui-lvl-title">样本中心与相关性直觉</span>
+      </div>
+      <div class="mission-desc" id="ui-lvl-desc"></div>
+    </div>
+    <div class="pill-row">
+      <button class="btn amber sm" id="btn-hint">💡 提示 (0/2)</button>
+      <button class="btn sm" id="btn-reset">↺ 重置本关</button>
+      <button class="btn primary" id="btn-verify">✓ 提交检验</button>
+    </div>
+  </section>
+
+  <div class="hint-box" id="ui-hint"></div>
+  <div class="feedback-bar" id="ui-feedback"></div>
+
+  <section class="main-grid">
+    <div class="canvas-card">
+      <div class="card-head">
+        <span id="ui-left-title">散点图 · 残差面积方块 · 回归直线</span>
+        <div class="pill-row" id="ui-left-tools"></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="cv-main" width="760" height="475"></canvas>
+      </div>
+      <div class="kbd-help" id="ui-canvas-tip">提示：可拖动滑块微调参数，在异常点或沙盒模式下可直接点击画布交互；快捷键 ←/→ 调主参、↑/↓ 调次参、Enter 检验、R 重置、H 提示。</div>
+    </div>
+
+    <div class="canvas-card">
+      <div class="card-head">
+        <span id="ui-right-title">SSE 损失抛物线 Q(b) 与 SST=SSR+SSE 分解</span>
+        <span class="kbd-help" id="ui-right-sub">实时联动</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="cv-aux" width="640" height="400"></canvas>
+      </div>
+      <div id="ui-aux-extra"></div>
+    </div>
+  </section>
+
+  <section class="controls-panel" id="ui-controls"></section>
+</main>
+
+<!-- Start Overlay -->
+<div class="modal-backdrop open" id="modal-start">
+  <div class="modal">
+    <h2>
+      <span id="start-title">最小二乘回归与卡方独立性工坊</span>
+      <span class="tier-pill tier-L2">18 关深度版 · ≥30 min</span>
+    </h2>
+    <p id="start-desc" style="font-size:14px;color:#cbd5e1;line-height:1.6;">
+      亲手操纵真实成对数据统计引擎：在几何散点图上实时看见每个残差正方形的面积缩放、捕捉样本中心 (x̄, ȳ) 与损失抛物线 Q(b) 的全局谷底；在非线性换元、异常点外科剔除、高杠杆点撬动、2×2 列联表卡方检验与辛普森悖论中掌握高中统计分析的全部核心直觉与奥赛技巧。
+    </p>
+    <div class="codex-grid">
+      <div class="codex-item">
+        <h4 id="st-f1">L1–L2 · 最小二乘与卡方入门 (10 关)</h4>
+        <p id="st-f1d">样本中心性质、正负相关、残差平方和最小化、决定系数 R² 分解、α=0.05 与 α=0.01 卡方临界阈值判定。</p>
+      </div>
+      <div class="codex-item">
+        <h4 id="st-f2">L3–L4 · 非线性换元与 Boss 审计 (8 关)</h4>
+        <p id="st-f2d">指数对数化直、反比例换元、异常点剔除、样本量缩放效应、高杠杆点操控、模型选型、辛普森悖论与双引擎临床 Boss。</p>
+      </div>
+      <div class="codex-item">
+        <h4 id="st-f3">独立双模自由沙盒</h4>
+        <p id="st-f3d">自由点击画布增删/拖动散点、一键切换 4 种函数变换，或在 2×2 列联表沙盒自由改写四格频数实时查看 χ² 密度分布。</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px;">
+      <button class="btn" id="start-sandbox">🧪 进入自由沙盒</button>
+      <button class="btn primary" id="start-play">▶ 开始 / 继续战役</button>
+    </div>
+  </div>
+</div>
+
+<!-- Level Select Modal -->
+<div class="modal-backdrop" id="modal-levels">
+  <div class="modal">
+    <h2>
+      <span id="lvl-modal-title">选择关卡 (18 关 · L1–L4)</span>
+      <button class="btn sm" onclick="closeModal('modal-levels')">✕</button>
+    </h2>
+    <div class="level-grid" id="level-grid"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px;">
+      <span style="font-size:12px;color:var(--muted)" id="runs-heading">最近 5 次结算记录（自动保存至 localStorage）</span>
+      <button class="btn rose sm" id="btn-clear-save">🗑 清空存档</button>
+    </div>
+    <div class="runs-list" id="runs-list"></div>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="modal-backdrop" id="modal-pause">
+  <div class="modal" style="max-width:440px;">
+    <h2><span id="pause-title">实验暂停</span></h2>
+    <p id="pause-desc" style="font-size:13px;color:#cbd5e1;">你的所有进度与星级已自动保存在本地浏览器中。</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+      <button class="btn" onclick="closeModal('modal-pause');resetLevel();">↺ 重置当前关</button>
+      <button class="btn primary" onclick="closeModal('modal-pause')">▶ 继续实验</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="modal-backdrop" id="modal-result">
+  <div class="modal" style="max-width:540px;">
+    <h2><span id="res-title">通关验证成功！</span><span id="res-stars" style="color:var(--amber);">★★★</span></h2>
+    <p id="res-summary" style="font-size:14px;color:#cbd5e1;line-height:1.6;"></p>
+    <div class="codex-item" id="res-math"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+      <button class="btn" onclick="closeModal('modal-result');resetLevel();" id="res-retry">↺ 再冲三星</button>
+      <button class="btn success" id="res-next">下一关 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Modal -->
+<div class="modal-backdrop" id="modal-codex">
+  <div class="modal">
+    <h2>
+      <span id="codex-title">成对数据统计分析 · 8 大核心定律图鉴</span>
+      <button class="btn sm" onclick="closeModal('modal-codex')">✕</button>
+    </h2>
+    <div class="codex-grid" id="codex-grid"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'ga_m_g12s1_02_v1';
+  const CHI_CRIT = [
+    { alpha: 0.10, val: 2.706 },
+    { alpha: 0.05, val: 3.841 },
+    { alpha: 0.01, val: 6.635 },
+    { alpha: 0.001, val: 10.828 }
+  ];
+
+  // ---------- Web Audio Synth ----------
+  let audioCtx = null;
+  let muted = false;
+  function playTone(freq, dur = 0.09, type = 'sine', gain = 0.08) {
+    if (muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(gain, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  function sfxTick() { playTone(520, 0.04, 'triangle', 0.04); }
+  function sfxWin() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.16, 'sine', 0.09), i * 80));
+  }
+  function sfxErr() { playTone(210, 0.18, 'sawtooth', 0.06); }
+
+  // ---------- Core Statistical Math ----------
+  function computeOLS(pts) {
+    const n = pts.length;
+    if (n === 0) return { n: 0, mx: 0, my: 0, b: 0, a: 0, sse: 0, sst: 0, ssr: 0, r: 0, r2: 0 };
+    let sx = 0, sy = 0;
+    for (const p of pts) { sx += p[0]; sy += p[1]; }
+    const mx = sx / n, my = sy / n;
+    let sxx = 0, syy = 0, sxy = 0;
+    for (const p of pts) {
+      const dx = p[0] - mx, dy = p[1] - my;
+      sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
+    }
+    const b = sxx > 1e-12 ? sxy / sxx : 0;
+    const a = my - b * mx;
+    let sse = 0;
+    for (const p of pts) {
+      const e = p[1] - (a + b * p[0]);
+      sse += e * e;
+    }
+    const r = (sxx > 1e-12 && syy > 1e-12) ? sxy / Math.sqrt(sxx * syy) : 0;
+    const r2 = syy > 1e-12 ? Math.max(0, 1 - sse / syy) : 1;
+    return { n, mx, my, b, a, sse, sst: syy, ssr: Math.max(0, syy - sse), r, r2 };
+  }
+
+  function computeLineSSE(pts, b, a) {
+    let sse = 0;
+    for (const p of pts) {
+      const e = p[1] - (a + b * p[0]);
+      sse += e * e;
+    }
+    return sse;
+  }
+
+  function computeChiSq(a, b, c, d) {
+    const n = a + b + c + d;
+    const den = (a + b) * (c + d) * (a + c) * (b + d);
+    if (den <= 0 || n <= 0) return 0;
+    const diff = a * d - b * c;
+    return (n * diff * diff) / den;
+  }
+
+  function transformPoints(rawPts, mode) {
+    return rawPts.map(([x, y]) => {
+      if (mode === 'log') return [x, Math.log(Math.max(y, 1e-4))];
+      if (mode === 'inv') return [1 / Math.max(x, 1e-4), y];
+      if (mode === 'quad') return [x * x, y];
+      return [x, y];
+    });
+  }
+
+  // ---------- 18 Python-Verified Levels ----------
+  const LEVELS = [
+    {
+      id: 'L1-1', tier: 'L1', mode: 'reg_fit', par: 6,
+      titleZh: '样本中心与最小残差方块', titleEn: 'Centroid & Residual Squares',
+      descZh: '观察 5 个样本点与金色十字样本中心 (x̄=3, ȳ=4)。调节直线斜率 b 与截距 a，使所有残差正方形的总面积 Q = Σ(yᵢ - ŷᵢ)² 压缩到最小二乘理论谷底（Q_min = 1.90）。',
+      descEn: 'Observe the 5 points and centroid (x̄=3, ȳ=4). Tune slope b and intercept a to minimize total residual square area Q = Σ(yᵢ - ŷᵢ)² to its OLS minimum (Q_min = 1.90).',
+      pts: [[1,2],[2,3],[3,5],[4,4],[5,6]],
+      init: { b: 0.2, a: 3.0 }, rangeB: [-2, 3, 0.1], rangeA: [-2, 8, 0.1],
+      hint1Zh: '最小二乘直线必定经过样本中心 (x̄=3, ȳ=4)，即满足 a = 4 - 3b。',
+      hint2Zh: '将斜率 b 调至 0.9，截距 a 调至 1.3，此时右侧损失抛物线 Q(b) 到达谷底 1.90。',
+      hint1En: 'The OLS line always passes through (x̄=3, ȳ=4), so a = 4 - 3b.',
+      hint2En: 'Set b = 0.9 and a = 1.3 to reach the global minimum Q = 1.90.',
+      formulaZh: 'b̂ = Σ(xᵢ-x̄)(yᵢ-ȳ)/Σ(xᵢ-x̄)² = 9/10 = 0.9，â = 4 - 0.9×3 = 1.3，r = 0.90。'
+    },
+    {
+      id: 'L1-2', tier: 'L1', mode: 'reg_fit', par: 6,
+      titleZh: '负相关与残差面积压缩', titleEn: 'Negative Correlation & Residuals',
+      descZh: '质检投入 x 与不良率 y 呈明显负相关：[(1,9),(2,7),(3,6),(4,4),(5,4)]。调节负斜率 b 与截距 a，将残差平方和 Q 压低至最小二乘谷底（Q_min = 1.10）。',
+      descEn: 'Inspection hours x vs defect rate y shows negative correlation. Tune negative slope b and intercept a to reach OLS minimum Q = 1.10.',
+      pts: [[1,9],[2,7],[3,6],[4,4],[5,4]],
+      init: { b: 0.0, a: 6.0 }, rangeB: [-3, 1, 0.1], rangeA: [4, 13, 0.1],
+      hint1Zh: '样本中心为 (3, 6)，斜率为负值；观察右侧抛物线 Q(b) 的最低点位置。',
+      hint2Zh: '精确最优解为 b = -1.3，a = 9.9，此时 r = -0.969，Q = 1.10。',
+      hint1En: 'Centroid is (3, 6) with negative slope; check the Q(b) minimum on the right chart.',
+      hint2En: 'Exact OLS optimum: b = -1.3, a = 9.9 (r = -0.969, Q = 1.10).',
+      formulaZh: 'b̂ = -13/10 = -1.3，â = 6 - (-1.3)×3 = 9.9，R² = 0.939。'
+    },
+    {
+      id: 'L1-3', tier: 'L1', mode: 'reg_pred', par: 5,
+      titleZh: '中心点反推截距与外推预测', titleEn: 'Centroid Intercept & Prediction',
+      descZh: '给定 4 组数据 [(2,5),(4,9),(6,11),(8,15)]，已知样本中心 (x̄=5, ȳ=10) 且回归斜率锁定为 b̂ = 1.6。利用中心点性质调出精确截距 â，并给出 x = 8 时的回归预测值 ŷ(8)。',
+      descEn: 'Given 4 points with centroid (5, 10) and fixed slope b̂ = 1.6. Find intercept â and predict ŷ(8).',
+      pts: [[2,5],[4,9],[6,11],[8,15]],
+      fixedB: 1.6, predX: 8, targetPred: 14.8,
+      init: { b: 1.6, a: 4.0, predY: 12.0 }, rangeA: [-2, 8, 0.1], rangePred: [10, 18, 0.1],
+      hint1Zh: '由 ȳ = b̂·x̄ + â，得 â = 10 - 1.6 × 5。',
+      hint2Zh: 'â = 2.0，代入 x = 8 得 ŷ(8) = 1.6×8 + 2.0 = 14.8。',
+      hint1En: 'Use ȳ = b̂·x̄ + â to compute â = 10 - 1.6 × 5.',
+      hint2En: 'â = 2.0, so ŷ(8) = 1.6×8 + 2.0 = 14.8.',
+      formulaZh: '回归直线必过 (5, 10) ⇒ â = 2.0，ŷ(8) = 14.8。'
+    },
+    {
+      id: 'L1-4', tier: 'L1', mode: 'move_point', par: 5,
+      titleZh: '相关系数 r 的完全线性校准', titleEn: 'Pearson r = 1.0 Calibration',
+      descZh: '前 4 个点 (1,1),(2,3),(3,5),(4,7) 严格共线，但第 5 个点 (5, y₅) 初始偏离在 y₅ = 3 处，导致 r 骤降至 0.555。调节 y₅ 并拟合直线，使皮尔逊相关系数达到完全正相关 r = 1.000。',
+      descEn: 'First 4 points are collinear, but point 5 starts at (5, 3), dragging r down to 0.555. Adjust y₅ and fit the line to achieve r = 1.000.',
+      pts: [[1,1],[2,3],[3,5],[4,7],[5,3]], moveIdx: 4, targetY: 9.0, targetR: 0.999,
+      init: { yVal: 3.0, b: 0.8, a: 1.4 }, rangeY: [0, 12, 0.5], rangeB: [0, 3, 0.1], rangeA: [-3, 4, 0.1],
+      hint1Zh: '前 4 点满足 y = 2x - 1，当 x = 5 时理论值应为多少？',
+      hint2Zh: '将第 5 点调至 y₅ = 9.0，并将回归直线调至 b = 2.0, a = -1.0。',
+      hint1En: 'The first 4 points follow y = 2x - 1. What should y₅ be at x = 5?',
+      hint2En: 'Set y₅ = 9.0, b = 2.0, a = -1.0 to get r = 1.000 and SSE = 0.',
+      formulaZh: '当所有点落在斜率为正的同一直线上时，SSE = 0，r = +1，R² = 1。'
+    },
+    {
+      id: 'L1-5', tier: 'L1', mode: 'chi_cell', par: 4,
+      titleZh: '2×2 列联表与零偏离独立性', titleEn: '2×2 Contingency Table Independence',
+      descZh: '抽样调查 100 名学生（男生 50、女生 50；喜欢物理竞赛共 60、不喜欢 40）。调节「男生且喜欢」的人数 a（其余三格按边际总和自动联动），使卡方统计量 χ² = 0（性别与偏好完全独立）。',
+      descEn: 'Survey of 100 students (50 boys, 50 girls; 60 like physics, 40 do not). Tune cell a (others auto-balance margins) so χ² = 0 (exact independence).',
+      n: 100, r1: 50, c1: 60, initA: 18, minA: 10, maxA: 50,
+      rowLabels: ['男生', '女生'], colLabels: ['喜欢', '不喜欢'],
+      goalType: 'exact_zero', targetA: 30,
+      hint1Zh: '若两分类变量完全独立，则观测频数 a 应等于理论期望 E₁₁ = (行和 × 列和) / n。',
+      hint2Zh: 'E₁₁ = 50 × 60 / 100 = 30，将 a 调至 30 即可使 ad - bc = 0，χ² = 0。',
+      hint1En: 'Under independence, observed a equals expected E₁₁ = (row1 × col1) / n.',
+      hint2En: 'E₁₁ = 50 × 60 / 100 = 30. Set a = 30 to make χ² = 0.',
+      formulaZh: 'χ² = n(ad-bc)² / [(a+b)(c+d)(a+c)(b+d)] = 0 ⇔ ad = bc。'
+    },
+    {
+      id: 'L2-1', tier: 'L2', mode: 'reg_fit', par: 6,
+      titleZh: '六点精确最小二乘求参', titleEn: '6-Point Precision OLS Fit',
+      descZh: '实验测得 6 组传感器校准数据 [(1,2.5),(2,4),(3,5),(4,7),(5,8),(6,9.5)]，中心点 (3.5, 6.0)。精调 (b, a) 逼近全局最优残差平方和（Q_min = 0.20，R² = 0.994）。',
+      descEn: '6 sensor calibration points with centroid (3.5, 6.0). Tune (b, a) to hit global minimum SSE (Q_min = 0.20, R² = 0.994).',
+      pts: [[1,2.5],[2,4],[3,5],[4,7],[5,8],[6,9.5]],
+      init: { b: 0.6, a: 3.9 }, rangeB: [0, 2.5, 0.05], rangeA: [-1, 5, 0.05],
+      hint1Zh: '6 点中心为 (3.5, 6.0)，故 â = 6.0 - 3.5·b̂。',
+      hint2Zh: '精确解为 b = 1.40，a = 1.10，此时 Q = 0.20。',
+      hint1En: 'Centroid is (3.5, 6.0), so â = 6.0 - 3.5·b̂.',
+      hint2En: 'Exact OLS optimum: b = 1.40, a = 1.10 (Q = 0.20).',
+      formulaZh: 'Σ(xᵢ-3.5)² = 17.5，Σ(xᵢ-3.5)(yᵢ-6) = 24.5 ⇒ b̂ = 1.40，â = 1.10。'
+    },
+    {
+      id: 'L2-2', tier: 'L2', mode: 'reg_pred', par: 7,
+      titleZh: '气温-销量回归与外推预报', titleEn: 'Temperature-Sales Regression Forecast',
+      descZh: '冷饮店 5 天气温 x(°C) 与销量 y(杯)：[(10,23),(20,34),(30,52),(40,63),(50,78)]。先调出最小二乘直线 (b̂, â)，再给出气温 x = 60 时的销量预测值 ŷ(60)。',
+      descEn: 'Fit OLS to 5 temperature-sales pairs [(10,23)...(50,78)], then forecast sales at x = 60.',
+      pts: [[10,23],[20,34],[30,52],[40,63],[50,78]],
+      predX: 60, targetPred: 91.7,
+      init: { b: 1.0, a: 20.0, predY: 80.0 }, rangeB: [0.5, 2.0, 0.01], rangeA: [0, 25, 0.1], rangePred: [70, 105, 0.1],
+      hint1Zh: '样本中心 (30, 50)，Σ(xᵢ-30)² = 1000，Σ(xᵢ-30)(yᵢ-50) = 1390，故 b̂ = 1.39。',
+      hint2Zh: 'b = 1.39，a = 50 - 1.39×30 = 8.3，预测 ŷ(60) = 1.39×60 + 8.3 = 91.7。',
+      hint1En: 'Centroid (30, 50), Sxx = 1000, Sxy = 1390 ⇒ b̂ = 1.39.',
+      hint2En: 'Set b = 1.39, a = 8.3, and forecast ŷ(60) = 91.7.',
+      formulaZh: 'ŷ = 1.39x + 8.3，R² = 0.995，ŷ(60) = 91.7。'
+    },
+    {
+      id: 'L2-3', tier: 'L2', mode: 'move_point', par: 6,
+      titleZh: '决定系数 R² 与总偏差分解', titleEn: 'Coefficient of Determination R²',
+      descZh: '观察右侧 SST = SSR + SSE 能量条。当前第 5 点 (5, 4) 拉低了模型解释力（R² = 0.333）。将第 5 点 y₅ 移至合理区间并拟合 OLS 直线，使决定系数 R² ≥ 0.96 且直线贴合最优。',
+      descEn: 'Watch the SST = SSR + SSE bar. Move point 5 (5, y₅) from 4 and fit OLS so R² ≥ 0.96.',
+      pts: [[1,2],[2,4],[3,5],[4,8],[5,4]], moveIdx: 4, targetR2: 0.96,
+      init: { yVal: 4.0, b: 0.8, a: 2.2 }, rangeY: [2, 12, 0.5], rangeB: [0.2, 2.6, 0.05], rangeA: [-2, 4, 0.05],
+      hint1Zh: '前 4 点斜率约 1.9，在 x=5 处合理 y₅ 约为 9.0–10.0。',
+      hint2Zh: '调 y₅ = 9.5，并设 b = 1.90, a = 0.00，此时 R² 高达 0.981，SSE 仅 0.70。',
+      hint1En: 'The first 4 points rise by ~1.9 per unit x, so try y₅ around 9.0–10.0.',
+      hint2En: 'Set y₅ = 9.5, b = 1.90, a = 0.00 to achieve R² = 0.981.',
+      formulaZh: 'R² = SSR / SST = 1 - SSE / SST，越接近 1 说明线性回归解释度越高。'
+    },
+    {
+      id: 'L2-4', tier: 'L2', mode: 'chi_cell', par: 5,
+      titleZh: '卡方检验：α = 0.05 显著性门槛', titleEn: 'Chi-Square α = 0.05 Threshold',
+      descZh: '100 人新药临床试验（用药组 50 人，对照组 50 人，总有效 60 人）。调节用药组有效人数 a (>30)，找出使 χ² 首次突破 α = 0.05 临界值（3.841）的最小整数 a！',
+      descEn: '100-patient trial (50 drug, 50 control; 60 total effective). Find the smallest integer a > 30 that exceeds χ²₀.₀₅ = 3.841!',
+      n: 100, r1: 50, c1: 60, initA: 30, minA: 30, maxA: 50,
+      rowLabels: ['用药组', '对照组'], colLabels: ['有效', '无效'],
+      goalType: 'min_above', threshold: 3.841, targetA: 35,
+      hint1Zh: '当 a = 34 时 χ² = 2.667 仍未超过 3.841；继续向右增大 a 并观察右侧 χ² 分布红区。',
+      hint2Zh: '最小整数为 a = 35（此时 b=15, c=25, d=25），χ² = 4.167 > 3.841。',
+      hint1En: 'At a = 34, χ² = 2.667 (< 3.841). Increase a until the needle enters the red α=0.05 region.',
+      hint2En: 'Smallest integer is a = 35, giving χ² = 4.167 > 3.841.',
+      formulaZh: 'a=35 时 χ² = 100×(35×25 - 15×25)² / (50×50×60×40) = 4.167 > 3.841。'
+    },
+    {
+      id: 'L2-5', tier: 'L2', mode: 'chi_cell', par: 5,
+      titleZh: '卡方检验：α = 0.01 强关联判定', titleEn: 'Chi-Square α = 0.01 Threshold',
+      descZh: '200 人 AI 辅学对比实验（实验组 100，对照组 100，总提分 100）。调节实验组提分人数 a (>50)，找出使 χ² 首次突破 α = 0.01 临界值（6.635）的最小整数 a！',
+      descEn: '200-student AI tutoring study (100/100 split, 100 improved). Find the smallest integer a > 50 breaking χ²₀.₀₁ = 6.635!',
+      n: 200, r1: 100, c1: 100, initA: 52, minA: 50, maxA: 95,
+      rowLabels: ['AI 实验组', '对照组'], colLabels: ['显著提分', '未提分'],
+      goalType: 'min_above', threshold: 6.635, targetA: 60,
+      hint1Zh: '对称边际下 χ² = 200·(2a - 100)² / 100⁴ × 100² = 2(a - 50)² / 25。',
+      hint2Zh: 'a = 59 时 χ² = 6.480 略低于 6.635；a = 60 时 χ² = 8.000 > 6.635！',
+      hint1En: 'With symmetric margins, χ² = 2(a - 50)² / 25.',
+      hint2En: 'At a = 59, χ² = 6.480 (< 6.635); at a = 60, χ² = 8.000 > 6.635.',
+      formulaZh: 'a=60 时 60/100 vs 40/100，χ² = 8.000 > 6.635（99% 把握拒绝独立性）。'
+    },
+    {
+      id: 'L3-1', tier: 'L3', mode: 'transform', par: 6,
+      titleZh: '非线性回归：指数型对数化直', titleEn: 'Exponential Linearization (ln y)',
+      descZh: '菌群数量呈指数增长：[(1,2.72),(2,4.48),(3,7.39),(4,12.18),(5,20.09)]，直接线性拟合 R² 仅 0.924。切换至「z = ln y」对数变换空间，拟合直线 z = k·x + ln c，使 R² 飙升至 ≥ 0.999！',
+      descEn: 'Bacterial growth follows y = c·e^(kx). Switch to z = ln y space and fit z = kx + ln c to boost R² from 0.924 to ≥ 0.999!',
+      pts: [[1,2.72],[2,4.48],[3,7.39],[4,12.18],[5,20.09]],
+      reqTransform: 'log', initTransform: 'linear',
+      init: { b: 1.0, a: 0.0 }, rangeB: [0, 5, 0.05], rangeA: [-4, 3, 0.05],
+      hint1Zh: '先点击「z = ln y」按钮将指数曲线拉直为直线。',
+      hint2Zh: '在对数空间中，精确参数为斜率 k = 0.50，截距 ln c = 0.50（R² = 1.000）。',
+      hint1En: 'Click "z = ln y" first to linearize the exponential curve.',
+      hint2En: 'In log space, set slope k = 0.50 and intercept ln c = 0.50 (R² = 1.000).',
+      formulaZh: 'y = c·e^(kx) ⇔ ln y = kx + ln c，这里 k = 0.50，c = e^0.5 ≈ 1.649。'
+    },
+    {
+      id: 'L3-2', tier: 'L3', mode: 'transform', par: 6,
+      titleZh: '非线性回归：反比例换元 t = 1/x', titleEn: 'Reciprocal Linearization (t = 1/x)',
+      descZh: '商品单价 x 与需求特征 y 满足反比例规律：[(1,14),(2,8),(3,6),(4,5),(6,4)]，原空间直线拟合 R² 仅 0.745。切换至「t = 1/x」换元空间并拟合 y = a + b·t！',
+      descEn: 'Data follows y = a + b/x (raw linear R² = 0.745). Switch to t = 1/x transform and fit y = a + b·t!',
+      pts: [[1,14],[2,8],[3,6],[4,5],[6,4]],
+      reqTransform: 'inv', initTransform: 'linear',
+      init: { b: 4.0, a: 5.0 }, rangeB: [-3, 15, 0.2], rangeA: [-2, 14, 0.2],
+      hint1Zh: '点击「t = 1/x」按钮，将反比例曲线映射为直线。',
+      hint2Zh: '在 t = 1/x 空间中，精确解为斜率 b = 12.0，截距 a = 2.0（y = 2 + 12/x）。',
+      hint1En: 'Click "t = 1/x" to linearize the reciprocal curve.',
+      hint2En: 'In 1/x space, set b = 12.0 and a = 2.0 (y = 2 + 12/x, R² = 1.000).',
+      formulaZh: '令 t = 1/x，则 y = 2 + 12t，R² 从 0.745 跃升至 1.000。'
+    },
+    {
+      id: 'L3-3', tier: 'L3', mode: 'outlier', par: 5,
+      titleZh: '异常点（离群值）外科剔除', titleEn: 'Outlier Detection & Surgery',
+      descZh: '6 组热学实验数据中混入了 1 个严重读数错误的异常点，导致 R² 跌至 0.701。在左侧散点图上直接点击该异常点将其剔除，再微调直线 (b, a) 使净化后的 R² ≥ 0.99 且 Q ≤ 0.10！',
+      descEn: 'One erroneous outlier drags R² down to 0.701. Click the outlier on the scatter plot to exclude it, then fit OLS (R² ≥ 0.99, Q ≤ 0.10).',
+      pts: [[1,2.0],[2,3.8],[3,5.9],[4,14.5],[5,9.8],[6,12.0]],
+      outlierIdx: 3,
+      init: { b: 2.2, a: 0.3 }, rangeB: [0.5, 3.0, 0.05], rangeA: [-2, 3, 0.05],
+      hint1Zh: '观察残差方块面积最大的那个点——第 4 号点 (4, 14.5) 明显偏离主趋势，点击它即可剔除。',
+      hint2Zh: '剔除 (4, 14.5) 后，其余 5 点的精确 OLS 为 b = 2.00，a = -0.10（R² = 0.9994）。',
+      hint1En: 'Spot the point with the huge residual square: point #4 (4, 14.5). Click it to exclude.',
+      hint2En: 'After excluding #4, fit b = 2.00 and a = -0.10 (R² = 0.9994, Q = 0.04).',
+      formulaZh: '单个强异常点可极大扭曲 SSE 与 R²；剔除 #4 后 R² 从 0.701 恢复至 0.9994。'
+    },
+    {
+      id: 'L3-4', tier: 'L3', mode: 'chi_scale', par: 4,
+      titleZh: '样本量放大效应与 χ² 线性缩放', titleEn: 'Sample Size Scaling of χ²',
+      descZh: '小样本 40 人实验表 (13, 7; 7, 13) 的有效率差高达 30%，但 χ² = 3.600 甚至没达到 α = 0.05！保持各格比例完全不变，调节样本放大倍率 k，找出突破 α = 0.001（10.828）的最小整数倍率 k。',
+      descEn: 'Base table (13,7; 7,13) has χ² = 3.600. Keep proportions fixed and scale sample size by integer k to break χ²₀.₀₀₁ = 10.828!',
+      base: [13, 7, 7, 13], initK: 1, minK: 1, maxK: 8, targetK: 4, threshold: 10.828,
+      rowLabels: ['方案 A', '方案 B'], colLabels: ['达标', '未达标'],
+      hint1Zh: '当四格频数同时乘以 k 时，χ² 恰好线性放大 k 倍：χ²(k) = 3.6 × k。',
+      hint2Zh: '注意 k = 3 时 χ² = 10.800 仍差 0.028 未过 10.828！最小整数倍率为 k = 4（χ² = 14.400）。',
+      hint1En: 'Scaling all cells by k scales χ² linearly: χ²(k) = 3.6 × k.',
+      hint2En: 'Watch out: k = 3 gives 10.800 (< 10.828)! Minimum integer k is 4 (χ² = 14.400).',
+      formulaZh: '比例不变而样本量 ×k ⇒ χ² 同步 ×k；k=3 得 10.800 < 10.828，故必须 k = 4。'
+    },
+    {
+      id: 'L4-1', tier: 'L4', mode: 'move_point', par: 5,
+      titleZh: '高杠杆点撬动回归斜率', titleEn: 'High-Leverage Point Manipulation',
+      descZh: '前 4 点 (1,2),(2,4),(3,6),(4,8) 原本斜率高达 2.0。第 5 点位于远离中心的高杠杆位置 x₅ = 10。调节 y₅ 与回归线 (b, a)，用这一个高杠杆点把整条回归线的最优斜率精准撬低至 b̂ = 0.50！',
+      descEn: 'First 4 points have slope 2.0. Point 5 sits at high leverage x₅ = 10. Adjust y₅ and fit OLS to pull the exact OLS slope down to b̂ = 0.50!',
+      pts: [[1,2],[2,4],[3,6],[4,8],[10,20]], moveIdx: 4, targetSlope: 0.5,
+      init: { yVal: 20.0, b: 2.0, a: 0.0 }, rangeY: [0, 22, 0.5], rangeB: [-0.5, 2.5, 0.05], rangeA: [-2, 8, 0.05],
+      hint1Zh: 'x₅ = 10 远离前 4 点的均值 2.5，因此向下拉动 y₅ 会像杠杆一样剧烈压低斜率 b̂。',
+      hint2Zh: '将 y₅ 调至 7.5，此时 5 点的精确 OLS 斜率恰好为 b̂ = 0.50，截距 â = 3.50！',
+      hint1En: 'Because x₅ = 10 is far from the rest, lowering y₅ acts like a lever on b̂.',
+      hint2En: 'Set y₅ = 7.5, b = 0.50, a = 3.50 for exact OLS slope 0.50.',
+      formulaZh: '远离 x̄ 的观测点具有极高杠杆值 hᵢᵢ，y₅ = 7.5 即可将斜率从 2.0 撬至 0.5。'
+    },
+    {
+      id: 'L4-2', tier: 'L4', mode: 'transform', par: 6,
+      titleZh: '多模型选型对决（线性 vs 指数 vs 二次）', titleEn: 'Model Selection Showdown',
+      descZh: '自由落体位移/势能采样 [(1,1.5),(2,3.0),(3,5.5),(4,9.0),(5,13.5)]：线性 R²=0.963，指数 R²=0.989，看似都很高！切换对比 4 种变换的残差图与 R²，锁定唯一真实模型并完成零残差拟合！',
+      descEn: 'Compare Linear (R²=0.963), Log (R²=0.989), Reciprocal, and Quadratic (t = x²) transforms to identify the true model and achieve zero residual!',
+      pts: [[1,1.5],[2,3.0],[3,5.5],[4,9.0],[5,13.5]],
+      reqTransform: 'quad', initTransform: 'linear',
+      init: { b: 2.0, a: 0.0 }, rangeB: [0, 4, 0.05], rangeA: [-3, 4, 0.05],
+      hint1Zh: '分别点击 4 个变换按钮，观察「t = x²」时散点是否严格共线且 R² = 1.000。',
+      hint2Zh: '选择「t = x²」变换，拟合 b = 0.50，a = 1.00（即 y = 1 + 0.5x²）。',
+      hint1En: 'Toggle the 4 transform buttons and check which yields R² = 1.000.',
+      hint2En: 'Select "t = x²" and set b = 0.50, a = 1.00 (y = 1 + 0.5x²).',
+      formulaZh: '不能只看线性 R² > 0.95 就草率定型；二次换元 t = x² 下 R² = 1.000，y = 1 + 0.5x²。'
+    },
+    {
+      id: 'L4-3', tier: 'L4', mode: 'simpson', par: 5,
+      titleZh: '辛普森悖论：分组胜出却总表翻盘', titleEn: 'Simpson’s Paradox Workshop',
+      descZh: '疗法 A 在轻症组有效率 90% > B 的 80%，在重症组有效率 40% > B 的 20%——A 在每个分层都完胜！但两疗法各收治 60 人，调节「A 组中轻症人数 n_A轻」（B 组对称分配，总轻症=60、总重症=60），亲手构造出「合并总表反而是 B 显著优于 A（χ² > 3.841）」的辛普森悖论！',
+      descEn: 'Therapy A beats B in BOTH Mild (90% vs 80%) and Severe (40% vs 20%) subgroups! Tune A’s Mild patient count (symmetric 60/60 split) so the POOLED table reverses and B beats A with χ² > 3.841!',
+      initMildA: 30, minMildA: 5, maxMildA: 55, totalPerGroup: 60,
+      rates: { aM: 0.9, bM: 0.8, aS: 0.4, bS: 0.2 },
+      hint1Zh: '要让总表反转，必须让 A 承担大部分重症（低基线有效率），而 B 承担大部分轻症！向下调小 n_A轻。',
+      hint2Zh: '将 n_A轻 调至 ≤ 10（如 n_A轻 = 10 时 A 总有效 29/60=48.3%，B 总有效 42/60=70.0%，χ² = 5.829 > 3.841）。',
+      hint1En: 'Decrease A’s Mild count so A treats mostly Severe cases while B treats mostly Mild cases.',
+      hint2En: 'Set A Mild count ≤ 10 (at 10: A = 48.3% vs B = 70.0%, χ² = 5.829 > 3.841).',
+      formulaZh: '混杂变量（病情轻重）导致权重严重失衡：分组 A 全胜，合并后 B 反胜且 χ² = 5.83 > 3.841！'
+    },
+    {
+      id: 'L4-4', tier: 'L4', mode: 'boss', par: 8,
+      titleZh: 'BOSS · 临床试验双引擎联合审计', titleEn: 'BOSS: Dual-Engine Clinical Audit',
+      descZh: '终极综合审计分两步同步校验：①【回归引擎】在左侧 6 个剂量-药效点中点击剔除 1 个污染异常点，并拟合精确 OLS 直线（R² ≥ 0.999）；②【卡方引擎】在右侧 120 人双盲列联表（60/60，总有效 60）中找出突破 α = 0.01（χ² > 6.635）的最小整数有效人数 a！',
+      descEn: 'Final Dual Audit: (1) Exclude the 1 contaminated outlier from the 6 dose-response points and fit OLS (R² ≥ 0.999); (2) In the 120-patient 2×2 table, find the smallest integer a > 30 breaking χ²₀.₀₁ = 6.635!',
+      pts: [[1,3],[2,5],[3,14],[4,9],[5,11],[6,13]], outlierIdx: 2,
+      n: 120, r1: 60, c1: 60, targetA: 38, threshold: 6.635,
+      init: { b: 1.5, a: 3.0, cellA: 32 }, rangeB: [0.5, 3.0, 0.05], rangeA: [-1, 5, 0.05],
+      hint1Zh: '① 异常点为第 3 号点 (3, 14)，点击剔除后拟合 y = 2x + 1；② 卡方表尝试 a = 37 与 a = 38 对比 6.635。',
+      hint2Zh: '剔除 (3, 14) 后设 b = 2.00, a = 1.00；列联表设 cellA = 38（a=37 时 χ²=6.533 不足，a=38 时 χ²=8.533 > 6.635）。',
+      hint1En: '1) Exclude outlier #3 (3, 14) and fit y = 2x + 1. 2) Check cellA = 37 vs 38 against 6.635.',
+      hint2En: 'Exclude #3, set b = 2.00, a = 1.00, and set cellA = 38 (χ² = 8.533 > 6.635).',
+      formulaZh: '双引擎合璧：净化回归 ŷ = 2x + 1（R²=1）+ 临床卡方 a=38（χ²=8.533 > 6.635）。'
+    }
+  ];
+
+  const CODEX = [
+    { tZh: '1. 样本中心必过定理', tEn: '1. Centroid Theorem', f: 'ȳ = b̂·x̄ + â', dZh: '任意最小二乘回归直线必定精确穿过样本中心 (x̄, ȳ)，改变斜率时直线绕中心旋转。', dEn: 'Every OLS line passes through (x̄, ȳ).' },
+    { tZh: '2. 最小二乘闭式解', tEn: '2. OLS Closed Form', f: 'b̂ = Σ(xᵢ-x̄)(yᵢ-ȳ) / Σ(xᵢ-x̄)²', dZh: '对残差平方和 Q(b,a)=Σ(yᵢ-bxᵢ-a)² 求偏导置零，即得唯一全局最小值。', dEn: 'Minimizing Q(b,a)=Σ(yᵢ-bxᵢ-a)² yields the unique global optimum.' },
+    { tZh: '3. 皮尔逊相关系数 r', tEn: '3. Pearson Correlation r', f: 'r = Sxy / √(Sxx·Syy) ∈ [-1, 1]', dZh: '度量线性相关方向与紧密程度；|r| 越接近 1，散点越贴近一条直线。', dEn: 'Measures linear association strength and direction in [-1, 1].' },
+    { tZh: '4. 决定系数 R² 与方差分解', tEn: '4. R² & ANOVA Identity', f: 'SST = SSR + SSE, R² = 1 - SSE/SST = r²', dZh: '一元线性回归中 R² 等于 r²，表示回归模型解释了总变异的多大比例。', dEn: 'In simple linear regression R² = r², the fraction of variance explained.' },
+    { tZh: '5. 非线性化直换元法', tEn: '5. Nonlinear Linearization', f: 'ln y = kx+ln c | y = a+b(1/x) | y = a+bx²', dZh: '通过变量替换将指数、反比例或幂函数化为线性回归，并用 R² 与残差图选型。', dEn: 'Linearize curves via transforms and select models by R² & residual plots.' },
+    { tZh: '6. 异常点与高杠杆点', tEn: '6. Outliers & High Leverage', f: 'eᵢ = yᵢ - ŷᵢ, hᵢᵢ = 1/n + (xᵢ-x̄)²/Sxx', dZh: '远离 x̄ 的点拥有高杠杆，极易撬动斜率；异常残差点则剧烈放大 SSE。', dEn: 'Extreme x values exert high leverage on slope; outliers inflate SSE.' },
+    { tZh: '7. 2×2 独立性卡方检验', tEn: '7. 2×2 Chi-Square Test', f: 'χ² = n(ad-bc)² / [(a+b)(c+d)(a+c)(b+d)]', dZh: '常用临界值：α=0.10(2.706)、α=0.05(3.841)、α=0.01(6.635)、α=0.001(10.828)。', dEn: 'Critical values: 2.706 (0.10), 3.841 (0.05), 6.635 (0.01), 10.828 (0.001).' },
+    { tZh: '8. 样本缩放与辛普森悖论', tEn: '8. Scaling & Simpson’s Paradox', f: 'χ²(k·table) = k·χ²(table)', dZh: '比例不变而样本量扩大 k 倍时 χ² 扩大 k 倍；忽略混杂分层可导致合并表结论完全反转。', dEn: 'χ² scales linearly with n; ignoring confounders can reverse pooled trends.' }
+  ];
+
+  // ---------- Persistent State ----------
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          stars: parsed.stars || {},
+          lastLevel: typeof parsed.lastLevel === 'number' ? parsed.lastLevel : 0,
+          recentRuns: Array.isArray(parsed.recentRuns) ? parsed.recentRuns.slice(0, 5) : []
+        };
+      }
+    } catch (_) {}
+    return { stars: {}, lastLevel: 0, recentRuns: [] };
+  }
+  let save = loadSave();
+  function persistSave() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (_) {}
+  }
+
+  // ---------- App Runtime State ----------
+  let lang = 'zh';
+  let appMode = 'campaign'; // 'campaign' | 'sandbox-reg' | 'sandbox-chi'
+  let curIdx = Math.min(save.lastLevel || 0, LEVELS.length - 1);
+  let state = {};
+  let steps = 0;
+  let hintStage = 0;
+  let showSquares = true;
+  let sandboxPts = [[1, 2.2], [2, 3.8], [3, 5.1], [4, 7.2], [5, 8.6], [6, 10.5]];
+  let sandboxTransform = 'linear';
+  let sandboxChi = { a: 36, b: 14, c: 22, d: 28 };
+
+  const cvMain = document.getElementById('cv-main');
+  const ctxMain = cvMain.getContext('2d');
+  const cvAux = document.getElementById('cv-aux');
+  const ctxAux = cvAux.getContext('2d');
+
+  // ---------- Helpers ----------
+  function t(zh, en) { return lang === 'zh' ? zh : en; }
+  function totalStars() { return Object.values(save.stars).reduce((s, v) => s + v, 0); }
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
+
+  function initLevelState(idx) {
+    const lv = LEVELS[idx];
+    steps = 0;
+    hintStage = 0;
+    state = {
+      b: lv.init?.b ?? 1.0,
+      a: lv.init?.a ?? 0.0,
+      predY: lv.init?.predY ?? 10.0,
+      yVal: lv.init?.yVal ?? 5.0,
+      cellA: lv.init?.cellA ?? lv.initA ?? 30,
+      scaleK: lv.initK ?? 1,
+      transform: lv.initTransform ?? 'linear',
+      excluded: new Set(),
+      mildA: lv.initMildA ?? 30
+    };
+    document.getElementById('ui-hint').classList.remove('show');
+    document.getElementById('ui-feedback').className = 'feedback-bar';
+    document.getElementById('ui-feedback').textContent = '';
+  }
+
+  function getActivePoints(lv) {
+    let raw = lv.pts.map(p => [p[0], p[1]]);
+    if (lv.mode === 'move_point') {
+      raw[lv.moveIdx] = [raw[lv.moveIdx][0], state.yVal];
+    }
+    if (lv.mode === 'outlier' || lv.mode === 'boss') {
+      raw = raw.filter((_, i) => !state.excluded.has(i));
+    }
+    if (lv.mode === 'transform') {
+      return transformPoints(raw, state.transform);
+    }
+    return raw;
+  }
+
+  function getSimpsonTable() {
+    const lv = LEVELS[curIdx];
+    const mA = state.mildA;
+    const sA = lv.totalPerGroup - mA;
+    const mB = lv.totalPerGroup - mA;
+    const sB = mA;
+    const aSucc = Math.round(mA * lv.rates.aM + sA * lv.rates.aS);
+    const aFail = lv.totalPerGroup - aSucc;
+    const bSucc = Math.round(mB * lv.rates.bM + sB * lv.rates.bS);
+    const bFail = lv.totalPerGroup - bSucc;
+    return { mA, sA, mB, sB, a: aSucc, b: aFail, c: bSucc, d: bFail };
+  }
+
+  // ---------- Verification Logic ----------
+  function verifyCurrentLevel() {
+    if (appMode !== 'campaign') return;
+    const lv = LEVELS[curIdx];
+    let ok = false;
+    let detail = '';
+
+    if (lv.mode === 'reg_fit') {
+      const ols = computeOLS(lv.pts);
+      const q = computeLineSSE(lv.pts, state.b, state.a);
+      if (Math.abs(state.b - ols.b) <= 0.08 && Math.abs(state.a - ols.a) <= 0.15 && q <= ols.sse + 0.08) {
+        ok = true;
+        detail = `b̂=${ols.b.toFixed(2)}, â=${ols.a.toFixed(2)}, Q=${q.toFixed(2)} (min ${ols.sse.toFixed(2)}), r=${ols.r.toFixed(3)}`;
+      } else {
+        detail = t(`当前 Q=${q.toFixed(2)}，仍高于最优谷底 ${ols.sse.toFixed(2)}（检查直线是否过中心点且贴合谷底）。`,
+                   `Current Q=${q.toFixed(2)} exceeds OLS minimum ${ols.sse.toFixed(2)}.`);
+      }
+    } else if (lv.mode === 'reg_pred') {
+      const ols = computeOLS(lv.pts);
+      const bUsed = lv.fixedB !== undefined ? lv.fixedB : state.b;
+      if (Math.abs(bUsed - ols.b) <= 0.03 && Math.abs(state.a - ols.a) <= 0.15 && Math.abs(state.predY - lv.targetPred) <= 0.25) {
+        ok = true;
+        detail = `ŷ = ${ols.b.toFixed(2)}x + ${ols.a.toFixed(2)} ⇒ ŷ(${lv.predX}) = ${lv.targetPred.toFixed(1)}`;
+      } else {
+        detail = t(`请同时校准截距 â 与预测值 ŷ(${lv.predX})。`, `Calibrate both intercept â and forecast ŷ(${lv.predX}).`);
+      }
+    } else if (lv.mode === 'move_point') {
+      const pts = getActivePoints(lv);
+      const ols = computeOLS(pts);
+      const q = computeLineSSE(pts, state.b, state.a);
+      const lineClose = Math.abs(state.b - ols.b) <= 0.1 && Math.abs(state.a - ols.a) <= 0.25;
+      if (lv.targetR !== undefined) {
+        if (ols.r >= lv.targetR && lineClose) {
+          ok = true;
+          detail = `y₅=${state.yVal.toFixed(1)}, r=${ols.r.toFixed(4)}, ŷ=${ols.b.toFixed(2)}x+${ols.a.toFixed(2)}`;
+        } else {
+          detail = t(`当前 r=${ols.r.toFixed(3)}，需调 y₅ 使 r=1.000 并拟合直线。`, `Current r=${ols.r.toFixed(3)}; adjust y₅ for r=1.000 and fit the line.`);
+        }
+      } else if (lv.targetR2 !== undefined) {
+        if (ols.r2 >= lv.targetR2 && lineClose) {
+          ok = true;
+          detail = `y₅=${state.yVal.toFixed(1)}, R²=${ols.r2.toFixed(3)}, Q=${q.toFixed(2)}`;
+        } else {
+          detail = t(`当前 R²=${ols.r2.toFixed(3)}，需达 ≥ 0.96 且直线拟合到位。`, `Current R²=${ols.r2.toFixed(3)}; target ≥ 0.96 with fitted line.`);
+        }
+      } else if (lv.targetSlope !== undefined) {
+        if (Math.abs(ols.b - lv.targetSlope) <= 0.04 && lineClose) {
+          ok = true;
+          detail = `y₅=${state.yVal.toFixed(1)} ⇒ 杠杆撬动后 b̂=${ols.b.toFixed(2)}, â=${ols.a.toFixed(2)}`;
+        } else {
+          detail = t(`当前最优斜率 b̂=${ols.b.toFixed(2)}，目标为 0.50 且直线贴合。`, `Current OLS slope b̂=${ols.b.toFixed(2)}; target 0.50.`);
+        }
+      }
+    } else if (lv.mode === 'chi_cell') {
+      const a = state.cellA, b = lv.r1 - a, c = lv.c1 - a, d = lv.n - lv.r1 - c;
+      const chi = computeChiSq(a, b, c, d);
+      if (lv.goalType === 'exact_zero') {
+        if (a === lv.targetA && chi < 1e-6) {
+          ok = true; detail = `a=30, b=20, c=30, d=20 ⇒ χ² = 0.000`;
+        } else {
+          detail = t(`当前 χ² = ${chi.toFixed(3)}，需调至完全独立 χ² = 0。`, `Current χ² = ${chi.toFixed(3)}; target exact 0.`);
+        }
+      } else if (lv.goalType === 'min_above') {
+        if (a === lv.targetA) {
+          ok = true; detail = `最小整数 a=${a}，χ² = ${chi.toFixed(3)} > ${lv.threshold}`;
+        } else if (chi <= lv.threshold) {
+          detail = t(`当前 a=${a}，χ²=${chi.toFixed(3)} 尚未突破临界值 ${lv.threshold}。`, `χ²=${chi.toFixed(3)} has not exceeded ${lv.threshold}.`);
+        } else {
+          detail = t(`a=${a} 虽然超过临界值，但不是最小整数！请尝试更小的 a。`, `a=${a} exceeds threshold, but is not the smallest integer!`);
+        }
+      }
+    } else if (lv.mode === 'transform') {
+      const pts = getActivePoints(lv);
+      const ols = computeOLS(pts);
+      const q = computeLineSSE(pts, state.b, state.a);
+      if (state.transform !== lv.reqTransform) {
+        detail = t(`当前变换模型并非最优线性化模型（R²=${ols.r2.toFixed(3)}），请切换变换！`, `Wrong transform (R²=${ols.r2.toFixed(3)}). Try another transform!`);
+      } else if (Math.abs(state.b - ols.b) <= 0.12 && Math.abs(state.a - ols.a) <= 0.25) {
+        ok = true;
+        detail = `变换=${state.transform}, R²=${ols.r2.toFixed(4)}, b̂=${ols.b.toFixed(2)}, â=${ols.a.toFixed(2)}, Q=${q.toFixed(3)}`;
+      } else {
+        detail = t(`变换已选对！请微调 (b, a) 使残差方块收敛（当前 Q=${q.toFixed(2)}）。`, `Correct transform! Now fine-tune (b, a) to minimize Q=${q.toFixed(2)}.`);
+      }
+    } else if (lv.mode === 'outlier') {
+      const pts = getActivePoints(lv);
+      const ols = computeOLS(pts);
+      const q = computeLineSSE(pts, state.b, state.a);
+      const onlyOutlier = state.excluded.size === 1 && state.excluded.has(lv.outlierIdx);
+      if (!onlyOutlier) {
+        detail = t(`请在散点图上精确点击剔除唯一的异常点（当前已剔除 ${state.excluded.size} 个点）。`, `Click the single outlier point on the scatter plot to exclude it.`);
+      } else if (ols.r2 >= 0.99 && q <= 0.12) {
+        ok = true;
+        detail = `已剔除异常点 #${lv.outlierIdx + 1}，净化后 R²=${ols.r2.toFixed(4)}, b̂=${ols.b.toFixed(2)}, â=${ols.a.toFixed(2)}`;
+      } else {
+        detail = t(`异常点已剔除！请再调直线 (b, a) 使 Q ≤ 0.12（当前 Q=${q.toFixed(2)}）。`, `Outlier removed! Tune (b, a) so Q ≤ 0.12.`);
+      }
+    } else if (lv.mode === 'chi_scale') {
+      const k = state.scaleK;
+      const chi = computeChiSq(lv.base[0]*k, lv.base[1]*k, lv.base[2]*k, lv.base[3]*k);
+      if (k === lv.targetK) {
+        ok = true; detail = `最小整数倍率 k=${k}，n=${40*k}，χ² = ${chi.toFixed(3)} > ${lv.threshold}`;
+      } else if (chi <= lv.threshold) {
+        detail = t(`k=${k} 时 χ²=${chi.toFixed(3)} 仍未超过 ${lv.threshold}！`, `At k=${k}, χ²=${chi.toFixed(3)} ≤ ${lv.threshold}.`);
+      } else {
+        detail = t(`k=${k} 超过临界值，但存在更小的整数倍率！`, `k=${k} exceeds threshold, try a smaller integer k!`);
+      }
+    } else if (lv.mode === 'simpson') {
+      const st = getSimpsonTable();
+      const chi = computeChiSq(st.a, st.b, st.c, st.d);
+      const rateA = st.a / lv.totalPerGroup;
+      const rateB = st.c / lv.totalPerGroup;
+      if (rateB - rateA >= 0.18 && chi > 3.841) {
+        ok = true;
+        detail = `A 合并=${(rateA*100).toFixed(1)}% vs B 合并=${(rateB*100).toFixed(1)}%，χ²=${chi.toFixed(3)} > 3.841（悖论构造成功！）`;
+      } else {
+        detail = t(`当前 A=${(rateA*100).toFixed(1)}% vs B=${(rateB*100).toFixed(1)}%，χ²=${chi.toFixed(2)}。继续减少 A 组轻症人数触发显著反转！`,
+                   `Current A=${(rateA*100).toFixed(1)}% vs B=${(rateB*100).toFixed(1)}%, χ²=${chi.toFixed(2)}. Lower A's Mild count!`);
+      }
+    } else if (lv.mode === 'boss') {
+      const pts = getActivePoints(lv);
+      const ols = computeOLS(pts);
+      const q = computeLineSSE(pts, state.b, state.a);
+      const onlyOutlier = state.excluded.size === 1 && state.excluded.has(lv.outlierIdx);
+      const regOk = onlyOutlier && Math.abs(state.b - ols.b) <= 0.08 && Math.abs(state.a - ols.a) <= 0.15 && q <= 0.12;
+      const a = state.cellA;
+      const chi = computeChiSq(a, 60 - a, 60 - a, a);
+      const chiOk = (a === lv.targetA);
+      if (regOk && chiOk) {
+        ok = true;
+        detail = `① 回归净化 ŷ=2.00x+1.00 (R²=1.000)；② 卡方最小整数 a=38 (χ²=${chi.toFixed(3)} > 6.635)`;
+      } else {
+        const parts = [];
+        if (!regOk) parts.push(t('① 回归引擎未完成（请剔除 #3 并拟合 y=2x+1）', '1) Regression incomplete (exclude #3 & fit y=2x+1)'));
+        if (!chiOk) parts.push(t(`② 卡方引擎当前 a=${a} (χ²=${chi.toFixed(2)})，需找到突破 6.635 的最小整数`, `2) Chi-square a=${a} (χ²=${chi.toFixed(2)}), need smallest integer > 6.635`));
+        detail = parts.join('；');
+      }
+    }
+
+    const fb = document.getElementById('ui-feedback');
+    if (ok) {
+      sfxWin();
+      const earned = (steps <= lv.par && hintStage === 0) ? 3 : (steps <= lv.par + 4 ? 2 : 1);
+      save.stars[lv.id] = Math.max(save.stars[lv.id] || 0, earned);
+      save.lastLevel = Math.min(curIdx + 1, LEVELS.length - 1);
+      save.recentRuns.unshift({
+        id: lv.id, title: lv.titleZh, stars: earned, steps,
+        ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      save.recentRuns = save.recentRuns.slice(0, 5);
+      persistSave();
+
+      fb.className = 'feedback-bar ok';
+      fb.textContent = '✓ ' + detail;
+      document.getElementById('res-title').textContent = t(`恭喜通过 ${lv.id}！`, `Cleared ${lv.id}!`);
+      document.getElementById('res-stars').textContent = '★'.repeat(earned) + '☆'.repeat(3 - earned);
+      document.getElementById('res-summary').textContent = detail;
+      document.getElementById('res-math').innerHTML = `<h4>${t('核心数学结论', 'Key Statistical Takeaway')}</h4><div class="formula">${lv.formulaZh}</div>`;
+      document.getElementById('res-next').style.display = curIdx < LEVELS.length - 1 ? 'inline-flex' : 'none';
+      openModal('modal-result');
+      updateHUD();
+    } else {
+      sfxErr();
+      fb.className = 'feedback-bar err';
+      fb.textContent = '✗ ' + detail;
+    }
+  }
+
+  // ---------- Rendering: Regression Main & Aux Canvas ----------
+  function renderRegressionMain(pts, b, a, opts = {}) {
+    const ctx = ctxMain, W = cvMain.width, H = cvMain.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#060a14'; ctx.fillRect(0, 0, W, H);
+
+    const allPts = opts.allPts || pts;
+    let minX = Math.min(...allPts.map(p => p[0]), 0);
+    let maxX = Math.max(...allPts.map(p => p[0]), 6);
+    let minY = Math.min(...allPts.map(p => p[1]), 0);
+    let maxY = Math.max(...allPts.map(p => p[1]), 10);
+    if (opts.predX !== undefined) maxX = Math.max(maxX, opts.predX + 2);
+    if (opts.predY !== undefined) maxY = Math.max(maxY, opts.predY + 2);
+    const padX = Math.max(1, (maxX - minX) * 0.16);
+    const padY = Math.max(1, (maxY - minY) * 0.18);
+    minX -= padX * 0.5; maxX += padX;
+    minY -= padY * 0.5; maxY += padY;
+
+    const M = { l: 56, r: 24, t: 24, b: 44 };
+    const pw = W - M.l - M.r, ph = H - M.t - M.b;
+    const tx = x => M.l + ((x - minX) / (maxX - minX)) * pw;
+    const ty = y => M.t + ph - ((y - minY) / (maxY - minY)) * ph;
+
+    // Store mapping for click interaction
+    cvMain._map = { minX, maxX, minY, maxY, M, pw, ph, tx, ty };
+
+    // Grid
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.09)'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 6; i++) {
+      const gx = M.l + (pw * i) / 6;
+      const gy = M.t + (ph * i) / 6;
+      ctx.beginPath(); ctx.moveTo(gx, M.t); ctx.lineTo(gx, M.t + ph); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(M.l, gy); ctx.lineTo(M.l + pw, gy); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText((minX + ((maxX - minX) * i) / 6).toFixed(1), gx, H - 18);
+      ctx.textAlign = 'right';
+      ctx.fillText((maxY - ((maxY - minY) * i) / 6).toFixed(1), M.l - 8, gy + 4);
+    }
+
+    // Axes
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(M.l, M.t, pw, ph);
+
+    const ols = computeOLS(pts);
+
+    // Ghost true OLS line in sandbox
+    if (opts.showTrueOLS && pts.length >= 2) {
+      ctx.save();
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.7)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(tx(minX), ty(ols.a + ols.b * minX));
+      ctx.lineTo(tx(maxX), ty(ols.a + ols.b * maxX));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Residual Squares
+    if (showSquares) {
+      for (const p of pts) {
+        const yhat = a + b * p[0];
+        const px = tx(p[0]), py = ty(p[1]), pyh = ty(yhat);
+        const h = Math.abs(py - pyh);
+        const top = Math.min(py, pyh);
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(px, top, h, h);
+        ctx.strokeRect(px, top, h, h);
+        // Residual segment
+        ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, pyh); ctx.stroke();
+      }
+    }
+
+    // Player regression line
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(tx(minX), ty(a + b * minX));
+    ctx.lineTo(tx(maxX), ty(a + b * maxX));
+    ctx.stroke();
+
+    // Centroid crosshair
+    if (pts.length > 0) {
+      const cx = tx(ols.mx), cy = ty(ols.my);
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(cx - 10, cy); ctx.lineTo(cx + 10, cy); ctx.moveTo(cx, cy - 10); ctx.lineTo(cx, cy + 10); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
+      ctx.fillText(`(x̄=${ols.mx.toFixed(2)}, ȳ=${ols.my.toFixed(2)})`, cx + 10, cy - 8);
+    }
+
+    // Prediction marker
+    if (opts.predX !== undefined) {
+      const px = tx(opts.predX), py = ty(opts.predY);
+      ctx.fillStyle = '#a78bfa';
+      ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#ddd6fe'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'right';
+      ctx.fillText(`ŷ(${opts.predX})=${opts.predY.toFixed(1)}`, px - 10, py - 8);
+    }
+
+    // Data points (including excluded if outlier/boss)
+    allPts.forEach((p, idx) => {
+      const isExcl = opts.excluded && opts.excluded.has(idx);
+      const isMov = opts.moveIdx === idx;
+      const px = tx(p[0]), py = ty(p[1]);
+      ctx.beginPath(); ctx.arc(px, py, isMov ? 8 : 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = isExcl ? 'rgba(251, 113, 133, 0.25)' : (isMov ? '#a78bfa' : '#10b981');
+      ctx.fill();
+      ctx.strokeStyle = isExcl ? '#fb7185' : '#ecfeff';
+      ctx.lineWidth = isExcl ? 2 : 1.8;
+      ctx.stroke();
+      if (isExcl) {
+        ctx.beginPath(); ctx.moveTo(px - 6, py - 6); ctx.lineTo(px + 6, py + 6);
+        ctx.moveTo(px + 6, py - 6); ctx.lineTo(px - 6, py + 6); ctx.stroke();
+      }
+      ctx.fillStyle = isExcl ? '#fda4af' : '#e2e8f0';
+      ctx.font = '11px monospace'; ctx.textAlign = 'left';
+      ctx.fillText(`#${idx + 1}(${p[0].toFixed(1)},${p[1].toFixed(1)})`, px + 9, py + 4);
+    });
+
+    // Equation badge
+    ctx.fillStyle = 'rgba(16, 24, 43, 0.88)';
+    ctx.fillRect(M.l + 10, M.t + 8, 250, 26);
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1;
+    ctx.strokeRect(M.l + 10, M.t + 8, 250, 26);
+    ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`ŷ = ${b.toFixed(2)}x ${a >= 0 ? '+' : '-'} ${Math.abs(a).toFixed(2)}`, M.l + 18, M.t + 25);
+  }
+
+  function renderRegressionAux(pts, b, a) {
+    const ctx = ctxAux, W = cvAux.width, H = cvAux.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#060a14'; ctx.fillRect(0, 0, W, H);
+
+    const ols = computeOLS(pts);
+    const curQ = computeLineSSE(pts, b, a);
+
+    // Top 65%: Loss Parabola Q(b) assuming line through centroid
+    const M = { l: 54, r: 22, t: 22, b: 120 };
+    const pw = W - M.l - M.r, ph = H - M.t - M.b;
+    const bSpan = Math.max(1.8, Math.abs(b - ols.b) * 1.6 + 1.0);
+    const bMin = ols.b - bSpan, bMax = ols.b + bSpan;
+
+    const samples = [];
+    let qMax = Math.max(curQ * 1.15, ols.sse * 2 + 2);
+    for (let i = 0; i <= 80; i++) {
+      const bv = bMin + ((bMax - bMin) * i) / 80;
+      const av = ols.my - bv * ols.mx;
+      const qv = computeLineSSE(pts, bv, av);
+      samples.push([bv, qv]);
+      if (qv > qMax) qMax = qv;
+    }
+    const tx = bv => M.l + ((bv - bMin) / (bMax - bMin)) * pw;
+    const ty = qv => M.t + ph - (Math.min(qv, qMax) / qMax) * ph;
+
+    ctx.strokeStyle = '#1e2d4d'; ctx.strokeRect(M.l, M.t, pw, ph);
+    // Curve
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    samples.forEach(([bv, qv], i) => {
+      if (i === 0) ctx.moveTo(tx(bv), ty(qv));
+      else ctx.lineTo(tx(bv), ty(qv));
+    });
+    ctx.stroke();
+
+    // Global min marker
+    const ox = tx(ols.b), oy = ty(ols.sse);
+    ctx.fillStyle = '#10b981';
+    ctx.beginPath(); ctx.arc(ox, oy, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`OLS Min (b=${ols.b.toFixed(2)}, Q=${ols.sse.toFixed(2)})`, ox, Math.max(M.t + 14, oy - 10));
+
+    // Current player marker
+    const cx = tx(b), cy = ty(curQ);
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`Q(b) Loss Surface | Current Q = ${curQ.toFixed(2)}`, M.l + 8, M.t + 16);
+
+    // Bottom 35%: SST = SSR + SSE Bar Decomposition
+    const barY = H - 82, barH = 26, barW = pw;
+    const ssrFrac = ols.sst > 1e-9 ? ols.ssr / ols.sst : 1;
+    const sseFrac = 1 - ssrFrac;
+
+    ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`SST (${ols.sst.toFixed(2)}) = SSR (${ols.ssr.toFixed(2)}) + SSE (${ols.sse.toFixed(2)})  |  R² = ${(ols.r2 * 100).toFixed(1)}%`, M.l, barY - 10);
+
+    ctx.fillStyle = '#10b981';
+    ctx.fillRect(M.l, barY, barW * ssrFrac, barH);
+    ctx.fillStyle = '#fb7185';
+    ctx.fillRect(M.l + barW * ssrFrac, barY, barW * sseFrac, barH);
+    ctx.strokeStyle = '#334155'; ctx.strokeRect(M.l, barY, barW, barH);
+
+    ctx.fillStyle = '#04120c'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+    if (ssrFrac > 0.18) ctx.fillText(`SSR ${(ssrFrac * 100).toFixed(1)}%`, M.l + (barW * ssrFrac) / 2, barY + 17);
+    ctx.fillStyle = '#fff';
+    if (sseFrac > 0.14) ctx.fillText(`SSE ${(sseFrac * 100).toFixed(1)}%`, M.l + barW * ssrFrac + (barW * sseFrac) / 2, barY + 17);
+
+    // Legend
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`r = ${ols.r.toFixed(4)}   |   R² = ${ols.r2.toFixed(4)}   |   n = ${ols.n}`, M.l, H - 24);
+  }
+
+  // ---------- Rendering: Chi-Square Mosaic & PDF Canvas ----------
+  function renderChiMain(a, b, c, d, rowLabels, colLabels) {
+    const ctx = ctxMain, W = cvMain.width, H = cvMain.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#060a14'; ctx.fillRect(0, 0, W, H);
+
+    const n = Math.max(1, a + b + c + d);
+    const r1 = a + b, r2 = c + d, c1 = a + c, c2 = b + d;
+    const e11 = (r1 * c1) / n, e12 = (r1 * c2) / n, e21 = (r2 * c1) / n, e22 = (r2 * c2) / n;
+
+    const M = { l: 90, r: 30, t: 54, b: 50 };
+    const pw = W - M.l - M.r, ph = H - M.t - M.b;
+    const h1 = ph * (r1 / n), h2 = ph - h1;
+    const w1a = r1 > 0 ? pw * (a / r1) : pw / 2;
+    const w2c = r2 > 0 ? pw * (c / r2) : pw / 2;
+
+    const cells = [
+      { x: M.l, y: M.t, w: w1a, h: h1, val: a, exp: e11, col: 'rgba(16, 185, 129, 0.34)', bd: '#10b981', lbl: 'a' },
+      { x: M.l + w1a, y: M.t, w: pw - w1a, h: h1, val: b, exp: e12, col: 'rgba(56, 189, 248, 0.22)', bd: '#38bdf8', lbl: 'b' },
+      { x: M.l, y: M.t + h1, w: w2c, h: h2, val: c, exp: e21, col: 'rgba(245, 158, 11, 0.28)', bd: '#f59e0b', lbl: 'c' },
+      { x: M.l + w2c, y: M.t + h1, w: pw - w2c, h: h2, val: d, exp: e22, col: 'rgba(167, 139, 250, 0.24)', bd: '#a78bfa', lbl: 'd' }
+    ];
+
+    for (const cell of cells) {
+      ctx.fillStyle = cell.col; ctx.fillRect(cell.x + 2, cell.y + 2, Math.max(0, cell.w - 4), Math.max(0, cell.h - 4));
+      ctx.strokeStyle = cell.bd; ctx.lineWidth = 2; ctx.strokeRect(cell.x + 2, cell.y + 2, Math.max(0, cell.w - 4), Math.max(0, cell.h - 4));
+      if (cell.w > 70 && cell.h > 44) {
+        ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 16px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`${cell.lbl} = ${cell.val}`, cell.x + cell.w / 2, cell.y + cell.h / 2 - 4);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '12px monospace';
+        const diff = cell.val - cell.exp;
+        ctx.fillText(`E=${cell.exp.toFixed(1)} (${diff >= 0 ? '+' : ''}${diff.toFixed(1)})`, cell.x + cell.w / 2, cell.y + cell.h / 2 + 16);
+      }
+    }
+
+    // Expected independence dashed vertical line
+    const expX = M.l + pw * (c1 / n);
+    ctx.save();
+    ctx.setLineDash([7, 5]);
+    ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(expX, M.t - 10); ctx.lineTo(expX, M.t + ph + 10); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#fda4af'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(t('完全独立基准线', 'Independence Line'), expX, M.t - 16);
+
+    // Row labels
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(`${rowLabels[0]} (${r1})`, M.l - 10, M.t + h1 / 2 + 4);
+    ctx.fillText(`${rowLabels[1]} (${r2})`, M.l - 10, M.t + h1 + h2 / 2 + 4);
+
+    // Column labels
+    ctx.textAlign = 'center'; ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+    ctx.fillText(`${colLabels[0]} (${c1})   vs   ${colLabels[1]} (${c2})   |   n = ${n}`, M.l + pw / 2, H - 16);
+  }
+
+  function renderChiAux(chiVal, targetThreshold = 3.841) {
+    const ctx = ctxAux, W = cvAux.width, H = cvAux.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#060a14'; ctx.fillRect(0, 0, W, H);
+
+    const M = { l: 48, r: 22, t: 28, b: 52 };
+    const pw = W - M.l - M.r, ph = H - M.t - M.b;
+    const xMax = Math.max(15, chiVal + 2.5);
+    const tx = x => M.l + (Math.min(x, xMax) / xMax) * pw;
+    // df=1 chi-square pdf: f(x) = exp(-x/2) / sqrt(2*pi*x)
+    const pdf = x => Math.exp(-x / 2) / Math.sqrt(2 * Math.PI * Math.max(x, 0.08));
+    const yMax = pdf(0.12);
+    const ty = y => M.t + ph - (Math.min(y, yMax) / yMax) * ph;
+
+    // Rejection shading beyond targetThreshold
+    ctx.fillStyle = 'rgba(251, 113, 133, 0.22)';
+    ctx.beginPath();
+    ctx.moveTo(tx(targetThreshold), M.t + ph);
+    for (let i = 0; i <= 60; i++) {
+      const xv = targetThreshold + ((xMax - targetThreshold) * i) / 60;
+      ctx.lineTo(tx(xv), ty(pdf(xv)));
+    }
+    ctx.lineTo(tx(xMax), M.t + ph);
+    ctx.closePath(); ctx.fill();
+
+    // PDF curve
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 1; i <= 120; i++) {
+      const xv = (xMax * i) / 120;
+      if (i === 1) ctx.moveTo(tx(xv), ty(pdf(xv)));
+      else ctx.lineTo(tx(xv), ty(pdf(xv)));
+    }
+    ctx.stroke();
+
+    // Critical value lines
+    for (const c of CHI_CRIT) {
+      if (c.val > xMax) continue;
+      const cx = tx(c.val);
+      ctx.strokeStyle = Math.abs(c.val - targetThreshold) < 0.01 ? '#fb7185' : 'rgba(148, 163, 184, 0.38)';
+      ctx.lineWidth = Math.abs(c.val - targetThreshold) < 0.01 ? 2 : 1;
+      ctx.beginPath(); ctx.moveTo(cx, M.t); ctx.lineTo(cx, M.t + ph); ctx.stroke();
+      ctx.fillStyle = Math.abs(c.val - targetThreshold) < 0.01 ? '#fda4af' : '#94a3b8';
+      ctx.font = '10px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`α=${c.alpha}`, cx, M.t + ph + 15);
+      ctx.fillText(c.val.toFixed(2), cx, M.t + ph + 28);
+    }
+
+    // Current chi2 needle
+    const nx = tx(chiVal);
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(nx, M.t + 6); ctx.lineTo(nx, M.t + ph); ctx.stroke();
+    ctx.fillStyle = '#10b981';
+    ctx.beginPath(); ctx.arc(nx, M.t + 10, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 13px monospace';
+    ctx.textAlign = nx > W - 130 ? 'right' : 'left';
+    ctx.fillText(`χ² = ${chiVal.toFixed(3)}`, nx + (nx > W - 130 ? -10 : 10), M.t + 20);
+
+    ctx.strokeStyle = '#334155'; ctx.strokeRect(M.l, M.t, pw, ph);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '11px monospace'; ctx.textAlign = 'left';
+    ctx.fillText('χ²(df=1) Density & Critical Rejection Regions', M.l + 6, M.t - 8);
+  }
+
+  // ---------- UI Builders & Sync ----------
+  function buildControls() {
+    const wrap = document.getElementById('ui-controls');
+    const leftTools = document.getElementById('ui-left-tools');
+    const auxExtra = document.getElementById('ui-aux-extra');
+    wrap.innerHTML = '';
+    leftTools.innerHTML = '';
+    auxExtra.innerHTML = '';
+
+    if (appMode === 'sandbox-reg') {
+      leftTools.innerHTML = `
+        <button class="btn sm ${showSquares ? 'active' : ''}" id="sb-sq">${t('残差方块', 'Residual Squares')}</button>
+        <button class="btn sm ${sandboxTransform==='linear'?'active':''}" data-tr="linear">y~x</button>
+        <button class="btn sm ${sandboxTransform==='log'?'active':''}" data-tr="log">ln y~x</button>
+        <button class="btn sm ${sandboxTransform==='inv'?'active':''}" data-tr="inv">y~1/x</button>
+        <button class="btn sm ${sandboxTransform==='quad'?'active':''}" data-tr="quad">y~x²</button>
+      `;
+      leftTools.querySelector('#sb-sq').onclick = () => { showSquares = !showSquares; sfxTick(); buildControls(); renderAll(); };
+      leftTools.querySelectorAll('[data-tr]').forEach(btn => {
+        btn.onclick = () => { sandboxTransform = btn.dataset.tr; sfxTick(); buildControls(); renderAll(); };
+      });
+      wrap.innerHTML = `
+        <div class="pill-row" style="justify-content:space-between;">
+          <div class="pill-row">
+            <button class="btn primary sm" id="sb-switch-chi">${t('切换：2×2 卡方沙盒', 'Switch: 2×2 Chi-Square Sandbox')}</button>
+            <button class="btn sm" id="sb-add-noise">${t('+ 随机扰动点', '+ Add Point')}</button>
+            <button class="btn sm" id="sb-pop">${t('撤销最后一点', 'Remove Last')}</button>
+            <button class="btn rose sm" id="sb-reset-pts">${t('恢复默认 6 点', 'Reset 6 Points')}</button>
+          </div>
+          <button class="btn success sm" id="sb-exit">${t('← 返回 18 关战役', '← Back to Campaign')}</button>
+        </div>
+      `;
+      wrap.querySelector('#sb-switch-chi').onclick = () => { appMode = 'sandbox-chi'; sfxTick(); renderAll(); buildControls(); };
+      wrap.querySelector('#sb-add-noise').onclick = () => {
+        const x = +(1 + Math.random() * 6).toFixed(1);
+        const y = +(1.5 * x + (Math.random() - 0.5) * 3.5).toFixed(1);
+        sandboxPts.push([x, Math.max(0.5, y)]); sfxTick(); renderAll();
+      };
+      wrap.querySelector('#sb-pop').onclick = () => { if (sandboxPts.length > 2) { sandboxPts.pop(); sfxTick(); renderAll(); } };
+      wrap.querySelector('#sb-reset-pts').onclick = () => { sandboxPts = [[1,2.2],[2,3.8],[3,5.1],[4,7.2],[5,8.6],[6,10.5]]; sfxTick(); renderAll(); };
+      wrap.querySelector('#sb-exit').onclick = () => { appMode = 'campaign'; sfxTick(); buildControls(); renderAll(); };
+      return;
+    }
+
+    if (appMode === 'sandbox-chi') {
+      wrap.innerHTML = `
+        <div class="pill-row" style="justify-content:space-between;margin-bottom:6px;">
+          <button class="btn primary sm" id="sb-switch-reg">${t('切换：最小二乘回归沙盒', 'Switch: OLS Regression Sandbox')}</button>
+          <button class="btn success sm" id="sb-exit">${t('← 返回 18 关战役', '← Back to Campaign')}</button>
+        </div>
+        <div class="ctrl-grid">
+          ${['a','b','c','d'].map(k => `
+            <div class="ctrl-box">
+              <div class="ctrl-row"><span>${t('格频数', 'Cell')} ${k.toUpperCase()}</span><strong id="val-sb-${k}">${sandboxChi[k]}</strong></div>
+              <input type="range" min="1" max="120" step="1" value="${sandboxChi[k]}" data-sbcell="${k}" />
+            </div>
+          `).join('')}
+        </div>
+      `;
+      wrap.querySelector('#sb-switch-reg').onclick = () => { appMode = 'sandbox-reg'; sfxTick(); buildControls(); renderAll(); };
+      wrap.querySelector('#sb-exit').onclick = () => { appMode = 'campaign'; sfxTick(); buildControls(); renderAll(); };
+      wrap.querySelectorAll('[data-sbcell]').forEach(inp => {
+        inp.oninput = () => {
+          sandboxChi[inp.dataset.sbcell] = parseInt(inp.value, 10);
+          document.getElementById('val-sb-' + inp.dataset.sbcell).textContent = inp.value;
+          renderAll();
+        };
+      });
+      return;
+    }
+
+    // Campaign mode controls
+    const lv = LEVELS[curIdx];
+    if (lv.mode === 'reg_fit' || lv.mode === 'reg_pred' || lv.mode === 'move_point' || lv.mode === 'transform' || lv.mode === 'outlier' || lv.mode === 'boss') {
+      leftTools.innerHTML = `<button class="btn sm ${showSquares ? 'active' : ''}" id="tgl-sq">${t('残差方块', 'Squares')}</button>`;
+      leftTools.querySelector('#tgl-sq').onclick = () => { showSquares = !showSquares; sfxTick(); buildControls(); renderAll(); };
+    }
+
+    if (lv.mode === 'transform') {
+      leftTools.innerHTML += ['linear', 'log', 'inv', 'quad'].map(tr => {
+        const lbl = { linear: 'y ~ x', log: 'z = ln y', inv: 't = 1/x', quad: 't = x²' }[tr];
+        return `<button class="btn sm ${state.transform === tr ? 'active' : ''}" data-lvtr="${tr}">${lbl}</button>`;
+      }).join('');
+      leftTools.querySelectorAll('[data-lvtr]').forEach(btn => {
+        btn.onclick = () => {
+          state.transform = btn.dataset.lvtr; steps++; sfxTick();
+          buildControls(); renderAll();
+        };
+      });
+    }
+
+    const boxes = [];
+    const addSlider = (key, label, min, max, step, val) => {
+      boxes.push(`
+        <div class="ctrl-box">
+          <div class="ctrl-row"><span>${label}</span><strong id="val-${key}">${Number(val).toFixed(step < 0.1 ? 2 : (step < 1 ? 1 : 0))}</strong></div>
+          <input type="range" id="rng-${key}" min="${min}" max="${max}" step="${step}" value="${val}" />
+          <div class="step-btns">
+            <button class="btn sm" data-nudge="${key}" data-d="${-step}">-${step}</button>
+            <button class="btn sm" data-nudge="${key}" data-d="${step}">+${step}</button>
+          </div>
+        </div>
+      `);
+    };
+
+    if (lv.mode === 'reg_fit' || lv.mode === 'transform' || lv.mode === 'outlier' || lv.mode === 'boss') {
+      addSlider('b', t('回归斜率 b', 'Slope b'), lv.rangeB[0], lv.rangeB[1], lv.rangeB[2], state.b);
+      addSlider('a', t('回归截距 a', 'Intercept a'), lv.rangeA[0], lv.rangeA[1], lv.rangeA[2], state.a);
+    }
+    if (lv.mode === 'reg_pred') {
+      if (lv.fixedB === undefined) addSlider('b', t('回归斜率 b', 'Slope b'), lv.rangeB[0], lv.rangeB[1], lv.rangeB[2], state.b);
+      addSlider('a', t('回归截距 a', 'Intercept a'), lv.rangeA[0], lv.rangeA[1], lv.rangeA[2], state.a);
+      addSlider('predY', t(`预测值 ŷ(${lv.predX})`, `Forecast ŷ(${lv.predX})`), lv.rangePred[0], lv.rangePred[1], lv.rangePred[2], state.predY);
+    }
+    if (lv.mode === 'move_point') {
+      addSlider('yVal', t(`移动第 ${lv.moveIdx + 1} 点纵坐标 y₅`, `Point #${lv.moveIdx + 1} y-value`), lv.rangeY[0], lv.rangeY[1], lv.rangeY[2], state.yVal);
+      addSlider('b', t('回归斜率 b', 'Slope b'), lv.rangeB[0], lv.rangeB[1], lv.rangeB[2], state.b);
+      addSlider('a', t('回归截距 a', 'Intercept a'), lv.rangeA[0], lv.rangeA[1], lv.rangeA[2], state.a);
+    }
+    if (lv.mode === 'chi_cell') {
+      addSlider('cellA', t(`调整频数 a（${lv.rowLabels[0]}且${lv.colLabels[0]}）`, 'Tune Cell a'), lv.minA, lv.maxA, 1, state.cellA);
+    }
+    if (lv.mode === 'chi_scale') {
+      addSlider('scaleK', t('样本量放大倍率 k', 'Sample Scale Factor k'), lv.minK, lv.maxK, 1, state.scaleK);
+    }
+    if (lv.mode === 'simpson') {
+      addSlider('mildA', t('疗法 A 收治轻症人数 n_A轻', 'Therapy A Mild Patients'), lv.minMildA, lv.maxMildA, 1, state.mildA);
+    }
+    if (lv.mode === 'boss') {
+      addSlider('cellA', t('【卡方引擎】用药有效人数 a (n=120)', '[Chi²] Drug Effective Count a'), 30, 52, 1, state.cellA);
+    }
+
+    wrap.innerHTML = `<div class="ctrl-grid">${boxes.join('')}</div>`;
+    wrap.querySelectorAll('input[type="range"]').forEach(inp => {
+      const k = inp.id.replace('rng-', '');
+      inp.oninput = () => {
+        state[k] = parseFloat(inp.value);
+        const step = parseFloat(inp.step);
+        document.getElementById('val-' + k).textContent = state[k].toFixed(step < 0.1 ? 2 : (step < 1 ? 1 : 0));
+        renderAll();
+      };
+      inp.onchange = () => { steps++; sfxTick(); updateHUD(); };
+    });
+    wrap.querySelectorAll('[data-nudge]').forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.nudge, d = parseFloat(btn.dataset.d);
+        const rng = document.getElementById('rng-' + k);
+        const nv = Math.min(parseFloat(rng.max), Math.max(parseFloat(rng.min), +(state[k] + d).toFixed(4)));
+        state[k] = nv; rng.value = nv;
+        const step = parseFloat(rng.step);
+        document.getElementById('val-' + k).textContent = nv.toFixed(step < 0.1 ? 2 : (step < 1 ? 1 : 0));
+        steps++; sfxTick(); renderAll();
+      };
+    });
+  }
+
+  function updateHUD() {
+    document.getElementById('hud-stars').textContent = `${totalStars()} / 54 ★`;
+    if (appMode !== 'campaign') {
+      document.getElementById('hud-stage').textContent = appMode === 'sandbox-reg' ? t('回归沙盒', 'OLS Sandbox') : t('卡方沙盒', 'Chi² Sandbox');
+      document.getElementById('hud-steps').textContent = '∞';
+      return;
+    }
+    const lv = LEVELS[curIdx];
+    document.getElementById('hud-stage').textContent = `${lv.id} (${curIdx + 1}/18)`;
+    document.getElementById('hud-steps').textContent = `${steps} / ${lv.par}`;
+    const tierEl = document.getElementById('ui-tier');
+    tierEl.className = `tier-pill tier-${lv.tier}`;
+    tierEl.textContent = lv.tier;
+    document.getElementById('ui-lvl-title').textContent = t(lv.titleZh, lv.titleEn);
+    document.getElementById('ui-lvl-desc').textContent = t(lv.descZh, lv.descEn);
+    document.getElementById('btn-hint').textContent = `💡 ${t('提示', 'Hint')} (${hintStage}/2)`;
+  }
+
+  function renderAll() {
+    updateHUD();
+    const auxExtra = document.getElementById('ui-aux-extra');
+    auxExtra.innerHTML = '';
+
+    if (appMode === 'sandbox-reg') {
+      const pts = transformPoints(sandboxPts, sandboxTransform);
+      const ols = computeOLS(pts);
+      document.getElementById('ui-tier').textContent = 'SANDBOX';
+      document.getElementById('ui-lvl-title').textContent = t('自由实验室 · 最小二乘回归沙盒', 'Free Lab · OLS Regression Sandbox');
+      document.getElementById('ui-lvl-desc').textContent = t('点击左侧散点图空白处直接添加新样本点，点击已有数据点可删除；实时查看残差方块、最小二乘最优解与 SST=SSR+SSE 分解。', 'Click empty canvas to add points, click an existing point to remove it; inspect live OLS and R².');
+      document.getElementById('ui-left-title').textContent = t('交互散点图（点击画布增删点）', 'Interactive Scatter (Click to Add/Remove)');
+      document.getElementById('ui-right-title').textContent = t('SSE 损失抛物线与方差分解', 'SSE Loss Surface & ANOVA Bar');
+      renderRegressionMain(pts, ols.b, ols.a, { showTrueOLS: false });
+      renderRegressionAux(pts, ols.b, ols.a);
+      document.getElementById('hud-m1').textContent = ols.sse.toFixed(3);
+      document.getElementById('hud-m2').textContent = `r=${ols.r.toFixed(3)} / R²=${ols.r2.toFixed(3)}`;
+      document.getElementById('hud-m3').textContent = `(${ols.mx.toFixed(2)}, ${ols.my.toFixed(2)})`;
+      return;
+    }
+
+    if (appMode === 'sandbox-chi') {
+      const { a, b, c, d } = sandboxChi;
+      const chi = computeChiSq(a, b, c, d);
+      document.getElementById('ui-tier').textContent = 'SANDBOX';
+      document.getElementById('ui-lvl-title').textContent = t('自由实验室 · 2×2 卡方独立性沙盒', 'Free Lab · 2×2 Chi-Square Sandbox');
+      document.getElementById('ui-lvl-desc').textContent = t('自由调节四格观测频数 (a, b, c, d)，实时观察观测面积与期望虚线的偏离程度及 χ²(df=1) 临界拒绝域。', 'Adjust (a, b, c, d) freely and observe live χ² density & rejection regions.');
+      document.getElementById('ui-left-title').textContent = t('2×2 马赛克面积对比图', '2×2 Proportional Mosaic');
+      document.getElementById('ui-right-title').textContent = t('χ²(df=1) 概率密度与临界拒绝域', 'χ²(df=1) Density & Critical Regions');
+      renderChiMain(a, b, c, d, [t('行1', 'Row 1'), t('行2', 'Row 2')], [t('列1', 'Col 1'), t('列2', 'Col 2')]);
+      renderChiAux(chi, 3.841);
+      document.getElementById('hud-m1').textContent = `n=${a+b+c+d}`;
+      document.getElementById('hud-m2').textContent = chi > 6.635 ? 'p < 0.01' : (chi > 3.841 ? 'p < 0.05' : 'p ≥ 0.05');
+      document.getElementById('hud-m3').textContent = `χ² = ${chi.toFixed(3)}`;
+      return;
+    }
+
+    const lv = LEVELS[curIdx];
+    if (lv.mode === 'chi_cell' || lv.mode === 'chi_scale' || lv.mode === 'simpson') {
+      let a, b, c, d, rLbls = lv.rowLabels || ['疗法 A', '疗法 B'], cLbls = lv.colLabels || ['有效', '无效'];
+      let thresh = lv.threshold || 3.841;
+      if (lv.mode === 'chi_cell') {
+        a = state.cellA; b = lv.r1 - a; c = lv.c1 - a; d = lv.n - lv.r1 - c;
+      } else if (lv.mode === 'chi_scale') {
+        a = lv.base[0]*state.scaleK; b = lv.base[1]*state.scaleK; c = lv.base[2]*state.scaleK; d = lv.base[3]*state.scaleK;
+      } else {
+        const st = getSimpsonTable();
+        a = st.a; b = st.b; c = st.c; d = st.d;
+        auxExtra.innerHTML = `<table class="table-2x2">
+          <tr><th>${t('分层', 'Subgroup')}</th><th>疗法 A</th><th>疗法 B</th><th>${t('分层胜出', 'Winner')}</th></tr>
+          <tr><td>${t('轻症', 'Mild')}</td><td>90% (${st.mA}人)</td><td>80% (${st.mB}人)</td><td class="hl">A 胜</td></tr>
+          <tr><td>${t('重症', 'Severe')}</td><td>40% (${st.sA}人)</td><td>20% (${st.sB}人)</td><td class="hl">A 胜</td></tr>
+          <tr><td><b>${t('合并总表', 'Pooled')}</b></td><td><b>${(a/60*100).toFixed(1)}% (${a}/60)</b></td><td><b>${(c/60*100).toFixed(1)}% (${c}/60)</b></td><td class="hl">${c > a ? 'B 反胜！' : 'A 胜'}</td></tr>
+        </table>`;
+      }
+      const chi = computeChiSq(a, b, c, d);
+      document.getElementById('ui-left-title').textContent = t('2×2 列联表比例马赛克图', '2×2 Contingency Mosaic');
+      document.getElementById('ui-right-title').textContent = t('χ²(df=1) 分布曲线与临界拒绝域', 'χ²(df=1) Density & Rejection Region');
+      renderChiMain(a, b, c, d, rLbls, cLbls);
+      renderChiAux(chi, thresh);
+      document.getElementById('hud-m1').textContent = `a=${a}, b=${b}, c=${c}, d=${d}`;
+      document.getElementById('hud-m2').textContent = chi > 10.828 ? 'α<0.001' : (chi > 6.635 ? 'α<0.01' : (chi > 3.841 ? 'α<0.05' : '独立(不显著)'));
+      document.getElementById('hud-m3').textContent = `χ² = ${chi.toFixed(3)}`;
+    } else if (lv.mode === 'boss') {
+      const pts = getActivePoints(lv);
+      const ols = computeOLS(pts);
+      const curQ = computeLineSSE(pts, state.b, state.a);
+      const a = state.cellA, chi = computeChiSq(a, 60-a, 60-a, a);
+      document.getElementById('ui-left-title').textContent = t('① 剂量-响应散点图（点击剔除异常点）', '1) Dose-Response Scatter (Click Outlier)');
+      document.getElementById('ui-right-title').textContent = t('② 120 人双盲试验 χ²(df=1) 检验曲线', '2) 120-Patient Trial χ²(df=1) Curve');
+      renderRegressionMain(pts, state.b, state.a, { allPts: lv.pts, excluded: state.excluded });
+      renderChiAux(chi, lv.threshold);
+      auxExtra.innerHTML = `<table class="table-2x2">
+        <tr><th>组别</th><th>有效</th><th>无效</th><th>合计</th></tr>
+        <tr><td>用药组</td><td class="hl">${a}</td><td>${60-a}</td><td>60</td></tr>
+        <tr><td>对照组</td><td>${60-a}</td><td class="hl">${a}</td><td>60</td></tr>
+      </table>`;
+      document.getElementById('hud-m1').textContent = `Q=${curQ.toFixed(2)}`;
+      document.getElementById('hud-m2').textContent = `R²=${ols.r2.toFixed(4)}`;
+      document.getElementById('hud-m3').textContent = `χ²=${chi.toFixed(3)}`;
+    } else {
+      const pts = getActivePoints(lv);
+      const allPts = lv.mode === 'transform' ? transformPoints(lv.pts, state.transform)
+                   : (lv.mode === 'move_point' ? pts : lv.pts);
+      const ols = computeOLS(pts);
+      const bUsed = lv.fixedB !== undefined ? lv.fixedB : state.b;
+      const curQ = computeLineSSE(pts, bUsed, state.a);
+      document.getElementById('ui-left-title').textContent = t('散点图 · 残差面积方块 · 回归直线', 'Scatter · Residual Squares · Regression Line');
+      document.getElementById('ui-right-title').textContent = t('SSE 损失抛物线 Q(b) 与 SST=SSR+SSE 分解', 'SSE Loss Curve Q(b) & ANOVA Decomposition');
+      renderRegressionMain(pts, bUsed, state.a, {
+        allPts,
+        excluded: (lv.mode === 'outlier') ? state.excluded : null,
+        moveIdx: lv.mode === 'move_point' ? lv.moveIdx : -1,
+        predX: lv.predX,
+        predY: state.predY
+      });
+      renderRegressionAux(pts, bUsed, state.a);
+      document.getElementById('hud-m1').textContent = `${curQ.toFixed(2)} (min ${ols.sse.toFixed(2)})`;
+      document.getElementById('hud-m2').textContent = `r=${ols.r.toFixed(3)} / R²=${ols.r2.toFixed(3)}`;
+      document.getElementById('hud-m3').textContent = `(${ols.mx.toFixed(2)}, ${ols.my.toFixed(2)})`;
+    }
+  }
+
+  // ---------- Canvas Click Interaction (Outliers & Sandbox) ----------
+  cvMain.addEventListener('pointerdown', e => {
+    const rect = cvMain.getBoundingClientRect();
+    const cx = ((e.clientX - rect.left) / rect.width) * cvMain.width;
+    const cy = ((e.clientY - rect.top) / rect.height) * cvMain.height;
+    const map = cvMain._map;
+    if (!map) return;
+
+    if (appMode === 'sandbox-reg') {
+      const pts = transformPoints(sandboxPts, sandboxTransform);
+      for (let i = 0; i < pts.length; i++) {
+        const dx = map.tx(pts[i][0]) - cx, dy = map.ty(pts[i][1]) - cy;
+        if (Math.hypot(dx, dy) < 16 && sandboxPts.length > 2) {
+          sandboxPts.splice(i, 1); sfxTick(); renderAll(); return;
+        }
+      }
+      if (sandboxTransform === 'linear' && cx >= map.M.l && cx <= map.M.l + map.pw && cy >= map.M.t && cy <= map.M.t + map.ph) {
+        const xv = +(map.minX + ((cx - map.M.l) / map.pw) * (map.maxX - map.minX)).toFixed(1);
+        const yv = +(map.maxY - ((cy - map.M.t) / map.ph) * (map.maxY - map.minY)).toFixed(1);
+        sandboxPts.push([xv, yv]); sfxTick(); renderAll();
+      }
+      return;
+    }
+
+    if (appMode === 'campaign') {
+      const lv = LEVELS[curIdx];
+      if (lv.mode === 'outlier' || lv.mode === 'boss') {
+        for (let i = 0; i < lv.pts.length; i++) {
+          const dx = map.tx(lv.pts[i][0]) - cx, dy = map.ty(lv.pts[i][1]) - cy;
+          if (Math.hypot(dx, dy) < 18) {
+            if (state.excluded.has(i)) state.excluded.delete(i);
+            else if (lv.pts.length - state.excluded.size > 2) state.excluded.add(i);
+            steps++; sfxTick(); renderAll(); return;
+          }
+        }
+      }
+    }
+  });
+
+  // ---------- Modals & Navigation ----------
+  function renderLevelGrid() {
+    const grid = document.getElementById('level-grid');
+    grid.innerHTML = LEVELS.map((lv, i) => {
+      const s = save.stars[lv.id] || 0;
+      return `<button class="lvl-card ${i === curIdx && appMode === 'campaign' ? 'current' : ''}" data-go="${i}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="tier-pill tier-${lv.tier}">${lv.id}</span>
+          <span class="stars">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</span>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:#e2e8f0;">${t(lv.titleZh, lv.titleEn)}</div>
+      </button>`;
+    }).join('');
+    grid.querySelectorAll('[data-go]').forEach(btn => {
+      btn.onclick = () => {
+        appMode = 'campaign';
+        curIdx = parseInt(btn.dataset.go, 10);
+        initLevelState(curIdx); buildControls(); renderAll();
+        closeModal('modal-levels'); sfxTick();
+      };
+    });
+
+    const runs = document.getElementById('runs-list');
+    if (save.recentRuns.length === 0) {
+      runs.innerHTML = `<div class="run-row" style="color:var(--muted)">${t('暂无结算记录', 'No completed runs yet')}</div>`;
+    } else {
+      runs.innerHTML = save.recentRuns.map(r => `<div class="run-row">
+        <span>${r.id} ${r.title}</span>
+        <span style="color:var(--amber)">${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</span>
+        <span>${r.steps} steps · ${r.ts}</span>
+      </div>`).join('');
+    }
+  }
+
+  function renderCodex() {
+    document.getElementById('codex-grid').innerHTML = CODEX.map(c => `
+      <div class="codex-item">
+        <h4>${t(c.tZh, c.tEn)}</h4>
+        <div class="formula">${c.f}</div>
+        <p>${t(c.dZh, c.dEn)}</p>
+      </div>
+    `).join('');
+  }
+
+  window.resetLevel = function() {
+    initLevelState(curIdx); buildControls(); renderAll(); sfxTick();
+  };
+
+  function applyLang() {
+    document.getElementById('ui-brand').textContent = t('最小二乘回归与卡方独立性工坊', 'Least-Squares Regression & Chi-Square Lab');
+    document.getElementById('ui-back').textContent = t('← 知识图谱', '← Graph');
+    document.getElementById('btn-levels').textContent = t('选关 (18)', 'Levels (18)');
+    document.getElementById('btn-sandbox').textContent = t('自由沙盒', 'Sandbox');
+    document.getElementById('btn-codex').textContent = t('统计图鉴', 'Codex');
+    document.getElementById('btn-pause').textContent = t('暂停', 'Pause');
+    document.getElementById('btn-mute').textContent = muted ? t('🔇 静音', '🔇 Muted') : t('🔊 音效', '🔊 Audio');
+    document.getElementById('btn-reset').textContent = t('↺ 重置本关', '↺ Reset');
+    document.getElementById('btn-verify').textContent = t('✓ 提交检验', '✓ Verify');
+    document.getElementById('lbl-stage').textContent = t('当前关卡', 'Stage');
+    document.getElementById('lbl-stars').textContent = t('累计星级', 'Total Stars');
+    document.getElementById('lbl-steps').textContent = t('调参步数 / Par', 'Steps / Par');
+    buildControls(); renderAll(); renderCodex();
+  }
+
+  // ---------- Event Bindings ----------
+  document.getElementById('start-play').onclick = () => { closeModal('modal-start'); appMode = 'campaign'; initLevelState(curIdx); buildControls(); renderAll(); sfxTick(); };
+  document.getElementById('start-sandbox').onclick = () => { closeModal('modal-start'); appMode = 'sandbox-reg'; buildControls(); renderAll(); sfxTick(); };
+  document.getElementById('btn-levels').onclick = () => { renderLevelGrid(); openModal('modal-levels'); };
+  document.getElementById('btn-sandbox').onclick = () => { appMode = appMode === 'campaign' ? 'sandbox-reg' : 'campaign'; buildControls(); renderAll(); sfxTick(); };
+  document.getElementById('btn-codex').onclick = () => { renderCodex(); openModal('modal-codex'); };
+  document.getElementById('btn-pause').onclick = () => openModal('modal-pause');
+  document.getElementById('btn-mute').onclick = () => { muted = !muted; applyLang(); };
+  document.getElementById('btn-lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; applyLang(); };
+  document.getElementById('btn-reset').onclick = () => window.resetLevel();
+  document.getElementById('btn-verify').onclick = () => verifyCurrentLevel();
+  document.getElementById('btn-hint').onclick = () => {
+    if (appMode !== 'campaign') return;
+    const lv = LEVELS[curIdx];
+    hintStage = Math.min(2, hintStage + 1);
+    const hb = document.getElementById('ui-hint');
+    hb.classList.add('show');
+    hb.textContent = hintStage === 1
+      ? `💡 ${t('提示 1/2：', 'Hint 1/2: ')}${t(lv.hint1Zh, lv.hint1En)}`
+      : `💡 ${t('提示 2/2：', 'Hint 2/2: ')}${t(lv.hint2Zh, lv.hint2En)}`;
+    sfxTick(); updateHUD();
+  };
+  document.getElementById('res-next').onclick = () => {
+    closeModal('modal-result');
+    if (curIdx < LEVELS.length - 1) {
+      curIdx++; initLevelState(curIdx); buildControls(); renderAll(); sfxTick();
+    }
+  };
+  document.getElementById('btn-clear-save').onclick = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    save = { stars: {}, lastLevel: 0, recentRuns: [] };
+    curIdx = 0; initLevelState(0); buildControls(); renderLevelGrid(); renderAll();
+  };
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', e => {
+    if (document.querySelector('.modal-backdrop.open')) return;
+    if (e.key === 'Enter') { e.preventDefault(); verifyCurrentLevel(); }
+    else if (e.key.toLowerCase() === 'r') { window.resetLevel(); }
+    else if (e.key.toLowerCase() === 'h') { document.getElementById('btn-hint').click(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const firstRng = document.querySelector('#ui-controls input[type="range"]');
+      if (firstRng) {
+        const d = parseFloat(firstRng.step) * (e.key === 'ArrowRight' ? 1 : -1);
+        firstRng.value = Math.min(parseFloat(firstRng.max), Math.max(parseFloat(firstRng.min), parseFloat(firstRng.value) + d));
+        firstRng.dispatchEvent(new Event('input')); firstRng.dispatchEvent(new Event('change'));
+      }
+    }
+  });
+
+  // ---------- Deterministic window.__GA__ v1 API ----------
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'm-g12s1-02',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    getState() {
+      const lv = LEVELS[curIdx];
+      return {
+        mode: appMode,
+        levelIndex: curIdx,
+        levelId: lv.id,
+        steps,
+        totalStars: totalStars(),
+        params: { ...state, excluded: Array.from(state.excluded || []) }
+      };
+    },
+    selectLevel(index) {
+      if (index >= 0 && index < LEVELS.length) {
+        appMode = 'campaign'; curIdx = index;
+        initLevelState(curIdx); buildControls(); renderAll();
+        return true;
+      }
+      return false;
+    },
+    setMode(m) {
+      if (['campaign', 'sandbox-reg', 'sandbox-chi'].includes(m)) {
+        appMode = m; buildControls(); renderAll(); return true;
+      }
+      return false;
+    },
+    verify() { verifyCurrentLevel(); return this.getState(); },
+    reset() { window.resetLevel(); return this.getState(); }
+  };
+  window.__GA_READY__ = true;
+
+  // Boot
+  initLevelState(curIdx);
+  applyLang();
+})();
+</script>
+</body>
+</html>

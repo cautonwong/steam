@@ -1,45 +1,21 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-12-19T02:13:00Z",
-  "completedNodes": [
-    "m-g7s1-01",
-    "m-g7s1-04",
-    "p-g9s1-02",
-    "c-g9s1-01",
-    "m-g7s1-02",
-    "m-g7s1-05",
-    "m-g7s2-03",
-    "p-g8s1-01",
-    "m-g7s2-01",
-    "p-g9s1-03",
-    "p-g9s2-02",
-    "c-g9s1-02",
-    "c-g9s1-03",
-    "m-g7s1-03",
-    "m-g8s1-04",
-    "m-g7s2-02",
-    "p-g8s1-03",
-    "p-g8s1-02",
-    "p-g8s2-02",
-    "m-g8s1-01",
-    "p-g9s2-03",
-    "m-g7s2-04",
-    "m-g7s2-05"
-  ],
-  "completedGames": 23,
+  "updatedAt": "2026-12-21T00:38:42Z",
+  "completedNodes": 71,
+  "completedGames": 71,
   "totalNodes": 135,
   "totalGames": 135,
   "nextQueue": [
-    "m-g8s2-05",
-    "m-g9s1-05",
-    "p-g8s2-01",
-    "c-g9s1-04",
-    "m-g8s1-05",
-    "m-g8s2-01",
-    "p-g9s1-01",
-    "p-g8s2-03",
-    "m-g8s1-02",
-    "m-g8s2-04"
+    "p-g11s1-05",
+    "c-g10s1-02",
+    "m-g10s2-01",
+    "p-g10s1-02",
+    "m-g10s2-04",
+    "p-g11s2-01",
+    "c-g10s1-03",
+    "m-g10s2-02",
+    "m-g11s2-02",
+    "p-g11s2-02"
   ],
   "history": [
     {
@@ -202,6 +178,333 @@
       "title": "可行域边界裁剪",
       "levels": 18,
       "status": "ready"
+    },
+    {
+      "nodeId": "m-g8s2-05",
+      "gameId": "m-g8s2-05",
+      "title": "数据天平与方差工坊",
+      "levels": 18,
+      "completedAt": "2026-12-19T02:26:00Z"
+    },
+    {
+      "nodeId": "m-g9s1-05",
+      "gameId": "m-g9s1-05",
+      "title": "概率熔炉：样本空间与树状图工坊",
+      "levels": 18,
+      "completedAt": "2026-12-19T03:14:00Z"
+    },
+    {
+      "nodeId": "p-g8s2-01",
+      "gameId": "p-g8s2-01",
+      "title": "密度鉴宝坊：排液测体积与合金熔炉",
+      "levels": 18,
+      "completedAt": "2026-12-19T04:14:00Z"
+    },
+    {
+      "nodeId": "c-g9s1-04",
+      "gameId": "c-g9s1-04",
+      "title": "原子守恒天平与化学方程式工坊",
+      "levels": 18,
+      "completedAt": "2026-12-19T04:42:56Z"
+    },
+    {
+      "nodeId": "m-g8s1-05",
+      "gameId": "m-g8s1-05",
+      "title": "分式水闸与增根排查局",
+      "levels": 18,
+      "completedAt": "2026-12-19T05:20:44Z"
+    },
+    {
+      "nodeId": "m-g8s2-01",
+      "gameId": "m-g8s2-01",
+      "title": "根号锻造炉：完全平方提取与有理化工坊",
+      "levels": 18,
+      "completedAt": "2026-12-19T06:55:50Z"
+    },
+    {
+      "nodeId": "p-g9s1-01",
+      "gameId": "p-g9s1-01",
+      "title": "热平衡熔炉：比热容与热机效率工坊",
+      "levels": 18,
+      "completedAt": "2026-12-19T07:58:55Z"
+    },
+    {
+      "nodeId": "p-g8s2-03",
+      "gameId": "p-g8s2-03",
+      "title": "受力矢量与摩擦极限工坊",
+      "levels": 18,
+      "completedAt": "2026-12-19T08:29:31Z"
+    },
+    {
+      "nodeId": "m-g8s1-02",
+      "gameId": "m-g8s1-02",
+      "title": "全等工坊：尺规锁定与 SSA 反例构造局",
+      "levels": 18,
+      "completedAt": "2026-12-19T10:06:32Z"
+    },
+    {
+      "nodeId": "m-g8s2-04",
+      "gameId": "m-g8s2-04",
+      "title": "直线领航员：斜率、截距与函数交汇工坊",
+      "levels": 18,
+      "completedAt": "2026-12-19"
+    },
+    {
+      "nodeId": "m-g10s1-01",
+      "gameId": "m-g10s1-01",
+      "title": "集合脉络与逻辑闸门：韦恩图、德摩根与充要条件工坊",
+      "levels": 18,
+      "completedAt": "2026-12-19"
+    },
+    {
+      "nodeId": "m-g11s2-03",
+      "gameId": "m-g11s2-03",
+      "title": "计数熔炉与杨辉矩阵：排列组合、隔板法与二项式工坊",
+      "levels": 18,
+      "completedAt": "2026-12-19"
+    },
+    {
+      "nodeId": "p-g8s2-04",
+      "gameId": "p-g8s2-04",
+      "title": "液压与深海耐压舱：固体压强、帕斯卡裂桶与连通器工坊",
+      "levels": 18,
+      "completedAt": "2026-12-19"
+    },
+    {
+      "nodeId": "c-g9s1-05",
+      "gameId": "c-g9s1-05",
+      "title": "碳火炉心与灭火指挥部：燃烧三角、CO/CO₂ 转化与还原工坊",
+      "levels": 18,
+      "completedAt": "2026-12-19"
+    },
+    {
+      "nodeId": "c-g9s2-01",
+      "gameId": "c-g9s2-01",
+      "title": "金属炼金与置换序列炉：活动性排序、氢产率与滤液析出工坊",
+      "levels": 18,
+      "completedAt": "2026-12-19"
+    },
+    {
+      "date": "2026-12-19",
+      "nodeId": "c-g10s1-01",
+      "gameId": "c-g10s1-01",
+      "title": "摩尔枢纽与配液调度中心：阿伏伽德罗、标况气体与容量瓶工坊",
+      "levels": 18
+    },
+    {
+      "date": "2026-12-19",
+      "nodeId": "m-g8s2-02",
+      "gameId": "m-g8s2-02",
+      "title": "弦图测绘与空间最短径：勾股、赵爽拼图与立体展开工坊",
+      "levels": 18
+    },
+    {
+      "date": "2026-12-19",
+      "nodeId": "m-g9s1-01",
+      "gameId": "m-g9s1-01",
+      "title": "判别式与韦达控制塔：配方法、根的分布与最值优化工坊",
+      "levels": 18
+    },
+    {
+      "date": "2026-12-19",
+      "nodeId": "m-g8s1-03",
+      "gameId": "m-g8s1-03",
+      "title": "镜像反射与将军饮马工坊：轴对称、垂直平分线与等腰几何",
+      "levels": 18
+    },
+    {
+      "nodeId": "m-g9s2-01",
+      "title": "反比例函数",
+      "gameTitle": "双曲线面积守恒与交点耦合台",
+      "levels": 18,
+      "completedAt": "2026-12-19T20:59:44Z"
+    },
+    {
+      "nodeId": "p-g8s2-06",
+      "title": "功、功率与简单机械",
+      "gameTitle": "杠杆、滑轮与机械效率工程台",
+      "levels": 18,
+      "completedAt": "2026-12-19T21:41:43Z"
+    },
+    {
+      "nodeId": "p-g10s1-01",
+      "title": "匀变速直线运动",
+      "gameTitle": "v-t 面积积分与追及刹车调度台",
+      "levels": 18,
+      "completedAt": "2026-12-19T22:42:37Z"
+    },
+    {
+      "nodeId": "c-g9s2-02",
+      "title": "溶液与溶解度曲线",
+      "gameTitle": "溶解度曲线与结晶提纯调度台",
+      "levels": 18,
+      "completedAt": "2026-12-19T23:30:09Z"
+    },
+    {
+      "nodeId": "m-g9s1-02",
+      "gameId": "m-g9s1-02",
+      "title": "二次函数",
+      "gameTitle": "抛物线轨道与顶点最值工坊",
+      "levels": 18,
+      "completedAt": "2026-12-20T05:03:58Z"
+    },
+    {
+      "nodeId": "m-g9s1-03",
+      "gameId": "m-g9s1-03",
+      "title": "旋转与中心对称",
+      "gameTitle": "旋转变换与中心对称拼合工坊",
+      "levels": 18,
+      "completedAt": "2026-12-20T06:09:24Z"
+    },
+    {
+      "nodeId": "p-g8s1-04",
+      "gameId": "p-g8s1-04",
+      "title": "光现象：反射与折射",
+      "gameTitle": "光学反射、折射与全反射光路工坊",
+      "levels": 18,
+      "completedAt": "2026-12-20T07:01:09Z"
+    },
+    {
+      "nodeId": "p-g9s1-04",
+      "gameId": "p-g9s1-04",
+      "title": "欧姆定律",
+      "gameTitle": "欧姆定律与动态电路仪表调度台",
+      "levels": 18,
+      "completedAt": "2026-12-20T08:08:36Z"
+    },
+    {
+      "nodeId": "c-g9s2-03",
+      "gameId": "c-g9s2-03",
+      "title": "酸和碱的中和反应",
+      "gameTitle": "酸碱中和滴定与 pH 曲线工坊",
+      "levels": 18,
+      "completedAt": "2026-12-20T08:18:59Z"
+    },
+    {
+      "nodeId": "m-g12s1-02",
+      "gameId": "m-g12s1-02",
+      "title": "成对数据的统计分析",
+      "gameTitle": "最小二乘回归与卡方独立性工坊",
+      "levels": 18,
+      "completedAt": "2026-12-20T09:31:15Z"
+    },
+    {
+      "nodeId": "p-g12s1-06",
+      "gameId": "p-g12s1-06",
+      "title": "热力学定律与熵",
+      "gameTitle": "热力学定律、热机循环与熵增工坊",
+      "levels": 18,
+      "completedAt": "2026-12-20T10:25:24Z"
+    },
+    {
+      "nodeId": "m-g9s2-02",
+      "gameId": "m-g9s2-02",
+      "title": "相似三角形",
+      "gameTitle": "相似三角形、比例测高与位似投影工坊",
+      "levels": 18,
+      "completedAt": "2026-12-20T11:40:23Z"
+    },
+    {
+      "nodeId": "m-g10s1-02",
+      "gameId": "m-g10s1-02",
+      "title": "基本不等式与一元二次不等式",
+      "gameTitle": "基本不等式、对勾函数与二次不等式工坊",
+      "levels": 18,
+      "completedAt": "2026-12-20T12:48:15Z"
+    },
+    {
+      "id": "m-g10s1-03",
+      "order": 60,
+      "title": "函数概念、单调性与奇偶性工坊",
+      "levels": 18,
+      "date": "2026-12-20T13:58:42Z"
+    },
+    {
+      "id": "m-g9s1-04",
+      "order": 61,
+      "title": "圆的基本性质、垂径定理与切线工坊",
+      "levels": 18,
+      "date": "2026-12-20T14:42:10Z"
+    },
+    {
+      "id": "p-g8s1-05",
+      "order": 62,
+      "title": "薄透镜成像与光具座调焦工坊",
+      "levels": 18,
+      "date": "2026-12-20T15:17:10Z"
+    },
+    {
+      "id": "p-g12s1-03",
+      "order": 63,
+      "title": "斯涅尔折射、全反射与光纤通信工坊",
+      "levels": 18,
+      "date": "2026-12-20T16:30:00Z"
+    },
+    {
+      "id": "p-g9s1-05",
+      "order": 64,
+      "title": "电功率、焦耳热与额定保护工坊",
+      "levels": 18,
+      "date": "2026-12-20T17:24:22Z"
+    },
+    {
+      "id": "c-g9s2-04",
+      "order": 65,
+      "title": "复分解反应、离子除杂与化肥配伍工坊",
+      "levels": 18,
+      "date": "2026-12-20T19:03:26Z"
+    },
+    {
+      "id": "m-g9s2-03",
+      "order": 66,
+      "title": "锐角三角函数、激光测绘与坡度工坊",
+      "levels": 18,
+      "date": "2026-12-20T20:13:55Z"
+    },
+    {
+      "id": "m-g9s2-04",
+      "order": 67,
+      "title": "正投影、三视图空间反演与体素工坊",
+      "levels": 18,
+      "date": "2026-12-20T20:24:34Z"
+    },
+    {
+      "id": "m-g12s1-04",
+      "order": 68,
+      "title": "绝对值函数、三角不等式与柯西优化工坊",
+      "levels": 18,
+      "date": "2026-12-20T21:56:04Z"
+    },
+    {
+      "order": 69,
+      "id": "m-g10s1-04",
+      "title": "指数增长、对数反演与换底衰减工坊",
+      "levels": 18,
+      "completedAt": "2026-12-20T22:48:13Z"
+    },
+    {
+      "order": 70,
+      "nodeId": "m-g11s2-01",
+      "gameId": "m-g11s2-01",
+      "title": "数列通项、裂项求和与蛛网迭代工坊",
+      "levels": 18,
+      "completedAt": "2026-12-20T23:31:34Z"
+    },
+    {
+      "order": 71,
+      "nodeId": "p-g9s2-01",
+      "gameId": "p-g9s2-01",
+      "title": "家庭配电箱、火零地接线与漏电保护工坊",
+      "levels": 18,
+      "completedAt": "2026-12-21T00:38:42Z"
     }
-  ]
+  ],
+  "lastUpdated": "2026-12-21T00:38:42Z",
+  "lastCompleted": {
+    "nodeId": "p-g9s2-01",
+    "gameId": "p-g9s2-01",
+    "title": "家庭配电箱、火零地接线与漏电保护工坊",
+    "order": 71,
+    "completedAt": "2026-12-21T00:38:42Z"
+  }
 }

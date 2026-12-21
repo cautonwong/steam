@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>热力学定律、热机循环与熵增工坊 | Thermodynamics, Heat Engines &amp; Entropy Lab</title>
+<style>
+:root {
+  --bg: #090c16;
+  --panel: #111728;
+  --panel2: #18223a;
+  --border: #28385c;
+  --text: #eaf0ff;
+  --muted: #8fa4ca;
+  --cyan: #38bdf8;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #fb7185;
+  --orange: #fb923c;
+  --font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; min-height: 100%; background: var(--bg); color: var(--text);
+  font-family: var(--font); overflow-x: hidden; -webkit-tap-highlight-color: transparent;
+}
+button, input { font-family: inherit; color: inherit; }
+a { color: var(--cyan); text-decoration: none; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 16px; background: rgba(17, 23, 40, 0.94); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 30; backdrop-filter: blur(8px); flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-badge {
+  background: linear-gradient(135deg, #ea580c, #dc2626); color: #fff;
+  font-weight: 800; font-size: 12px; padding: 4px 8px; border-radius: 6px; letter-spacing: 0.5px;
+}
+.brand-title { font-size: 16px; font-weight: 700; }
+.top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.btn {
+  background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+  padding: 6px 11px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .15s ease; display: inline-flex; align-items: center; gap: 5px;
+}
+.btn:hover { border-color: var(--orange); background: #223052; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: linear-gradient(135deg, #ea580c, #f97316); border-color: #fb923c; color: #fff; }
+.btn.success { background: linear-gradient(135deg, #059669, #10b981); border-color: #34d399; color: #fff; }
+.btn.amber { background: rgba(245, 158, 11, 0.16); border-color: var(--amber); color: #fcd34d; }
+.btn.rose { background: rgba(251, 113, 133, 0.14); border-color: var(--rose); color: #fda4af; }
+.btn.active { background: rgba(251, 146, 60, 0.22); border-color: var(--orange); color: #ffedd5; }
+.btn.sm { padding: 4px 8px; font-size: 12px; }
+
+.shell { max-width: 1420px; margin: 0 auto; padding: 12px 14px 26px; display: flex; flex-direction: column; gap: 12px; }
+
+.hud-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;
+}
+.metric-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px 12px; display: flex; flex-direction: column; gap: 2px;
+}
+.metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.metric-val { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--cyan); }
+.metric-val.good { color: var(--emerald); }
+.metric-val.warn { color: var(--amber); }
+.metric-val.hot { color: var(--orange); }
+.metric-val.bad { color: var(--rose); }
+
+.mission-banner {
+  background: linear-gradient(90deg, rgba(234, 88, 12, 0.14), rgba(56, 189, 248, 0.1));
+  border: 1px solid rgba(251, 146, 60, 0.4); border-radius: 12px; padding: 11px 14px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.mission-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.tier-pill { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+.tier-L1 { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid #10b981; }
+.tier-L2 { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid #38bdf8; }
+.tier-L3 { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid #f59e0b; }
+.tier-L4 { background: rgba(251, 113, 133, 0.2); color: #fda4af; border: 1px solid #fb7185; }
+.mission-desc { font-size: 13px; color: #cbd5e1; line-height: 1.5; max-width: 900px; }
+
+.main-grid {
+  display: grid; grid-template-columns: 1.05fr 1.05fr; gap: 12px; align-items: start;
+}
+@media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+
+.canvas-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  font-size: 13px; font-weight: 700; color: #ffedd5;
+}
+.canvas-wrap {
+  position: relative; width: 100%; aspect-ratio: 16 / 10; background: #050811;
+  border: 1px solid #1e2d4d; border-radius: 9px; overflow: hidden;
+}
+canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+
+.controls-panel {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.ctrl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.ctrl-box {
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.ctrl-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.ctrl-row strong { font-family: var(--mono); color: var(--orange); }
+input[type="range"] { width: 100%; accent-color: var(--orange); cursor: pointer; height: 6px; }
+.step-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.hint-box {
+  background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 9px; padding: 9px 12px; font-size: 13px; color: #fde68a; line-height: 1.5; display: none;
+}
+.hint-box.show { display: block; }
+.feedback-bar { border-radius: 9px; padding: 9px 12px; font-size: 13px; font-weight: 600; display: none; }
+.feedback-bar.ok { display: block; background: rgba(16, 185, 129, 0.16); border: 1px solid var(--emerald); color: #a7f3d0; }
+.feedback-bar.err { display: block; background: rgba(251, 113, 133, 0.16); border: 1px solid var(--rose); color: #fecdd3; }
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(3, 6, 14, 0.82); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; z-index: 60; padding: 14px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  max-width: 820px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 18px 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.55); display: flex; flex-direction: column; gap: 12px;
+}
+.modal h2 { font-size: 18px; display: flex; align-items: center; justify-content: space-between; }
+.level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
+.lvl-card {
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 10px; cursor: pointer; text-align: left; transition: all .15s;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.lvl-card:hover { border-color: var(--orange); transform: translateY(-1px); }
+.lvl-card.current { border-color: var(--orange); background: rgba(251, 146, 60, 0.16); }
+.lvl-card .stars { color: var(--amber); font-size: 13px; letter-spacing: 1px; }
+
+.codex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 9px; }
+.codex-item { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.codex-item h4 { color: var(--orange); font-size: 13px; margin-bottom: 4px; }
+.codex-item .formula { font-family: var(--mono); font-size: 12px; color: #7dd3fc; margin-bottom: 4px; }
+.codex-item p { font-size: 12px; color: #cbd5e1; line-height: 1.45; }
+
+.runs-list { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-family: var(--mono); }
+.run-row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 9px; background: var(--panel2); border-radius: 7px; border: 1px solid var(--border); }
+.pill-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.kbd-help { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-badge">P-G12S1-06</span>
+    <span class="brand-title" id="ui-brand">热力学定律、热机循环与熵增工坊</span>
+  </div>
+  <div class="top-actions">
+    <a class="btn sm" href="../../index.html" id="ui-back">← 知识图谱</a>
+    <button class="btn sm" id="btn-levels">选关 (18)</button>
+    <button class="btn sm" id="btn-sandbox">自由沙盒</button>
+    <button class="btn sm" id="btn-codex">热力学图鉴</button>
+    <button class="btn sm" id="btn-pause">暂停</button>
+    <button class="btn sm" id="btn-mute">🔊 音效</button>
+    <button class="btn sm" id="btn-lang">EN / 中文</button>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="hud-strip">
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-stage">当前关卡</span>
+      <span class="metric-val" id="hud-stage">L1-1 / 18</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-stars">累计星级</span>
+      <span class="metric-val warn" id="hud-stars">0 / 54 ★</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-steps">调参步数 / Par</span>
+      <span class="metric-val" id="hud-steps">0 / 5</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-m1">内能变化 ΔU / 做功 W</span>
+      <span class="metric-val hot" id="hud-m1">--</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-m2">吸热 Q / 热效率 η</span>
+      <span class="metric-val good" id="hud-m2">--</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-m3">宇宙总熵变 ΔS_univ</span>
+      <span class="metric-val" id="hud-m3">--</span>
+    </div>
+  </section>
+
+  <section class="mission-banner">
+    <div>
+      <div class="mission-title">
+        <span class="tier-pill tier-L1" id="ui-tier">L1</span>
+        <span id="ui-lvl-title">热力学第一定律能量守恒</span>
+      </div>
+      <div class="mission-desc" id="ui-lvl-desc"></div>
+    </div>
+    <div class="pill-row">
+      <button class="btn amber sm" id="btn-hint">💡 提示 (0/2)</button>
+      <button class="btn sm" id="btn-reset">↺ 重置本关</button>
+      <button class="btn primary" id="btn-verify">✓ 提交检验</button>
+    </div>
+  </section>
+
+  <div class="hint-box" id="ui-hint"></div>
+  <div class="feedback-bar" id="ui-feedback"></div>
+
+  <section class="main-grid">
+    <div class="canvas-card">
+      <div class="card-head">
+        <span id="ui-left-title">实时气缸活塞分子热运动引擎</span>
+        <div class="pill-row" id="ui-left-tools"></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="cv-main" width="720" height="450"></canvas>
+      </div>
+      <div class="kbd-help" id="ui-canvas-tip">约定：单原子理想气体 (γ = 5/3, C_V = 1.5 J/K, C_P = 2.5 J/K, nR = 1 J/K, 1 kPa·L = 1 J)；ΔU = Q - W_out（W_out 为气体对外做功）。快捷键 ←/→ 调参、Enter 检验、R 重置、H 提示。</div>
+    </div>
+
+    <div class="canvas-card">
+      <div class="card-head">
+        <span id="ui-right-title">P-V 示功图 / 卡诺效率与熵增仪表</span>
+        <span class="kbd-help" id="ui-right-sub">实时联动</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="cv-aux" width="720" height="450"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls-panel" id="ui-controls"></section>
+</main>
+
+<!-- Start Modal -->
+<div class="modal-backdrop open" id="modal-start">
+  <div class="modal">
+    <h2>
+      <span>热力学定律、热机循环与熵增工坊</span>
+      <span class="tier-pill tier-L2">18 关深度版 · ≥30 min</span>
+    </h2>
+    <p style="font-size:14px;color:#cbd5e1;line-height:1.6;">
+      驱动真实单原子理想气体分子气缸与 P-V 示功图引擎：观察温度变化如何加速分子热运动、亲手操控等容/等压/等温/绝热四大过程与热机循环面积，在卡诺效率天花板、制冷机 COP、焦耳自由膨胀、奥托汽油机循环、有限热容双热源最大功与第二类永动机审计中彻底吃透热力学第一、第二定律与熵增原理。
+    </p>
+    <div class="codex-grid">
+      <div class="codex-item">
+        <h4>L1–L2 · 第一定律、绝热与热机 (10 关)</h4>
+        <p>能量守恒、等容/等压/等温/绝热方程 PV^(5/3)=const、矩形循环净功、卡诺天花板与制冷机 COP。</p>
+      </div>
+      <div class="codex-item">
+        <h4>L3–L4 · 熵增、奥托循环与 Boss (8 关)</h4>
+        <p>自发热传导熵增、焦耳自由膨胀、路径依赖、奥托压缩比效率、有限热源最大功与核电低熵产 Boss 审计。</p>
+      </div>
+      <div class="codex-item">
+        <h4>双模自由热力学沙盒</h4>
+        <p>自由切换等压/等容/等温/绝热过程实时查看 P-V 面积，或在热机熵增沙盒检验任意热源配置是否触碰第二定律禁区。</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px;">
+      <button class="btn" id="start-sandbox">🧪 进入自由沙盒</button>
+      <button class="btn primary" id="start-play">▶ 开始 / 继续战役</button>
+    </div>
+  </div>
+</div>
+
+<!-- Level Select Modal -->
+<div class="modal-backdrop" id="modal-levels">
+  <div class="modal">
+    <h2>
+      <span>选择关卡 (18 关 · L1–L4)</span>
+      <button class="btn sm" onclick="closeModal('modal-levels')">✕</button>
+    </h2>
+    <div class="level-grid" id="level-grid"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px;">
+      <span style="font-size:12px;color:var(--muted)">最近 5 次结算记录（自动保存至 localStorage）</span>
+      <button class="btn rose sm" id="btn-clear-save">🗑 清空存档</button>
+    </div>
+    <div class="runs-list" id="runs-list"></div>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="modal-backdrop" id="modal-pause">
+  <div class="modal" style="max-width:440px;">
+    <h2><span>实验暂停</span></h2>
+    <p style="font-size:13px;color:#cbd5e1;">你的通关星级与最近记录已自动保存至本地浏览器。</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn" onclick="closeModal('modal-pause');resetLevel();">↺ 重置本关</button>
+      <button class="btn primary" onclick="closeModal('modal-pause')">▶ 继续实验</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="modal-backdrop" id="modal-result">
+  <div class="modal" style="max-width:540px;">
+    <h2><span id="res-title">验证通过！</span><span id="res-stars" style="color:var(--amber);">★★★</span></h2>
+    <p id="res-summary" style="font-size:14px;color:#cbd5e1;line-height:1.6;"></p>
+    <div class="codex-item" id="res-math"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+      <button class="btn" onclick="closeModal('modal-result');resetLevel();">↺ 再冲三星</button>
+      <button class="btn success" id="res-next">下一关 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Modal -->
+<div class="modal-backdrop" id="modal-codex">
+  <div class="modal">
+    <h2>
+      <span>热力学定律与熵 · 8 大核心公式图鉴</span>
+      <button class="btn sm" onclick="closeModal('modal-codex')">✕</button>
+    </h2>
+    <div class="codex-grid" id="codex-grid"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'ga_p_g12s1_06_v1';
+  const GAMMA = 5 / 3;
+  const CV = 1.5;
+  const CP = 2.5;
+
+  // ---------- Web Audio ----------
+  let audioCtx = null, muted = false;
+  function playTone(freq, dur = 0.09, type = 'sine', gain = 0.08) {
+    if (muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(gain, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  const sfxTick = () => playTone(480, 0.04, 'triangle', 0.04);
+  const sfxWin = () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.16, 'sine', 0.09), i * 80));
+  const sfxErr = () => playTone(195, 0.18, 'sawtooth', 0.06);
+
+  // ---------- 18 Python-Verified Levels ----------
+  const LEVELS = [
+    {
+      id: 'L1-1', tier: 'L1', mode: 'first_law', par: 5,
+      titleZh: '热力学第一定律能量守恒', titleEn: 'First Law Energy Balance',
+      descZh: '气缸内理想气体对外做功固定为 W_out = 200 J。调节热源输入热量 Q，使气体内能增量恰好达到 ΔU = +300 J（ΔU = Q - W_out）。',
+      descEn: 'Gas does W_out = 200 J of work. Tune heat input Q so internal energy change reaches ΔU = +300 J (ΔU = Q - W_out).',
+      fixedW: 200, targetDU: 300, init: { Q: 150 }, rangeQ: [0, 800, 10],
+      hint1Zh: '根据 ΔU = Q - W_out，欲使 ΔU = 300 J 且 W_out = 200 J，求 Q。',
+      hint2Zh: 'Q = ΔU + W_out = 300 + 200 = 500 J。',
+      hint1En: 'Use ΔU = Q - W_out with ΔU = 300 J and W_out = 200 J.',
+      hint2En: 'Set Q = 500 J.',
+      formulaZh: '热力学第一定律：ΔU = Q - W_out = 500 - 200 = +300 J。'
+    },
+    {
+      id: 'L1-2', tier: 'L1', mode: 'process', proc: 'isochoric', par: 5,
+      titleZh: '等容加热：零做功纯增内能', titleEn: 'Isochoric Heating (W = 0)',
+      descZh: '活塞锁死在 V = 2.0 L，初态压强 P₁ = 150 kPa（T₁ = 300 K）。调节末态压强 P₂，使吸热 Q = ΔU 恰好达到 450 J！',
+      descEn: 'Piston locked at V = 2.0 L, P₁ = 150 kPa (T₁ = 300 K). Tune P₂ so Q = ΔU = 450 J!',
+      P1: 150, V1: 2, targetQ: 450, init: { P2: 180 }, rangeP2: [100, 450, 10],
+      hint1Zh: '等容过程 W = 0，Q = ΔU = 1.5·V·(P₂ - P₁) = 3·(P₂ - 150)。',
+      hint2Zh: '令 3·(P₂ - 150) = 450 ⇒ P₂ = 300 kPa（T₂ = 600 K）。',
+      hint1En: 'Isochoric: W = 0, Q = 1.5·V·(P₂ - P₁) = 3·(P₂ - 150).',
+      hint2En: 'Set P₂ = 300 kPa (T₂ = 600 K).',
+      formulaZh: '等容过程 W = 0，Q = ΔU = 1.5×2×(300-150) = 450 J。'
+    },
+    {
+      id: 'L1-3', tier: 'L1', mode: 'process', proc: 'isobaric', par: 5,
+      titleZh: '等压膨胀：对外做功与内能双增', titleEn: 'Isobaric Expansion',
+      descZh: '恒压 P = 200 kPa，初态体积 V₁ = 2.0 L（T₁ = 400 K）。调节末态体积 V₂，使气体对外做功 W = 600 J，同时观察吸热 Q = 2.5·PΔV = 1500 J！',
+      descEn: 'Constant P = 200 kPa, V₁ = 2.0 L. Tune V₂ so work output W = 600 J (and Q = 1500 J).',
+      P1: 200, V1: 2, targetW: 600, init: { V2: 3.0 }, rangeV2: [2.0, 7.0, 0.5],
+      hint1Zh: '等压对外做功为 P-V 图矩形面积 W = P·(V₂ - V₁) = 200·(V₂ - 2)。',
+      hint2Zh: '令 200·(V₂ - 2) = 600 ⇒ V₂ = 5.0 L，此时 ΔU = 900 J，Q = 1500 J。',
+      hint1En: 'W = P·(V₂ - V₁) = 200·(V₂ - 2).',
+      hint2En: 'Set V₂ = 5.0 L (W = 600 J, ΔU = 900 J, Q = 1500 J).',
+      formulaZh: '等压膨胀：W = PΔV = 600 J，ΔU = 1.5PΔV = 900 J，Q = 2.5PΔV = 1500 J。'
+    },
+    {
+      id: 'L1-4', tier: 'L1', mode: 'process', proc: 'isothermal', par: 5,
+      titleZh: '等温膨胀：吸热全部化为对外做功', titleEn: 'Isothermal Expansion (ΔU = 0)',
+      descZh: '气体与 T = 400 K 恒温热源接触（PV = 400 J 恒定），初态 V₁ = 2.0 L。调节膨胀后体积 V₂，使对外做功 W = Q ≈ 277.3 J（即 400·ln 2）！',
+      descEn: 'Constant T = 400 K (PV = 400 J), V₁ = 2.0 L. Tune V₂ so W = Q = 400·ln 2 ≈ 277.3 J.',
+      P1: 200, V1: 2, targetW: 400 * Math.log(2), init: { V2: 2.5 }, rangeV2: [2.0, 8.0, 0.2],
+      hint1Zh: '等温过程 ΔU = 0，Q = W = nRT·ln(V₂/V₁) = 400·ln(V₂/2)。',
+      hint2Zh: '要使 ln(V₂/2) = ln 2，只需令 V₂ = 4.0 L！',
+      hint1En: 'Isothermal: ΔU = 0 and W = 400·ln(V₂/2).',
+      hint2En: 'Set V₂ = 4.0 L to get W = Q = 277.3 J.',
+      formulaZh: '等温过程 ΔU = 0，Q = W = nRT·ln(V₂/V₁) = 400·ln 2 ≈ 277.3 J。'
+    },
+    {
+      id: 'L1-5', tier: 'L1', mode: 'carnot_eff', par: 5,
+      titleZh: '卡诺效率天花板', titleEn: 'Carnot Efficiency Ceiling',
+      descZh: '低温热源固定为室温 T_C = 300 K。调节高温热源温度 T_H，使理想卡诺热机的最高理论效率恰好达到 η_C = 50.0%！',
+      descEn: 'Cold reservoir fixed at T_C = 300 K. Tune hot reservoir T_H so Carnot efficiency reaches η_C = 50.0%!',
+      TC: 300, targetEta: 0.50, init: { TH: 420 }, rangeTH: [320, 1200, 20],
+      hint1Zh: '卡诺热机效率公式：η_C = 1 - T_C / T_H。',
+      hint2Zh: '令 1 - 300 / T_H = 0.50 ⇒ T_H = 600 K。',
+      hint1En: 'Use η_C = 1 - T_C / T_H.',
+      hint2En: 'Set T_H = 600 K for η_C = 50%.',
+      formulaZh: '卡诺定理：η_C = 1 - T_C/T_H = 1 - 300/600 = 50.0%。'
+    },
+    {
+      id: 'L2-1', tier: 'L2', mode: 'process', proc: 'adiabatic', par: 5,
+      titleZh: '绝热压缩：柴油机点火升温', titleEn: 'Adiabatic Compression Heating',
+      descZh: '绝热气缸（Q = 0, PV^(5/3) = const），初态 V₁ = 8.0 L, P₁ = 50 kPa（T₁ = 400 K）。快速压缩活塞至目标体积 V₂，使气体温度飙升至 T₂ = 1600 K（压强 1600 kPa）！',
+      descEn: 'Adiabatic cylinder (Q = 0, PV^(5/3) = const), V₁ = 8 L, P₁ = 50 kPa (T₁ = 400 K). Compress to V₂ so T₂ = 1600 K!',
+      P1: 50, V1: 8, targetT2: 1600, init: { V2: 5.0 }, rangeV2: [1.0, 8.0, 0.5],
+      hint1Zh: '绝热过程 T·V^(γ-1) = T·V^(2/3) = 常数：400 × 8^(2/3) = 400 × 4 = 1600。',
+      hint2Zh: '将体积压缩至 V₂ = 1.0 L，此时 T₂ = 1600 K，P₂ = 1600 kPa，ΔU = +1800 J！',
+      hint1En: 'Adiabatic law: T·V^(2/3) = const = 400 × 4 = 1600.',
+      hint2En: 'Compress to V₂ = 1.0 L to reach T₂ = 1600 K.',
+      formulaZh: '绝热压缩 Q = 0，T₂ = T₁(V₁/V₂)^(2/3) = 400×4 = 1600 K，外界做功 1800 J 全转为内能。'
+    },
+    {
+      id: 'L2-2', tier: 'L2', mode: 'process', proc: 'adiabatic', par: 5,
+      titleZh: '绝热膨胀：云雾形成与做功降温', titleEn: 'Adiabatic Expansion Cooling',
+      descZh: '高压高温气团 V₁ = 1.0 L, P₁ = 1280 kPa（T₁ = 1280 K）绝热膨胀对外做功。调节膨胀末态体积 V₂，使气团冷却至 T₂ = 320 K（对外做功 W_out = 1440 J）！',
+      descEn: 'Hot parcel V₁ = 1 L, P₁ = 1280 kPa (T₁ = 1280 K) expands adiabatically. Tune V₂ to cool to T₂ = 320 K (W_out = 1440 J)!',
+      P1: 1280, V1: 1, targetT2: 320, init: { V2: 3.0 }, rangeV2: [1.0, 10.0, 0.5],
+      hint1Zh: 'T₂ / T₁ = 320 / 1280 = 1/4 = (V₁/V₂)^(2/3)。',
+      hint2Zh: '解得 V₂ / V₁ = 4^(3/2) = 8 ⇒ 调至 V₂ = 8.0 L（P₂ = 40 kPa, W_out = 1440 J）。',
+      hint1En: 'T₂/T₁ = 1/4 = (V₁/V₂)^(2/3).',
+      hint2En: 'Set V₂ = 8.0 L (T₂ = 320 K, W_out = 1440 J).',
+      formulaZh: '绝热膨胀 Q = 0，W_out = -ΔU = 1.5×(1280-320) = 1440 J。'
+    },
+    {
+      id: 'L2-3', tier: 'L2', mode: 'rect_cycle', par: 6,
+      titleZh: '矩形 P-V 热机循环净功', titleEn: 'Rectangular P-V Cycle Net Work',
+      descZh: '设计一个顺时针矩形热机循环：低压线 P_min = 100 kPa，最小体积 V_min = 2.0 L，最大体积 V_max = 5.0 L。调节高压线 P_max，使单循环净对外做功（闭合面积）恰好为 W_net = 600 J！',
+      descEn: 'Clockwise rectangular cycle with P_min = 100 kPa, V ∈ [2, 5] L. Tune P_max so enclosed net work W_net = 600 J!',
+      Pmin: 100, Vmin: 2, Vmax: 5, targetW: 600, init: { Pmax: 180 }, rangePmax: [120, 450, 10],
+      hint1Zh: '闭合循环的净功等于 P-V 图围成矩形的面积：W_net = (P_max - P_min)·(V_max - V_min)。',
+      hint2Zh: '令 (P_max - 100) × (5 - 2) = 600 ⇒ P_max = 300 kPa（吸热 Q_in = 2850 J，η = 21.05%）。',
+      hint1En: 'W_net = (P_max - P_min) × (V_max - V_min).',
+      hint2En: 'Set P_max = 300 kPa for W_net = 600 J (η = 21.05%).',
+      formulaZh: '循环 ΔU = 0 ⇒ W_net = Q_in - Q_out = 200×3 = 600 J，η = 600/2850 = 21.05%。'
+    },
+    {
+      id: 'L2-4', tier: 'L2', mode: 'second_law', par: 5,
+      titleZh: '第二类永动机禁区与热机排热窗口', titleEn: 'Second Law Window (No Perpetual Motion)',
+      descZh: '热机工作于 T_H = 600 K 与 T_C = 300 K 之间，每周期吸热 Q_in = 1000 J。调节向低温热源的排热量 Q_out：既要保证效率 η ≥ 40%，又绝不能触碰第二定律禁区（ΔS_univ < 0）！',
+      descEn: 'Engine between T_H = 600 K and T_C = 300 K absorbs Q_in = 1000 J. Tune Q_out so η ≥ 40% WITHOUT violating the 2nd Law (ΔS_univ ≥ 0)!',
+      TH: 600, TC: 300, Qin: 1000, minEta: 0.40, init: { Qout: 750 }, rangeQout: [300, 900, 10],
+      hint1Zh: '效率 η = 1 - Q_out/1000 ≥ 0.40 要求 Q_out ≤ 600 J；卡诺极限 η_C = 50% 要求 Q_out ≥ 500 J！',
+      hint2Zh: '将 Q_out 调入合法窗口 [500, 600] J（如 Q_out = 500 J 达到可逆极限 ΔS_univ = 0，η = 50%）。',
+      hint1En: 'η ≥ 40% needs Q_out ≤ 600 J; 2nd Law (ΔS ≥ 0) needs Q_out ≥ 500 J.',
+      hint2En: 'Set Q_out ∈ [500, 600] J (500 J hits Carnot reversible limit!).',
+      formulaZh: 'ΔS_univ = Q_out/300 - 1000/600 ≥ 0 ⇒ Q_out ≥ 500 J，合法排热窗口为 [500, 600] J。'
+    },
+    {
+      id: 'L2-5', tier: 'L2', mode: 'fridge', par: 5,
+      titleZh: '卡诺制冷机与能效比 COP 极限', titleEn: 'Carnot Refrigerator COP Limit',
+      descZh: '冷库制冷机将 Q_C = 1000 J 热量从低温 T_C = 250 K 搬运至室温 T_H = 300 K。调节压缩机输入功 W_in，找到满足热力学第二定律的最小输入功 W_min（此时 COP 达理论上限 5.0）！',
+      descEn: 'Refrigerator pumps Q_C = 1000 J from T_C = 250 K to T_H = 300 K. Find minimum work W_min allowed by 2nd Law (COP_max = 5.0)!',
+      TC: 250, TH: 300, QC: 1000, targetW: 200, init: { Win: 400 }, rangeWin: [100, 500, 10],
+      hint1Zh: '卡诺制冷系数 COP_max = T_C / (T_H - T_C) = 250 / 50 = 5.0。',
+      hint2Zh: '最小耗功 W_min = Q_C / COP_max = 1000 / 5 = 200 J（低于 200 J 会导致 ΔS_univ < 0 违背第二定律！）。',
+      hint1En: 'COP_max = T_C / (T_H - T_C) = 250 / 50 = 5.0.',
+      hint2En: 'Set W_in = 200 J (Q_H = 1200 J, ΔS_univ = 0).',
+      formulaZh: 'COP_max = T_C/(T_H-T_C) = 5.0 ⇒ W_min = Q_C/5 = 200 J，排热 Q_H = 1200 J。'
+    },
+    {
+      id: 'L3-1', tier: 'L3', mode: 'heat_entropy', par: 5,
+      titleZh: '自发热传导与宇宙总熵增', titleEn: 'Spontaneous Heat Transfer Entropy',
+      descZh: 'Q = 600 J 热量自发从高温热库 T_H = 600 K 传向低温热库 T_C。调节低温热库温度 T_C，使本次不可逆传热产生的宇宙总熵增恰好为 ΔS_univ = +1.00 J/K！',
+      descEn: 'Q = 600 J flows spontaneously from T_H = 600 K to T_C. Tune T_C so total entropy generation ΔS_univ = +1.00 J/K!',
+      TH: 600, Q: 600, targetDS: 1.0, init: { TC: 450 }, rangeTC: [200, 600, 10],
+      hint1Zh: 'ΔS_univ = -Q/T_H + Q/T_C = -600/600 + 600/T_C = -1 + 600/T_C。',
+      hint2Zh: '令 -1 + 600/T_C = 1.00 ⇒ 600/T_C = 2 ⇒ T_C = 300 K。',
+      hint1En: 'ΔS_univ = -Q/T_H + Q/T_C = -1 + 600/T_C.',
+      hint2En: 'Set T_C = 300 K to obtain ΔS_univ = +1.00 J/K.',
+      formulaZh: 'ΔS_univ = Q(1/T_C - 1/T_H) = 600(1/300 - 1/600) = +1.00 J/K > 0。'
+    },
+    {
+      id: 'L3-2', tier: 'L3', mode: 'free_exp', par: 4,
+      titleZh: '焦耳自由膨胀：零功零热却熵增', titleEn: 'Joule Free Expansion Entropy',
+      descZh: '绝热刚性双室容器，左室装有 V₁ = 1.0 L、T = 400 K 的理想气体，右室为真空。打开隔板自由膨胀至总容积 V₂（Q = 0, W = 0, ΔT = 0），调节 V₂ 使不可逆熵增 ΔS = +1.39 J/K（即 ln 4）！',
+      descEn: 'Insulated vacuum free expansion from V₁ = 1.0 L (Q=0, W=0, ΔT=0). Tune final volume V₂ so ΔS = ln 4 ≈ 1.386 J/K!',
+      V1: 1.0, T: 400, targetV2: 4.0, targetDS: Math.log(4), init: { V2: 2.0 }, rangeV2: [1.0, 8.0, 0.5],
+      hint1Zh: '熵是状态函数！用可逆等温过程连接同一初末态：ΔS = nR·ln(V₂ / V₁) = ln(V₂)。',
+      hint2Zh: '令 ln(V₂) = ln 4 ⇒ V₂ = 4.0 L，ΔS = +1.386 J/K（不可逆，无法自发退回左室）。',
+      hint1En: 'Entropy is a state function: ΔS = nR·ln(V₂/V₁) = ln(V₂).',
+      hint2En: 'Set V₂ = 4.0 L for ΔS = 1.386 J/K.',
+      formulaZh: '自由膨胀 Q = W = ΔU = 0，但状态数增加，ΔS = nR·ln(V₂/V₁) = ln 4 ≈ 1.386 J/K。'
+    },
+    {
+      id: 'L3-3', tier: 'L3', mode: 'path_dep', par: 5,
+      titleZh: '状态量 ΔU 路径无关 vs 过程量 Q 路径依赖', titleEn: 'Path Independence of ΔU vs Path Dependence of Q',
+      descZh: '气体从初态 A(V=2 L, P=100 kPa) 经中间恒压高度 P_mid 到达末态 C(V=6 L, P=300 kPa)。无论如何调节 P_mid，内能增量恒为 ΔU = 2400 J！调节 P_mid 使总吸热量恰好达到 Q = 3200 J（W = 800 J）！',
+      descEn: 'Transition from A(2,100) to C(6,300) via an intermediate isobaric pressure P_mid. ΔU = 2400 J always! Tune P_mid so Q = 3200 J (W = 800 J).',
+      A: [2, 100], C: [6, 300], targetW: 800, targetQ: 3200, init: { Pmid: 120 }, rangePmid: [100, 300, 10],
+      hint1Zh: '三段折线 A→(2,P_mid)→(6,P_mid)→C 中，只有水平等压段对外做功 W = P_mid × (6 - 2) = 4·P_mid。',
+      hint2Zh: '令 4·P_mid = 800 ⇒ P_mid = 200 kPa，此时 Q = ΔU + W = 2400 + 800 = 3200 J。',
+      hint1En: 'Only the horizontal segment does work: W = P_mid × (6 - 2) = 4·P_mid.',
+      hint2En: 'Set P_mid = 200 kPa for W = 800 J and Q = 3200 J.',
+      formulaZh: 'ΔU = 1.5(1800-200) = 2400 J 与路径无关；W = 4·P_mid = 800 J 依赖路径，Q = 3200 J。'
+    },
+    {
+      id: 'L3-4', tier: 'L3', mode: 'otto', par: 5,
+      titleZh: '奥托循环（汽油机）压缩比与效率', titleEn: 'Otto Cycle Compression Ratio',
+      descZh: '四冲程奥托循环由两条绝热线与两条等容线组成。单原子工作质（γ = 5/3）下，效率由压缩比 r = V_max / V_min 唯一决定：η_Otto = 1 - r^(1-γ)。调节压缩比 r，使热效率精准达到 η = 75.0%！',
+      descEn: 'Ideal Otto cycle efficiency for monatomic gas (γ=5/3) is η = 1 - r^(-2/3). Tune compression ratio r to reach η = 75.0%!',
+      targetR: 8.0, targetEta: 0.75, init: { r: 3.0 }, rangeR: [2.0, 12.0, 0.5],
+      hint1Zh: '1 - r^(-2/3) = 0.75 ⇒ r^(-2/3) = 1/4 ⇒ r^(2/3) = 4。',
+      hint2Zh: '解得 r = 4^(3/2) = 8.0，此时奥托循环效率恰好为 75.0%！',
+      hint1En: 'Solve r^(-2/3) = 0.25 ⇒ r^(2/3) = 4.',
+      hint2En: 'Set compression ratio r = 8.0 for η = 75.0%.',
+      formulaZh: '奥托效率 η = 1 - r^(1-γ) = 1 - 8^(-2/3) = 1 - 1/4 = 75.0%。'
+    },
+    {
+      id: 'L4-1', tier: 'L4', mode: 'mixing', par: 5,
+      titleZh: '有限热容双金属块热平衡与熵增', titleEn: 'Thermal Equilibrium Mixing & Entropy',
+      descZh: '两块热容均为 C = 100 J/K 的绝热铜块：高温块 T₂ = 900 K，低温块 T₁ = 300 K。将它们直接接触达到热平衡，调节并锁定共同平衡终温 T_eq，读出宇宙总熵增 ΔS_univ = +28.8 J/K！',
+      descEn: 'Two identical blocks (C = 100 J/K) at 300 K and 900 K reach thermal equilibrium. Find T_eq and verify ΔS_univ = 100·ln(4/3) ≈ 28.8 J/K!',
+      C: 100, T1: 300, T2: 900, targetTeq: 600, init: { Teq: 480 }, rangeTeq: [350, 850, 10],
+      hint1Zh: '直接接触无对外做功，热量守恒 C(T_eq - 300) = C(900 - T_eq) ⇒ 算术平均。',
+      hint2Zh: 'T_eq = (300 + 900) / 2 = 600 K；ΔS_univ = 100·ln(600²/(300×900)) = 100·ln(4/3) = +28.77 J/K。',
+      hint1En: 'Energy conservation with W = 0 gives the arithmetic mean T_eq = (T1 + T2)/2.',
+      hint2En: 'Set T_eq = 600 K (ΔS_univ = +28.77 J/K).',
+      formulaZh: '直接混合终温为算术平均 600 K，总熵增 C·ln(T_eq²/(T₁T₂)) = +28.77 J/K > 0。'
+    },
+    {
+      id: 'L4-2', tier: 'L4', mode: 'max_work', par: 5,
+      titleZh: '奥赛经典：有限热容双热源最大可提取功', titleEn: 'Olympiad: Max Work from Finite Reservoirs',
+      descZh: '两块热容 C = 100 J/K 的金属块初始温度 T₁ = 900 K 与 T₂ = 400 K。若不在其间直接传热，而是接入理想可逆卡诺热机榨取最大机械功直至同温 T_f，调节终温 T_f 使 ΔS_univ = 0，求出最大功 W_max = 10.0 kJ！',
+      descEn: 'Two blocks (C=100 J/K) at 900 K & 400 K drive a reversible Carnot engine until equal temp T_f. Tune T_f so ΔS_univ = 0 to extract W_max = 10.0 kJ!',
+      C: 100, T1: 900, T2: 400, targetTf: 600, init: { Tf: 650 }, rangeTf: [500, 720, 5],
+      hint1Zh: '可逆提取最大功要求总熵变为零：C·ln(T_f/900) + C·ln(T_f/400) = 0 ⇒ T_f² = 900 × 400！',
+      hint2Zh: '几何平均终温 T_f = √(900×400) = 600 K（比直接混合 650 K 低 50 K），W_max = 100×(900+400-1200) = 10000 J！',
+      hint1En: 'Zero entropy generation: ln(T_f/900) + ln(T_f/400) = 0 ⇒ T_f = √(T₁T₂).',
+      hint2En: 'Set T_f = 600 K (geometric mean) to extract W_max = 10.0 kJ with ΔS_univ = 0!',
+      formulaZh: '最大功终温为几何平均 T_f = √(900×400) = 600 K，W_max = C(T₁+T₂-2T_f) = 10.0 kJ。'
+    },
+    {
+      id: 'L4-3', tier: 'L4', mode: 'carnot_full', par: 6,
+      titleZh: '卡诺四冲程完整循环设计', titleEn: 'Full 4-Stroke Carnot Cycle Design',
+      descZh: '设计一台工作于 T_H = 800 K 与 T_C = 400 K 之间的完整卡诺循环：等温吸热初态 V₁ = 2.0 L，调节等温膨胀终点 V₂ 与低温温度 T_C，使效率恰好 η = 50.0% 且单循环净输出功 W_net ≈ 277.3 J（400·ln 2）！',
+      descEn: 'Design a full Carnot cycle (T_H = 800 K, V₁ = 2.0 L). Tune T_C and isothermal expansion V₂ so η = 50.0% and W_net ≈ 277.3 J!',
+      TH: 800, V1: 2.0, targetTC: 400, targetV2: 4.0, init: { TC: 500, V2: 3.0 }, rangeTC: [250, 650, 20], rangeV2: [2.2, 6.0, 0.2],
+      hint1Zh: 'η = 1 - T_C / 800 = 0.50 ⇒ T_C = 400 K；净功 W_net = (T_H - T_C)·ln(V₂ / V₁) = 400·ln(V₂ / 2)。',
+      hint2Zh: '设定 T_C = 400 K、V₂ = 4.0 L，此时 Q_H = 554.5 J，Q_C = 277.3 J，W_net = 277.3 J，ΔS_univ = 0！',
+      hint1En: 'η = 0.50 needs T_C = 400 K; W_net = (800 - T_C)·ln(V₂/2).',
+      hint2En: 'Set T_C = 400 K and V₂ = 4.0 L for W_net = 277.3 J and η = 50%.',
+      formulaZh: '卡诺循环：W_net = nR(T_H - T_C)ln(V₂/V₁) = 400·ln 2 ≈ 277.3 J，η = 50%。'
+    },
+    {
+      id: 'L4-4', tier: 'L4', mode: 'boss', par: 7,
+      titleZh: 'BOSS · 核电热机第二定律与低熵产审计', titleEn: 'BOSS: Power Plant 2nd-Law & Low-Entropy Audit',
+      descZh: '核电机组冷凝器 T_C = 300 K，每周期吸热 Q_in = 1500 J，反应堆耐温上限 T_H ≤ 900 K。同时调节反应堆温度 T_H 与排热量 Q_out，满足三大严苛工程红线：① 发电效率 η ≥ 60%（W ≥ 900 J）；② 严守第二定律 ΔS_univ ≥ 0；③ 总熵产极低 ΔS_univ ≤ 0.35 J/K！',
+      descEn: 'Power plant audit: T_C = 300 K, Q_in = 1500 J, max T_H ≤ 900 K. Tune (T_H, Q_out) to satisfy ALL 3 gates: (1) η ≥ 60%, (2) ΔS_univ ≥ 0, (3) ΔS_univ ≤ 0.35 J/K!',
+      TC: 300, Qin: 1500, maxTH: 900, minEta: 0.60, maxDS: 0.35,
+      init: { TH: 700, Qout: 750 }, rangeTH: [500, 900, 20], rangeQout: [400, 900, 10],
+      hint1Zh: 'η ≥ 60% 要求 Q_out ≤ 600 J；要使 ΔS_univ = Q_out/300 - 1500/T_H ≥ 0 且 ≤ 0.35，必须把 T_H 推高至接近 900 K！',
+      hint2Zh: '将 T_H 调至 900 K，Q_out 调入 [500, 600] J（如 Q_out = 550 J 得 W = 950 J, η = 63.3%, ΔS_univ = +0.167 J/K；Q_out = 500 J 达卡诺极限 66.7%）！',
+      hint1En: 'η ≥ 60% requires Q_out ≤ 600 J; push T_H up to 900 K so 1500/T_H = 1.667 J/K.',
+      hint2En: 'Set T_H = 900 K and Q_out ∈ [500, 600] J (e.g., 550 J gives η = 63.3%, ΔS_univ = 0.167 J/K).',
+      formulaZh: 'T_H=900K, Q_out∈[500,600]J ⇒ η∈[60%,66.7%] 且 ΔS_univ∈[0, 0.333] J/K，三红线全过！'
+    }
+  ];
+
+  const CODEX = [
+    { tZh: '1. 热力学第一定律', tEn: '1. First Law of Thermodynamics', f: 'ΔU = Q - W_out  (U = 3/2 · nRT)', dZh: '能量守恒在热现象中的体现：内能增量等于吸热减去系统对外做功。', dEn: 'Energy conservation: internal energy change equals heat absorbed minus work done by gas.' },
+    { tZh: '2. 等容 / 等压 / 等温三过程', tEn: '2. Isochoric / Isobaric / Isothermal', f: 'W_V=0 | W_P=PΔV | W_T=nRT·ln(V₂/V₁)', dZh: '等容纯增内能，等压吸热 Q=2.5PΔV，等温内能不变吸热全化为做功。', dEn: 'Isochoric: W=0; Isobaric: Q=2.5PΔV; Isothermal: ΔU=0, Q=W.' },
+    { tZh: '3. 绝热过程方程 (γ=5/3)', tEn: '3. Adiabatic Process', f: 'Q = 0,  P·V^γ = const,  T·V^(γ-1) = const', dZh: '无热交换时压缩急剧升温、膨胀急剧降温，P-V 曲线比等温线更陡。', dEn: 'No heat exchange; steeper than isotherms on a P-V diagram.' },
+    { tZh: '4. 循环净功与热机效率', tEn: '4. Cycle Net Work & Efficiency', f: 'W_net = ∮ P dV = Q_in - Q_out,  η = W_net / Q_in', dZh: '闭合循环 ΔU=0，顺时针循环面积为正净功，逆时针为制冷/热泵耗功。', dEn: 'Enclosed area in P-V space equals net work output per cycle.' },
+    { tZh: '5. 卡诺定理与效率极限', tEn: '5. Carnot Theorem', f: 'η ≤ η_C = 1 - T_C / T_H', dZh: '工作于两恒温热源间的一切热机，效率绝不能超过可逆卡诺热机。', dEn: 'No heat engine between T_H and T_C can exceed 1 - T_C/T_H.' },
+    { tZh: '6. 制冷机能效比 COP', tEn: '6. Refrigerator COP', f: 'COP = Q_C / W_in ≤ T_C / (T_H - T_C)', dZh: '逆卡诺循环消耗功把热量从低温搬向高温，温差越小 COP 越高。', dEn: 'Reversed Carnot cycle pumps heat uphill; smaller ΔT yields higher COP.' },
+    { tZh: '7. 克劳修斯熵与熵增原理', tEn: '7. Entropy & Second Law', f: 'ΔS_univ = ΔS_sys + ΔS_env ≥ 0', dZh: '孤立系统一切自发过程（热传导、自由膨胀、混合）总熵必增加，可逆过程 ΔS=0。', dEn: 'Isolated systems never decrease in total entropy; reversible processes have ΔS_univ = 0.' },
+    { tZh: '8. 有限热源最大功与奥托循环', tEn: '8. Max Work & Otto Cycle', f: 'T_f = √(T₁T₂) | η_Otto = 1 - r^(1-γ)', dZh: '有限热容两热源可逆提取最大功停在几何平均温度；汽油机效率随压缩比单调上升。', dEn: 'Reversible work between finite blocks ends at geometric mean √(T₁T₂).' }
+  ];
+
+  // ---------- Save ----------
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        return { stars: p.stars || {}, lastLevel: p.lastLevel || 0, recentRuns: Array.isArray(p.recentRuns) ? p.recentRuns.slice(0, 5) : [] };
+      }
+    } catch (_) {}
+    return { stars: {}, lastLevel: 0, recentRuns: [] };
+  }
+  let save = loadSave();
+  const persistSave = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (_) {} };
+
+  // ---------- Runtime State ----------
+  let lang = 'zh';
+  let appMode = 'campaign'; // 'campaign' | 'sandbox-pv' | 'sandbox-ent'
+  let curIdx = Math.min(save.lastLevel || 0, LEVELS.length - 1);
+  let state = {};
+  let steps = 0;
+  let hintStage = 0;
+  let sbPV = { proc: 'isobaric', P1: 200, V1: 2.0, V2: 5.0, P2: 350 };
+  let sbEnt = { TH: 800, TC: 300, Qin: 1200, Qout: 550 };
+
+  const cvMain = document.getElementById('cv-main');
+  const ctxMain = cvMain.getContext('2d');
+  const cvAux = document.getElementById('cv-aux');
+  const ctxAux = cvAux.getContext('2d');
+
+  // Gas molecules for animation
+  const molecules = Array.from({ length: 36 }, (_, i) => ({
+    x: 0.1 + ((i * 37) % 80) / 100,
+    y: 0.12 + ((i * 53) % 76) / 100,
+    vx: Math.cos(i * 1.7) * 0.012,
+    vy: Math.sin(i * 1.7) * 0.012
+  }));
+
+  const t = (zh, en) => lang === 'zh' ? zh : en;
+  const totalStars = () => Object.values(save.stars).reduce((s, v) => s + v, 0);
+  const openModal = id => document.getElementById(id).classList.add('open');
+  window.closeModal = id => document.getElementById(id).classList.remove('open');
+
+  function initLevelState(idx) {
+    const lv = LEVELS[idx];
+    steps = 0; hintStage = 0;
+    state = { ...(lv.init || {}) };
+    document.getElementById('ui-hint').classList.remove('show');
+    document.getElementById('ui-feedback').className = 'feedback-bar';
+    document.getElementById('ui-feedback').textContent = '';
+  }
+
+  // ---------- Physics Evaluators ----------
+  function evalProcess(proc, P1, V1, V2, P2in) {
+    const T1 = P1 * V1;
+    let P2 = P1, T2 = T1, W = 0, dU = 0, Q = 0, dS = 0;
+    if (proc === 'isochoric') {
+      P2 = P2in; V2 = V1; T2 = P2 * V1;
+      W = 0; dU = CV * (T2 - T1); Q = dU;
+      dS = CV * Math.log(T2 / T1);
+    } else if (proc === 'isobaric') {
+      P2 = P1; T2 = P1 * V2;
+      W = P1 * (V2 - V1); dU = CV * (T2 - T1); Q = dU + W;
+      dS = CP * Math.log(T2 / T1);
+    } else if (proc === 'isothermal') {
+      T2 = T1; P2 = T1 / V2;
+      dU = 0; W = T1 * Math.log(V2 / V1); Q = W;
+      dS = Math.log(V2 / V1);
+    } else if (proc === 'adiabatic') {
+      P2 = P1 * Math.pow(V1 / V2, GAMMA);
+      T2 = P2 * V2;
+      Q = 0; dU = CV * (T2 - T1); W = -dU;
+      dS = 0;
+    }
+    return { P1, V1, T1, P2, V2, T2, W, dU, Q, dS };
+  }
+
+  function tempColor(T) {
+    const u = Math.max(0, Math.min(1, (T - 250) / 1000));
+    const r = Math.round(56 + u * 199);
+    const g = Math.round(189 - u * 115);
+    const b = Math.round(248 - u * 210);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  // ---------- Verification ----------
+  function verifyCurrentLevel() {
+    if (appMode !== 'campaign') return;
+    const lv = LEVELS[curIdx];
+    let ok = false, detail = '';
+
+    if (lv.mode === 'first_law') {
+      const dU = state.Q - lv.fixedW;
+      if (Math.abs(dU - lv.targetDU) <= 5) {
+        ok = true; detail = `Q = ${state.Q} J, W_out = ${lv.fixedW} J ⇒ ΔU = +${dU} J`;
+      } else {
+        detail = t(`当前 ΔU = ${dU} J，目标为 +${lv.targetDU} J。`, `Current ΔU = ${dU} J; target +${lv.targetDU} J.`);
+      }
+    } else if (lv.mode === 'process') {
+      const res = evalProcess(lv.proc, lv.P1, lv.V1, state.V2 ?? lv.V1, state.P2 ?? lv.P1);
+      if (lv.targetQ !== undefined) {
+        if (Math.abs(res.Q - lv.targetQ) <= 10) { ok = true; detail = `P₂=${res.P2} kPa, T₂=${res.T2.toFixed(0)} K, Q=ΔU=${res.Q.toFixed(0)} J`; }
+        else detail = t(`当前 Q = ${res.Q.toFixed(0)} J，目标 ${lv.targetQ} J。`, `Current Q = ${res.Q.toFixed(0)} J; target ${lv.targetQ} J.`);
+      } else if (lv.targetW !== undefined) {
+        if (Math.abs(res.W - lv.targetW) <= 12) { ok = true; detail = `V₂=${res.V2.toFixed(1)} L, W=${res.W.toFixed(1)} J, Q=${res.Q.toFixed(1)} J`; }
+        else detail = t(`当前 W = ${res.W.toFixed(1)} J，目标 ${lv.targetW.toFixed(1)} J。`, `Current W = ${res.W.toFixed(1)} J; target ${lv.targetW.toFixed(1)} J.`);
+      } else if (lv.targetT2 !== undefined) {
+        if (Math.abs(res.T2 - lv.targetT2) <= 25) { ok = true; detail = `V₂=${res.V2.toFixed(1)} L, P₂=${res.P2.toFixed(0)} kPa, T₂=${res.T2.toFixed(0)} K, W_out=${res.W.toFixed(0)} J`; }
+        else detail = t(`当前 T₂ = ${res.T2.toFixed(0)} K，目标 ${lv.targetT2} K。`, `Current T₂ = ${res.T2.toFixed(0)} K; target ${lv.targetT2} K.`);
+      }
+    } else if (lv.mode === 'carnot_eff') {
+      const eta = 1 - lv.TC / state.TH;
+      if (Math.abs(eta - lv.targetEta) <= 0.01) { ok = true; detail = `T_H = ${state.TH} K ⇒ η_C = ${(eta*100).toFixed(1)}%`; }
+      else detail = t(`当前 η_C = ${(eta*100).toFixed(1)}%，目标 50.0%。`, `Current η_C = ${(eta*100).toFixed(1)}%; target 50.0%.`);
+    } else if (lv.mode === 'rect_cycle') {
+      const W = (state.Pmax - lv.Pmin) * (lv.Vmax - lv.Vmin);
+      const Qin = CV * (state.Pmax * lv.Vmin - lv.Pmin * lv.Vmin) + CP * (state.Pmax * lv.Vmax - state.Pmax * lv.Vmin);
+      if (Math.abs(W - lv.targetW) <= 10) { ok = true; detail = `P_max=${state.Pmax} kPa, W_net=${W} J, Q_in=${Qin.toFixed(0)} J, η=${(W/Qin*100).toFixed(2)}%`; }
+      else detail = t(`当前净功 W_net = ${W} J，目标 ${lv.targetW} J。`, `Current W_net = ${W} J; target ${lv.targetW} J.`);
+    } else if (lv.mode === 'second_law') {
+      const W = lv.Qin - state.Qout;
+      const eta = W / lv.Qin;
+      const dS = state.Qout / lv.TC - lv.Qin / lv.TH;
+      if (dS < -1e-6) {
+        detail = t(`违反热力学第二定律！ΔS_univ = ${dS.toFixed(3)} J/K < 0（不可能存在此类永动机）。`, `2nd Law violation! ΔS_univ = ${dS.toFixed(3)} < 0.`);
+      } else if (eta < lv.minEta - 1e-6) {
+        detail = t(`当前效率 η = ${(eta*100).toFixed(1)}% < 40%，请降低排热 Q_out！`, `Efficiency ${(eta*100).toFixed(1)}% < 40%. Lower Q_out!`);
+      } else {
+        ok = true; detail = `Q_out=${state.Qout} J, W=${W} J, η=${(eta*100).toFixed(1)}%, ΔS_univ=+${dS.toFixed(3)} J/K ≥ 0`;
+      }
+    } else if (lv.mode === 'fridge') {
+      const QH = lv.QC + state.Win;
+      const dS = QH / lv.TH - lv.QC / lv.TC;
+      if (dS < -1e-6) detail = t(`违背第二定律！W_in=${state.Win} J 过小，ΔS_univ=${dS.toFixed(3)} < 0。`, `2nd Law violation! W_in too small.`);
+      else if (Math.abs(state.Win - lv.targetW) <= 5) { ok = true; detail = `W_min=${state.Win} J, Q_H=${QH} J, COP=${(lv.QC/state.Win).toFixed(2)}, ΔS_univ=0`; }
+      else detail = t(`可行但未达最小耗功！当前 COP=${(lv.QC/state.Win).toFixed(2)}，继续压低 W_in 逼近 200 J。`, `Feasible, but W_in can be lowered further toward 200 J.`);
+    } else if (lv.mode === 'heat_entropy') {
+      const dS = lv.Q / state.TC - lv.Q / lv.TH;
+      if (Math.abs(dS - lv.targetDS) <= 0.04) { ok = true; detail = `T_C=${state.TC} K ⇒ ΔS_univ = +${dS.toFixed(3)} J/K`; }
+      else detail = t(`当前 ΔS_univ = +${dS.toFixed(3)} J/K，目标 +1.00 J/K。`, `Current ΔS_univ = +${dS.toFixed(3)} J/K; target +1.00.`);
+    } else if (lv.mode === 'free_exp') {
+      const dS = Math.log(state.V2 / lv.V1);
+      if (Math.abs(state.V2 - lv.targetV2) <= 0.1) { ok = true; detail = `V₂=${state.V2.toFixed(1)} L, Q=0, W=0, ΔU=0, ΔS=+${dS.toFixed(3)} J/K`; }
+      else detail = t(`当前 ΔS = +${dS.toFixed(3)} J/K，目标 +1.386 J/K (ln 4)。`, `Current ΔS = +${dS.toFixed(3)}; target +1.386.`);
+    } else if (lv.mode === 'path_dep') {
+      const W = state.Pmid * (lv.C[0] - lv.A[0]);
+      const Q = 2400 + W;
+      if (Math.abs(Q - lv.targetQ) <= 20) { ok = true; detail = `P_mid=${state.Pmid} kPa ⇒ ΔU=2400 J, W=${W} J, Q=${Q} J`; }
+      else detail = t(`当前 Q = ${Q} J（W=${W} J），目标 Q = 3200 J。`, `Current Q = ${Q} J; target 3200 J.`);
+    } else if (lv.mode === 'otto') {
+      const eta = 1 - Math.pow(state.r, 1 - GAMMA);
+      if (Math.abs(eta - lv.targetEta) <= 0.01) { ok = true; detail = `压缩比 r=${state.r.toFixed(1)} ⇒ η_Otto = ${(eta*100).toFixed(1)}%`; }
+      else detail = t(`当前 η_Otto = ${(eta*100).toFixed(1)}%，目标 75.0%。`, `Current η_Otto = ${(eta*100).toFixed(1)}%; target 75.0%.`);
+    } else if (lv.mode === 'mixing') {
+      const dS = lv.C * (Math.log(state.Teq / lv.T1) + Math.log(state.Teq / lv.T2));
+      if (Math.abs(state.Teq - lv.targetTeq) <= 5) { ok = true; detail = `T_eq=${state.Teq} K, ΔS_univ=+${dS.toFixed(2)} J/K`; }
+      else detail = t(`热量守恒不成立！当前终温 ${state.Teq} K，请调至算术平均平衡温。`, `Energy not conserved at ${state.Teq} K.`);
+    } else if (lv.mode === 'max_work') {
+      const dS = lv.C * (Math.log(state.Tf / lv.T1) + Math.log(state.Tf / lv.T2));
+      const W = lv.C * (lv.T1 + lv.T2 - 2 * state.Tf);
+      if (dS < -0.2) detail = t(`终温过低！ΔS_univ = ${dS.toFixed(2)} J/K < 0，违反第二定律！`, `T_f too low! ΔS_univ < 0 violates 2nd Law.`);
+      else if (Math.abs(state.Tf - lv.targetTf) <= 4) { ok = true; detail = `几何平均终温 T_f=${state.Tf} K, W_max=${(W/1000).toFixed(2)} kJ, ΔS_univ=0.00 J/K`; }
+      else detail = t(`当前 ΔS_univ=+${dS.toFixed(2)} J/K，仍有熵增浪费！继续降低 T_f 使 ΔS_univ → 0。`, `Entropy still wasted (+${dS.toFixed(2)} J/K). Lower T_f until ΔS_univ → 0.`);
+    } else if (lv.mode === 'carnot_full') {
+      const eta = 1 - state.TC / lv.TH;
+      const W = (lv.TH - state.TC) * Math.log(state.V2 / lv.V1);
+      if (Math.abs(eta - 0.5) <= 0.01 && Math.abs(W - 400 * Math.log(2)) <= 12) {
+        ok = true; detail = `T_C=${state.TC} K, V₂=${state.V2.toFixed(1)} L ⇒ η=50.0%, W_net=${W.toFixed(1)} J`;
+      } else {
+        detail = t(`当前 η=${(eta*100).toFixed(1)}%, W_net=${W.toFixed(1)} J（目标 η=50%, W_net≈277.3 J）。`, `Current η=${(eta*100).toFixed(1)}%, W_net=${W.toFixed(1)} J.`);
+      }
+    } else if (lv.mode === 'boss') {
+      const W = lv.Qin - state.Qout;
+      const eta = W / lv.Qin;
+      const dS = state.Qout / lv.TC - lv.Qin / state.TH;
+      if (dS < -1e-6) detail = t(`违背第二定律！ΔS_univ = ${dS.toFixed(3)} < 0，请提高 T_H 或增大 Q_out。`, `2nd Law violation! ΔS_univ < 0.`);
+      else if (eta < lv.minEta - 1e-6) detail = t(`效率 η=${(eta*100).toFixed(1)}% < 60%，请降低 Q_out！`, `Efficiency < 60%.`);
+      else if (dS > lv.maxDS + 1e-6) detail = t(`熵产 ΔS_univ=${dS.toFixed(3)} J/K > 0.35 过高！请拉高 T_H 至 900 K 并降低 Q_out。`, `Entropy generation > 0.35 J/K. Raise T_H!`);
+      else {
+        ok = true; detail = `T_H=${state.TH} K, Q_out=${state.Qout} J ⇒ W=${W} J, η=${(eta*100).toFixed(1)}%, ΔS_univ=+${dS.toFixed(3)} J/K`;
+      }
+    }
+
+    const fb = document.getElementById('ui-feedback');
+    if (ok) {
+      sfxWin();
+      const earned = (steps <= lv.par && hintStage === 0) ? 3 : (steps <= lv.par + 4 ? 2 : 1);
+      save.stars[lv.id] = Math.max(save.stars[lv.id] || 0, earned);
+      save.lastLevel = Math.min(curIdx + 1, LEVELS.length - 1);
+      save.recentRuns.unshift({
+        id: lv.id, title: lv.titleZh, stars: earned, steps,
+        ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      save.recentRuns = save.recentRuns.slice(0, 5);
+      persistSave();
+      fb.className = 'feedback-bar ok'; fb.textContent = '✓ ' + detail;
+      document.getElementById('res-title').textContent = t(`恭喜通过 ${lv.id}！`, `Cleared ${lv.id}!`);
+      document.getElementById('res-stars').textContent = '★'.repeat(earned) + '☆'.repeat(3 - earned);
+      document.getElementById('res-summary').textContent = detail;
+      document.getElementById('res-math').innerHTML = `<h4>${t('热力学核心公式', 'Key Thermodynamic Law')}</h4><div class="formula">${lv.formulaZh}</div>`;
+      document.getElementById('res-next').style.display = curIdx < LEVELS.length - 1 ? 'inline-flex' : 'none';
+      openModal('modal-result');
+      updateHUD();
+    } else {
+      sfxErr();
+      fb.className = 'feedback-bar err'; fb.textContent = '✗ ' + detail;
+    }
+  }
+
+  // ---------- Rendering: Left Cylinder / Heat Engine / Mixing Canvas ----------
+  let lastT = 400, lastVfrac = 0.5, lastQarrow = 0, lastWarrow = 0;
+
+  function drawCylinderScene(T, Vfrac, Qflow, Wflow, labelTop, subText) {
+    lastT = T; lastVfrac = Vfrac; lastQarrow = Qflow; lastWarrow = Wflow;
+    const ctx = ctxMain, W = cvMain.width, H = cvMain.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, W, H);
+
+    // Cylinder box
+    const cx = 130, cy = 80, cw = 460, ch = 260;
+    const pistonX = cx + 70 + Math.max(0.08, Math.min(0.92, Vfrac)) * (cw - 110);
+
+    // Gas background glow
+    const col = tempColor(T);
+    const grad = ctx.createLinearGradient(cx, cy, pistonX, cy);
+    grad.addColorStop(0, col.replace('rgb', 'rgba').replace(')', ',0.28)'));
+    grad.addColorStop(1, col.replace('rgb', 'rgba').replace(')', ',0.08)'));
+    ctx.fillStyle = grad;
+    ctx.fillRect(cx + 4, cy + 4, pistonX - cx - 4, ch - 8);
+
+    // Animate & draw molecules
+    const speedScale = Math.sqrt(Math.max(100, T) / 300) * 0.9;
+    ctx.fillStyle = col;
+    for (const m of molecules) {
+      m.x += m.vx * speedScale; m.y += m.vy * speedScale;
+      if (m.x < 0.04 || m.x > 0.96) m.vx *= -1;
+      if (m.y < 0.06 || m.y > 0.94) m.vy *= -1;
+      m.x = Math.max(0.04, Math.min(0.96, m.x));
+      m.y = Math.max(0.06, Math.min(0.94, m.y));
+      const mx = cx + 10 + m.x * Math.max(24, pistonX - cx - 22);
+      const my = cy + 10 + m.y * (ch - 20);
+      ctx.beginPath(); ctx.arc(mx, my, 4.2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Cylinder walls
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(cx + cw, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + ch); ctx.lineTo(cx + cw, cy + ch);
+    ctx.stroke();
+
+    // Piston head + rod
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(pistonX, cy + 4, 22, ch - 8);
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+    ctx.strokeRect(pistonX, cy + 4, 22, ch - 8);
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(pistonX + 22, cy + ch / 2 - 14, cx + cw - pistonX + 24, 28);
+
+    // Heat flow coil below cylinder
+    if (Math.abs(Qflow) > 1) {
+      ctx.fillStyle = Qflow > 0 ? '#f97316' : '#38bdf8';
+      ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(Qflow > 0 ? `🔥 Q_in = +${Qflow.toFixed(0)} J ▲` : `❄ Q_out = ${Qflow.toFixed(0)} J ▼`, cx + (pistonX - cx) / 2, cy + ch + 34);
+    } else {
+      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(t('绝热隔层 (Q = 0)', 'Adiabatic Wall (Q = 0)'), cx + (pistonX - cx) / 2, cy + ch + 34);
+    }
+
+    // Work arrow
+    if (Math.abs(Wflow) > 1) {
+      ctx.fillStyle = Wflow > 0 ? '#10b981' : '#fb7185';
+      ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(Wflow > 0 ? `W_out = +${Wflow.toFixed(0)} J ➔` : `⬅ W_on = +${Math.abs(Wflow).toFixed(0)} J`, pistonX + 75, cy + ch / 2 - 24);
+    }
+
+    // Headers
+    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(labelTop, 24, 34);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '12px monospace';
+    ctx.fillText(subText, 24, 56);
+    ctx.fillStyle = col; ctx.font = 'bold 16px monospace'; ctx.textAlign = 'right';
+    ctx.fillText(`T = ${T.toFixed(0)} K`, W - 24, 38);
+  }
+
+  function drawHeatEngineFlow(TH, TC, Qin, Qout, W, dS, title) {
+    const ctx = ctxMain, Wc = cvMain.width, H = cvMain.height;
+    ctx.clearRect(0, 0, Wc, H);
+    ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, Wc, H);
+
+    // Hot reservoir top
+    ctx.fillStyle = 'rgba(234, 88, 12, 0.25)'; ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2;
+    ctx.fillRect(210, 42, 300, 62); ctx.strokeRect(210, 42, 300, 62);
+    ctx.fillStyle = '#ffedd5'; ctx.font = 'bold 16px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`HOT RESERVOIR  T_H = ${TH} K`, 360, 78);
+
+    // Engine circle
+    const ok2nd = dS >= -1e-6;
+    ctx.fillStyle = ok2nd ? 'rgba(16, 185, 129, 0.16)' : 'rgba(251, 113, 133, 0.24)';
+    ctx.strokeStyle = ok2nd ? '#10b981' : '#fb7185'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(360, 225, 58, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 15px monospace';
+    ctx.fillText(ok2nd ? 'ENGINE' : 'ILLEGAL!', 360, 220);
+    ctx.font = '12px monospace'; ctx.fillStyle = ok2nd ? '#6ee7b7' : '#fda4af';
+    ctx.fillText(`ΔS=${dS >= 0 ? '+' : ''}${dS.toFixed(3)}`, 360, 240);
+
+    // Cold reservoir bottom
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.22)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    ctx.fillRect(210, 344, 300, 62); ctx.strokeRect(210, 344, 300, 62);
+    ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 16px monospace';
+    ctx.fillText(`COLD RESERVOIR  T_C = ${TC} K`, 360, 380);
+
+    // Arrows
+    ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(360, 106); ctx.lineTo(360, 165); ctx.stroke();
+    ctx.fillStyle = '#fdba74'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`Q_in = ${Qin.toFixed(0)} J`, 374, 142);
+
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(360, 285); ctx.lineTo(360, 342); ctx.stroke();
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillText(`Q_out = ${Qout.toFixed(0)} J`, 374, 318);
+
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(420, 225); ctx.lineTo(545, 225); ctx.stroke();
+    ctx.fillStyle = '#6ee7b7';
+    ctx.fillText(`W = ${W.toFixed(0)} J`, 554, 230);
+
+    ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(title, 20, 26);
+  }
+
+  // ---------- Rendering: Right P-V Diagram / Carnot-Entropy Dashboard ----------
+  function drawPVDiagram(curves, shadePoly, title, note) {
+    const ctx = ctxAux, W = cvAux.width, H = cvAux.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, W, H);
+
+    const allPts = curves.flatMap(c => c.pts);
+    const maxV = Math.max(6, ...allPts.map(p => p[0])) * 1.15;
+    const maxP = Math.max(350, ...allPts.map(p => p[1])) * 1.18;
+    const M = { l: 68, r: 28, t: 44, b: 54 };
+    const pw = W - M.l - M.r, ph = H - M.t - M.b;
+    const tx = v => M.l + (v / maxV) * pw;
+    const ty = p => M.t + ph - (p / maxP) * ph;
+
+    // Grid
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.1)'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const gx = M.l + (pw * i) / 5, gy = M.t + (ph * i) / 5;
+      ctx.beginPath(); ctx.moveTo(gx, M.t); ctx.lineTo(gx, M.t + ph); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(M.l, gy); ctx.lineTo(M.l + pw, gy); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(((maxV * i) / 5).toFixed(1) + 'L', gx, H - 24);
+      ctx.textAlign = 'right';
+      ctx.fillText(Math.round(maxP * (1 - i / 5)) + '', M.l - 8, gy + 4);
+    }
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.strokeRect(M.l, M.t, pw, ph);
+
+    // Shaded work area
+    if (shadePoly && shadePoly.length >= 3) {
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.22)';
+      ctx.beginPath();
+      shadePoly.forEach((p, i) => i === 0 ? ctx.moveTo(tx(p[0]), ty(p[1])) : ctx.lineTo(tx(p[0]), ty(p[1])));
+      ctx.closePath(); ctx.fill();
+    }
+
+    // Curves
+    for (const c of curves) {
+      ctx.strokeStyle = c.color || '#38bdf8'; ctx.lineWidth = c.width || 3;
+      ctx.beginPath();
+      c.pts.forEach((p, i) => i === 0 ? ctx.moveTo(tx(p[0]), ty(p[1])) : ctx.lineTo(tx(p[0]), ty(p[1])));
+      ctx.stroke();
+      // Start & End dots
+      const p0 = c.pts[0], p1 = c.pts[c.pts.length - 1];
+      [p0, p1].forEach((pt, j) => {
+        ctx.fillStyle = j === 0 ? '#10b981' : '#f59e0b';
+        ctx.beginPath(); ctx.arc(tx(pt[0]), ty(pt[1]), 5.5, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    ctx.fillStyle = '#ffedd5'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(title, M.l, 24);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '12px monospace'; ctx.textAlign = 'right';
+    ctx.fillText(note, W - M.r, 24);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '12px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('Volume V (L)', M.l + pw / 2, H - 6);
+    ctx.save(); ctx.translate(18, M.t + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText('Pressure P (kPa)', 0, 0); ctx.restore();
+  }
+
+  function drawEfficiencyGauge(etaActual, etaCarnot, dS, title, extraLine) {
+    const ctx = ctxAux, W = cvAux.width, H = cvAux.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = '#ffedd5'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(title, 26, 34);
+
+    // Efficiency bar vs Carnot ceiling
+    const bx = 44, by = 96, bw = W - 88, bh = 42;
+    ctx.fillStyle = '#111c33'; ctx.fillRect(bx, by, bw, bh);
+    // Forbidden zone beyond Carnot
+    const cX = bx + Math.max(0, Math.min(1, etaCarnot)) * bw;
+    ctx.fillStyle = 'rgba(251, 113, 133, 0.28)';
+    ctx.fillRect(cX, by, bx + bw - cX, bh);
+    // Actual bar
+    const aW = Math.max(0, Math.min(1, etaActual)) * bw;
+    ctx.fillStyle = dS >= -1e-6 ? '#10b981' : '#fb7185';
+    ctx.fillRect(bx, by + 6, aW, bh - 12);
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, bw, bh);
+
+    // Carnot vertical wall
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cX, by - 14); ctx.lineTo(cX, by + bh + 14); ctx.stroke();
+    ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`Carnot Ceiling ${(etaCarnot*100).toFixed(1)}%`, cX, by - 20);
+
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`Actual η = ${(etaActual*100).toFixed(1)}%`, bx, by + bh + 32);
+    ctx.fillStyle = dS >= -1e-6 ? '#6ee7b7' : '#fda4af'; ctx.textAlign = 'right';
+    ctx.fillText(dS >= -1e-6 ? '✓ 2nd Law Satisfied (ΔS_univ ≥ 0)' : '✗ 2nd Law Violated (ΔS_univ < 0)', bx + bw, by + bh + 32);
+
+    // Entropy meter
+    const ey = 250;
+    ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`Universe Entropy Change: ΔS_univ = ${dS >= 0 ? '+' : ''}${dS.toFixed(3)} J/K`, bx, ey - 14);
+    ctx.fillStyle = '#111c33'; ctx.fillRect(bx, ey, bw, 32);
+    const zeroX = bx + bw * 0.35;
+    ctx.fillStyle = 'rgba(251, 113, 133, 0.25)'; ctx.fillRect(bx, ey, zeroX - bx, 32);
+    const sPos = Math.max(bx + 4, Math.min(bx + bw - 4, zeroX + (dS / 2.0) * (bw * 0.55)));
+    ctx.fillStyle = dS >= -1e-6 ? '#38bdf8' : '#fb7185';
+    ctx.fillRect(Math.min(zeroX, sPos), ey + 4, Math.abs(sPos - zeroX), 24);
+    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(zeroX, ey - 6); ctx.lineTo(zeroX, ey + 38); ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('0 (Reversible)', zeroX, ey + 52);
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = '13px monospace'; ctx.textAlign = 'left';
+    ctx.fillText(extraLine, bx, H - 36);
+  }
+
+  // ---------- Controls & Scene Dispatcher ----------
+  function buildControls() {
+    const wrap = document.getElementById('ui-controls');
+    const leftTools = document.getElementById('ui-left-tools');
+    wrap.innerHTML = ''; leftTools.innerHTML = '';
+
+    const makeSlider = (key, label, min, max, step, val, unit = '') => `
+      <div class="ctrl-box">
+        <div class="ctrl-row"><span>${label}</span><strong id="val-${key}">${Number(val).toFixed(step < 1 ? 1 : 0)}${unit}</strong></div>
+        <input type="range" id="rng-${key}" min="${min}" max="${max}" step="${step}" value="${val}" data-unit="${unit}" />
+        <div class="step-btns">
+          <button class="btn sm" data-nudge="${key}" data-d="${-step}">-${step}</button>
+          <button class="btn sm" data-nudge="${key}" data-d="${step}">+${step}</button>
+        </div>
+      </div>`;
+
+    if (appMode === 'sandbox-pv') {
+      leftTools.innerHTML = ['isobaric', 'isochoric', 'isothermal', 'adiabatic'].map(p => {
+        const lbl = { isobaric: t('等压', 'Isobaric'), isochoric: t('等容', 'Isochoric'), isothermal: t('等温', 'Isothermal'), adiabatic: t('绝热', 'Adiabatic') }[p];
+        return `<button class="btn sm ${sbPV.proc === p ? 'active' : ''}" data-sbp="${p}">${lbl}</button>`;
+      }).join('');
+      leftTools.querySelectorAll('[data-sbp]').forEach(b => b.onclick = () => { sbPV.proc = b.dataset.sbp; sfxTick(); buildControls(); renderAll(); });
+      wrap.innerHTML = `
+        <div class="pill-row" style="justify-content:space-between;margin-bottom:6px;">
+          <button class="btn primary sm" id="sb-to-ent">${t('切换：热机与熵增沙盒', 'Switch: Heat Engine & Entropy Sandbox')}</button>
+          <button class="btn success sm" id="sb-exit">${t('← 返回 18 关战役', '← Back to Campaign')}</button>
+        </div>
+        <div class="ctrl-grid">
+          ${makeSlider('P1', '初态压强 P₁ (kPa)', 50, 400, 10, sbPV.P1, ' kPa')}
+          ${makeSlider('V1', '初态体积 V₁ (L)', 1.0, 6.0, 0.5, sbPV.V1, ' L')}
+          ${sbPV.proc === 'isochoric'
+            ? makeSlider('P2', '末态压强 P₂ (kPa)', 50, 600, 10, sbPV.P2, ' kPa')
+            : makeSlider('V2', '末态体积 V₂ (L)', 1.0, 8.0, 0.5, sbPV.V2, ' L')}
+        </div>`;
+      wrap.querySelector('#sb-to-ent').onclick = () => { appMode = 'sandbox-ent'; sfxTick(); buildControls(); renderAll(); };
+      wrap.querySelector('#sb-exit').onclick = () => { appMode = 'campaign'; sfxTick(); buildControls(); renderAll(); };
+      bindSliders(wrap, sbPV, false);
+      return;
+    }
+
+    if (appMode === 'sandbox-ent') {
+      wrap.innerHTML = `
+        <div class="pill-row" style="justify-content:space-between;margin-bottom:6px;">
+          <button class="btn primary sm" id="sb-to-pv">${t('切换：P-V 过程沙盒', 'Switch: P-V Process Sandbox')}</button>
+          <button class="btn success sm" id="sb-exit">${t('← 返回 18 关战役', '← Back to Campaign')}</button>
+        </div>
+        <div class="ctrl-grid">
+          ${makeSlider('TH', '高温热源 T_H (K)', 400, 1200, 20, sbEnt.TH, ' K')}
+          ${makeSlider('TC', '低温热源 T_C (K)', 150, 500, 10, sbEnt.TC, ' K')}
+          ${makeSlider('Qin', '吸热量 Q_in (J)', 400, 2000, 50, sbEnt.Qin, ' J')}
+          ${makeSlider('Qout', '排热量 Q_out (J)', 100, 1500, 25, sbEnt.Qout, ' J')}
+        </div>`;
+      wrap.querySelector('#sb-to-pv').onclick = () => { appMode = 'sandbox-pv'; sfxTick(); buildControls(); renderAll(); };
+      wrap.querySelector('#sb-exit').onclick = () => { appMode = 'campaign'; sfxTick(); buildControls(); renderAll(); };
+      bindSliders(wrap, sbEnt, false);
+      return;
+    }
+
+    const lv = LEVELS[curIdx];
+    const boxes = [];
+    if (lv.mode === 'first_law') boxes.push(makeSlider('Q', t('热源输入热量 Q', 'Heat Input Q'), lv.rangeQ[0], lv.rangeQ[1], lv.rangeQ[2], state.Q, ' J'));
+    if (lv.mode === 'process' && lv.proc === 'isochoric') boxes.push(makeSlider('P2', t('末态压强 P₂', 'Final Pressure P₂'), lv.rangeP2[0], lv.rangeP2[1], lv.rangeP2[2], state.P2, ' kPa'));
+    if (lv.mode === 'process' && lv.proc !== 'isochoric') boxes.push(makeSlider('V2', t('末态体积 V₂', 'Final Volume V₂'), lv.rangeV2[0], lv.rangeV2[1], lv.rangeV2[2], state.V2, ' L'));
+    if (lv.mode === 'carnot_eff') boxes.push(makeSlider('TH', t('高温热源温度 T_H', 'Hot Reservoir T_H'), lv.rangeTH[0], lv.rangeTH[1], lv.rangeTH[2], state.TH, ' K'));
+    if (lv.mode === 'rect_cycle') boxes.push(makeSlider('Pmax', t('循环高压线 P_max', 'High Pressure P_max'), lv.rangePmax[0], lv.rangePmax[1], lv.rangePmax[2], state.Pmax, ' kPa'));
+    if (lv.mode === 'second_law') boxes.push(makeSlider('Qout', t('向低温热源排热 Q_out', 'Heat Rejected Q_out'), lv.rangeQout[0], lv.rangeQout[1], lv.rangeQout[2], state.Qout, ' J'));
+    if (lv.mode === 'fridge') boxes.push(makeSlider('Win', t('压缩机输入功 W_in', 'Compressor Work W_in'), lv.rangeWin[0], lv.rangeWin[1], lv.rangeWin[2], state.Win, ' J'));
+    if (lv.mode === 'heat_entropy') boxes.push(makeSlider('TC', t('低温热库温度 T_C', 'Cold Reservoir T_C'), lv.rangeTC[0], lv.rangeTC[1], lv.rangeTC[2], state.TC, ' K'));
+    if (lv.mode === 'free_exp') boxes.push(makeSlider('V2', t('自由膨胀末态容积 V₂', 'Final Volume V₂'), lv.rangeV2[0], lv.rangeV2[1], lv.rangeV2[2], state.V2, ' L'));
+    if (lv.mode === 'path_dep') boxes.push(makeSlider('Pmid', t('中间恒压高度 P_mid', 'Intermediate Pressure P_mid'), lv.rangePmid[0], lv.rangePmid[1], lv.rangePmid[2], state.Pmid, ' kPa'));
+    if (lv.mode === 'otto') boxes.push(makeSlider('r', t('奥托循环压缩比 r = V_max/V_min', 'Compression Ratio r'), lv.rangeR[0], lv.rangeR[1], lv.rangeR[2], state.r, ''));
+    if (lv.mode === 'mixing') boxes.push(makeSlider('Teq', t('两块接触平衡终温 T_eq', 'Equilibrium Temp T_eq'), lv.rangeTeq[0], lv.rangeTeq[1], lv.rangeTeq[2], state.Teq, ' K'));
+    if (lv.mode === 'max_work') boxes.push(makeSlider('Tf', t('可逆提取最大功终温 T_f', 'Reversible Final Temp T_f'), lv.rangeTf[0], lv.rangeTf[1], lv.rangeTf[2], state.Tf, ' K'));
+    if (lv.mode === 'carnot_full') {
+      boxes.push(makeSlider('TC', t('低温热源 T_C', 'Cold Temp T_C'), lv.rangeTC[0], lv.rangeTC[1], lv.rangeTC[2], state.TC, ' K'));
+      boxes.push(makeSlider('V2', t('等温膨胀终点 V₂', 'Isothermal V₂'), lv.rangeV2[0], lv.rangeV2[1], lv.rangeV2[2], state.V2, ' L'));
+    }
+    if (lv.mode === 'boss') {
+      boxes.push(makeSlider('TH', t('反应堆温度 T_H (≤900 K)', 'Reactor Temp T_H'), lv.rangeTH[0], lv.rangeTH[1], lv.rangeTH[2], state.TH, ' K'));
+      boxes.push(makeSlider('Qout', t('冷凝器排热 Q_out', 'Condenser Reject Q_out'), lv.rangeQout[0], lv.rangeQout[1], lv.rangeQout[2], state.Qout, ' J'));
+    }
+    wrap.innerHTML = `<div class="ctrl-grid">${boxes.join('')}</div>`;
+    bindSliders(wrap, state, true);
+  }
+
+  function bindSliders(wrap, targetObj, countSteps) {
+    wrap.querySelectorAll('input[type="range"]').forEach(inp => {
+      const k = inp.id.replace('rng-', ''), unit = inp.dataset.unit || '';
+      inp.oninput = () => {
+        targetObj[k] = parseFloat(inp.value);
+        const stp = parseFloat(inp.step);
+        document.getElementById('val-' + k).textContent = targetObj[k].toFixed(stp < 1 ? 1 : 0) + unit;
+        renderAll();
+      };
+      inp.onchange = () => { if (countSteps) { steps++; updateHUD(); } sfxTick(); };
+    });
+    wrap.querySelectorAll('[data-nudge]').forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.nudge, d = parseFloat(btn.dataset.d);
+        const rng = document.getElementById('rng-' + k), unit = rng.dataset.unit || '';
+        const nv = Math.min(parseFloat(rng.max), Math.max(parseFloat(rng.min), +(targetObj[k] + d).toFixed(3)));
+        targetObj[k] = nv; rng.value = nv;
+        const stp = parseFloat(rng.step);
+        document.getElementById('val-' + k).textContent = nv.toFixed(stp < 1 ? 1 : 0) + unit;
+        if (countSteps) steps++;
+        sfxTick(); renderAll();
+      };
+    });
+  }
+
+  function updateHUD() {
+    document.getElementById('hud-stars').textContent = `${totalStars()} / 54 ★`;
+    if (appMode !== 'campaign') {
+      document.getElementById('hud-stage').textContent = appMode === 'sandbox-pv' ? t('P-V 沙盒', 'P-V Sandbox') : t('熵增沙盒', 'Entropy Sandbox');
+      document.getElementById('hud-steps').textContent = '∞';
+      return;
+    }
+    const lv = LEVELS[curIdx];
+    document.getElementById('hud-stage').textContent = `${lv.id} (${curIdx + 1}/18)`;
+    document.getElementById('hud-steps').textContent = `${steps} / ${lv.par}`;
+    const tierEl = document.getElementById('ui-tier');
+    tierEl.className = `tier-pill tier-${lv.tier}`; tierEl.textContent = lv.tier;
+    document.getElementById('ui-lvl-title').textContent = t(lv.titleZh, lv.titleEn);
+    document.getElementById('ui-lvl-desc').textContent = t(lv.descZh, lv.descEn);
+    document.getElementById('btn-hint').textContent = `💡 ${t('提示', 'Hint')} (${hintStage}/2)`;
+  }
+
+  function sampleProcessCurve(proc, P1, V1, V2, P2) {
+    const pts = [];
+    for (let i = 0; i <= 40; i++) {
+      const f = i / 40;
+      if (proc === 'isochoric') pts.push([V1, P1 + (P2 - P1) * f]);
+      else if (proc === 'isobaric') pts.push([V1 + (V2 - V1) * f, P1]);
+      else if (proc === 'isothermal') { const v = V1 + (V2 - V1) * f; pts.push([v, (P1 * V1) / v]); }
+      else { const v = V1 + (V2 - V1) * f; pts.push([v, P1 * Math.pow(V1 / v, GAMMA)]); }
+    }
+    return pts;
+  }
+
+  function renderAll() {
+    updateHUD();
+    if (appMode === 'sandbox-pv') {
+      const r = evalProcess(sbPV.proc, sbPV.P1, sbPV.V1, sbPV.V2, sbPV.P2);
+      document.getElementById('ui-tier').textContent = 'SANDBOX';
+      document.getElementById('ui-lvl-title').textContent = t('自由实验室 · P-V 四大热力学过程沙盒', 'Free Lab · P-V Process Sandbox');
+      document.getElementById('ui-lvl-desc').textContent = t('自由切换等压/等容/等温/绝热过程并调参，实时观察气缸分子热运动、P-V 曲线做功面积与熵变。', 'Switch between all 4 thermodynamic processes and tune state variables live.');
+      const pts = sampleProcessCurve(sbPV.proc, r.P1, r.V1, r.V2, r.P2);
+      const shade = sbPV.proc === 'isochoric' ? null : [[r.V1, 0], ...pts, [r.V2, 0]];
+      drawCylinderScene(r.T2, r.V2 / 8, r.Q, r.W, `Process: ${sbPV.proc.toUpperCase()}`, `P: ${r.P1}→${r.P2.toFixed(0)} kPa | V: ${r.V1}→${r.V2.toFixed(1)} L | T: ${r.T1.toFixed(0)}→${r.T2.toFixed(0)} K`);
+      drawPVDiagram([{ pts, color: '#38bdf8' }], shade, `P-V Diagram (${sbPV.proc})`, `W=${r.W.toFixed(1)} J, ΔU=${r.dU.toFixed(1)} J`);
+      document.getElementById('hud-m1').textContent = `ΔU=${r.dU.toFixed(0)} / W=${r.W.toFixed(0)}`;
+      document.getElementById('hud-m2').textContent = `Q=${r.Q.toFixed(0)} J`;
+      document.getElementById('hud-m3').textContent = `ΔS_sys=${r.dS.toFixed(3)} J/K`;
+      return;
+    }
+
+    if (appMode === 'sandbox-ent') {
+      const W = sbEnt.Qin - sbEnt.Qout;
+      const eta = W / sbEnt.Qin;
+      const etaC = 1 - sbEnt.TC / sbEnt.TH;
+      const dS = sbEnt.Qout / sbEnt.TC - sbEnt.Qin / sbEnt.TH;
+      document.getElementById('ui-tier').textContent = 'SANDBOX';
+      document.getElementById('ui-lvl-title').textContent = t('自由实验室 · 热机效率与第二定律熵增沙盒', 'Free Lab · Heat Engine & 2nd Law Sandbox');
+      document.getElementById('ui-lvl-desc').textContent = t('任意设定高温/低温热源温度与吸排热量，实时检验是否超过卡诺天花板或触发第二定律熵减警报。', 'Test any heat engine configuration against the Carnot ceiling and 2nd Law.');
+      drawHeatEngineFlow(sbEnt.TH, sbEnt.TC, sbEnt.Qin, sbEnt.Qout, W, dS, 'Sandbox Heat Engine');
+      drawEfficiencyGauge(eta, etaC, dS, 'Carnot Ceiling & Entropy Generation', `W=${W} J | η=${(eta*100).toFixed(1)}% vs η_C=${(etaC*100).toFixed(1)}%`);
+      document.getElementById('hud-m1').textContent = `W=${W} J`;
+      document.getElementById('hud-m2').textContent = `η=${(eta*100).toFixed(1)}%`;
+      document.getElementById('hud-m3').textContent = `ΔS=${dS >= 0 ? '+' : ''}${dS.toFixed(3)}`;
+      return;
+    }
+
+    const lv = LEVELS[curIdx];
+    if (lv.mode === 'first_law') {
+      const dU = state.Q - lv.fixedW;
+      const T = 300 + dU / CV;
+      drawCylinderScene(T, 0.58, state.Q, lv.fixedW, 'First Law Chamber (ΔU = Q - W_out)', `Q = ${state.Q} J | W_out = ${lv.fixedW} J | ΔU = ${dU >= 0 ? '+' : ''}${dU} J`);
+      drawEfficiencyGauge(Math.max(0, dU / 600), 0.5, 0.2, 'Energy Partition (ΔU = Q - W_out)', `Target: ΔU = +${lv.targetDU} J  |  Current: ΔU = ${dU >= 0 ? '+' : ''}${dU} J`);
+      document.getElementById('hud-m1').textContent = `ΔU=${dU} / W=${lv.fixedW}`;
+      document.getElementById('hud-m2').textContent = `Q=${state.Q} J`;
+      document.getElementById('hud-m3').textContent = `T=${T.toFixed(0)} K`;
+    } else if (lv.mode === 'process') {
+      const r = evalProcess(lv.proc, lv.P1, lv.V1, state.V2 ?? lv.V1, state.P2 ?? lv.P1);
+      const pts = sampleProcessCurve(lv.proc, r.P1, r.V1, r.V2, r.P2);
+      const shade = lv.proc === 'isochoric' ? null : [[r.V1, 0], ...pts, [r.V2, 0]];
+      drawCylinderScene(r.T2, r.V2 / 8, r.Q, r.W, `${lv.id} · ${lv.proc.toUpperCase()}`, `P: ${r.P1}→${r.P2.toFixed(0)} kPa | V: ${r.V1}→${r.V2.toFixed(1)} L`);
+      drawPVDiagram([{ pts, color: '#38bdf8' }], shade, `P-V Process (${lv.proc})`, `W=${r.W.toFixed(1)} J | Q=${r.Q.toFixed(1)} J`);
+      document.getElementById('hud-m1').textContent = `ΔU=${r.dU.toFixed(0)} / W=${r.W.toFixed(0)}`;
+      document.getElementById('hud-m2').textContent = `Q=${r.Q.toFixed(1)} J`;
+      document.getElementById('hud-m3').textContent = `T₂=${r.T2.toFixed(0)} K`;
+    } else if (lv.mode === 'carnot_eff') {
+      const eta = 1 - lv.TC / state.TH;
+      drawHeatEngineFlow(state.TH, lv.TC, 1000, 1000 * (1 - eta), 1000 * eta, 0, 'Ideal Carnot Engine');
+      drawEfficiencyGauge(eta, eta, 0, 'Carnot Efficiency η_C = 1 - T_C/T_H', `T_H = ${state.TH} K, T_C = ${lv.TC} K ⇒ η_C = ${(eta*100).toFixed(1)}%`);
+      document.getElementById('hud-m1').textContent = `T_H=${state.TH} K`;
+      document.getElementById('hud-m2').textContent = `η_C=${(eta*100).toFixed(1)}%`;
+      document.getElementById('hud-m3').textContent = `ΔS=0.000`;
+    } else if (lv.mode === 'rect_cycle') {
+      const W = (state.Pmax - lv.Pmin) * (lv.Vmax - lv.Vmin);
+      const Qin = CV * (state.Pmax - lv.Pmin) * lv.Vmin + CP * state.Pmax * (lv.Vmax - lv.Vmin);
+      const poly = [[lv.Vmin, lv.Pmin], [lv.Vmin, state.Pmax], [lv.Vmax, state.Pmax], [lv.Vmax, lv.Pmin], [lv.Vmin, lv.Pmin]];
+      drawCylinderScene(state.Pmax * lv.Vmax * 0.4, 0.6, Qin, W, 'Rectangular Heat Engine Cycle', `W_net = ${W} J | Q_in = ${Qin.toFixed(0)} J | η = ${(W/Qin*100).toFixed(2)}%`);
+      drawPVDiagram([{ pts: poly, color: '#fb923c' }], poly, 'Rectangular P-V Cycle (Area = W_net)', `W_net = ${W} J`);
+      document.getElementById('hud-m1').textContent = `W_net=${W} J`;
+      document.getElementById('hud-m2').textContent = `η=${(W/Qin*100).toFixed(1)}%`;
+      document.getElementById('hud-m3').textContent = `Q_in=${Qin.toFixed(0)} J`;
+    } else if (lv.mode === 'second_law' || lv.mode === 'boss') {
+      const TH = lv.mode === 'boss' ? state.TH : lv.TH;
+      const W = lv.Qin - state.Qout;
+      const eta = W / lv.Qin;
+      const etaC = 1 - lv.TC / TH;
+      const dS = state.Qout / lv.TC - lv.Qin / TH;
+      drawHeatEngineFlow(TH, lv.TC, lv.Qin, state.Qout, W, dS, lv.titleZh);
+      drawEfficiencyGauge(eta, etaC, dS, '2nd Law & Entropy Audit', `W=${W} J | η=${(eta*100).toFixed(1)}% | Carnot=${(etaC*100).toFixed(1)}%`);
+      document.getElementById('hud-m1').textContent = `W=${W} J`;
+      document.getElementById('hud-m2').textContent = `η=${(eta*100).toFixed(1)}%`;
+      document.getElementById('hud-m3').textContent = `ΔS=${dS >= 0 ? '+' : ''}${dS.toFixed(3)}`;
+    } else if (lv.mode === 'fridge') {
+      const QH = lv.QC + state.Win;
+      const cop = lv.QC / state.Win;
+      const copMax = lv.TC / (lv.TH - lv.TC);
+      const dS = QH / lv.TH - lv.QC / lv.TC;
+      drawHeatEngineFlow(lv.TH, lv.TC, QH, lv.QC, -state.Win, dS, 'Carnot Refrigerator (Reversed Cycle)');
+      drawEfficiencyGauge(cop / 8, copMax / 8, dS, `Refrigerator COP = ${cop.toFixed(2)} (Max ${copMax.toFixed(1)})`, `Q_C=${lv.QC} J, W_in=${state.Win} J, Q_H=${QH} J`);
+      document.getElementById('hud-m1').textContent = `W_in=${state.Win} J`;
+      document.getElementById('hud-m2').textContent = `COP=${cop.toFixed(2)}`;
+      document.getElementById('hud-m3').textContent = `ΔS=${dS >= 0 ? '+' : ''}${dS.toFixed(3)}`;
+    } else if (lv.mode === 'heat_entropy') {
+      const dS = lv.Q / state.TC - lv.Q / lv.TH;
+      drawHeatEngineFlow(lv.TH, state.TC, lv.Q, lv.Q, 0, dS, 'Spontaneous Heat Conduction (W = 0)');
+      drawEfficiencyGauge(0, 1 - state.TC / lv.TH, dS, 'Spontaneous Conduction Entropy Generation', `ΔS_H=${(-lv.Q/lv.TH).toFixed(2)}, ΔS_C=+${(lv.Q/state.TC).toFixed(2)} ⇒ ΔS_univ=+${dS.toFixed(3)} J/K`);
+      document.getElementById('hud-m1').textContent = `W=0 J`;
+      document.getElementById('hud-m2').textContent = `Q=${lv.Q} J`;
+      document.getElementById('hud-m3').textContent = `ΔS=+${dS.toFixed(3)}`;
+    } else if (lv.mode === 'free_exp') {
+      const dS = Math.log(state.V2 / lv.V1);
+      drawCylinderScene(lv.T, state.V2 / 8, 0, 0, 'Joule Free Expansion into Vacuum', `V: ${lv.V1} → ${state.V2.toFixed(1)} L | Q=0, W=0, ΔT=0 | ΔS = +${dS.toFixed(3)} J/K`);
+      drawEfficiencyGauge(0, 0.5, dS, 'Irreversible Free Expansion Entropy', `ΔS_univ = nR·ln(V₂/V₁) = +${dS.toFixed(4)} J/K  (Target: +1.3863)`);
+      document.getElementById('hud-m1').textContent = `ΔU=0 / W=0`;
+      document.getElementById('hud-m2').textContent = `Q=0 J`;
+      document.getElementById('hud-m3').textContent = `ΔS=+${dS.toFixed(3)}`;
+    } else if (lv.mode === 'path_dep') {
+      const W = state.Pmid * (lv.C[0] - lv.A[0]);
+      const Q = 2400 + W;
+      const pts = [lv.A, [lv.A[0], state.Pmid], [lv.C[0], state.Pmid], lv.C];
+      const shade = [[lv.A[0], 0], [lv.A[0], state.Pmid], [lv.C[0], state.Pmid], [lv.C[0], 0]];
+      drawCylinderScene(900, 0.68, Q, W, 'Path-Dependent Work & Heat (ΔU = 2400 J Fixed)', `P_mid = ${state.Pmid} kPa | W = ${W} J | Q = ${Q} J`);
+      drawPVDiagram([{ pts, color: '#a78bfa' }], shade, 'Path A(2,100) → C(6,300)', `ΔU=2400 J | W=${W} J | Q=${Q} J`);
+      document.getElementById('hud-m1').textContent = `ΔU=2400 / W=${W}`;
+      document.getElementById('hud-m2').textContent = `Q=${Q} J`;
+      document.getElementById('hud-m3').textContent = `P_mid=${state.Pmid}`;
+    } else if (lv.mode === 'otto') {
+      const eta = 1 - Math.pow(state.r, 1 - GAMMA);
+      const Vmin = 1.0, Vmax = state.r;
+      const c1 = sampleProcessCurve('adiabatic', 100, Vmax, Vmin, 0);
+      const P2 = c1[c1.length - 1][1];
+      const P3 = P2 * 1.8;
+      const c3 = sampleProcessCurve('adiabatic', P3, Vmin, Vmax, 0);
+      const P4 = c3[c3.length - 1][1];
+      const cycle = [...c1, [Vmin, P3], ...c3, [Vmax, 100]];
+      drawCylinderScene(700 + state.r * 60, 1 / Math.sqrt(state.r), 800, 800 * eta, 'Ideal Otto Gasoline Cycle', `Compression Ratio r = ${state.r.toFixed(1)} | η_Otto = ${(eta*100).toFixed(1)}%`);
+      drawPVDiagram([{ pts: cycle, color: '#fb923c' }], cycle, `Otto Cycle (γ=5/3, r=${state.r.toFixed(1)})`, `η = ${(eta*100).toFixed(1)}%`);
+      document.getElementById('hud-m1').textContent = `r=${state.r.toFixed(1)}`;
+      document.getElementById('hud-m2').textContent = `η=${(eta*100).toFixed(1)}%`;
+      document.getElementById('hud-m3').textContent = `γ=5/3`;
+    } else if (lv.mode === 'mixing' || lv.mode === 'max_work') {
+      const Tref = lv.mode === 'mixing' ? state.Teq : state.Tf;
+      const dS = lv.C * (Math.log(Tref / lv.T1) + Math.log(Tref / lv.T2));
+      const W = lv.mode === 'max_work' ? lv.C * (lv.T1 + lv.T2 - 2 * Tref) : 0;
+      drawHeatEngineFlow(lv.T2 > lv.T1 ? lv.T2 : lv.T1, lv.T2 > lv.T1 ? lv.T1 : lv.T2, lv.C * Math.abs(Math.max(lv.T1, lv.T2) - Tref), lv.C * Math.abs(Tref - Math.min(lv.T1, lv.T2)), W, dS / 100, lv.titleZh);
+      drawEfficiencyGauge(lv.mode === 'max_work' ? Math.max(0, W / 20000) : 0, 0.5, dS / 50, `Final Temp T = ${Tref} K | ΔS_univ = ${dS >= 0 ? '+' : ''}${dS.toFixed(2)} J/K`, lv.mode === 'max_work' ? `Extracted Work W = ${(W/1000).toFixed(2)} kJ` : `Direct Mixing (W = 0)`);
+      document.getElementById('hud-m1').textContent = lv.mode === 'max_work' ? `W=${(W/1000).toFixed(2)} kJ` : `W=0 J`;
+      document.getElementById('hud-m2').textContent = `T_f=${Tref} K`;
+      document.getElementById('hud-m3').textContent = `ΔS=${dS >= 0 ? '+' : ''}${dS.toFixed(2)}`;
+    } else if (lv.mode === 'carnot_full') {
+      const eta = 1 - state.TC / lv.TH;
+      const W = (lv.TH - state.TC) * Math.log(state.V2 / lv.V1);
+      const P1 = lv.TH / lv.V1, P2 = lv.TH / state.V2;
+      const V3 = state.V2 * Math.pow(lv.TH / state.TC, 1.5);
+      const V4 = lv.V1 * Math.pow(lv.TH / state.TC, 1.5);
+      const s1 = sampleProcessCurve('isothermal', P1, lv.V1, state.V2, 0);
+      const s2 = sampleProcessCurve('adiabatic', P2, state.V2, V3, 0);
+      const s3 = sampleProcessCurve('isothermal', state.TC / V3, V3, V4, 0);
+      const s4 = sampleProcessCurve('adiabatic', state.TC / V4, V4, lv.V1, 0);
+      const poly = [...s1, ...s2, ...s3, ...s4];
+      drawHeatEngineFlow(lv.TH, state.TC, lv.TH * Math.log(state.V2 / lv.V1), state.TC * Math.log(state.V2 / lv.V1), W, 0, '4-Stroke Carnot Cycle');
+      drawPVDiagram([{ pts: poly, color: '#10b981' }], poly, 'Complete Carnot P-V Cycle', `η=${(eta*100).toFixed(1)}%, W=${W.toFixed(1)} J`);
+      document.getElementById('hud-m1').textContent = `W=${W.toFixed(1)} J`;
+      document.getElementById('hud-m2').textContent = `η=${(eta*100).toFixed(1)}%`;
+      document.getElementById('hud-m3').textContent = `ΔS=0.000`;
+    }
+  }
+
+  // Smooth molecule animation loop (lightweight)
+  function animLoop() {
+    const lv = LEVELS[curIdx];
+    const isCylinder = (appMode === 'sandbox-pv') || (appMode === 'campaign' && ['first_law', 'process', 'rect_cycle', 'free_exp', 'path_dep', 'otto'].includes(lv.mode));
+    if (isCylinder && !document.querySelector('.modal-backdrop.open')) {
+      renderAll();
+    }
+    requestAnimationFrame(animLoop);
+  }
+
+  // ---------- Modals & UI Wiring ----------
+  function renderLevelGrid() {
+    document.getElementById('level-grid').innerHTML = LEVELS.map((lv, i) => {
+      const s = save.stars[lv.id] || 0;
+      return `<button class="lvl-card ${i === curIdx && appMode === 'campaign' ? 'current' : ''}" data-go="${i}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="tier-pill tier-${lv.tier}">${lv.id}</span>
+          <span class="stars">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</span>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:#e2e8f0;">${t(lv.titleZh, lv.titleEn)}</div>
+      </button>`;
+    }).join('');
+    document.querySelectorAll('#level-grid [data-go]').forEach(btn => {
+      btn.onclick = () => {
+        appMode = 'campaign'; curIdx = parseInt(btn.dataset.go, 10);
+        initLevelState(curIdx); buildControls(); renderAll(); closeModal('modal-levels'); sfxTick();
+      };
+    });
+    const runs = document.getElementById('runs-list');
+    runs.innerHTML = save.recentRuns.length === 0
+      ? `<div class="run-row" style="color:var(--muted)">${t('暂无结算记录', 'No completed runs yet')}</div>`
+      : save.recentRuns.map(r => `<div class="run-row"><span>${r.id} ${r.title}</span><span style="color:var(--amber)">${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</span><span>${r.steps} steps · ${r.ts}</span></div>`).join('');
+  }
+
+  function renderCodex() {
+    document.getElementById('codex-grid').innerHTML = CODEX.map(c => `
+      <div class="codex-item"><h4>${t(c.tZh, c.tEn)}</h4><div class="formula">${c.f}</div><p>${t(c.dZh, c.dEn)}</p></div>
+    `).join('');
+  }
+
+  window.resetLevel = () => { initLevelState(curIdx); buildControls(); renderAll(); sfxTick(); };
+
+  function applyLang() {
+    document.getElementById('ui-brand').textContent = t('热力学定律、热机循环与熵增工坊', 'Thermodynamics, Heat Engines & Entropy Lab');
+    document.getElementById('ui-back').textContent = t('← 知识图谱', '← Graph');
+    document.getElementById('btn-levels').textContent = t('选关 (18)', 'Levels (18)');
+    document.getElementById('btn-sandbox').textContent = t('自由沙盒', 'Sandbox');
+    document.getElementById('btn-codex').textContent = t('热力学图鉴', 'Codex');
+    document.getElementById('btn-pause').textContent = t('暂停', 'Pause');
+    document.getElementById('btn-mute').textContent = muted ? t('🔇 静音', '🔇 Muted') : t('🔊 音效', '🔊 Audio');
+    document.getElementById('btn-reset').textContent = t('↺ 重置本关', '↺ Reset');
+    document.getElementById('btn-verify').textContent = t('✓ 提交检验', '✓ Verify');
+    buildControls(); renderAll(); renderCodex();
+  }
+
+  document.getElementById('start-play').onclick = () => { closeModal('modal-start'); appMode = 'campaign'; initLevelState(curIdx); buildControls(); renderAll(); sfxTick(); };
+  document.getElementById('start-sandbox').onclick = () => { closeModal('modal-start'); appMode = 'sandbox-pv'; buildControls(); renderAll(); sfxTick(); };
+  document.getElementById('btn-levels').onclick = () => { renderLevelGrid(); openModal('modal-levels'); };
+  document.getElementById('btn-sandbox').onclick = () => { appMode = appMode === 'campaign' ? 'sandbox-pv' : 'campaign'; buildControls(); renderAll(); sfxTick(); };
+  document.getElementById('btn-codex').onclick = () => { renderCodex(); openModal('modal-codex'); };
+  document.getElementById('btn-pause').onclick = () => openModal('modal-pause');
+  document.getElementById('btn-mute').onclick = () => { muted = !muted; applyLang(); };
+  document.getElementById('btn-lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; applyLang(); };
+  document.getElementById('btn-reset').onclick = () => window.resetLevel();
+  document.getElementById('btn-verify').onclick = () => verifyCurrentLevel();
+  document.getElementById('btn-hint').onclick = () => {
+    if (appMode !== 'campaign') return;
+    const lv = LEVELS[curIdx];
+    hintStage = Math.min(2, hintStage + 1);
+    const hb = document.getElementById('ui-hint');
+    hb.classList.add('show');
+    hb.textContent = hintStage === 1
+      ? `💡 ${t('提示 1/2：', 'Hint 1/2: ')}${t(lv.hint1Zh, lv.hint1En)}`
+      : `💡 ${t('提示 2/2：', 'Hint 2/2: ')}${t(lv.hint2Zh, lv.hint2En)}`;
+    sfxTick(); updateHUD();
+  };
+  document.getElementById('res-next').onclick = () => {
+    closeModal('modal-result');
+    if (curIdx < LEVELS.length - 1) { curIdx++; initLevelState(curIdx); buildControls(); renderAll(); sfxTick(); }
+  };
+  document.getElementById('btn-clear-save').onclick = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    save = { stars: {}, lastLevel: 0, recentRuns: [] };
+    curIdx = 0; initLevelState(0); buildControls(); renderLevelGrid(); renderAll();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (document.querySelector('.modal-backdrop.open')) return;
+    if (e.key === 'Enter') { e.preventDefault(); verifyCurrentLevel(); }
+    else if (e.key.toLowerCase() === 'r') window.resetLevel();
+    else if (e.key.toLowerCase() === 'h') document.getElementById('btn-hint').click();
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const firstRng = document.querySelector('#ui-controls input[type="range"]');
+      if (firstRng) {
+        const d = parseFloat(firstRng.step) * (e.key === 'ArrowRight' ? 1 : -1);
+        firstRng.value = Math.min(parseFloat(firstRng.max), Math.max(parseFloat(firstRng.min), parseFloat(firstRng.value) + d));
+        firstRng.dispatchEvent(new Event('input')); firstRng.dispatchEvent(new Event('change'));
+      }
+    }
+  });
+
+  // ---------- Deterministic window.__GA__ v1 API ----------
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'p-g12s1-06',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    getState() {
+      const lv = LEVELS[curIdx];
+      return { mode: appMode, levelIndex: curIdx, levelId: lv.id, steps, totalStars: totalStars(), params: { ...state } };
+    },
+    selectLevel(index) {
+      if (index >= 0 && index < LEVELS.length) {
+        appMode = 'campaign'; curIdx = index; initLevelState(curIdx); buildControls(); renderAll(); return true;
+      }
+      return false;
+    },
+    setMode(m) {
+      if (['campaign', 'sandbox-pv', 'sandbox-ent'].includes(m)) { appMode = m; buildControls(); renderAll(); return true; }
+      return false;
+    },
+    verify() { verifyCurrentLevel(); return this.getState(); },
+    reset() { window.resetLevel(); return this.getState(); }
+  };
+  window.__GA_READY__ = true;
+
+  initLevelState(curIdx);
+  applyLang();
+  requestAnimationFrame(animLoop);
+})();
+</script>
+</body>
+</html>

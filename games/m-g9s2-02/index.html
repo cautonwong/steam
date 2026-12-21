@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>相似三角形、比例测高与位似投影工坊 | Similar Triangles &amp; Homothety Lab</title>
+<style>
+:root {
+  --bg: #08101c;
+  --panel: #0f192d;
+  --panel2: #162542;
+  --border: #253b66;
+  --text: #e8f1ff;
+  --muted: #8ea6cf;
+  --cyan: #38bdf8;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #fb7185;
+  --violet: #a78bfa;
+  --font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; min-height: 100%; background: var(--bg); color: var(--text);
+  font-family: var(--font); overflow-x: hidden; -webkit-tap-highlight-color: transparent;
+}
+button, input { font-family: inherit; color: inherit; }
+a { color: var(--cyan); text-decoration: none; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 16px; background: rgba(15, 25, 45, 0.94); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 30; backdrop-filter: blur(8px); flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-badge {
+  background: linear-gradient(135deg, #059669, #0284c7); color: #fff;
+  font-weight: 800; font-size: 12px; padding: 4px 8px; border-radius: 6px; letter-spacing: 0.5px;
+}
+.brand-title { font-size: 16px; font-weight: 700; }
+.top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.btn {
+  background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+  padding: 6px 11px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .15s ease; display: inline-flex; align-items: center; gap: 5px;
+}
+.btn:hover { border-color: var(--emerald); background: #1d3157; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: linear-gradient(135deg, #059669, #10b981); border-color: #34d399; color: #fff; }
+.btn.success { background: linear-gradient(135deg, #0284c7, #38bdf8); border-color: #7dd3fc; color: #05131f; }
+.btn.amber { background: rgba(245, 158, 11, 0.16); border-color: var(--amber); color: #fcd34d; }
+.btn.rose { background: rgba(251, 113, 133, 0.14); border-color: var(--rose); color: #fda4af; }
+.btn.active { background: rgba(16, 185, 129, 0.22); border-color: var(--emerald); color: #d1fae5; }
+.btn.sm { padding: 4px 8px; font-size: 12px; }
+
+.shell { max-width: 1420px; margin: 0 auto; padding: 12px 14px 26px; display: flex; flex-direction: column; gap: 12px; }
+
+.hud-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.metric-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px 12px; display: flex; flex-direction: column; gap: 2px;
+}
+.metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.metric-val { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--cyan); }
+.metric-val.good { color: var(--emerald); }
+.metric-val.warn { color: var(--amber); }
+
+.mission-banner {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.1));
+  border: 1px solid rgba(52, 211, 153, 0.4); border-radius: 12px; padding: 11px 14px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.mission-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.tier-pill { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+.tier-L1 { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid #10b981; }
+.tier-L2 { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid #38bdf8; }
+.tier-L3 { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid #f59e0b; }
+.tier-L4 { background: rgba(251, 113, 133, 0.2); color: #fda4af; border: 1px solid #fb7185; }
+.mission-desc { font-size: 13px; color: #cbd5e1; line-height: 1.5; max-width: 900px; }
+
+.main-grid { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 12px; align-items: start; }
+@media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+
+.canvas-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  font-size: 13px; font-weight: 700; color: #d1fae5;
+}
+.canvas-wrap {
+  position: relative; width: 100%; aspect-ratio: 16 / 10; background: #050a14;
+  border: 1px solid #1e2f52; border-radius: 9px; overflow: hidden;
+}
+canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+
+.controls-panel {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.ctrl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.ctrl-box {
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.ctrl-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.ctrl-row strong { font-family: var(--mono); color: var(--emerald); }
+input[type="range"] { width: 100%; accent-color: var(--emerald); cursor: pointer; height: 6px; }
+.step-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.hint-box {
+  background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 9px; padding: 9px 12px; font-size: 13px; color: #fde68a; line-height: 1.5; display: none;
+}
+.hint-box.show { display: block; }
+.feedback-bar { border-radius: 9px; padding: 9px 12px; font-size: 13px; font-weight: 600; display: none; }
+.feedback-bar.ok { display: block; background: rgba(16, 185, 129, 0.16); border: 1px solid var(--emerald); color: #a7f3d0; }
+.feedback-bar.err { display: block; background: rgba(251, 113, 133, 0.16); border: 1px solid var(--rose); color: #fecdd3; }
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(3, 6, 14, 0.82); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; z-index: 60; padding: 14px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+  max-width: 820px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 18px 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.55); display: flex; flex-direction: column; gap: 12px;
+}
+.modal h2 { font-size: 18px; display: flex; align-items: center; justify-content: space-between; }
+.level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
+.lvl-card {
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 10px; cursor: pointer; text-align: left; transition: all .15s;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.lvl-card:hover { border-color: var(--emerald); transform: translateY(-1px); }
+.lvl-card.current { border-color: var(--emerald); background: rgba(16, 185, 129, 0.16); }
+.lvl-card .stars { color: var(--amber); font-size: 13px; letter-spacing: 1px; }
+
+.codex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 9px; }
+.codex-item { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.codex-item h4 { color: var(--emerald); font-size: 13px; margin-bottom: 4px; }
+.codex-item .formula { font-family: var(--mono); font-size: 12px; color: #7dd3fc; margin-bottom: 4px; }
+.codex-item p { font-size: 12px; color: #cbd5e1; line-height: 1.45; }
+
+.runs-list { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-family: var(--mono); }
+.run-row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 9px; background: var(--panel2); border-radius: 7px; border: 1px solid var(--border); }
+.pill-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.kbd-help { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-badge">M-G9S2-02</span>
+    <span class="brand-title" id="ui-brand">相似三角形、比例测高与位似投影工坊</span>
+  </div>
+  <div class="top-actions">
+    <a class="btn sm" href="../../index.html" id="ui-back">← 知识图谱</a>
+    <button class="btn sm" id="btn-levels">选关 (18)</button>
+    <button class="btn sm" id="btn-sandbox">自由沙盒</button>
+    <button class="btn sm" id="btn-codex">相似图鉴</button>
+    <button class="btn sm" id="btn-pause">暂停</button>
+    <button class="btn sm" id="btn-mute">🔊 音效</button>
+    <button class="btn sm" id="btn-lang">EN / 中文</button>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="hud-strip">
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-stage">当前关卡</span>
+      <span class="metric-val" id="hud-stage">L1-1 / 18</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-stars">累计星级</span>
+      <span class="metric-val warn" id="hud-stars">0 / 54 ★</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-steps">调参步数 / Par</span>
+      <span class="metric-val" id="hud-steps">0 / 5</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-m1">相似比 k</span>
+      <span class="metric-val good" id="hud-m1">--</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-m2">面积比 k²</span>
+      <span class="metric-val" id="hud-m2">--</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label" id="lbl-m3">当前几何量</span>
+      <span class="metric-val" id="hud-m3">--</span>
+    </div>
+  </section>
+
+  <section class="mission-banner">
+    <div>
+      <div class="mission-title">
+        <span class="tier-pill tier-L1" id="ui-tier">L1</span>
+        <span id="ui-lvl-title">相似缩放直觉</span>
+      </div>
+      <div class="mission-desc" id="ui-lvl-desc"></div>
+    </div>
+    <div class="pill-row">
+      <button class="btn amber sm" id="btn-hint">💡 提示 (0/2)</button>
+      <button class="btn sm" id="btn-reset">↺ 重置本关</button>
+      <button class="btn primary" id="btn-verify">✓ 提交检验</button>
+    </div>
+  </section>
+
+  <div class="hint-box" id="ui-hint"></div>
+  <div class="feedback-bar" id="ui-feedback"></div>
+
+  <section class="main-grid">
+    <div class="canvas-card">
+      <div class="card-head">
+        <span id="ui-left-title">实时相似几何画板与辅助射线</span>
+        <div class="pill-row" id="ui-left-tools"></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="cv-main" width="760" height="475"></canvas>
+      </div>
+      <div class="kbd-help">快捷键：←/→ 微调主参数、Enter 提交检验、R 重置本关、H 查看提示。</div>
+    </div>
+
+    <div class="canvas-card">
+      <div class="card-head">
+        <span id="ui-right-title">比例缩放曲线：k（线性）vs k²（面积）</span>
+        <span class="kbd-help" id="ui-right-sub">实时联动</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="cv-aux" width="640" height="400"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls-panel" id="ui-controls"></section>
+</main>
+
+<!-- Start Modal -->
+<div class="modal-backdrop open" id="modal-start">
+  <div class="modal">
+    <h2>
+      <span>相似三角形、比例测高与位似投影工坊</span>
+      <span class="tier-pill tier-L2">18 关深度版 · ≥30 min</span>
+    </h2>
+    <p style="font-size:14px;color:#cbd5e1;line-height:1.6;">
+      用真实相似几何引擎亲手操控 A 字型平行线、X 字型沙漏、日影测高、直角三角形射影定理、面积平分线、内接正方形、一线三等角（K 字型）、位似中心射线投影与角平分线定理；右侧实时绘制线性比例 k 与面积平方比例 k² 的函数曲线及最值抛物线。
+    </p>
+    <div class="codex-grid">
+      <div class="codex-item">
+        <h4>L1–L2 · 相似判定与经典模型 (10 关)</h4>
+        <p>相似比/周长比/面积比、A 字与 X 字平行模型、日影测高、SAS 判定、射影定理与梯形对角线。</p>
+      </div>
+      <div class="codex-item">
+        <h4>L3–L4 · 强基最值与位似 Boss (8 关)</h4>
+        <p>面积等分切割、内接正方形、测河宽、一线三等角、位似变换、角平分线与双阶段桥梁 Boss。</p>
+      </div>
+      <div class="codex-item">
+        <h4>双模自由几何沙盒</h4>
+        <p>在「位似投影沙盒」中自由缩放 k∈[-2.5, 2.5]（含反向位似），或在「日影测高沙盒」自由调节标杆高度与太阳仰角。</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px;">
+      <button class="btn" id="start-sandbox">🧪 进入自由沙盒</button>
+      <button class="btn primary" id="start-play">▶ 开始 / 继续战役</button>
+    </div>
+  </div>
+</div>
+
+<!-- Level Select Modal -->
+<div class="modal-backdrop" id="modal-levels">
+  <div class="modal">
+    <h2>
+      <span>选择关卡 (18 关 · L1–L4)</span>
+      <button class="btn sm" onclick="closeModal('modal-levels')">✕</button>
+    </h2>
+    <div class="level-grid" id="level-grid"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px;">
+      <span style="font-size:12px;color:var(--muted)">最近 5 次结算记录（自动保存至 localStorage）</span>
+      <button class="btn rose sm" id="btn-clear-save">🗑 清空存档</button>
+    </div>
+    <div class="runs-list" id="runs-list"></div>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="modal-backdrop" id="modal-pause">
+  <div class="modal" style="max-width:440px;">
+    <h2><span>实验暂停</span></h2>
+    <p style="font-size:13px;color:#cbd5e1;">你的通关星级与最近记录已自动保存至本地浏览器。</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn" onclick="closeModal('modal-pause');resetLevel();">↺ 重置本关</button>
+      <button class="btn primary" onclick="closeModal('modal-pause')">▶ 继续实验</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="modal-backdrop" id="modal-result">
+  <div class="modal" style="max-width:540px;">
+    <h2><span id="res-title">验证通过！</span><span id="res-stars" style="color:var(--amber);">★★★</span></h2>
+    <p id="res-summary" style="font-size:14px;color:#cbd5e1;line-height:1.6;"></p>
+    <div class="codex-item" id="res-math"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+      <button class="btn" onclick="closeModal('modal-result');resetLevel();">↺ 再冲三星</button>
+      <button class="btn success" id="res-next">下一关 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Modal -->
+<div class="modal-backdrop" id="modal-codex">
+  <div class="modal">
+    <h2>
+      <span>相似三角形 · 8 大核心定理图鉴</span>
+      <button class="btn sm" onclick="closeModal('modal-codex')">✕</button>
+    </h2>
+    <div class="codex-grid" id="codex-grid"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'ga_m_g9s2_02_v1';
+
+  // ---------- Web Audio ----------
+  let audioCtx = null, muted = false;
+  function playTone(freq, dur = 0.09, type = 'sine', gain = 0.08) {
+    if (muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(gain, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  const sfxTick = () => playTone(540, 0.04, 'triangle', 0.04);
+  const sfxWin = () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.16, 'sine', 0.09), i * 80));
+  const sfxErr = () => playTone(205, 0.18, 'sawtooth', 0.06);
+
+  // ---------- 18 Python-Verified Levels ----------
+  const LEVELS = [
+    {
+      id: 'L1-1', tier: 'L1', mode: 'scale', par: 5,
+      titleZh: '相似缩放：勾三股四弦五', titleEn: 'Basic Scale Factor k',
+      descZh: '基础直角三角形三边 (3, 4, 5)，面积 6。调节相似缩放比 k，使放大后的斜边恰好达到目标长度 10（并观察面积如何变为原来的 k² 倍）。',
+      descEn: 'Base right triangle (3, 4, 5) has area 6. Tune scale factor k so the hypotenuse equals 10.',
+      base: [3, 4, 5], targetHyp: 10, init: { k: 1.2 }, rangeK: [0.5, 4.0, 0.1],
+      hint1Zh: '斜边之比等于相似比 k = 10 / 5。',
+      hint2Zh: '将 k 调至 2.0，此时三边变为 (6, 8, 10)，面积为 6 × 2² = 24。',
+      hint1En: 'Hypotenuse ratio equals k = 10 / 5.',
+      hint2En: 'Set k = 2.0 (sides 6, 8, 10; area = 24).',
+      formulaZh: '相似比 k = 10/5 = 2.0 ⇒ 周长比 = 2，面积比 = k² = 4。'
+    },
+    {
+      id: 'L1-2', tier: 'L1', mode: 'a_frame', par: 5,
+      titleZh: 'A 字型平行线分线段成比例', titleEn: 'A-Frame Parallel Line (Thales)',
+      descZh: 'ΔABC 底边 BC = 15，DE ∥ BC。调节平行切割比 t = AD/AB，使小三角形底边 DE 恰好等于 6.0！',
+      descEn: 'In ΔABC with BC = 15 and DE ∥ BC, tune cut ratio t = AD/AB so DE = 6.0!',
+      BC: 15, targetDE: 6.0, init: { t: 0.65 }, rangeT: [0.1, 0.95, 0.05],
+      hint1Zh: '由 DE ∥ BC 得 ΔADE ~ ΔABC，故 DE / BC = AD / AB = t。',
+      hint2Zh: 't = 6 / 15 = 0.40，此时 DE = 6.0。',
+      hint1En: 'DE / BC = AD / AB = t.',
+      hint2En: 'Set t = 0.40 to get DE = 6.0.',
+      formulaZh: 'A 字型定理：DE/BC = AD/AB = 0.40 ⇒ DE = 0.40 × 15 = 6.0。'
+    },
+    {
+      id: 'L1-3', tier: 'L1', mode: 'scale', par: 5,
+      titleZh: '面积比等于相似比的平方 k²', titleEn: 'Area Ratio Equals k²',
+      descZh: '基础三角形面积为 12。调节相似比 k，使放大后的三角形面积恰好达到 108（注意：不是把 k 调到 9！）。',
+      descEn: 'Base triangle has area 12. Tune k so scaled area equals 108 (area scales as k²!).',
+      base: [6, 4, Math.hypot(6, 4)], baseArea: 12, targetArea: 108, init: { k: 1.5 }, rangeK: [0.5, 5.0, 0.1],
+      hint1Zh: '面积比 S₂ / S₁ = k² = 108 / 12 = 9。',
+      hint2Zh: '对 9 开平方得相似比 k = 3.0！',
+      hint1En: 'k² = 108 / 12 = 9.',
+      hint2En: 'Set k = √9 = 3.0.',
+      formulaZh: '相似三角形面积比 S₂/S₁ = k² ⇒ k = √(108/12) = 3.0。'
+    },
+    {
+      id: 'L1-4', tier: 'L1', mode: 'scale', par: 5,
+      titleZh: '周长比等于相似比 k', titleEn: 'Perimeter Ratio Equals k',
+      descZh: '基础三角形三边 (5, 6, 7)，周长 18。调节相似比 k，使相似三角形周长恰好达到 45！',
+      descEn: 'Base triangle (5, 6, 7) has perimeter 18. Tune k so perimeter equals 45!',
+      base: [5, 6, 7], basePerim: 18, targetPerim: 45, init: { k: 1.5 }, rangeK: [0.5, 4.0, 0.1],
+      hint1Zh: '周长比 C₂ / C₁ = k = 45 / 18。',
+      hint2Zh: '45 / 18 = 2.5，将 k 调至 2.5。',
+      hint1En: 'k = 45 / 18.',
+      hint2En: 'Set k = 2.5.',
+      formulaZh: '相似三角形周长比等于相似比：k = 45/18 = 2.5。'
+    },
+    {
+      id: 'L1-5', tier: 'L1', mode: 'shadow', par: 5,
+      titleZh: '日影测高：太阳平行光线 AA 相似', titleEn: 'Shadow Measurement (AA Similarity)',
+      descZh: '同一时刻直立标杆高 h = 1.5 m，影长 s = 2.0 m；大树影长 S = 12.0 m。调节估算树高 H，使光线斜率完全对齐并算出精确树高！',
+      descEn: 'A 1.5 m stick casts a 2.0 m shadow; a tree casts a 12.0 m shadow. Tune tree height H so sun rays are parallel!',
+      stickH: 1.5, stickS: 2.0, treeS: 12.0, targetH: 9.0, init: { H: 6.0 }, rangeH: [3.0, 15.0, 0.5],
+      hint1Zh: '平行阳光构成 AA 相似直角三角形：H / S = h / s = 1.5 / 2.0 = 0.75。',
+      hint2Zh: 'H = 0.75 × 12.0 = 9.0 m。',
+      hint1En: 'H / 12.0 = 1.5 / 2.0 = 0.75.',
+      hint2En: 'Set H = 9.0 m.',
+      formulaZh: 'AA 相似测高：H = (1.5 / 2.0) × 12.0 = 9.0 m。'
+    },
+    {
+      id: 'L2-1', tier: 'L2', mode: 'scale', par: 5,
+      titleZh: 'SAS 相似判定：两边成比例且夹角相等', titleEn: 'SAS Similarity Scaling',
+      descZh: '给定 ΔABC 夹角 60° 的两边长 a = 4, b = 6。保持夹角 60° 不变，调节相似比 k，使对应边达到 a′ = 6, b′ = 9！',
+      descEn: 'Given sides a = 4, b = 6 with included angle 60°. Tune k so scaled sides are 6 and 9.',
+      base: [4, 6, Math.sqrt(16 + 36 - 24)], targetSideA: 6.0, init: { k: 2.2 }, rangeK: [0.5, 3.0, 0.1],
+      hint1Zh: '由 a′/a = b′/b = 6/4 = 9/6 求 k。',
+      hint2Zh: '将 k 调至 1.5 即可精确匹配。',
+      hint1En: 'Check ratio 6/4 = 9/6.',
+      hint2En: 'Set k = 1.5.',
+      formulaZh: 'SAS 判定：两边对应成比例 k = 1.5 且夹角 60° 相等。'
+    },
+    {
+      id: 'L2-2', tier: 'L2', mode: 'x_frame', par: 5,
+      titleZh: 'X 字型沙漏相似模型', titleEn: 'X-Frame Hourglass Similarity',
+      descZh: 'AB ∥ CD，交点 O 满足 AO = 3, OC = 6（AB = 4）。调节底边 CD 长度，使沙漏两三角形相似比例严格成立！',
+      descEn: 'Hourglass with AB ∥ CD, AO = 3, OC = 6, AB = 4. Tune CD to satisfy X-frame similarity!',
+      AO: 3, OC: 6, AB: 4, targetCD: 8.0, init: { CD: 5.0 }, rangeCD: [2.0, 14.0, 0.5],
+      hint1Zh: '由内错角相等得 ΔAOB ~ ΔCOD，故 CD / AB = OC / AO = 6 / 3 = 2。',
+      hint2Zh: 'CD = 2 × 4 = 8.0。',
+      hint1En: 'CD / AB = OC / AO = 6 / 3 = 2.',
+      hint2En: 'Set CD = 8.0.',
+      formulaZh: 'X 字型沙漏：CD = AB × (OC/AO) = 4 × 2 = 8.0。'
+    },
+    {
+      id: 'L2-3', tier: 'L2', mode: 'projection', par: 5,
+      titleZh: '射影定理：h² = p · q', titleEn: 'Right-Triangle Altitude Theorem (h² = pq)',
+      descZh: '直角三角形斜边上的高将斜边分为左段 p = 4 与右段 q。调节右段长度 q，使斜边高 h 恰好达到 6.0！',
+      descEn: 'Right triangle altitude splits hypotenuse into p = 4 and q. Tune q so altitude h = 6.0!',
+      p: 4, targetQ: 9.0, targetH: 6.0, init: { q: 5.0 }, rangeQ: [1.0, 16.0, 0.5],
+      hint1Zh: '由左右两小直角三角形相似得射影定理：h² = p · q ⇒ 36 = 4q。',
+      hint2Zh: 'q = 9.0，此时斜边总长 c = 13.0，高 h = √(4×9) = 6.0。',
+      hint1En: 'Use h² = p · q ⇒ 36 = 4q.',
+      hint2En: 'Set q = 9.0 (h = 6.0).',
+      formulaZh: '射影定理：h = √(p·q) = √(4×9) = 6.0。'
+    },
+    {
+      id: 'L2-4', tier: 'L2', mode: 'projection', par: 5,
+      titleZh: '射影定理：直角边 a² = p · c', titleEn: 'Leg Projection Theorem (a² = pc)',
+      descZh: '直角三角形左投影固定 p = 2。调节右投影 q，使斜边 c = p + q 让左直角边 a = √(p·c) 恰好等于 4.0！',
+      descEn: 'With left projection p = 2, tune q so total hypotenuse c = p + q yields leg a = √(p·c) = 4.0!',
+      p: 2, targetQ: 6.0, targetA: 4.0, init: { q: 3.0 }, rangeQ: [1.0, 14.0, 0.5],
+      hint1Zh: '由 a² = p · c 得 16 = 2 · (2 + q) ⇒ c = 8。',
+      hint2Zh: 'q = 8 - 2 = 6.0，此时 a = 4.0, b = √48 ≈ 6.93。',
+      hint1En: 'a² = p·c ⇒ 16 = 2·(2 + q).',
+      hint2En: 'Set q = 6.0 (c = 8, a = 4.0).',
+      formulaZh: '射影定理：a² = p·c = 2×8 = 16 ⇒ a = 4.0。'
+    },
+    {
+      id: 'L2-5', tier: 'L2', mode: 'x_frame', par: 5,
+      titleZh: '梯形对角线：上下面积比 1 : 9', titleEn: 'Trapezoid Diagonals Area Ratio 1:9',
+      descZh: '梯形上底 AB = 4，两条对角线交于 O。调节下底 CD 长度，使下方 ΔCOD 与上方 ΔAOB 的面积比恰好达到 9 : 1！',
+      descEn: 'Trapezoid with top base AB = 4. Tune bottom base CD so Area(ΔCOD) / Area(ΔAOB) = 9 : 1!',
+      AO: 2, OC: 6, AB: 4, targetCD: 12.0, areaGoal: 9.0, init: { CD: 8.0 }, rangeCD: [4.0, 18.0, 0.5],
+      hint1Zh: 'ΔAOB ~ ΔCOD，面积比等于底边比平方：(CD/4)² = 9。',
+      hint2Zh: 'CD / 4 = 3 ⇒ CD = 12.0。',
+      hint1En: '(CD / AB)² = 9 ⇒ CD / 4 = 3.',
+      hint2En: 'Set CD = 12.0.',
+      formulaZh: '梯形蝴蝶模型：S_下/S_上 = (CD/AB)² = 3² = 9。'
+    },
+    {
+      id: 'L3-1', tier: 'L3', mode: 'a_frame', par: 5,
+      titleZh: '面积分割：上三角与下梯形 1 : 3', titleEn: 'Area Split 1 : 3 (Top : Trapezoid)',
+      descZh: '在 ΔABC 中作平行线 DE ∥ BC，调节切割比 t = AD/AB，使上方 ΔADE 面积与下方梯形 BCED 面积之比恰好为 1 : 3！',
+      descEn: 'Cut ΔABC by DE ∥ BC so Area(ΔADE) : Area(trapezoid) = 1 : 3!',
+      BC: 16, targetT: 0.50, areaSplitLabel: '1 : 3', init: { t: 0.25 }, rangeT: [0.1, 0.95, 0.01],
+      hint1Zh: '若上:下 = 1:3，则上三角形占整个大三角形面积的 1 / (1+3) = 1/4。',
+      hint2Zh: 't² = 1/4 ⇒ t = 0.50（即中位线！）。',
+      hint1En: 'Area(ΔADE) / Area(ΔABC) = 1 / 4 = t².',
+      hint2En: 'Set t = 0.50 (the midline!).',
+      formulaZh: '面积比 t² = 1/4 ⇒ t = AD/AB = 0.50。'
+    },
+    {
+      id: 'L3-2', tier: 'L3', mode: 'a_frame', par: 5,
+      titleZh: '强基经典：一刀平分三角形面积', titleEn: 'Equal-Area Parallel Split (1/√2)',
+      descZh: '在 ΔABC 中作 DE ∥ BC，调节切割比 t = AD/AB，精准将大三角形面积一分为二（上:下 = 1 : 1）！',
+      descEn: 'Tune t = AD/AB so DE ∥ BC splits ΔABC into two equal areas (1 : 1)!',
+      BC: 16, targetT: Math.SQRT1_2, areaSplitLabel: '1 : 1', init: { t: 0.50 }, rangeT: [0.2, 0.95, 0.01],
+      hint1Zh: '切记 t = 0.50 只切出 1/4 面积！要得到一半面积需 t² = 0.50。',
+      hint2Zh: 't = √0.5 = 1/√2 ≈ 0.71（误差 ±0.015 内即可过关）。',
+      hint1En: 't = 0.5 gives only 1/4 area! Solve t² = 0.5.',
+      hint2En: 'Set t ≈ 0.71 (1/√2).',
+      formulaZh: '面积平分线满足 t² = 1/2 ⇒ t = √2 / 2 ≈ 0.7071。'
+    },
+    {
+      id: 'L3-3', tier: 'L3', mode: 'inscribed_sq', par: 5,
+      titleZh: '直角三角形最大内接正方形', titleEn: 'Inscribed Square in Right Triangle',
+      descZh: '直角三角形两直角边 a = 6, b = 12。在直角角点处嵌入正方形（边长 s），调节 s 使其右上顶点精准落在斜边上！',
+      descEn: 'Right triangle with legs a = 6, b = 12. Tune inscribed square side s so its corner hits the hypotenuse!',
+      legA: 6, legB: 12, targetS: 4.0, init: { s: 2.5 }, rangeS: [1.0, 5.5, 0.1],
+      hint1Zh: '由上方小三角形与大三角形相似得 (b - s) / b = s / a。',
+      hint2Zh: '解得 s = a·b / (a + b) = 72 / 18 = 4.0！',
+      hint1En: 'Similarity gives (b - s)/b = s/a ⇒ s = ab/(a+b).',
+      hint2En: 'Set s = 4.0.',
+      formulaZh: '内接正方形边长公式：s = ab / (a + b) = (6×12)/18 = 4.0。'
+    },
+    {
+      id: 'L3-4', tier: 'L3', mode: 'x_frame', par: 5,
+      titleZh: '相似测河宽：对岸目标测绘', titleEn: 'River Width Surveying',
+      descZh: '河岸测绘构成对顶相似三角形：南岸标记 AD = 6 m，南岸测段 DE = 4 m，北岸延伸 CE = 10 m。调节估算河宽 BC，完成精准测绘！',
+      descEn: 'Surveying triangles ADE ~ BCE: AD = 6 m, DE = 4 m, CE = 10 m. Tune river width BC!',
+      AO: 4, OC: 10, AB: 6, targetCD: 15.0, init: { CD: 10.0 }, rangeCD: [6.0, 22.0, 0.5],
+      hint1Zh: 'BC / AD = CE / DE = 10 / 4 = 2.5。',
+      hint2Zh: 'BC = 6 × 2.5 = 15.0 m。',
+      hint1En: 'BC / 6 = 10 / 4 = 2.5.',
+      hint2En: 'Set BC = 15.0 m.',
+      formulaZh: '对顶相似测河宽：BC = 6 × (10 / 4) = 15.0 m。'
+    },
+    {
+      id: 'L4-1', tier: 'L4', mode: 'k_frame', par: 5,
+      titleZh: '一线三等角（K 字型）相似构造', titleEn: 'Three-Equal-Angle (K-Frame) Model',
+      descZh: '水平底边总长 L = 10，左立柱高 h₁ = 2，右立柱高 h₂ = 8。在底边上移动直角顶点 P（距左端 x），构造两直角三角形相似（x < 5 的较小解）！',
+      descEn: 'Horizontal base L = 10, left pillar h₁ = 2, right pillar h₂ = 8. Slide right-angle vertex P (x < 5) so the two triangles are similar!',
+      L: 10, h1: 2, h2: 8, targetX: 2.0, init: { x: 4.5 }, rangeX: [0.5, 9.5, 0.5],
+      hint1Zh: '由一线三等角相似得 h₁ / x = (L - x) / h₂ ⇒ x(10 - x) = h₁·h₂ = 16。',
+      hint2Zh: '解一元二次方程 x² - 10x + 16 = 0 ⇒ x = 2 或 8（取较小解 x = 2.0）。',
+      hint1En: 'Similarity gives x(10 - x) = h₁·h₂ = 16.',
+      hint2En: 'Set x = 2.0 (smaller root of x² - 10x + 16 = 0).',
+      formulaZh: 'K 字型一线三等角：x(10-x) = 2×8 = 16 ⇒ x = 2.0（或 8.0）。'
+    },
+    {
+      id: 'L4-2', tier: 'L4', mode: 'homothety', par: 5,
+      titleZh: '位似中心原点投影缩放', titleEn: 'Homothety Projection from Origin',
+      descZh: '原点 O 为位似中心，原三角形顶点为 (2,1),(4,1),(3,4)（面积 = 3）。调节位似比 k，使投影三角形面积精准扩大为 12！',
+      descEn: 'Homothety centered at origin O on triangle (2,1),(4,1),(3,4) (area = 3). Tune k so image area equals 12!',
+      verts: [[2,1],[4,1],[3,4]], targetK: 2.0, targetArea: 12.0, init: { k: 1.2 }, rangeK: [0.5, 3.0, 0.1],
+      hint1Zh: '位似图形面积比等于位似比的平方：k² = 12 / 3 = 4。',
+      hint2Zh: '将位似比 k 调至 2.0，投影顶点变为 (4,2),(8,2),(6,8)。',
+      hint1En: 'k² = 12 / 3 = 4.',
+      hint2En: 'Set k = 2.0.',
+      formulaZh: '位似变换 (x,y) → (kx,ky)，k = 2.0 时面积放大 k² = 4 倍（3 → 12）。'
+    },
+    {
+      id: 'L4-3', tier: 'L4', mode: 'bisector', par: 5,
+      titleZh: '内角平分线定理分边', titleEn: 'Angle Bisector Theorem',
+      descZh: 'ΔABC 三边 AB = 6, AC = 10, 底边 BC = 8。移动底边分点 D（调节 BD 长度），使 AD 恰好平分顶角 ∠BAC！',
+      descEn: 'In ΔABC (AB = 6, AC = 10, BC = 8), slide D on BC to tune BD so AD bisects ∠BAC!',
+      AB: 6, AC: 10, BC: 8, targetBD: 3.0, init: { BD: 4.5 }, rangeBD: [1.0, 7.0, 0.2],
+      hint1Zh: '角平分线定理：BD / DC = AB / AC = 6 / 10 = 3 / 5。',
+      hint2Zh: 'BD = 8 × (3 / 8) = 3.0（DC = 5.0）。',
+      hint1En: 'BD / DC = AB / AC = 6 / 10.',
+      hint2En: 'Set BD = 3.0 (DC = 5.0).',
+      formulaZh: '内角平分线定理：BD = 8 × 6/(6+10) = 3.0, DC = 5.0。'
+    },
+    {
+      id: 'L4-4', tier: 'L4', mode: 'boss', par: 7,
+      titleZh: 'BOSS · 拱桥射影与最大内接矩形双阶设计', titleEn: 'BOSS: Arch Projection & Max Inscribed Rect',
+      descZh: '双阶段综合工程审计：①【射影阶段】斜边左投影 p = 3.6，调节右投影 q 使斜边高 h = 4.8（c = 10）；②【极值阶段】在直角边 a = 6, b = 8 的桥墩直角区内，调节内接矩形宽度 x，使矩形截面面积达到全局最大值 A_max = 12.0！',
+      descEn: 'Dual Boss: (1) With p = 3.6, tune q so altitude h = 4.8 (c = 10); (2) In right triangle (a=6, b=8), tune inscribed rectangle width x to maximize area A_max = 12.0!',
+      p: 3.6, targetQ: 6.4, legA: 6, legB: 8, targetX: 3.0, targetMaxArea: 12.0,
+      init: { q: 4.0, x: 1.5 }, rangeQ: [1.0, 10.0, 0.2], rangeX: [0.5, 5.5, 0.25],
+      hint1Zh: '① h² = 3.6·q = 23.04 ⇒ q = 6.4；② 面积 A(x) = x·b(1 - x/a) 为开口向下抛物线，顶点在 x = a/2。',
+      hint2Zh: '设置 q = 6.4（h = 4.8, c = 10.0），x = 3.0（y = 4.0, A_max = 12.0）！',
+      hint1En: '1) 3.6·q = 4.8² = 23.04; 2) Parabola A(x) peaks at x = a/2.',
+      hint2En: 'Set q = 6.4 and x = 3.0 (A_max = 12.0).',
+      formulaZh: '射影 h=√(3.6×6.4)=4.8；最大内接矩形取中点 x=3, y=4 ⇒ A_max = 12.0（占原三角面积一半！）。'
+    }
+  ];
+
+  const CODEX = [
+    { tZh: '1. 相似三定理 (AA/SAS/SSS)', tEn: '1. Similarity Criteria', f: 'AA | SAS | SSS', dZh: '两角相等、两边成比例且夹角相等、或三边成比例，即可判定两三角形相似。', dEn: 'Two triangles are similar by AA, SAS, or SSS.' },
+    { tZh: '2. 相似比与周长/面积比', tEn: '2. Linear vs Area Ratio', f: 'C₂/C₁ = k,   S₂/S₁ = k²', dZh: '对应线段（高、中线、角平分线、周长）比等于 k，面积比等于 k²。', dEn: 'Lengths scale by k while areas scale by k².' },
+    { tZh: '3. A 字型平行线定理', tEn: '3. A-Frame (Thales)', f: 'DE∥BC ⇒ AD/AB = AE/AC = DE/BC', dZh: '平行于三角形一边的直线截其他两边，所得小三角形与原三角形相似。', dEn: 'A line parallel to one side creates a similar smaller triangle.' },
+    { tZh: '4. X 字型沙漏与蝴蝶模型', tEn: '4. X-Frame & Trapezoid', f: 'AB∥CD ⇒ AO/OC = AB/CD,  S₁/S₂ = k²', dZh: '梯形两条对角线形成上下两个相似三角形，面积比等于上下底之比的平方。', dEn: 'Trapezoid diagonals form opposite similar triangles.' },
+    { tZh: '5. 直角三角形射影定理', tEn: '5. Altitude / Projection Theorem', f: 'h² = p·q,  a² = p·c,  b² = q·c', dZh: '斜边上的高是两投影的比例中项，每条直角边是其投影与斜边的比例中项。', dEn: 'Geometric mean relations in a right triangle.' },
+    { tZh: '6. 内接正方形公式', tEn: '6. Inscribed Square', f: 's = a·b / (a + b)', dZh: '直角三角形直角角点处内接正方形边长等于两直角边乘积除以和。', dEn: 'Right-angle inscribed square side equals ab/(a+b).' },
+    { tZh: '7. 一线三等角 (K 字型)', tEn: '7. K-Frame Three-Equal-Angles', f: 'x(L - x) = h₁·h₂', dZh: '同一直线上三个相等的角（常为直角）自动触发两侧直角三角形相似。', dEn: 'Three equal angles along a line yield similar flanking triangles.' },
+    { tZh: '8. 位似变换与角平分线', tEn: '8. Homothety & Angle Bisector', f: 'P′ = k·P  |  BD/DC = AB/AC', dZh: '位似图形所有对应点连线共点于位似中心；内角平分线按邻边比例分割对边。', dEn: 'Homothety rays concur at center O; angle bisector divides opposite side proportionally.' }
+  ];
+
+  // ---------- Save ----------
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        return { stars: p.stars || {}, lastLevel: p.lastLevel || 0, recentRuns: Array.isArray(p.recentRuns) ? p.recentRuns.slice(0, 5) : [] };
+      }
+    } catch (_) {}
+    return { stars: {}, lastLevel: 0, recentRuns: [] };
+  }
+  let save = loadSave();
+  const persistSave = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (_) {} };
+
+  // ---------- Runtime State ----------
+  let lang = 'zh';
+  let appMode = 'campaign'; // 'campaign' | 'sandbox-homothety' | 'sandbox-shadow'
+  let curIdx = Math.min(save.lastLevel || 0, LEVELS.length - 1);
+  let state = {};
+  let steps = 0;
+  let hintStage = 0;
+  let sbHom = { k: 1.6 };
+  let sbSh = { stickH: 1.8, angleDeg: 35, treeS: 10.0 };
+
+  const cvMain = document.getElementById('cv-main');
+  const ctxMain = cvMain.getContext('2d');
+  const cvAux = document.getElementById('cv-aux');
+  const ctxAux = cvAux.getContext('2d');
+
+  const t = (zh, en) => lang === 'zh' ? zh : en;
+  const totalStars = () => Object.values(save.stars).reduce((s, v) => s + v, 0);
+  const openModal = id => document.getElementById(id).classList.add('open');
+  window.closeModal = id => document.getElementById(id).classList.remove('open');
+
+  function initLevelState(idx) {
+    const lv = LEVELS[idx];
+    steps = 0; hintStage = 0;
+    state = { ...(lv.init || {}) };
+    document.getElementById('ui-hint').classList.remove('show');
+    document.getElementById('ui-feedback').className = 'feedback-bar';
+    document.getElementById('ui-feedback').textContent = '';
+  }
+
+  // ---------- Verification ----------
+  function verifyCurrentLevel() {
+    if (appMode !== 'campaign') return;
+    const lv = LEVELS[curIdx];
+    let ok = false, detail = '';
+
+    if (lv.mode === 'scale') {
+      if (lv.targetHyp !== undefined) {
+        const hyp = lv.base[2] * state.k;
+        ok = Math.abs(hyp - lv.targetHyp) <= 0.15;
+        detail = `k=${state.k.toFixed(1)}, 斜边=${hyp.toFixed(2)}, 面积比=${(state.k**2).toFixed(2)}`;
+      } else if (lv.targetArea !== undefined) {
+        const area = lv.baseArea * state.k * state.k;
+        ok = Math.abs(area - lv.targetArea) <= 2.5;
+        detail = `k=${state.k.toFixed(1)}, 面积=${area.toFixed(1)} (目标 ${lv.targetArea})`;
+      } else if (lv.targetPerim !== undefined) {
+        const per = lv.basePerim * state.k;
+        ok = Math.abs(per - lv.targetPerim) <= 0.8;
+        detail = `k=${state.k.toFixed(1)}, 周长=${per.toFixed(1)} (目标 ${lv.targetPerim})`;
+      } else if (lv.targetSideA !== undefined) {
+        const sa = lv.base[0] * state.k;
+        ok = Math.abs(sa - lv.targetSideA) <= 0.15;
+        detail = `k=${state.k.toFixed(1)}, a′=${sa.toFixed(1)}, b′=${(lv.base[1]*state.k).toFixed(1)}`;
+      }
+    } else if (lv.mode === 'a_frame') {
+      if (lv.targetDE !== undefined) {
+        const de = lv.BC * state.t;
+        ok = Math.abs(de - lv.targetDE) <= 0.25;
+        detail = `t=${state.t.toFixed(2)}, DE=${de.toFixed(2)} (目标 ${lv.targetDE})`;
+      } else if (lv.targetT !== undefined) {
+        ok = Math.abs(state.t - lv.targetT) <= 0.018;
+        detail = `t=${state.t.toFixed(2)}, 上下面积比=${((state.t**2)/(1-state.t**2)).toFixed(3)}`;
+      }
+    } else if (lv.mode === 'shadow') {
+      ok = Math.abs(state.H - lv.targetH) <= 0.2;
+      detail = `H=${state.H.toFixed(1)} m (理论 ${lv.targetH} m)`;
+    } else if (lv.mode === 'x_frame') {
+      ok = Math.abs(state.CD - lv.targetCD) <= 0.25;
+      detail = `CD=${state.CD.toFixed(1)} (理论 ${lv.targetCD})`;
+    } else if (lv.mode === 'projection') {
+      const h = Math.sqrt(lv.p * state.q);
+      const a = Math.sqrt(lv.p * (lv.p + state.q));
+      ok = Math.abs(state.q - lv.targetQ) <= 0.25;
+      detail = `q=${state.q.toFixed(1)}, h=${h.toFixed(2)}, a=${a.toFixed(2)}`;
+    } else if (lv.mode === 'inscribed_sq') {
+      ok = Math.abs(state.s - lv.targetS) <= 0.12;
+      detail = `s=${state.s.toFixed(1)} (理论 ${lv.targetS})`;
+    } else if (lv.mode === 'k_frame') {
+      ok = Math.abs(state.x - lv.targetX) <= 0.2;
+      detail = `x=${state.x.toFixed(1)}, x(10-x)=${(state.x*(10-state.x)).toFixed(1)} (目标 16)`;
+    } else if (lv.mode === 'homothety') {
+      ok = Math.abs(state.k - lv.targetK) <= 0.08;
+      detail = `k=${state.k.toFixed(1)}, 投影面积=${(3*state.k*state.k).toFixed(2)} (目标 12)`;
+    } else if (lv.mode === 'bisector') {
+      ok = Math.abs(state.BD - lv.targetBD) <= 0.15;
+      detail = `BD=${state.BD.toFixed(1)}, DC=${(lv.BC-state.BD).toFixed(1)}, BD/DC=${(state.BD/(lv.BC-state.BD)).toFixed(2)}`;
+    } else if (lv.mode === 'boss') {
+      const ok1 = Math.abs(state.q - lv.targetQ) <= 0.25;
+      const ok2 = Math.abs(state.x - lv.targetX) <= 0.2;
+      ok = ok1 && ok2;
+      const area = state.x * lv.legB * (1 - state.x / lv.legA);
+      detail = `① q=${state.q.toFixed(1)} (h=${Math.sqrt(lv.p*state.q).toFixed(2)})  ② x=${state.x.toFixed(2)} (面积=${area.toFixed(2)})`;
+    }
+
+    const fb = document.getElementById('ui-feedback');
+    if (ok) {
+      sfxWin();
+      const earned = (steps <= lv.par && hintStage === 0) ? 3 : (steps <= lv.par + 4 ? 2 : 1);
+      save.stars[lv.id] = Math.max(save.stars[lv.id] || 0, earned);
+      save.lastLevel = Math.min(curIdx + 1, LEVELS.length - 1);
+      save.recentRuns.unshift({
+        id: lv.id, title: lv.titleZh, stars: earned, steps,
+        ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      save.recentRuns = save.recentRuns.slice(0, 5);
+      persistSave();
+      fb.className = 'feedback-bar ok'; fb.textContent = '✓ ' + detail;
+      document.getElementById('res-title').textContent = t(`恭喜通过 ${lv.id}！`, `Cleared ${lv.id}!`);
+      document.getElementById('res-stars').textContent = '★'.repeat(earned) + '☆'.repeat(3 - earned);
+      document.getElementById('res-summary').textContent = detail;
+      document.getElementById('res-math').innerHTML = `<h4>${t('相似几何结论', 'Key Theorem')}</h4><div class="formula">${lv.formulaZh}</div>`;
+      document.getElementById('res-next').style.display = curIdx < LEVELS.length - 1 ? 'inline-flex' : 'none';
+      openModal('modal-result');
+      updateHUD();
+    } else {
+      sfxErr();
+      fb.className = 'feedback-bar err'; fb.textContent = '✗ ' + detail;
+    }
+  }
+
+  // ---------- Aux Chart: k vs k² Curve / Optimization Parabola ----------
+  function drawRatioChart(curK, highlightMax = null) {
+    const ctx = ctxAux, W = cvAux.width, H = cvAux.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#050a14'; ctx.fillRect(0, 0, W, H);
+
+    const M = { l: 54, r: 24, t: 36, b: 46 };
+    const pw = W - M.l - M.r, ph = H - M.t - M.b;
+    const kMax = Math.max(4.0, Math.abs(curK) + 0.8);
+    const yMax = kMax * kMax;
+    const tx = k => M.l + (Math.min(Math.abs(k), kMax) / kMax) * pw;
+    const ty = y => M.t + ph - (Math.min(y, yMax) / yMax) * ph;
+
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.1)'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const gy = M.t + (ph * i) / 4;
+      ctx.beginPath(); ctx.moveTo(M.l, gy); ctx.lineTo(M.l + pw, gy); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.font = '11px monospace'; ctx.textAlign = 'right';
+      ctx.fillText((yMax * (1 - i / 4)).toFixed(1), M.l - 8, gy + 4);
+    }
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.strokeRect(M.l, M.t, pw, ph);
+
+    // y = k (linear)
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const kv = (kMax * i) / 60;
+      if (i === 0) ctx.moveTo(tx(kv), ty(kv)); else ctx.lineTo(tx(kv), ty(kv));
+    }
+    ctx.stroke();
+
+    // y = k^2 (area)
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const kv = (kMax * i) / 60;
+      if (i === 0) ctx.moveTo(tx(kv), ty(kv * kv)); else ctx.lineTo(tx(kv), ty(kv * kv));
+    }
+    ctx.stroke();
+
+    // Current markers
+    const ak = Math.abs(curK);
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.6)'; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(tx(ak), M.t); ctx.lineTo(tx(ak), M.t + ph); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(tx(ak), ty(ak), 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(tx(ak), ty(ak * ak), 6, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`|k| = ${ak.toFixed(2)}  (Linear)   |   k² = ${(ak*ak).toFixed(2)}  (Area)`, M.l, 22);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('Scale Factor |k|', M.l + pw / 2, H - 14);
+  }
+
+  function drawParabolaAux(fn, xMin, xMax, curX, title, yLabel, targetX) {
+    const ctx = ctxAux, W = cvAux.width, H = cvAux.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#050a14'; ctx.fillRect(0, 0, W, H);
+    const M = { l: 54, r: 24, t: 36, b: 46 };
+    const pw = W - M.l - M.r, ph = H - M.t - M.b;
+    let yMax = 1;
+    const pts = [];
+    for (let i = 0; i <= 80; i++) {
+      const xv = xMin + ((xMax - xMin) * i) / 80;
+      const yv = fn(xv);
+      if (yv > yMax) yMax = yv;
+      pts.push([xv, yv]);
+    }
+    yMax *= 1.15;
+    const tx = x => M.l + ((x - xMin) / (xMax - xMin)) * pw;
+    const ty = y => M.t + ph - (Math.max(0, y) / yMax) * ph;
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.strokeRect(M.l, M.t, pw, ph);
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+    ctx.beginPath(); pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(tx(x), ty(y)) : ctx.lineTo(tx(x), ty(y))); ctx.stroke();
+    if (targetX !== undefined) {
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.7)'; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(tx(targetX), M.t); ctx.lineTo(tx(targetX), M.t + ph); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(tx(curX), ty(fn(curX)), 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'left';
+    ctx.fillText(title, M.l, 22);
+    ctx.fillStyle = '#7dd3fc'; ctx.textAlign = 'right';
+    ctx.fillText(`${yLabel} = ${fn(curX).toFixed(2)}`, W - M.r, 22);
+  }
+
+  // ---------- Main Canvas Scene Renderers ----------
+  function clearMain() {
+    ctxMain.clearRect(0, 0, cvMain.width, cvMain.height);
+    ctxMain.fillStyle = '#050a14'; ctxMain.fillRect(0, 0, cvMain.width, cvMain.height);
+    // Subtle blueprint grid
+    ctxMain.strokeStyle = 'rgba(56, 189, 248, 0.06)'; ctxMain.lineWidth = 1;
+    for (let x = 0; x < cvMain.width; x += 40) { ctxMain.beginPath(); ctxMain.moveTo(x, 0); ctxMain.lineTo(x, cvMain.height); ctxMain.stroke(); }
+    for (let y = 0; y < cvMain.height; y += 40) { ctxMain.beginPath(); ctxMain.moveTo(0, y); ctxMain.lineTo(cvMain.width, y); ctxMain.stroke(); }
+  }
+
+  function renderMainScene() {
+    clearMain();
+    const ctx = ctxMain, W = cvMain.width, H = cvMain.height;
+
+    if (appMode === 'sandbox-homothety') {
+      const k = sbHom.k;
+      const ox = W * 0.42, oy = H * 0.56, s = 34;
+      const pts = [[2, -1], [4, -1], [3, -4]];
+      const img = pts.map(([x, y]) => [x * k, y * k]);
+      // Rays
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.38)'; ctx.setLineDash([5, 4]);
+      pts.forEach((p, i) => {
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + img[i][0] * s, oy + img[i][1] * s); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + p[0] * s, oy + p[1] * s); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+      // Original
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.25)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(ox + x*s, oy + y*s) : ctx.lineTo(ox + x*s, oy + y*s)); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Image
+      ctx.fillStyle = k >= 0 ? 'rgba(16, 185, 129, 0.25)' : 'rgba(251, 113, 133, 0.25)';
+      ctx.strokeStyle = k >= 0 ? '#10b981' : '#fb7185'; ctx.lineWidth = 3;
+      ctx.beginPath(); img.forEach(([x, y], i) => i === 0 ? ctx.moveTo(ox + x*s, oy + y*s) : ctx.lineTo(ox + x*s, oy + y*s)); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Origin
+      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(ox, oy, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 13px monospace'; ctx.fillText('O (0,0)', ox - 48, oy + 20);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px monospace'; ctx.fillText(`k = ${k.toFixed(1)} (${k < 0 ? '反向位似' : '同向位似'}) | Area Ratio = ${(k*k).toFixed(2)}×`, 20, 30);
+      drawRatioChart(k);
+      document.getElementById('hud-m1').textContent = k.toFixed(2);
+      document.getElementById('hud-m2').textContent = (k*k).toFixed(2);
+      document.getElementById('hud-m3').textContent = `Area=${(3*k*k).toFixed(1)}`;
+      return;
+    }
+
+    if (appMode === 'sandbox-shadow') {
+      const ang = sbSh.angleDeg * Math.PI / 180;
+      const Htree = sbSh.treeS * Math.tan(ang);
+      const stickS = sbSh.stickH / Math.tan(ang);
+      const gy = H - 65, pxPerM = 28;
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(40, gy); ctx.lineTo(W - 40, gy); ctx.stroke();
+      // Stick
+      const sx0 = 130;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(sx0, gy); ctx.lineTo(sx0, gy - sbSh.stickH*pxPerM); ctx.stroke();
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.8)'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(sx0, gy - sbSh.stickH*pxPerM); ctx.lineTo(sx0 + stickS*pxPerM, gy); ctx.stroke();
+      // Tree
+      const tx0 = 330;
+      ctx.setLineDash([]);
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(tx0, gy); ctx.lineTo(tx0, Math.max(40, gy - Htree*pxPerM)); ctx.stroke();
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.8)'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(tx0, Math.max(40, gy - Htree*pxPerM)); ctx.lineTo(tx0 + sbSh.treeS*pxPerM, gy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px monospace';
+      ctx.fillText(`Sun Angle = ${sbSh.angleDeg}° | Stick Shadow = ${stickS.toFixed(2)} m | Tree H = ${Htree.toFixed(2)} m`, 20, 30);
+      drawRatioChart(Htree / sbSh.stickH);
+      document.getElementById('hud-m1').textContent = (Htree / sbSh.stickH).toFixed(2);
+      document.getElementById('hud-m2').textContent = ((Htree / sbSh.stickH)**2).toFixed(2);
+      document.getElementById('hud-m3').textContent = `H=${Htree.toFixed(2)} m`;
+      return;
+    }
+
+    const lv = LEVELS[curIdx];
+    if (lv.mode === 'scale') {
+      const k = state.k;
+      const bw = 90, bh = 68;
+      // Base
+      const bx = 90, by = H - 90;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.22)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + bw, by); ctx.lineTo(bx, by - bh); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 13px monospace'; ctx.fillText(`Base (k=1.0)`, bx, by + 24);
+      // Scaled
+      const sx = 300, sy = H - 90;
+      const sw = Math.min(390, bw * k), sh = Math.min(300, bh * k);
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.22)'; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + sw, sy); ctx.lineTo(sx, sy - sh); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#6ee7b7'; ctx.fillText(`Scaled (k=${k.toFixed(1)}, S=${(k*k).toFixed(2)}×)`, sx, sy + 24);
+      drawRatioChart(k);
+      document.getElementById('hud-m1').textContent = k.toFixed(2);
+      document.getElementById('hud-m2').textContent = (k*k).toFixed(2);
+      document.getElementById('hud-m3').textContent = lv.targetHyp ? `c=${(lv.base[2]*k).toFixed(1)}` : (lv.targetArea ? `S=${(lv.baseArea*k*k).toFixed(1)}` : (lv.targetPerim ? `C=${(lv.basePerim*k).toFixed(1)}` : `a'=${(lv.base[0]*k).toFixed(1)}`));
+    } else if (lv.mode === 'a_frame') {
+      const tCut = state.t;
+      const Ax = W * 0.5, Ay = 58, Bx = 160, By = H - 68, Cx = W - 160, Cy = H - 68;
+      const Dx = Ax + (Bx - Ax) * tCut, Dy = Ay + (By - Ay) * tCut;
+      const Ex = Ax + (Cx - Ax) * tCut, Ey = Ay + (Cy - Ay) * tCut;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(Ax, Ay); ctx.lineTo(Bx, By); ctx.lineTo(Cx, Cy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.28)'; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(Ax, Ay); ctx.lineTo(Dx, Dy); ctx.lineTo(Ex, Ey); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px monospace';
+      ctx.fillText(`A`, Ax - 4, Ay - 12); ctx.fillText(`B`, Bx - 20, By + 8); ctx.fillText(`C`, Cx + 10, Cy + 8);
+      ctx.fillText(`D`, Dx - 20, Dy + 4); ctx.fillText(`E`, Ex + 10, Ey + 4);
+      ctx.fillStyle = '#6ee7b7'; ctx.fillText(`t = AD/AB = ${tCut.toFixed(2)} | DE = ${(lv.BC*tCut).toFixed(2)} | S_top/S_all = ${(tCut*tCut*100).toFixed(1)}%`, 20, 30);
+      drawRatioChart(tCut * 2);
+      document.getElementById('hud-m1').textContent = tCut.toFixed(2);
+      document.getElementById('hud-m2').textContent = (tCut*tCut).toFixed(3);
+      document.getElementById('hud-m3').textContent = `DE=${(lv.BC*tCut).toFixed(2)}`;
+    } else if (lv.mode === 'shadow') {
+      const gy = H - 68, px = 30;
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(40, gy); ctx.lineTo(W - 40, gy); ctx.stroke();
+      // Stick
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(120, gy); ctx.lineTo(120, gy - lv.stickH*px); ctx.stroke();
+      ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(120, gy - lv.stickH*px); ctx.lineTo(120 + lv.stickS*px, gy); ctx.stroke();
+      // Tree
+      ctx.setLineDash([]);
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(280, gy); ctx.lineTo(280, gy - state.H*px); ctx.stroke();
+      ctx.strokeStyle = '#fb7185'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(280, gy - state.H*px); ctx.lineTo(280 + lv.treeS*px, gy); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px monospace';
+      ctx.fillText(`Stick: h=${lv.stickH}m, s=${lv.stickS}m  |  Tree: H=${state.H.toFixed(1)}m, S=${lv.treeS}m`, 20, 30);
+      drawRatioChart(state.H / lv.stickH);
+      document.getElementById('hud-m1').textContent = (lv.treeS / lv.stickS).toFixed(2);
+      document.getElementById('hud-m2').textContent = ((lv.treeS / lv.stickS)**2).toFixed(2);
+      document.getElementById('hud-m3').textContent = `H=${state.H.toFixed(1)} m`;
+    } else if (lv.mode === 'x_frame') {
+      const ox = W * 0.5, oy = H * 0.44;
+      const topW = lv.AB * 18, botW = state.CD * 18;
+      const Ax = ox - topW/2, Bx = ox + topW/2, Ay = oy - 95;
+      const Cx = ox - botW/2, Dx = ox + botW/2, Cy = oy + 145;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.22)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(Ax, Ay); ctx.lineTo(Bx, Ay); ctx.lineTo(ox, oy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.22)'; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(Cx, Cy); ctx.lineTo(Dx, Cy); ctx.lineTo(ox, oy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 13px monospace';
+      ctx.fillText(`AB = ${lv.AB}`, ox - 24, Ay - 10);
+      ctx.fillText(`CD = ${state.CD.toFixed(1)}`, ox - 28, Cy + 22);
+      ctx.fillText(`AO=${lv.AO}, OC=${lv.OC}`, ox + 12, oy + 4);
+      const k = state.CD / lv.AB;
+      drawRatioChart(k);
+      document.getElementById('hud-m1').textContent = k.toFixed(2);
+      document.getElementById('hud-m2').textContent = (k*k).toFixed(2);
+      document.getElementById('hud-m3').textContent = `CD=${state.CD.toFixed(1)}`;
+    } else if (lv.mode === 'projection') {
+      const p = lv.p, q = state.q, c = p + q, h = Math.sqrt(p * q);
+      const sc = Math.min(46, 560 / c);
+      const Bx = 100, By = H - 90, Cx = Bx + c * sc;
+      const Hx = Bx + p * sc, Hy = By;
+      const Ax = Hx, Ay = By - h * sc;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.16)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(Ax, Ay); ctx.lineTo(Bx, By); ctx.lineTo(Cx, By); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(Ax, Ay); ctx.lineTo(Hx, Hy); ctx.stroke();
+      ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 13px monospace';
+      ctx.fillText(`p=${p}`, Bx + (p*sc)/2 - 12, By + 24);
+      ctx.fillText(`q=${q.toFixed(1)}`, Hx + (q*sc)/2 - 18, By + 24);
+      ctx.fillText(`h=${h.toFixed(2)}`, Ax + 8, (Ay + By)/2);
+      drawParabolaAux(qv => Math.sqrt(p * qv), 1, 16, q, `h(q) = √(${p}·q)`, 'h', lv.targetQ);
+      document.getElementById('hud-m1').textContent = Math.sqrt(q/p).toFixed(2);
+      document.getElementById('hud-m2').textContent = (q/p).toFixed(2);
+      document.getElementById('hud-m3').textContent = `h=${h.toFixed(2)}`;
+    } else if (lv.mode === 'inscribed_sq') {
+      const a = lv.legA, b = lv.legB, s = state.s, sc = 28;
+      const ox = 150, oy = H - 70;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.16)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + b*sc, oy); ctx.lineTo(ox, oy - a*sc); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.34)'; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+      ctx.fillRect(ox, oy - s*sc, s*sc, s*sc); ctx.strokeRect(ox, oy - s*sc, s*sc, s*sc);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px monospace';
+      ctx.fillText(`s = ${s.toFixed(1)}  |  Target s = 4.0`, 24, 34);
+      drawParabolaAux(sv => Math.abs(sv - 4.0), 1, 5.5, s, 'Error |s - s*|', 'err', 4.0);
+      document.getElementById('hud-m1').textContent = (s/a).toFixed(2);
+      document.getElementById('hud-m2').textContent = ((s*s)/(0.5*a*b)).toFixed(2);
+      document.getElementById('hud-m3').textContent = `s=${s.toFixed(1)}`;
+    } else if (lv.mode === 'k_frame') {
+      const L = lv.L, h1 = lv.h1, h2 = lv.h2, x = state.x, sc = 48;
+      const x0 = 140, y0 = H - 65;
+      const Ax = x0, Ay = y0 - h1*sc, Px = x0 + x*sc, Bx = x0 + L*sc, By = y0 - h2*sc;
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0 - 20, y0); ctx.lineTo(Bx + 20, y0); ctx.stroke();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.24)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(Ax, Ay); ctx.lineTo(Px, y0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.24)'; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(Bx, y0); ctx.lineTo(Bx, By); ctx.lineTo(Px, y0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 14px monospace';
+      ctx.fillText(`x(10 - x) = ${(x*(10-x)).toFixed(1)}  |  Target h₁·h₂ = 16.0`, 24, 34);
+      drawParabolaAux(xv => xv * (10 - xv), 0.5, 9.5, x, 'Product x(10 - x) vs 16', 'prod', lv.targetX);
+      document.getElementById('hud-m1').textContent = x.toFixed(1);
+      document.getElementById('hud-m2').textContent = (x*(10-x)).toFixed(1);
+      document.getElementById('hud-m3').textContent = `Target 16`;
+    } else if (lv.mode === 'homothety') {
+      const k = state.k, ox = 110, oy = H - 70, s = 38;
+      const pts = lv.verts, img = pts.map(([x, y]) => [x*k, y*k]);
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.4)'; ctx.setLineDash([5, 4]);
+      img.forEach(([x, y]) => { ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + x*s, oy - y*s); ctx.stroke(); });
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.25)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); pts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(ox + x*s, oy - y*s) : ctx.lineTo(ox + x*s, oy - y*s)); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.25)'; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+      ctx.beginPath(); img.forEach(([x, y], i) => i === 0 ? ctx.moveTo(ox + x*s, oy - y*s) : ctx.lineTo(ox + x*s, oy - y*s)); ctx.closePath(); ctx.fill(); ctx.stroke();
+      drawRatioChart(k);
+      document.getElementById('hud-m1').textContent = k.toFixed(2);
+      document.getElementById('hud-m2').textContent = (k*k).toFixed(2);
+      document.getElementById('hud-m3').textContent = `S=${(3*k*k).toFixed(1)}`;
+    } else if (lv.mode === 'bisector') {
+      const Bx = 120, By = H - 80, sc = 56;
+      const Cx = Bx + lv.BC * sc, Ax = Bx + 3.6 * sc, Ay = By - 4.8 * sc;
+      const Dx = Bx + state.BD * sc;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(Ax, Ay); ctx.lineTo(Bx, By); ctx.lineTo(Cx, By); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(Ax, Ay); ctx.lineTo(Dx, By); ctx.stroke();
+      ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 13px monospace';
+      ctx.fillText(`BD=${state.BD.toFixed(1)}, DC=${(lv.BC-state.BD).toFixed(1)}, BD/DC=${(state.BD/(lv.BC-state.BD)).toFixed(2)} (AB/AC=0.60)`, 24, 34);
+      drawParabolaAux(bd => bd / (lv.BC - bd), 1, 7, state.BD, 'Ratio BD/DC vs AB/AC (0.60)', 'ratio', lv.targetBD);
+      document.getElementById('hud-m1').textContent = (state.BD/(lv.BC-state.BD)).toFixed(2);
+      document.getElementById('hud-m2').textContent = '0.60';
+      document.getElementById('hud-m3').textContent = `BD=${state.BD.toFixed(1)}`;
+    } else if (lv.mode === 'boss') {
+      const h = Math.sqrt(lv.p * state.q);
+      const area = state.x * lv.legB * (1 - state.x / lv.legA);
+      // Left: inscribed rectangle inside (6,8)
+      const ox = 150, oy = H - 70, sc = 36;
+      const rectH = lv.legB * (1 - state.x / lv.legA);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + lv.legA*sc, oy); ctx.lineTo(ox, oy - lv.legB*sc); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.34)'; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+      ctx.fillRect(ox, oy - rectH*sc, state.x*sc, rectH*sc); ctx.strokeRect(ox, oy - rectH*sc, state.x*sc, rectH*sc);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px monospace';
+      ctx.fillText(`Stage 1: p=3.6, q=${state.q.toFixed(1)} ⇒ h=${h.toFixed(2)} | Stage 2: x=${state.x.toFixed(2)}, Area=${area.toFixed(2)}`, 20, 30);
+      drawParabolaAux(xv => xv * lv.legB * (1 - xv / lv.legA), 0.5, 5.5, state.x, 'Inscribed Rect Area A(x) (Max=12.0)', 'Area', lv.targetX);
+      document.getElementById('hud-m1').textContent = `h=${h.toFixed(2)}`;
+      document.getElementById('hud-m2').textContent = `A=${area.toFixed(2)}`;
+      document.getElementById('hud-m3').textContent = `q=${state.q.toFixed(1)}`;
+    }
+  }
+
+  // ---------- Controls ----------
+  function buildControls() {
+    const wrap = document.getElementById('ui-controls');
+    const leftTools = document.getElementById('ui-left-tools');
+    wrap.innerHTML = ''; leftTools.innerHTML = '';
+
+    const makeSlider = (key, label, min, max, step, val) => `
+      <div class="ctrl-box">
+        <div class="ctrl-row"><span>${label}</span><strong id="val-${key}">${Number(val).toFixed(step < 0.1 ? 2 : (step < 1 ? 1 : 0))}</strong></div>
+        <input type="range" id="rng-${key}" min="${min}" max="${max}" step="${step}" value="${val}" />
+        <div class="step-btns">
+          <button class="btn sm" data-nudge="${key}" data-d="${-step}">-${step}</button>
+          <button class="btn sm" data-nudge="${key}" data-d="${step}">+${step}</button>
+        </div>
+      </div>`;
+
+    if (appMode === 'sandbox-homothety') {
+      wrap.innerHTML = `
+        <div class="pill-row" style="justify-content:space-between;margin-bottom:6px;">
+          <button class="btn primary sm" id="sb-to-sh">${t('切换：日影测高沙盒', 'Switch: Shadow Survey Sandbox')}</button>
+          <button class="btn success sm" id="sb-exit">${t('← 返回 18 关战役', '← Back to Campaign')}</button>
+        </div>
+        <div class="ctrl-grid">${makeSlider('k', t('位似比 k（支持负值反向位似）', 'Homothety Ratio k'), -2.2, 2.2, 0.1, sbHom.k)}</div>`;
+      wrap.querySelector('#sb-to-sh').onclick = () => { appMode = 'sandbox-shadow'; sfxTick(); buildControls(); renderAll(); };
+      wrap.querySelector('#sb-exit').onclick = () => { appMode = 'campaign'; sfxTick(); buildControls(); renderAll(); };
+      bindSliders(wrap, sbHom, false);
+      return;
+    }
+
+    if (appMode === 'sandbox-shadow') {
+      wrap.innerHTML = `
+        <div class="pill-row" style="justify-content:space-between;margin-bottom:6px;">
+          <button class="btn primary sm" id="sb-to-hom">${t('切换：位似投影沙盒', 'Switch: Homothety Sandbox')}</button>
+          <button class="btn success sm" id="sb-exit">${t('← 返回 18 关战役', '← Back to Campaign')}</button>
+        </div>
+        <div class="ctrl-grid">
+          ${makeSlider('stickH', '标杆高度 h (m)', 0.5, 4.0, 0.1, sbSh.stickH)}
+          ${makeSlider('angleDeg', '太阳仰角 (°)', 15, 65, 1, sbSh.angleDeg)}
+          ${makeSlider('treeS', '树影长度 S (m)', 4.0, 18.0, 0.5, sbSh.treeS)}
+        </div>`;
+      wrap.querySelector('#sb-to-hom').onclick = () => { appMode = 'sandbox-homothety'; sfxTick(); buildControls(); renderAll(); };
+      wrap.querySelector('#sb-exit').onclick = () => { appMode = 'campaign'; sfxTick(); buildControls(); renderAll(); };
+      bindSliders(wrap, sbSh, false);
+      return;
+    }
+
+    const lv = LEVELS[curIdx];
+    const boxes = [];
+    if (lv.mode === 'scale' || lv.mode === 'homothety') boxes.push(makeSlider('k', t('相似比 / 位似比 k', 'Scale Ratio k'), lv.rangeK[0], lv.rangeK[1], lv.rangeK[2], state.k));
+    if (lv.mode === 'a_frame') boxes.push(makeSlider('t', t('平行切割比 t = AD/AB', 'Cut Ratio t'), lv.rangeT[0], lv.rangeT[1], lv.rangeT[2], state.t));
+    if (lv.mode === 'shadow') boxes.push(makeSlider('H', t('估算树高 H (m)', 'Tree Height H (m)'), lv.rangeH[0], lv.rangeH[1], lv.rangeH[2], state.H));
+    if (lv.mode === 'x_frame') boxes.push(makeSlider('CD', t('目标底边长度 CD / BC', 'Base Length CD / BC'), lv.rangeCD[0], lv.rangeCD[1], lv.rangeCD[2], state.CD));
+    if (lv.mode === 'projection') boxes.push(makeSlider('q', t('右投影长度 q', 'Right Projection q'), lv.rangeQ[0], lv.rangeQ[1], lv.rangeQ[2], state.q));
+    if (lv.mode === 'inscribed_sq') boxes.push(makeSlider('s', t('内接正方形边长 s', 'Inscribed Square Side s'), lv.rangeS[0], lv.rangeS[1], lv.rangeS[2], state.s));
+    if (lv.mode === 'k_frame') boxes.push(makeSlider('x', t('底边直角顶点位置 x', 'Vertex Position x'), lv.rangeX[0], lv.rangeX[1], lv.rangeX[2], state.x));
+    if (lv.mode === 'bisector') boxes.push(makeSlider('BD', t('分点位置 BD', 'Segment BD'), lv.rangeBD[0], lv.rangeBD[1], lv.rangeBD[2], state.BD));
+    if (lv.mode === 'boss') {
+      boxes.push(makeSlider('q', t('① 射影右段 q (目标 h=4.8)', '1) Projection q'), lv.rangeQ[0], lv.rangeQ[1], lv.rangeQ[2], state.q));
+      boxes.push(makeSlider('x', t('② 内接矩形宽度 x', '2) Rect Width x'), lv.rangeX[0], lv.rangeX[1], lv.rangeX[2], state.x));
+    }
+    wrap.innerHTML = `<div class="ctrl-grid">${boxes.join('')}</div>`;
+    bindSliders(wrap, state, true);
+  }
+
+  function bindSliders(wrap, targetObj, countSteps) {
+    wrap.querySelectorAll('input[type="range"]').forEach(inp => {
+      const k = inp.id.replace('rng-', '');
+      inp.oninput = () => {
+        targetObj[k] = parseFloat(inp.value);
+        const stp = parseFloat(inp.step);
+        document.getElementById('val-' + k).textContent = targetObj[k].toFixed(stp < 0.1 ? 2 : (stp < 1 ? 1 : 0));
+        renderAll();
+      };
+      inp.onchange = () => { if (countSteps) { steps++; updateHUD(); } sfxTick(); };
+    });
+    wrap.querySelectorAll('[data-nudge]').forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.nudge, d = parseFloat(btn.dataset.d);
+        const rng = document.getElementById('rng-' + k);
+        const nv = Math.min(parseFloat(rng.max), Math.max(parseFloat(rng.min), +(targetObj[k] + d).toFixed(4)));
+        targetObj[k] = nv; rng.value = nv;
+        const stp = parseFloat(rng.step);
+        document.getElementById('val-' + k).textContent = nv.toFixed(stp < 0.1 ? 2 : (stp < 1 ? 1 : 0));
+        if (countSteps) steps++;
+        sfxTick(); renderAll();
+      };
+    });
+  }
+
+  function updateHUD() {
+    document.getElementById('hud-stars').textContent = `${totalStars()} / 54 ★`;
+    if (appMode !== 'campaign') {
+      document.getElementById('hud-stage').textContent = appMode === 'sandbox-homothety' ? t('位似沙盒', 'Homothety Lab') : t('日影沙盒', 'Shadow Lab');
+      document.getElementById('hud-steps').textContent = '∞';
+      document.getElementById('ui-tier').textContent = 'SANDBOX';
+      return;
+    }
+    const lv = LEVELS[curIdx];
+    document.getElementById('hud-stage').textContent = `${lv.id} (${curIdx + 1}/18)`;
+    document.getElementById('hud-steps').textContent = `${steps} / ${lv.par}`;
+    const te = document.getElementById('ui-tier');
+    te.className = `tier-pill tier-${lv.tier}`; te.textContent = lv.tier;
+    document.getElementById('ui-lvl-title').textContent = t(lv.titleZh, lv.titleEn);
+    document.getElementById('ui-lvl-desc').textContent = t(lv.descZh, lv.descEn);
+    document.getElementById('btn-hint').textContent = `💡 ${t('提示', 'Hint')} (${hintStage}/2)`;
+  }
+
+  function renderAll() { updateHUD(); renderMainScene(); }
+
+  // ---------- Modals & Wiring ----------
+  function renderLevelGrid() {
+    document.getElementById('level-grid').innerHTML = LEVELS.map((lv, i) => {
+      const s = save.stars[lv.id] || 0;
+      return `<button class="lvl-card ${i === curIdx && appMode === 'campaign' ? 'current' : ''}" data-go="${i}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="tier-pill tier-${lv.tier}">${lv.id}</span>
+          <span class="stars">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</span>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:#e2e8f0;">${t(lv.titleZh, lv.titleEn)}</div>
+      </button>`;
+    }).join('');
+    document.querySelectorAll('#level-grid [data-go]').forEach(btn => {
+      btn.onclick = () => {
+        appMode = 'campaign'; curIdx = parseInt(btn.dataset.go, 10);
+        initLevelState(curIdx); buildControls(); renderAll(); closeModal('modal-levels'); sfxTick();
+      };
+    });
+    const runs = document.getElementById('runs-list');
+    runs.innerHTML = save.recentRuns.length === 0
+      ? `<div class="run-row" style="color:var(--muted)">${t('暂无结算记录', 'No completed runs yet')}</div>`
+      : save.recentRuns.map(r => `<div class="run-row"><span>${r.id} ${r.title}</span><span style="color:var(--amber)">${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</span><span>${r.steps} steps · ${r.ts}</span></div>`).join('');
+  }
+
+  function renderCodex() {
+    document.getElementById('codex-grid').innerHTML = CODEX.map(c => `
+      <div class="codex-item"><h4>${t(c.tZh, c.tEn)}</h4><div class="formula">${c.f}</div><p>${t(c.dZh, c.dEn)}</p></div>
+    `).join('');
+  }
+
+  window.resetLevel = () => { initLevelState(curIdx); buildControls(); renderAll(); sfxTick(); };
+
+  function applyLang() {
+    document.getElementById('ui-brand').textContent = t('相似三角形、比例测高与位似投影工坊', 'Similar Triangles & Homothety Lab');
+    document.getElementById('ui-back').textContent = t('← 知识图谱', '← Graph');
+    document.getElementById('btn-levels').textContent = t('选关 (18)', 'Levels (18)');
+    document.getElementById('btn-sandbox').textContent = t('自由沙盒', 'Sandbox');
+    document.getElementById('btn-codex').textContent = t('相似图鉴', 'Codex');
+    document.getElementById('btn-pause').textContent = t('暂停', 'Pause');
+    document.getElementById('btn-mute').textContent = muted ? t('🔇 静音', '🔇 Muted') : t('🔊 音效', '🔊 Audio');
+    document.getElementById('btn-reset').textContent = t('↺ 重置本关', '↺ Reset');
+    document.getElementById('btn-verify').textContent = t('✓ 提交检验', '✓ Verify');
+    buildControls(); renderAll(); renderCodex();
+  }
+
+  document.getElementById('start-play').onclick = () => { closeModal('modal-start'); appMode = 'campaign'; initLevelState(curIdx); buildControls(); renderAll(); sfxTick(); };
+  document.getElementById('start-sandbox').onclick = () => { closeModal('modal-start'); appMode = 'sandbox-homothety'; buildControls(); renderAll(); sfxTick(); };
+  document.getElementById('btn-levels').onclick = () => { renderLevelGrid(); openModal('modal-levels'); };
+  document.getElementById('btn-sandbox').onclick = () => { appMode = appMode === 'campaign' ? 'sandbox-homothety' : 'campaign'; buildControls(); renderAll(); sfxTick(); };
+  document.getElementById('btn-codex').onclick = () => { renderCodex(); openModal('modal-codex'); };
+  document.getElementById('btn-pause').onclick = () => openModal('modal-pause');
+  document.getElementById('btn-mute').onclick = () => { muted = !muted; applyLang(); };
+  document.getElementById('btn-lang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; applyLang(); };
+  document.getElementById('btn-reset').onclick = () => window.resetLevel();
+  document.getElementById('btn-verify').onclick = () => verifyCurrentLevel();
+  document.getElementById('btn-hint').onclick = () => {
+    if (appMode !== 'campaign') return;
+    const lv = LEVELS[curIdx];
+    hintStage = Math.min(2, hintStage + 1);
+    const hb = document.getElementById('ui-hint');
+    hb.classList.add('show');
+    hb.textContent = hintStage === 1
+      ? `💡 ${t('提示 1/2：', 'Hint 1/2: ')}${t(lv.hint1Zh, lv.hint1En)}`
+      : `💡 ${t('提示 2/2：', 'Hint 2/2: ')}${t(lv.hint2Zh, lv.hint2En)}`;
+    sfxTick(); updateHUD();
+  };
+  document.getElementById('res-next').onclick = () => {
+    closeModal('modal-result');
+    if (curIdx < LEVELS.length - 1) { curIdx++; initLevelState(curIdx); buildControls(); renderAll(); sfxTick(); }
+  };
+  document.getElementById('btn-clear-save').onclick = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    save = { stars: {}, lastLevel: 0, recentRuns: [] };
+    curIdx = 0; initLevelState(0); buildControls(); renderLevelGrid(); renderAll();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (document.querySelector('.modal-backdrop.open')) return;
+    if (e.key === 'Enter') { e.preventDefault(); verifyCurrentLevel(); }
+    else if (e.key.toLowerCase() === 'r') window.resetLevel();
+    else if (e.key.toLowerCase() === 'h') document.getElementById('btn-hint').click();
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const firstRng = document.querySelector('#ui-controls input[type="range"]');
+      if (firstRng) {
+        const d = parseFloat(firstRng.step) * (e.key === 'ArrowRight' ? 1 : -1);
+        firstRng.value = Math.min(parseFloat(firstRng.max), Math.max(parseFloat(firstRng.min), parseFloat(firstRng.value) + d));
+        firstRng.dispatchEvent(new Event('input')); firstRng.dispatchEvent(new Event('change'));
+      }
+    }
+  });
+
+  // ---------- Deterministic window.__GA__ v1 API ----------
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'm-g9s2-02',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    getState() {
+      const lv = LEVELS[curIdx];
+      return { mode: appMode, levelIndex: curIdx, levelId: lv.id, steps, totalStars: totalStars(), params: { ...state } };
+    },
+    selectLevel(index) {
+      if (index >= 0 && index < LEVELS.length) {
+        appMode = 'campaign'; curIdx = index; initLevelState(curIdx); buildControls(); renderAll(); return true;
+      }
+      return false;
+    },
+    setMode(m) {
+      if (['campaign', 'sandbox-homothety', 'sandbox-shadow'].includes(m)) { appMode = m; buildControls(); renderAll(); return true; }
+      return false;
+    },
+    verify() { verifyCurrentLevel(); return this.getState(); },
+    reset() { window.resetLevel(); return this.getState(); }
+  };
+  window.__GA_READY__ = true;
+
+  initLevelState(curIdx);
+  applyLang();
+})();
+</script>
+</body>
+</html>

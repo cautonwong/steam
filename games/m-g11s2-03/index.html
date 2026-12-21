@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>计数熔炉与杨辉矩阵：排列组合、隔板法与二项式工坊</title>
+<style>
+:root{
+  --bg:#0a0f1e; --panel:#111a2e; --panel2:#172440; --border:#26385c;
+  --text:#e2e8f0; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399;
+  --amber:#fbbf24; --rose:#fb7185; --violet:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:radial-gradient(circle at 25% 0%,#182544 0%,#0a0f1e 68%);
+  color:var(--text); min-height:100vh; display:flex; flex-direction:column; overflow-x:hidden;
+}
+header{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  padding:10px 16px; background:rgba(17,26,46,.92); border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:20; backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand a{
+  color:var(--cyan); text-decoration:none; font-size:13px; padding:5px 10px;
+  border:1px solid rgba(56,189,248,.35); border-radius:8px; background:rgba(56,189,248,.08);
+}
+.brand a:hover{background:rgba(56,189,248,.18);}
+.brand h1{font-size:16px;font-weight:700;letter-spacing:.3px;}
+.brand .sub{font-size:11px;color:var(--muted);}
+.top-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+button{
+  font-family:inherit; cursor:pointer; border:1px solid var(--border);
+  background:var(--panel2); color:var(--text); border-radius:8px;
+  padding:6px 11px; font-size:13px; transition:all .15s ease;
+}
+button:hover:not(:disabled){border-color:var(--cyan);background:#1e2f54;}
+button:disabled{opacity:.42;cursor:not-allowed;}
+button.primary{background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#38bdf8;color:#fff;font-weight:600;}
+button.warn{background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.45);color:var(--amber);}
+button.danger{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.45);color:var(--rose);}
+button.active-tab{background:rgba(56,189,248,.18);border-color:var(--cyan);color:var(--cyan);font-weight:600;}
+
+.hud-bar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding:8px 16px; background:rgba(15,23,42,.78); border-bottom:1px solid rgba(38,56,92,.7);
+  font-size:13px;
+}
+.hud-group{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--panel);
+}
+.badge.L1{color:#34d399;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1);}
+.badge.L2{color:#38bdf8;border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.1);}
+.badge.L3{color:#fbbf24;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1);}
+.badge.L4{color:#fb7185;border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.1);}
+
+main{
+  flex:1; display:grid; grid-template-columns:1.35fr 1fr; gap:14px;
+  padding:14px 16px; max-width:1420px; width:100%; margin:0 auto;
+}
+@media(max-width:960px){main{grid-template-columns:1fr;}}
+
+.card{
+  background:rgba(17,26,46,.9); border:1px solid var(--border); border-radius:14px;
+  padding:14px; display:flex; flex-direction:column; gap:12px;
+  box-shadow:0 12px 30px rgba(0,0,0,.32);
+}
+.canvas-wrap{
+  position:relative; width:100%; aspect-ratio:16/11; min-height:320px;
+  background:#060b16; border:1px solid var(--border); border-radius:12px; overflow:hidden;
+}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:pointer;}
+
+.mission-box{
+  background:rgba(23,36,64,.82); border-left:3px solid var(--amber);
+  border-radius:8px; padding:10px 12px; font-size:13.5px; line-height:1.55;
+}
+.mission-box .title{font-weight:700;color:#fff;margin-bottom:4px;font-size:15px;}
+
+.controls-area{display:flex;flex-direction:column;gap:10px;}
+.formula-input-wrap{display:flex;gap:8px;align-items:center;}
+.formula-input{
+  flex:1; font-family:"JetBrains Mono","Fira Code",ui-monospace,monospace;
+  font-size:17px; font-weight:700; padding:10px 12px; border-radius:10px;
+  background:#060b16; border:1px solid var(--cyan); color:#e0f2fe; outline:none;
+}
+.formula-input:focus{box-shadow:0 0 0 2px rgba(56,189,248,.3);}
+.keypad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;}
+.keypad button{padding:8px 4px;font-size:13.5px;font-weight:700;font-family:ui-monospace,monospace;}
+.keypad button.op{color:var(--cyan);background:rgba(56,189,248,.08);}
+.keypad button.fn{color:var(--amber);background:rgba(251,191,36,.1);}
+
+.slider-row{
+  display:flex;flex-direction:column;gap:6px;background:rgba(15,23,42,.65);
+  border:1px solid var(--border);border-radius:10px;padding:10px 12px;
+}
+.slider-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;}
+.slider-head .val{font-family:ui-monospace,monospace;font-weight:700;color:var(--amber);font-size:15px;}
+input[type=range]{width:100%;accent-color:var(--amber);height:6px;cursor:pointer;}
+
+.diag-panel{
+  background:#070e1d; border:1px solid var(--border); border-radius:10px;
+  padding:10px 12px; font-size:12.5px; line-height:1.5;
+}
+.diag-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed rgba(38,56,92,.6);}
+.diag-row:last-child{border-bottom:none;}
+
+.feedback-banner{
+  padding:9px 12px; border-radius:10px; font-size:13px; line-height:1.45; display:none;
+}
+.feedback-banner.show{display:block;}
+.feedback-banner.ok{background:rgba(52,211,153,.14);border:1px solid var(--emerald);color:#a7f3d0;}
+.feedback-banner.err{background:rgba(251,113,133,.14);border:1px solid var(--rose);color:#fecdd3;}
+.feedback-banner.hint{background:rgba(251,191,36,.13);border:1px solid var(--amber);color:#fde68a;}
+
+.action-row{display:flex;gap:8px;flex-wrap:wrap;}
+.action-row button{flex:1;min-width:95px;padding:9px 12px;}
+
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(3,7,18,.82);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;z-index:50;padding:16px;
+}
+.modal-backdrop.open{display:flex;}
+.modal{
+  background:var(--panel);border:1px solid var(--border);border-radius:16px;
+  max-width:740px;width:100%;max-height:88vh;overflow-y:auto;padding:20px;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:14px;
+}
+.modal h2{font-size:20px;color:#fff;}
+.level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;}
+.lvl-card{
+  padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);
+  text-align:left;display:flex;flex-direction:column;gap:4px;
+}
+.lvl-card.current{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber);}
+.lvl-card.cleared{border-color:rgba(52,211,153,.5);}
+.lvl-card .l-top{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);}
+.lvl-card .l-name{font-size:12.5px;font-weight:600;color:#fff;}
+.stars{color:var(--amber);letter-spacing:1px;}
+
+.codex-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;}
+.codex-item{
+  padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);font-size:12.5px;
+}
+.codex-item.locked{opacity:.45;filter:grayscale(.7);}
+.codex-item .c-formula{font-family:ui-monospace,monospace;color:var(--amber);font-weight:700;margin:4px 0;}
+.history-list{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px;}
+.history-item{
+  display:flex;justify-content:space-between;padding:5px 8px;border-radius:6px;background:rgba(15,23,42,.6);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a href="../../index.html" id="backLink">← 返回知识图谱</a>
+    <div>
+      <h1 id="gameTitle">计数熔炉与杨辉矩阵</h1>
+      <div class="sub" id="gameSub">格点路径 · 排列组合 · 隔板法 · 二项式展开工坊</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnCampaign" class="active-tab" onclick="setMode('campaign')">🎯 18关战役</button>
+    <button id="btnSandbox" onclick="setMode('sandbox')">🧪 自由沙盒</button>
+    <button id="btnLevels" onclick="openModal('levelsModal')">🗺 选关</button>
+    <button id="btnCodex" onclick="openModal('codexModal')">📜 定理库</button>
+    <button id="btnPause" onclick="openModal('pauseModal')">⏸ 暂停</button>
+    <button id="btnMute" onclick="toggleMute()">🔊</button>
+    <button id="btnLang" onclick="toggleLang()">EN</button>
+  </div>
+</header>
+
+<div class="hud-bar">
+  <div class="hud-group">
+    <span class="badge L1" id="tierBadge">L1 基础</span>
+    <strong id="hudLevel">第 1 / 18 关</strong>
+    <span id="hudModeTag" style="color:var(--muted)">模式：杨辉格点路径</span>
+  </div>
+  <div class="hud-group">
+    <span id="hudSteps">操作步数：0 (三星 ≤ 2)</span>
+    <span id="hudStars" class="stars">★ 0 / 54</span>
+  </div>
+</div>
+
+<main>
+  <section class="card">
+    <div class="canvas-wrap">
+      <canvas id="mainCanvas" width="760" height="520"></canvas>
+    </div>
+    <div class="diag-panel" id="diagPanel"></div>
+  </section>
+
+  <section class="card">
+    <div class="mission-box">
+      <div class="title" id="missionTitle">加载中...</div>
+      <div id="missionDesc"></div>
+      <div id="missionExtra"></div>
+    </div>
+
+    <div class="controls-area" id="controlsArea"></div>
+    <div class="feedback-banner" id="feedbackBanner"></div>
+
+    <div class="action-row" id="campaignActions">
+      <button class="primary" id="btnVerify" onclick="verifyLevel()">✅ 提交验证 (Enter)</button>
+      <button class="warn" id="btnHint" onclick="showNextHint()">💡 提示 (H)</button>
+      <button id="btnReset" onclick="resetLevel()">↺ 重置 (R)</button>
+    </div>
+
+    <div class="diag-panel">
+      <div style="font-weight:600;margin-bottom:6px;color:var(--amber)" id="recentTitle">最近 5 次结算记录</div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Start Modal -->
+<div class="modal-backdrop open" id="startModal">
+  <div class="modal">
+    <h2>计数熔炉与杨辉矩阵 · 深度工坊</h2>
+    <p style="color:var(--muted);font-size:14px;line-height:1.65;">
+      围绕高中数学选择性必修三《计数原理与二项式定理》，融合<strong>动态规划杨辉格点路径</strong>、<strong>组合代数公式引擎</strong>（支持 <code>A(n,k)</code>、<code>C(n,k)</code>、<code>n!</code> 与过度计数倍差诊断）以及<strong>二项式展开系数柱状图</strong>（实时对比 $2^n$ 与赋值 $f(1), f(-1)$），带你攻克 18 个递进关卡。
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;font-size:12.5px;">
+      <div class="codex-item"><strong style="color:var(--emerald)">L1 基础 (5关)</strong><br>杨辉格点、加乘原理、排列与组合去重、中间最大项</div>
+      <div class="codex-item"><strong style="color:var(--cyan)">L2 进阶 (5关)</strong><br>捆绑法、插空法、必经节点、常数项与赋值法</div>
+      <div class="codex-item"><strong style="color:var(--amber)">L3 强基 (4关)</strong><br>障碍排斥、正整数隔板法、正难则反、加权最大项</div>
+      <div class="codex-item"><strong style="color:var(--rose)">L4 BOSS (4关)</strong><br>非负隔板法、错位排列 D₄、偶次系数和、双参常数项 BOSS</div>
+    </div>
+    <div class="action-row">
+      <button class="primary" onclick="closeModal('startModal');playSfx('click');">🚀 开始 / 继续挑战</button>
+      <button onclick="closeModal('startModal');setMode('sandbox');">🧪 进入自由沙盒</button>
+    </div>
+  </div>
+</div>
+
+<!-- Level Select Modal -->
+<div class="modal-backdrop" id="levelsModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>选择关卡 (18 关战役)</h2>
+      <button onclick="closeModal('levelsModal')">✕</button>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+    <div class="action-row">
+      <button class="danger" onclick="clearAllProgress()">🗑 清空本地存档</button>
+      <button onclick="closeModal('levelsModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Modal -->
+<div class="modal-backdrop" id="codexModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>计数与二项式定理图鉴 (8 条)</h2>
+      <button onclick="closeModal('codexModal')">✕</button>
+    </div>
+    <div class="codex-list" id="codexList"></div>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="modal-backdrop" id="pauseModal">
+  <div class="modal" style="max-width:460px;">
+    <h2>游戏已暂停</h2>
+    <p style="color:var(--muted);font-size:13.5px;">关卡星级与记录已自动保存至本地存储。</p>
+    <div class="action-row">
+      <button class="primary" onclick="closeModal('pauseModal')">▶ 继续</button>
+      <button onclick="closeModal('pauseModal');resetLevel();">↺ 重置本关</button>
+      <button onclick="closeModal('pauseModal');openModal('levelsModal');">🗺 选关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Victory Modal -->
+<div class="modal-backdrop" id="winModal">
+  <div class="modal" style="max-width:520px;">
+    <h2 id="winTitle">🎉 关卡通过！</h2>
+    <div id="winStars" class="stars" style="font-size:28px;">★★★</div>
+    <p id="winSummary" style="font-size:14px;line-height:1.6;"></p>
+    <div id="winTheorem" class="mission-box" style="display:none;"></div>
+    <div class="action-row">
+      <button class="primary" id="btnNextLevel" onclick="nextLevel()">下一关 →</button>
+      <button onclick="closeModal('winModal');resetLevel();">重玩刷三星</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================
+// 1. i18n
+// ============================================================
+let lang = 'zh';
+const I18N = {
+  zh: {
+    back: '← 返回知识图谱', title: '计数熔炉与杨辉矩阵',
+    sub: '格点路径 · 排列组合 · 隔板法 · 二项式展开工坊',
+    campaign: '🎯 18关战役', sandbox: '🧪 自由沙盒', levels: '🗺 选关', codex: '📜 定理库', pause: '⏸ 暂停',
+    verify: '✅ 提交验证 (Enter)', hint: '💡 提示 (H)', reset: '↺ 重置 (R)',
+    recent: '最近 5 次结算记录', noRecent: '暂无通关记录，完成任意关卡后自动写入。',
+    lvlFmt: (i,n) => `第 ${i} / ${n} 关`,
+    stepFmt: (s,p) => `操作步数：${s} (三星 ≤ ${p})`,
+    modeGrid: '模式：杨辉格点路径', modeCombo: '模式：组合公式锻造', modeBinom: '模式：二项式展开系数', modeSand: '模式：自由沙盒实验室',
+    tierNames: { L1:'L1 基础', L2:'L2 进阶', L3:'L3 强基', L4:'L4 BOSS' },
+    sandBinom: '二项式与杨辉三角沙盒', sandGrid: '障碍格点路径沙盒'
+  },
+  en: {
+    back: '← Back to Graph', title: 'Combinatorics Forge & Pascal Matrix',
+    sub: 'Lattice Paths · Permutations · Stars & Bars · Binomial Lab',
+    campaign: '🎯 18-Level Campaign', sandbox: '🧪 Sandbox', levels: '🗺 Levels', codex: '📜 Theorems', pause: '⏸ Pause',
+    verify: '✅ Verify (Enter)', hint: '💡 Hint (H)', reset: '↺ Reset (R)',
+    recent: 'Recent 5 Cleared Runs', noRecent: 'No cleared runs yet.',
+    lvlFmt: (i,n) => `Level ${i} / ${n}`,
+    stepFmt: (s,p) => `Steps: ${s} (3★ ≤ ${p})`,
+    modeGrid: 'Mode: Pascal Lattice Paths', modeCombo: 'Mode: Combinatorics Forge', modeBinom: 'Mode: Binomial Expansion', modeSand: 'Mode: Free Sandbox',
+    tierNames: { L1:'L1 Basic', L2:'L2 Variant', L3:'L3 Deep', L4:'L4 BOSS' },
+    sandBinom: 'Binomial & Pascal Lab', sandGrid: 'Obstacle Lattice Lab'
+  }
+};
+const T = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v; };
+
+// ============================================================
+// 2. Web Audio SFX
+// ============================================================
+let muted = false, audioCtx = null;
+function playSfx(type) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    if (type === 'click') {
+      o.type = 'sine'; o.frequency.setValueAtTime(540, now); o.frequency.exponentialRampToValueAtTime(720, now + 0.05);
+      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      o.start(now); o.stop(now + 0.06);
+    } else if (type === 'err') {
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(185, now); o.frequency.linearRampToValueAtTime(125, now + 0.18);
+      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      o.start(now); o.stop(now + 0.2);
+    } else if (type === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        const os = audioCtx.createOscillator(), ga = audioCtx.createGain();
+        os.type = 'triangle'; os.frequency.setValueAtTime(f, now + idx * 0.075);
+        ga.gain.setValueAtTime(0.1, now + idx * 0.075); ga.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.24);
+        os.connect(ga); ga.connect(audioCtx.destination);
+        os.start(now + idx * 0.075); os.stop(now + idx * 0.075 + 0.25);
+      });
+    }
+  } catch (e) {}
+}
+
+// ============================================================
+// 3. Exact Combinatorics Math & Formula Parser
+// Supports: A(n,k), P(n,k), C(n,k), n!, +, -, *, /, ^, ( )
+// ============================================================
+function fact(n) {
+  n = Math.round(n);
+  if (n < 0 || n > 20) return NaN;
+  let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
+}
+function comb(n, k) {
+  n = Math.round(n); k = Math.round(k);
+  if (k < 0 || k > n || n < 0) return 0;
+  k = Math.min(k, n - k);
+  let r = 1;
+  for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
+  return Math.round(r);
+}
+function perm(n, k) {
+  n = Math.round(n); k = Math.round(k);
+  if (k < 0 || k > n || n < 0) return 0;
+  let r = 1;
+  for (let i = 0; i < k; i++) r *= (n - i);
+  return r;
+}
+
+function evalComboExpr(raw) {
+  if (!raw || !raw.trim()) return { ok: false, val: NaN };
+  let s = raw.replace(/\s+/g, '')
+    .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/，/g, ',');
+  let pos = 0;
+  function peek() { return s[pos]; }
+  function parseAdd() {
+    let v = parseMul();
+    while (peek() === '+' || peek() === '-') {
+      const op = s[pos++];
+      const r = parseMul();
+      v = op === '+' ? v + r : v - r;
+    }
+    return v;
+  }
+  function parseMul() {
+    let v = parsePow();
+    while (peek() === '*' || peek() === '/') {
+      const op = s[pos++];
+      const r = parsePow();
+      v = op === '*' ? v * r : v / r;
+    }
+    return v;
+  }
+  function parsePow() {
+    let v = parseFact();
+    if (peek() === '^') { pos++; v = Math.pow(v, parsePow()); }
+    return v;
+  }
+  function parseFact() {
+    let v = parsePrimary();
+    while (peek() === '!') { pos++; v = fact(v); }
+    return v;
+  }
+  function parsePrimary() {
+    if (peek() === '(') {
+      pos++;
+      const v = parseAdd();
+      if (s[pos++] !== ')') throw new Error('paren');
+      return v;
+    }
+    if ('ACP'.includes(peek())) {
+      const fn = s[pos++];
+      if (s[pos++] !== '(') throw new Error('fn(');
+      const n = parseAdd();
+      if (s[pos++] !== ',') throw new Error(',');
+      const k = parseAdd();
+      if (s[pos++] !== ')') throw new Error('fn)');
+      return fn === 'C' ? comb(n, k) : perm(n, k);
+    }
+    const m = s.slice(pos).match(/^\d+(\.\d+)?/);
+    if (!m) throw new Error('num');
+    pos += m[0].length;
+    return parseFloat(m[0]);
+  }
+  try {
+    const val = parseAdd();
+    if (pos !== s.length || !Number.isFinite(val)) return { ok: false, val: NaN };
+    return { ok: true, val: Math.round(val * 1e6) / 1e6 };
+  } catch (e) {
+    return { ok: false, val: NaN };
+  }
+}
+
+// Grid DP Path Solver
+function solveGridDP(rows, cols, blockedSet) {
+  const dp = Array.from({ length: rows + 1 }, () => Array(cols + 1).fill(0));
+  for (let r = 0; r <= rows; r++) {
+    for (let c = 0; c <= cols; c++) {
+      if (blockedSet && blockedSet.has(`${r},${c}`)) { dp[r][c] = 0; continue; }
+      if (r === 0 && c === 0) dp[r][c] = 1;
+      else dp[r][c] = (r > 0 ? dp[r - 1][c] : 0) + (c > 0 ? dp[r][c - 1] : 0);
+    }
+  }
+  return dp;
+}
+
+// ============================================================
+// 4. Unlockable Theorems (8)
+// ============================================================
+const THEOREMS = [
+  { id: 1, unlockAt: 1, zh: '杨辉格点同构定理', en: 'Pascal Lattice Isomorphism', formula: 'Paths(0,0 → r,c) = C(r+c, r)', desc: '每次只能向右或向上走一步，总步数 r+c 中任选 r 步向右即唯一确定一条最短路径。' },
+  { id: 2, unlockAt: 4, zh: '排列与组合的消序关系', en: 'Permutation vs Combination', formula: 'C(n,k) = A(n,k) / k!', desc: '无序选取时，每组 k 个元素会产生 k! 次重复排列，必须除以 k! 消序。' },
+  { id: 3, unlockAt: 6, zh: '相邻捆绑与不相邻插空', en: 'Bundling & Gap Insertion', formula: '捆绑: (n−m+1)!·m!  |  插空: a!·A(a+1,b)', desc: '要求相邻先“捆成一个大元素”再乘内部排列；要求不相邻先排其余元素再插空。' },
+  { id: 4, unlockAt: 9, zh: '二项展开通项公式', en: 'Binomial General Term', formula: 'T_{k+1} = C(n,k) · a^{n−k} · b^k', desc: '求常数项时，只需令合并后的 x 的总指数等于 0 即可精准解出 k。' },
+  { id: 5, unlockAt: 10, zh: '赋值法区分两类系数和', en: 'Substitution for Coeff Sums', formula: '二项式系数和 = 2ⁿ  vs  所有项系数和 = f(1)', desc: '令 x=1 得所有项系数之和；令 x=−1 得交替系数之和，与 2ⁿ 截然不同！' },
+  { id: 6, unlockAt: 12, zh: '隔板法（正整数与非负解）', en: 'Stars and Bars', formula: '正整数: C(n−1, k−1)  |  非负: C(n+k−1, k−1)', desc: '将 n 个相同球分入 k 个不同盒：每盒至少 1 球插 k−1 块板；允许为空先借 k 个虚拟球。' },
+  { id: 7, unlockAt: 14, zh: '加权二项式最大项判据', en: 'Weighted Max Term Ratio', formula: 'T_{k+1} ≥ T_k ⇔ (n−k+1)·|b| ≥ k·|a|', desc: '当 |a| ≠ |b| 时，最大项会偏离中间项 n/2，需用相邻项比值法确定峰值。' },
+  { id: 8, unlockAt: 16, zh: '容斥原理与错位排列', en: 'Inclusion-Exclusion & Derangements', formula: 'D_n = n! · Σ_{k=0}^n (−1)^k / k!', desc: '“全错位”问题通过全排列交替加减至少 k 个归位的情形精确求解（D₄ = 9）。' }
+];
+
+// ============================================================
+// 5. 18 Python-Verified Levels (L1:5, L2:5, L3:4, L4:4)
+// ============================================================
+const LEVELS = [
+  // --- L1 (5) ---
+  {
+    id: 1, tier: 'L1', mode: 'grid_path', gridKind: 'pick_dest', rows: 4, cols: 4, par: 2,
+    zhTitle: '杨辉格点初探', enTitle: 'Pascal Lattice Intro',
+    zhDesc: '从左下角 (0,0) 出发，只能向右或向上走。点击格点选中一个终点 (r, c)，使最短路径数恰好为 10 且满足 r > c。',
+    enDesc: 'Start at (0,0), moving only Right or Up. Click a destination (r, c) with EXACTLY 10 shortest paths and r > c.',
+    checkGrid: (sel, dp) => sel && dp[sel.r][sel.c] === 10 && sel.r > sel.c,
+    hints: ['每个格点的数字就是它左方与下方格点之和（杨辉三角！）。', '找到数字为 10 且行号 r > 列号 c 的格点：(3, 2)，因为 C(5,2) = 10。'],
+    theoremId: 1
+  },
+  {
+    id: 2, tier: 'L1', mode: 'combo_expr', visual: 'tree', par: 1,
+    zhTitle: '分步乘法 vs 分类加法', enTitle: 'Multiply vs Add Principle',
+    zhDesc: '配装方案：方案一从 4 件上衣和 3 条裤子中各选 1 件搭配；方案二直接选 2 件连体风衣之一。用组合公式编辑器写出总方案数（如 4×3+2）。',
+    enDesc: 'Outfit choices: either pick 1 of 4 jackets AND 1 of 3 pants, OR pick 1 of 2 one-piece coats. Build the exact formula.',
+    targetVal: 14, requireNonLiteral: true,
+    hints: ['方案一分两步完成用乘法 4×3，方案二与方案一互斥分类用加法 +2。', '输入表达式：4×3+2（结果为 14）。']
+  },
+  {
+    id: 3, tier: 'L1', mode: 'combo_expr', visual: 'slots', par: 1,
+    zhTitle: '有序排列 A(n,k)', enTitle: 'Ordered Permutations',
+    zhDesc: '从 5 名候选人中选出 3 人排成一列担任队长、副队长和记录员（顺序不同算不同方案）。输入排列公式。',
+    enDesc: 'Pick 3 of 5 candidates for 3 distinct ordered roles (Captain, Vice, Scribe). Enter the permutation formula.',
+    targetVal: 60, requireNonLiteral: true,
+    hints: ['3 个位置有先后顺序，依次有 5、4、3 种选法，即排列数 A(5,3)。', '输入 A(5,3) 或 5×4×3（结果为 60）。']
+  },
+  {
+    id: 4, tier: 'L1', mode: 'combo_expr', visual: 'comb', par: 1,
+    zhTitle: '无序组合 C(n,k) 与消序', enTitle: 'Combinations & Deduplication',
+    zhDesc: '从 6 名候选人中选出 3 人组成无差别的评审小组（顺序无关！）。构造精确组合公式（若错写 A(6,3) 可观察过度计数诊断）。',
+    enDesc: 'Choose an unordered committee of 3 from 6 candidates. Build the exact combination formula.',
+    targetVal: 20, requireNonLiteral: true,
+    hints: ['无序选取要用组合 C(n,k)，把每组 3 人的 3!=6 种内部排列除掉。', '输入 C(6,3) 或 A(6,3)÷3!（结果为 20）。'],
+    theoremId: 2
+  },
+  {
+    id: 5, tier: 'L1', mode: 'binomial', binomKind: 'nk', par: 4,
+    zhTitle: '二项展开与中间最大项', enTitle: 'Central Binomial Peak',
+    zhDesc: '考察 (x + 1)^n 的展开通项 T_{k+1} = C(n,k)x^{n−k}。调节次数 n ∈ [2,8] 与项序 k，锁定唯一中心峰值且二项式系数恰好为 20！',
+    enDesc: 'For (x + 1)^n, tune n ∈ [2,8] and k to hit the unique central peak with binomial coefficient EXACTLY 20.',
+    init: { n: 4, a: 1, b: 1, p1: 1, p2: 0, k: 2 },
+    sliders: ['n', 'k'],
+    checkBinom: (st) => st.n === 6 && st.k === 3,
+    hints: ['当 n 为偶数时，唯一最大二项式系数在正中间 k = n/2。', '试调 n = 6, k = 3，此时 C(6,3) = 20。']
+  },
+
+  // --- L2 (5) ---
+  {
+    id: 6, tier: 'L2', mode: 'combo_expr', visual: 'bundle', par: 2,
+    zhTitle: '相邻捆绑法', enTitle: 'Adjacent Bundling',
+    zhDesc: '5 人（甲、乙、丙、丁、戊）站成一排，要求【甲、乙必须相邻】。请构造总排法公式（切勿漏掉甲乙内部互换！）。',
+    enDesc: '5 people line up with A and B required to stand ADJACENT. Build the exact formula (remember internal swap!).',
+    targetVal: 48, requireNonLiteral: true,
+    hints: ['把甲乙捆绑成 1 个大整体，与其余 3 人共 4 个元素全排列得 4!。', '别忘了甲乙两人内部可以互换 2! 种顺序：输入 4!×2! 或 A(4,4)×A(2,2)（结果为 48）。'],
+    theoremId: 3
+  },
+  {
+    id: 7, tier: 'L2', mode: 'combo_expr', visual: 'gaps', par: 2,
+    zhTitle: '不相邻插空法', enTitle: 'Non-Adjacent Gap Insertion',
+    zhDesc: '3 名男生和 2 名女生站成一排，要求【2 名女生互不相邻】。先排男生造出 4 个空位，再用插空法写出总排法公式！',
+    enDesc: '3 boys and 2 girls line up with NO two girls adjacent. Arrange boys first, then insert girls into the 4 gaps.',
+    targetVal: 72, requireNonLiteral: true,
+    hints: ['先将 3 名男生全排列有 3! 种，形成左右与中间共 4 个空位。', '2 名女生有序插入 4 个空位有 A(4,2) 种，输入 3!×A(4,2)（结果为 72）。']
+  },
+  {
+    id: 8, tier: 'L2', mode: 'grid_path', gridKind: 'checkpoint', rows: 4, cols: 3, par: 3,
+    zhTitle: '必经节点与乘法分步', enTitle: 'Mandatory Checkpoint',
+    zhDesc: '在 4×3 格点中从 (0,0) 走到 (4,3) 共有 35 条最短路径。点击放置 1 个【必经检查点】(r,c)（不含起终点），使经过它的路径数恰好为 18！',
+    enDesc: 'On a 4×3 grid (35 total paths), click 1 interior checkpoint (r,c) so paths passing through it equal EXACTLY 18.',
+    checkGrid: (sel) => sel && !(sel.r === 0 && sel.c === 0) && !(sel.r === 4 && sel.c === 3) &&
+      (comb(sel.r + sel.c, sel.r) * comb((4 - sel.r) + (3 - sel.c), 4 - sel.r) === 18),
+    hints: ['经过 (r,c) 的路径数 = 从起点到 (r,c) 的路径数 × 从 (r,c) 到终点的路径数。', '点击 (2, 1) 或 (2, 2)：3 × 6 = 18 条路径！']
+  },
+  {
+    id: 9, tier: 'L2', mode: 'binomial', binomKind: 'k_only', par: 3,
+    zhTitle: '常数项狙击手', enTitle: 'Constant Term Sniper',
+    zhDesc: '展开式 (x² + x⁻¹)⁶ 的通项为 T_{k+1} = C(6,k)·x^{12−3k}。调节项序 k ∈ [0,6]，精准锁定【常数项 x⁰】！',
+    enDesc: 'For (x² + x⁻¹)⁶, tune term index k ∈ [0,6] to lock onto the constant term x⁰!',
+    init: { n: 6, a: 1, b: 1, p1: 2, p2: -1, k: 1 },
+    sliders: ['k'],
+    checkBinom: (st) => st.k === 4,
+    hints: ['令 x 的合并指数 2(6−k) − k = 12 − 3k = 0。', '解得 k = 4，即第 5 项 T₅ = C(6,4) = 15。'],
+    theoremId: 4
+  },
+  {
+    id: 10, tier: 'L2', mode: 'binomial', binomKind: 'a_sum', par: 3,
+    zhTitle: '系数之和 vs 二项式系数和', enTitle: 'All Coeffs vs 2ⁿ',
+    zhDesc: '已知 (a·x − 1)⁵，其二项式系数之和恒为 2⁵ = 32。调节整数 a ∈ [-3, 5]，使【所有项系数之和 f(1)】恰好等于 243！',
+    enDesc: 'For (ax − 1)⁵, binomial coeff sum is always 32. Tune integer a ∈ [-3,5] so ALL coefficients sum to 243!',
+    init: { n: 5, a: 2, b: -1, p1: 1, p2: 0, k: 0 },
+    sliders: ['a'],
+    checkBinom: (st) => st.a === 4,
+    hints: ['所有项系数之和只需令 x = 1：f(1) = (a − 1)⁵ = 243。', '因为 3⁵ = 243，所以 a − 1 = 3 ⇒ a = 4。'],
+    theoremId: 5
+  },
+
+  // --- L3 (4) ---
+  {
+    id: 11, tier: 'L3', mode: 'grid_path', gridKind: 'obstacle', rows: 3, cols: 3, par: 3,
+    zhTitle: '障碍排斥（补集法）', enTitle: 'Obstacle Exclusion',
+    zhDesc: '3×3 格点从 (0,0) 到 (3,3) 原有 20 条路径。点击在 1 个内部节点放置【能量障碍】，使绕开障碍的合法路径恰好剩余 11 条！',
+    enDesc: '3×3 grid has 20 paths. Click 1 interior node to block it so remaining obstacle-free paths equal EXACTLY 11!',
+    checkGrid: (sel, dp) => sel && !(sel.r === 0 && sel.c === 0) && !(sel.r === 3 && sel.c === 3) && dp[3][3] === 11,
+    hints: ['总路径 20 条，要剩 11 条，障碍点必须恰好拦截 20 − 11 = 9 条路径。', '拦截 9 = 3×3 条路径的节点是 (2, 1) 或 (1, 2)！']
+  },
+  {
+    id: 12, tier: 'L3', mode: 'combo_expr', visual: 'bars', par: 2,
+    zhTitle: '隔板法：正整数解', enTitle: 'Stars & Bars (Positive)',
+    zhDesc: '将 8 个完全相同的能量核分配给 3 个不同的反应堆，要求【每个反应堆至少分得 1 个】（x₁+x₂+x₃=8, xᵢ≥1）。用隔板法写出组合数公式！',
+    enDesc: 'Distribute 8 identical cores into 3 distinct reactors, each getting AT LEAST 1. Enter the Stars-and-Bars formula.',
+    targetVal: 21, requireNonLiteral: true,
+    hints: ['8 个相同小球排成一列，内部共有 7 个空隙，插入 2 块隔板即可分成 3 堆。', '输入 C(7,2)（结果为 21）。'],
+    theoremId: 6
+  },
+  {
+    id: 13, tier: 'L3', mode: 'combo_expr', visual: 'complement', par: 2,
+    zhTitle: '正难则反：补集排除法', enTitle: 'Complementary Counting',
+    zhDesc: '从 5 名工程师和 4 名物理学家中任选 4 人组队，要求【至少含 1 名工程师且至少含 1 名物理学家】。用“总数减去全单一职业”写出公式！',
+    enDesc: 'Pick 4 from 5 engineers & 4 physicists with AT LEAST 1 of each. Use total minus all-same-group formula.',
+    targetVal: 120, requireNonLiteral: true,
+    hints: ['9 人选 4 人总数 C(9,4)，剔除“全工程师 C(5,4)”和“全物理学家 C(4,4)”。', '输入 C(9,4)−C(5,4)−C(4,4)（126 − 5 − 1 = 120）。']
+  },
+  {
+    id: 14, tier: 'L3', mode: 'binomial', binomKind: 'k_max', par: 3,
+    zhTitle: '加权展开的真正最大项', enTitle: 'Weighted Max Term Trap',
+    zhDesc: '考察 (1 + 2x)⁶ 在 x = 1 时的各项值 T_{k+1} = C(6,k)·2^k。小心！中心项 k=3 不是最大项。调节 k 锁定真正的【最大项】！',
+    enDesc: 'For (1 + 2x)⁶ at x = 1, T_{k+1} = C(6,k)·2^k. Careful: k=3 is NOT the peak! Tune k to the TRUE maximum term.',
+    init: { n: 6, a: 1, b: 2, p1: 0, p2: 1, k: 3 },
+    sliders: ['k'],
+    checkBinom: (st) => st.k === 4,
+    hints: ['观察柱状图！k=3 时为 C(6,3)·8 = 160，向右看 k=4 时权重 2⁴ 飙升。', '选 k = 4，T₅ = C(6,4)·16 = 240 为全局最高峰！'],
+    theoremId: 7
+  },
+
+  // --- L4 BOSS (4) ---
+  {
+    id: 15, tier: 'L4', mode: 'combo_expr', visual: 'bars_zero', par: 2,
+    zhTitle: '升级隔板法：非负整数解', enTitle: 'Stars & Bars (Non-Negative)',
+    zhDesc: '求方程 x₁ + x₂ + x₃ = 6 的【非负整数解】组数（允许反应堆分得 0 个能量核！）。利用“先借 3 个虚拟核”转化为正整数隔板法。',
+    enDesc: 'Count NON-NEGATIVE integer solutions to x₁ + x₂ + x₃ = 6 (empty bins allowed). Use virtual-core Stars & Bars.',
+    targetVal: 28, requireNonLiteral: true,
+    hints: ['令 yᵢ = xᵢ + 1 ≥ 1，则 y₁ + y₂ + y₃ = 6 + 3 = 9，转化为 9 球分 3 堆的正整数解！', '9 个球有 8 个空隙插 2 块板：输入 C(8,2)（结果为 28）。']
+  },
+  {
+    id: 16, tier: 'L4', mode: 'combo_expr', visual: 'derange', par: 3,
+    zhTitle: '奥赛经典：错位排列 D₄', enTitle: 'Derangements D₄',
+    zhDesc: '4 封不同的信装入 4 个标号信封，要求【每封信都绝对不能装入自己对应的信封】。请用容斥原理公式算出错位排列数 D₄！',
+    enDesc: 'Put 4 distinct letters into 4 labeled envelopes so NO letter enters its matching envelope. Build the Inclusion-Exclusion formula for D₄.',
+    targetVal: 9, requireNonLiteral: true,
+    hints: ['容斥原理：全排列 4! − 至少1封对 C(4,1)×3! + 至少2封对 C(4,2)×2! − C(4,3)×1! + C(4,4)×0!。', '输入 4!−C(4,1)×3!+C(4,2)×2!−C(4,3)×1!+1（结果为 9）。'],
+    theoremId: 8
+  },
+  {
+    id: 17, tier: 'L4', mode: 'binomial', binomKind: 'even_sum', par: 3,
+    zhTitle: '双赋值法：偶次项系数和', enTitle: 'Even-Power Coeff Sum',
+    zhDesc: '已知 (a·x − 1)⁴ = a₀ + a₁x + a₂x² + a₃x³ + a₄x⁴。调节整数 a ∈ [1, 5]，使【偶次项系数之和 a₀ + a₂ + a₄ = (f(1)+f(−1))/2】恰好等于 41！',
+    enDesc: 'For (ax − 1)⁴, tune integer a ∈ [1, 5] so the EVEN-power coefficient sum (f(1)+f(-1))/2 equals EXACTLY 41!',
+    init: { n: 4, a: 1, b: -1, p1: 1, p2: 0, k: 0 },
+    sliders: ['a'],
+    checkBinom: (st) => st.a === 2,
+    hints: ['f(1) = (a−1)⁴，f(−1) = (−a−1)⁴ = (a+1)⁴，偶次项系数和为 [(a−1)⁴ + (a+1)⁴] / 2。', '代入 a = 2：(1⁴ + 3⁴) / 2 = (1 + 81) / 2 = 41！']
+  },
+  {
+    id: 18, tier: 'L4', mode: 'binomial', binomKind: 'boss', par: 5,
+    zhTitle: '终极 BOSS：双参常数项联锁', enTitle: 'FINAL BOSS: Constant Term Lock',
+    zhDesc: '已知二项式 (a·x² − x⁻¹)^n，同时调节次数 n ∈ [3,9]、系数 a ∈ [1,4] 与项序 k，满足：① T_{k+1} 是【常数项 x⁰】；② 该常数项的精确数值等于【60】！',
+    enDesc: 'For (a·x² − x⁻¹)^n, tune n ∈ [3,9], a ∈ [1,4], and k so T_{k+1} is the constant term x⁰ AND its exact value is 60!',
+    init: { n: 3, a: 1, b: -1, p1: 2, p2: -1, k: 1 },
+    sliders: ['n', 'a', 'k'],
+    checkBinom: (st) => {
+      const exp = 2 * (st.n - st.k) - st.k;
+      const val = comb(st.n, st.k) * Math.pow(st.a, st.n - st.k) * Math.pow(-1, st.k);
+      return exp === 0 && val === 60;
+    },
+    hints: ['要存在常数项，必须满足 2(n−k) − k = 0 ⇒ 2n = 3k，故 n 必须是 3 的倍数（3, 6, 9）。', '当 n = 6, k = 4 时常数项为 C(6,4)·a²·(−1)⁴ = 15a² = 60 ⇒ 唯一解：n = 6, a = 2, k = 4！']
+  }
+];
+
+// ============================================================
+// 6. State & localStorage Persistence
+// ============================================================
+const SAVE_KEY = 'steam_ga_m_g11s2_03_v1';
+let save = { currentIdx: 0, stars: {}, recentRuns: [] };
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      save.currentIdx = Math.min(LEVELS.length - 1, Math.max(0, p.currentIdx || 0));
+      save.stars = p.stars || {};
+      save.recentRuns = Array.isArray(p.recentRuns) ? p.recentRuns.slice(0, 5) : [];
+    }
+  } catch (e) {}
+}
+function persistSave() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+}
+
+let appMode = 'campaign'; // 'campaign' | 'sandbox'
+let sandboxSub = 'binom'; // 'binom' | 'grid'
+let curIdx = 0, steps = 0, hintStage = 0;
+
+// Active level state
+let gridSel = null; // {r, c}
+let comboInput = '';
+let binomSt = { n: 6, a: 1, b: 1, p1: 1, p2: 0, k: 3 };
+
+// Sandbox state
+let sandBinom = { n: 6, a: 2, b: -1, p1: 1, p2: 0, k: 3 };
+let sandBlocked = new Set(['2,2']);
+
+// ============================================================
+// 7. Canvas Rendering & Interaction
+// ============================================================
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+let gridHitboxes = [];
+
+function draw() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#060b16'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(38,56,92,0.22)'; ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  gridHitboxes = [];
+
+  if (appMode === 'sandbox') {
+    if (sandboxSub === 'binom') drawBinomialScene(sandBinom, true);
+    else drawGridScene(4, 5, sandBlocked, null, 'sandbox');
+    return;
+  }
+  const lvl = LEVELS[curIdx];
+  if (lvl.mode === 'grid_path') {
+    const blocked = (lvl.gridKind === 'obstacle' && gridSel) ? new Set([`${gridSel.r},${gridSel.c}`]) : new Set();
+    drawGridScene(lvl.rows, lvl.cols, blocked, gridSel, lvl.gridKind);
+  } else if (lvl.mode === 'combo_expr') {
+    drawComboVisualScene(lvl, evalComboExpr(comboInput));
+  } else if (lvl.mode === 'binomial') {
+    drawBinomialScene(binomSt, false);
+  }
+}
+
+function drawGridScene(rows, cols, blockedSet, sel, kind) {
+  const W = canvas.width, H = canvas.height;
+  const padL = 90, padR = 90, padT = 72, padB = 76;
+  const cellW = (W - padL - padR) / cols;
+  const cellH = (H - padT - padB) / rows;
+  const toX = (c) => padL + c * cellW;
+  const toY = (r) => H - padB - r * cellH; // (0,0) bottom-left!
+
+  const dp = solveGridDP(rows, cols, blockedSet);
+
+  // Header
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px system-ui,sans-serif';
+  const hTxt = kind === 'sandbox'
+    ? '自由障碍格点实验室：点击任意内部节点开关障碍，实时观察杨辉 DP 路径数'
+    : (kind === 'checkpoint' ? '点击内部节点设置【必经检查点】(黄星)' : (kind === 'obstacle' ? '点击内部节点放置【能量障碍】(红叉)' : '点击格点选中终点 (r, c)'));
+  ctx.fillText(hTxt, 28, 32);
+
+  // Draw edges
+  ctx.lineWidth = 2.5;
+  for (let r = 0; r <= rows; r++) {
+    for (let c = 0; c <= cols; c++) {
+      const x = toX(c), y = toY(r);
+      const isB = blockedSet.has(`${r},${c}`);
+      if (c < cols) {
+        const nb = blockedSet.has(`${r},${c + 1}`);
+        ctx.strokeStyle = (isB || nb) ? 'rgba(251,113,133,0.22)' : 'rgba(56,189,248,0.42)';
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(toX(c + 1), y); ctx.stroke();
+      }
+      if (r < rows) {
+        const nb = blockedSet.has(`${r + 1},${c}`);
+        ctx.strokeStyle = (isB || nb) ? 'rgba(251,113,133,0.22)' : 'rgba(56,189,248,0.42)';
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, toY(r + 1)); ctx.stroke();
+      }
+    }
+  }
+
+  // Draw nodes
+  for (let r = 0; r <= rows; r++) {
+    for (let c = 0; c <= cols; c++) {
+      const x = toX(c), y = toY(r);
+      gridHitboxes.push({ r, c, x, y, rad: 22 });
+      const isStart = (r === 0 && c === 0);
+      const isEnd = (r === rows && c === cols);
+      const isB = blockedSet.has(`${r},${c}`);
+      const isSel = sel && sel.r === r && sel.c === c;
+
+      ctx.beginPath(); ctx.arc(x, y, isSel || isStart || isEnd ? 21 : 18, 0, Math.PI * 2);
+      if (isB) { ctx.fillStyle = '#4c0519'; ctx.strokeStyle = '#fb7185'; }
+      else if (isSel) { ctx.fillStyle = 'rgba(251,191,36,0.28)'; ctx.strokeStyle = '#fbbf24'; }
+      else if (isStart) { ctx.fillStyle = 'rgba(52,211,153,0.26)'; ctx.strokeStyle = '#34d399'; }
+      else if (isEnd && kind !== 'pick_dest') { ctx.fillStyle = 'rgba(167,139,250,0.28)'; ctx.strokeStyle = '#a78bfa'; }
+      else { ctx.fillStyle = '#111a2e'; ctx.strokeStyle = '#38bdf8'; }
+      ctx.lineWidth = isSel ? 3.2 : 2;
+      ctx.fill(); ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isB ? '#fb7185' : '#f8fafc';
+      ctx.font = 'bold 13px ui-monospace,monospace';
+      ctx.fillText(isB ? '✕' : String(dp[r][c]), x, y + 4);
+
+      ctx.fillStyle = '#64748b'; ctx.font = '10px ui-monospace,monospace';
+      ctx.fillText(`(${r},${c})`, x, y + 32);
+    }
+  }
+  ctx.textAlign = 'left';
+
+  // Bottom summary
+  ctx.fillStyle = '#cbd5e1'; ctx.font = '13px ui-monospace,monospace';
+  if (kind === 'checkpoint' && sel) {
+    const p1 = comb(sel.r + sel.c, sel.r);
+    const p2 = comb((rows - sel.r) + (cols - sel.c), rows - sel.r);
+    ctx.fillText(`必经 (${sel.r},${sel.c}) 路径数 = C(${sel.r+sel.c},${sel.r}) × C(${rows-sel.r+cols-sel.c},${rows-sel.r}) = ${p1} × ${p2} = ${p1 * p2}`, 28, H - 20);
+  } else {
+    ctx.fillText(`终点 (${rows},${cols}) 当前合法最短路径总数：${dp[rows][cols]}   |   无障碍理论值 C(${rows+cols},${rows}) = ${comb(rows+cols, rows)}`, 28, H - 20);
+  }
+}
+
+function drawComboVisualScene(lvl, evalRes) {
+  const W = canvas.width, H = canvas.height;
+  // Top Title
+  ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px system-ui,sans-serif';
+  ctx.fillText(lang === 'zh' ? '组合结构可视化蓝图' : 'Combinatorial Structure Blueprint', 28, 34);
+
+  const cx = W / 2, midY = 205;
+  ctx.textAlign = 'center';
+
+  if (lvl.visual === 'tree') {
+    // 4 jackets × 3 pants + 2 coats
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++) {
+      const x = 130 + i * 115;
+      ctx.fillStyle = 'rgba(56,189,248,0.18)'; ctx.fillRect(x - 36, 95, 72, 34); ctx.strokeRect(x - 36, 95, 72, 34);
+      ctx.fillStyle = '#e0f2fe'; ctx.font = '12px sans-serif'; ctx.fillText(`上衣 ${i+1}`, x, 117);
+      for (let j = 0; j < 3; j++) {
+        const px = x - 28 + j * 28;
+        ctx.beginPath(); ctx.moveTo(x, 129); ctx.lineTo(px, 190); ctx.stroke();
+        ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(px, 196, 8, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    // + 2 coats
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 22px ui-monospace,monospace'; ctx.fillText('+', 560, 155);
+    for (let c = 0; c < 2; c++) {
+      const x = 620 + c * 70;
+      ctx.fillStyle = 'rgba(251,191,36,0.2)'; ctx.strokeStyle = '#fbbf24';
+      ctx.fillRect(x - 28, 125, 56, 62); ctx.strokeRect(x - 28, 125, 56, 62);
+      ctx.fillStyle = '#fde68a'; ctx.font = '12px sans-serif'; ctx.fillText(`风衣${c+1}`, x, 160);
+    }
+  } else if (lvl.visual === 'slots') {
+    const roles = ['队长 (5选1)', '副队长 (4选1)', '记录员 (3选1)'];
+    roles.forEach((rl, i) => {
+      const x = 180 + i * 200;
+      ctx.fillStyle = 'rgba(56,189,248,0.15)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2;
+      ctx.fillRect(x - 75, 115, 150, 90); ctx.strokeRect(x - 75, 115, 150, 90);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.fillText(rl, x, 152);
+      ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 24px ui-monospace,monospace'; ctx.fillText(String(5 - i), x, 188);
+      if (i < 2) { ctx.fillStyle = '#fbbf24'; ctx.fillText('×', x + 100, 168); }
+    });
+  } else if (lvl.visual === 'comb') {
+    // Show 6 nodes, 3 selected in a set bubble (unordered)
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(cx, 160, 210, 62, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(52,211,153,0.1)'; ctx.fill(); ctx.stroke();
+    for (let i = 0; i < 6; i++) {
+      const x = 160 + i * 88;
+      const inG = i < 3;
+      ctx.beginPath(); ctx.arc(x, 160, 22, 0, Math.PI * 2);
+      ctx.fillStyle = inG ? 'rgba(52,211,153,0.32)' : '#111a2e';
+      ctx.strokeStyle = inG ? '#34d399' : '#475569'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px ui-monospace,monospace'; ctx.fillText(String.fromCharCode(65 + i), x, 165);
+    }
+    ctx.fillStyle = '#a7f3d0'; ctx.font = '13px sans-serif'; ctx.fillText('无序评审组：同一组 3 人内部 3! = 6 种排列视为同 1 种方案', cx, 248);
+  } else if (lvl.visual === 'bundle') {
+    // [A B] bundled + C D E
+    ctx.fillStyle = 'rgba(251,191,36,0.16)'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+    ctx.fillRect(110, 118, 170, 84); ctx.strokeRect(110, 118, 170, 84);
+    ctx.fillStyle = '#fde68a'; ctx.font = '12px sans-serif'; ctx.fillText('捆绑整体 (内部 2! 互换)', 195, 110);
+    ['甲','乙'].forEach((nm, i) => {
+      ctx.beginPath(); ctx.arc(155 + i * 80, 160, 24, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(251,191,36,0.35)'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif'; ctx.fillText(nm, 155 + i * 80, 166);
+    });
+    ['丙','丁','戊'].forEach((nm, i) => {
+      const x = 355 + i * 115;
+      ctx.beginPath(); ctx.arc(x, 160, 26, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.strokeStyle = '#38bdf8'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif'; ctx.fillText(nm, x, 166);
+    });
+    ctx.fillStyle = '#94a3b8'; ctx.font = '13px sans-serif'; ctx.fillText('4 个大元素全排列 (4!) × 捆绑内部排列 (2!)', cx, 242);
+  } else if (lvl.visual === 'gaps') {
+    // ^ B1 ^ B2 ^ B3 ^
+    const bx = [220, 380, 540];
+    const gx = [140, 300, 460, 620];
+    bx.forEach((x, i) => {
+      ctx.beginPath(); ctx.arc(x, 165, 28, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56,189,248,0.25)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(`男${i+1}`, x, 171);
+    });
+    gx.forEach((x, i) => {
+      ctx.fillStyle = 'rgba(52,211,153,0.2)'; ctx.strokeStyle = '#34d399'; ctx.setLineDash([4, 3]);
+      ctx.fillRect(x - 24, 130, 48, 70); ctx.strokeRect(x - 24, 130, 48, 70); ctx.setLineDash([]);
+      ctx.fillStyle = '#34d399'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(`空${i+1}`, x, 170);
+    });
+    ctx.fillStyle = '#a7f3d0'; ctx.font = '13px sans-serif'; ctx.fillText('3 名男生排好 (3!) → 造出 4 个空位 → 2 名女生有序插空 A(4,2)', cx, 240);
+  } else if (lvl.visual === 'bars' || lvl.visual === 'bars_zero') {
+    const nBalls = lvl.visual === 'bars' ? 8 : 9;
+    const startX = cx - ((nBalls - 1) * 62) / 2;
+    for (let i = 0; i < nBalls; i++) {
+      const x = startX + i * 62;
+      ctx.beginPath(); ctx.arc(x, 160, 18, 0, Math.PI * 2);
+      ctx.fillStyle = (lvl.visual === 'bars_zero' && i >= 6) ? 'rgba(167,139,250,0.35)' : 'rgba(56,189,248,0.35)';
+      ctx.strokeStyle = (lvl.visual === 'bars_zero' && i >= 6) ? '#a78bfa' : '#38bdf8';
+      ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
+      if (i < nBalls - 1) {
+        const gx = x + 31;
+        ctx.strokeStyle = (i === 2 || i === 5) ? '#fbbf24' : 'rgba(148,163,184,0.35)';
+        ctx.lineWidth = (i === 2 || i === 5) ? 4 : 1.5;
+        ctx.beginPath(); ctx.moveTo(gx, 125); ctx.lineTo(gx, 195); ctx.stroke();
+      }
+    }
+    ctx.fillStyle = '#fde68a'; ctx.font = '13px sans-serif';
+    ctx.fillText(lvl.visual === 'bars' ? '8 个相同能量核，7 个内部空隙选 2 处插隔板' : '6 核 + 3 虚拟核 = 9 核，8 个空隙选 2 处插隔板 (每堆再还回 1 核)', cx, 236);
+  } else if (lvl.visual === 'complement') {
+    // 5 Eng + 4 Phys
+    ctx.fillStyle = 'rgba(56,189,248,0.14)'; ctx.strokeStyle = '#38bdf8'; ctx.fillRect(90, 110, 260, 95); ctx.strokeRect(90, 110, 260, 95);
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('5 名工程师', 220, 145);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '12px sans-serif'; ctx.fillText('全选工程师：C(5,4)', 220, 178);
+    ctx.fillStyle = 'rgba(52,211,153,0.14)'; ctx.strokeStyle = '#34d399'; ctx.fillRect(410, 110, 260, 95); ctx.strokeRect(410, 110, 260, 95);
+    ctx.fillStyle = '#34d399'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('4 名物理学家', 540, 145);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '12px sans-serif'; ctx.fillText('全选物理学家：C(4,4)', 540, 178);
+    ctx.fillStyle = '#fde68a'; ctx.font = '13px sans-serif'; ctx.fillText('正难则反：合法方案 = 总选法 C(9,4) − 两种非法单一职业队', cx, 240);
+  } else if (lvl.visual === 'derange') {
+    for (let i = 0; i < 4; i++) {
+      const x = 185 + i * 130;
+      ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.strokeStyle = '#38bdf8';
+      ctx.fillRect(x - 28, 95, 56, 36); ctx.strokeRect(x - 28, 95, 56, 36);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.fillText(`信 ${i+1}`, x, 118);
+      ctx.fillStyle = 'rgba(251,191,36,0.18)'; ctx.strokeStyle = '#fbbf24';
+      ctx.fillRect(x - 32, 185, 64, 38); ctx.strokeRect(x - 32, 185, 64, 38);
+      ctx.fillStyle = '#fde68a'; ctx.fillText(`封 ${i+1}`, x, 209);
+      // Red forbidden vertical line
+      ctx.strokeStyle = 'rgba(251,113,133,0.6)'; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(x, 131); ctx.lineTo(x, 185); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#fb7185'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('✕', x, 163);
+    }
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '13px sans-serif'; ctx.fillText('容斥原理：4! − C(4,1)·3! + C(4,2)·2! − C(4,3)·1! + C(4,4)·0!', cx, 250);
+  }
+
+  // Live Formula Evaluation & Overcount/Undercount Diagnosis Card at bottom
+  const bx = 42, by = 300, bw = W - 84, bh = 185;
+  ctx.fillStyle = 'rgba(17,26,46,0.92)'; ctx.strokeStyle = '#26385c'; ctx.lineWidth = 1.6;
+  ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('实时组合代数计算与倍差诊断台', bx + 18, by + 28);
+
+  if (!comboInput.trim()) {
+    ctx.fillStyle = '#64748b'; ctx.font = '15px sans-serif';
+    ctx.fillText('请在右侧输入组合表达式（例如 C(6,3)、4!×2! 等）...', bx + 18, by + 88);
+  } else if (!evalRes.ok) {
+    ctx.fillStyle = '#fb7185'; ctx.font = 'bold 16px ui-monospace,monospace';
+    ctx.fillText('表达式语法未完成或有误，请检查括号与逗号！', bx + 18, by + 88);
+  } else {
+    const match = Math.abs(evalRes.val - lvl.targetVal) < 1e-6;
+    ctx.fillStyle = match ? '#34d399' : '#38bdf8';
+    ctx.font = 'bold 28px ui-monospace,monospace';
+    ctx.fillText(`当前求值 = ${evalRes.val}`, bx + 18, by + 86);
+
+    ctx.font = '14px sans-serif';
+    if (match) {
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('● 数值与组合模型完美契合！按 Enter 提交验证过关。', bx + 18, by + 132);
+    } else if (evalRes.val > lvl.targetVal) {
+      const ratio = (evalRes.val / lvl.targetVal).toFixed(2);
+      ctx.fillStyle = '#fb7185';
+      ctx.fillText(`▲ 过度计数（当前为目标值的 ${ratio} 倍）— 检查是否把无序算成有序，或漏减了非法情形！`, bx + 18, by + 132);
+    } else {
+      const ratio = (lvl.targetVal / Math.max(1e-9, evalRes.val)).toFixed(2);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(`▼ 计数偏少（目标值约为当前的 ${ratio} 倍）— 检查是否漏乘了内部排列或漏算了分类！`, bx + 18, by + 132);
+    }
+  }
+}
+
+function drawBinomialScene(st, isSand) {
+  const W = canvas.width, H = canvas.height;
+  const { n, a, b, p1, p2, k } = st;
+  const terms = [];
+  let maxAbs = 1, sumAll = 0, sumAlt = 0, sumBinom = Math.pow(2, n);
+  for (let i = 0; i <= n; i++) {
+    const cnk = comb(n, i);
+    const coeff = cnk * Math.pow(a, n - i) * Math.pow(b, i);
+    const exp = p1 * (n - i) + p2 * i;
+    terms.push({ i, cnk, coeff, exp });
+    if (Math.abs(coeff) > maxAbs) maxAbs = Math.abs(coeff);
+    sumAll += coeff;
+    sumAlt += coeff * Math.pow(-1, exp);
+  }
+  const evenSum = (sumAll + sumAlt) / 2;
+
+  // Formula Header
+  const x1s = p1 === 0 ? '' : (p1 === 1 ? 'x' : `x^${p1}`);
+  const x2s = p2 === 0 ? '' : (p2 === 1 ? 'x' : `x^(${p2})`);
+  const bStr = b >= 0 ? `+ ${b}${x2s}` : `− ${Math.abs(b)}${x2s}`;
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 15px ui-monospace,monospace';
+  ctx.fillText(`展开式：(${a}${x1s} ${bStr})^${n}   |   选中第 ${k + 1} 项 T_${k + 1}`, 28, 34);
+
+  // Bar Chart of all n+1 terms
+  const chartL = 56, chartR = W - 40, chartT = 76, chartB = 316;
+  const zeroY = (chartT + chartB) / 2 + 30;
+  const maxBarH = 128;
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(chartL, zeroY); ctx.lineTo(chartR, zeroY); ctx.stroke();
+
+  const slotW = (chartR - chartL) / (n + 1);
+  const barW = Math.min(54, slotW * 0.62);
+
+  terms.forEach((t, idx) => {
+    const cx = chartL + slotW * (idx + 0.5);
+    const h = (t.coeff / maxAbs) * maxBarH;
+    const isSel = idx === k;
+    const isConst = t.exp === 0;
+
+    ctx.fillStyle = isSel ? '#fbbf24' : (isConst ? 'rgba(52,211,153,0.72)' : (t.coeff >= 0 ? 'rgba(56,189,248,0.58)' : 'rgba(251,113,133,0.58)'));
+    const yTop = h >= 0 ? zeroY - h : zeroY;
+    ctx.fillRect(cx - barW / 2, yTop, barW, Math.max(4, Math.abs(h)));
+    if (isSel) {
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2;
+      ctx.strokeRect(cx - barW / 2, yTop, barW, Math.max(4, Math.abs(h)));
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = isSel ? '#fde68a' : '#e2e8f0';
+    ctx.font = 'bold 11.5px ui-monospace,monospace';
+    ctx.fillText(String(t.coeff), cx, h >= 0 ? yTop - 7 : yTop + Math.abs(h) + 14);
+
+    ctx.fillStyle = isConst ? '#34d399' : '#94a3b8';
+    ctx.font = '11px ui-monospace,monospace';
+    ctx.fillText(isConst ? 'x⁰(常)' : `x^${t.exp}`, cx, chartB + 16);
+    ctx.fillStyle = isSel ? '#fbbf24' : '#64748b';
+    ctx.fillText(`k=${idx}`, cx, chartB + 32);
+  });
+  ctx.textAlign = 'left';
+
+  // Bottom 4 Metric Gauges
+  const gy = 374, gh = 118, gw = (W - 76) / 4;
+  const selT = terms[Math.min(k, terms.length - 1)];
+  const cards = [
+    { lbl: `当前项 T_${k + 1}`, val: `${selT.coeff}·x^${selT.exp}`, sub: `C(${n},${k}) = ${selT.cnk}`, col: '#fbbf24' },
+    { lbl: '二项式系数之和 2ⁿ', val: String(sumBinom), sub: 'Σ C(n,k) 恒为 2ⁿ', col: '#38bdf8' },
+    { lbl: '所有项系数之和 f(1)', val: String(sumAll), sub: `(${a}+(${b}))^${n}`, col: '#34d399' },
+    { lbl: '偶次项系数之和', val: String(evenSum), sub: `[f(1)+f(−1)]/2`, col: '#a78bfa' }
+  ];
+  cards.forEach((cd, i) => {
+    const x = 28 + i * (gw + 6.5);
+    ctx.fillStyle = 'rgba(17,26,46,0.92)'; ctx.strokeStyle = cd.col + '88'; ctx.lineWidth = 1.6;
+    ctx.fillRect(x, gy, gw, gh); ctx.strokeRect(x, gy, gw, gh);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11.5px sans-serif'; ctx.fillText(cd.lbl, x + 10, gy + 24);
+    ctx.fillStyle = cd.col; ctx.font = 'bold 20px ui-monospace,monospace'; ctx.fillText(cd.val, x + 10, gy + 64);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '11px ui-monospace,monospace'; ctx.fillText(cd.sub, x + 10, gy + 96);
+  });
+}
+
+// Canvas Click Handler for Grid Modes
+canvas.addEventListener('pointerdown', (e) => {
+  if (!gridHitboxes.length) return;
+  const rect = canvas.getBoundingClientRect();
+  const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+  for (const hb of gridHitboxes) {
+    if ((sx - hb.x) ** 2 + (sy - hb.y) ** 2 <= (hb.rad + 8) ** 2) {
+      playSfx('click');
+      if (appMode === 'sandbox' && sandboxSub === 'grid') {
+        if ((hb.r === 0 && hb.c === 0) || (hb.r === 4 && hb.c === 5)) return;
+        const key = `${hb.r},${hb.c}`;
+        if (sandBlocked.has(key)) sandBlocked.delete(key); else sandBlocked.add(key);
+        renderUI();
+      } else if (appMode === 'campaign' && LEVELS[curIdx].mode === 'grid_path') {
+        gridSel = { r: hb.r, c: hb.c };
+        steps++;
+        hideFeedback();
+        renderUI();
+      }
+      return;
+    }
+  }
+});
+
+// ============================================================
+// 8. UI Builder
+// ============================================================
+function renderUI() {
+  document.getElementById('backLink').textContent = T('back');
+  document.getElementById('gameTitle').textContent = T('title');
+  document.getElementById('gameSub').textContent = T('sub');
+  document.getElementById('btnCampaign').textContent = T('campaign');
+  document.getElementById('btnSandbox').textContent = T('sandbox');
+  document.getElementById('btnLevels').textContent = T('levels');
+  document.getElementById('btnCodex').textContent = T('codex');
+  document.getElementById('btnPause').textContent = T('pause');
+  document.getElementById('btnVerify').textContent = T('verify');
+  document.getElementById('btnHint').textContent = T('hint');
+  document.getElementById('btnReset').textContent = T('reset');
+  document.getElementById('recentTitle').textContent = T('recent');
+  document.getElementById('btnCampaign').classList.toggle('active-tab', appMode === 'campaign');
+  document.getElementById('btnSandbox').classList.toggle('active-tab', appMode === 'sandbox');
+  document.getElementById('campaignActions').style.display = appMode === 'campaign' ? 'flex' : 'none';
+
+  const totalStars = Object.values(save.stars).reduce((a, b) => a + b, 0);
+  document.getElementById('hudStars').textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
+
+  const controls = document.getElementById('controlsArea');
+  const diag = document.getElementById('diagPanel');
+
+  if (appMode === 'sandbox') {
+    document.getElementById('tierBadge').className = 'badge L2';
+    document.getElementById('tierBadge').textContent = 'SANDBOX';
+    document.getElementById('hudLevel').textContent = T('sandbox');
+    document.getElementById('hudModeTag').textContent = T('modeSand');
+    document.getElementById('hudSteps').textContent = '';
+    document.getElementById('missionTitle').textContent = '自由实验室：二项式展开 & 障碍杨辉格点';
+    document.getElementById('missionDesc').textContent = '自由调节二项式次数、系数与幂次，或在 4×5 格点上任意点击开关障碍节点，实时计算理论路径数与展开系数。';
+    document.getElementById('missionExtra').innerHTML = `
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="${sandboxSub==='binom'?'active-tab':''}" onclick="setSandboxSub('binom')">${T('sandBinom')}</button>
+        <button class="${sandboxSub==='grid'?'active-tab':''}" onclick="setSandboxSub('grid')">${T('sandGrid')}</button>
+      </div>`;
+    if (sandboxSub === 'binom') {
+      buildBinomSliders(controls, sandBinom, ['n', 'a', 'b', 'k'], true);
+      diag.innerHTML = `<div class="diag-row"><span>理论展开项数</span><strong>${sandBinom.n + 1} 项</strong></div>
+        <div class="diag-row"><span>杨辉第 ${sandBinom.n} 行</span><strong>${Array.from({length: sandBinom.n+1}, (_,i)=>comb(sandBinom.n,i)).join(', ')}</strong></div>`;
+    } else {
+      controls.innerHTML = `<div class="action-row"><button onclick="clearSandObstacles()">清空所有障碍节点</button></div>`;
+      const dp = solveGridDP(4, 5, sandBlocked);
+      diag.innerHTML = `<div class="diag-row"><span>当前障碍数</span><strong>${sandBlocked.size} 个</strong></div>
+        <div class="diag-row"><span>(0,0)→(4,5) 合法路径</span><strong style="color:var(--emerald)">${dp[4][5]} / ${comb(9,4)}</strong></div>`;
+    }
+  } else {
+    const lvl = LEVELS[curIdx];
+    const badge = document.getElementById('tierBadge');
+    badge.className = `badge ${lvl.tier}`;
+    badge.textContent = T('tierNames')[lvl.tier];
+    document.getElementById('hudLevel').textContent = T('lvlFmt', curIdx + 1, LEVELS.length);
+    document.getElementById('hudModeTag').textContent = lvl.mode === 'grid_path' ? T('modeGrid') : (lvl.mode === 'combo_expr' ? T('modeCombo') : T('modeBinom'));
+    document.getElementById('hudSteps').textContent = T('stepFmt', steps, lvl.par);
+    document.getElementById('missionTitle').textContent = `${lvl.tier}-${lvl.id} · ${lang === 'zh' ? lvl.zhTitle : lvl.enTitle}`;
+    document.getElementById('missionDesc').textContent = lang === 'zh' ? lvl.zhDesc : lvl.enDesc;
+    document.getElementById('missionExtra').innerHTML = '';
+
+    if (lvl.mode === 'grid_path') {
+      controls.innerHTML = `<div class="slider-row"><div class="slider-head"><span>当前选中格点</span><span class="val">${gridSel ? `(${gridSel.r}, ${gridSel.c})` : '请直接点击左侧格点'}</span></div></div>`;
+      const blocked = (lvl.gridKind === 'obstacle' && gridSel) ? new Set([`${gridSel.r},${gridSel.c}`]) : new Set();
+      const dp = solveGridDP(lvl.rows, lvl.cols, blocked);
+      diag.innerHTML = `<div class="diag-row"><span>格点尺寸</span><strong>${lvl.rows} × ${lvl.cols}</strong></div>
+        <div class="diag-row"><span>当前终点路径数</span><strong style="color:var(--amber)">${lvl.gridKind==='pick_dest' ? (gridSel ? dp[gridSel.r][gridSel.c] : '-') : dp[lvl.rows][lvl.cols]}</strong></div>`;
+    } else if (lvl.mode === 'combo_expr') {
+      buildComboControls(controls);
+      const res = evalComboExpr(comboInput);
+      diag.innerHTML = `<div class="diag-row"><span>公式解析状态</span><strong style="color:${res.ok?'var(--emerald)':'var(--muted)'}">${res.ok ? '有效表达式' : '待输入 / 语法未完'}</strong></div>
+        <div class="diag-row"><span>当前求值结果</span><strong style="color:var(--amber)">${res.ok ? res.val : '-'}</strong></div>`;
+    } else if (lvl.mode === 'binomial') {
+      buildBinomSliders(controls, binomSt, lvl.sliders, false);
+      const cnk = comb(binomSt.n, binomSt.k);
+      const coeff = cnk * Math.pow(binomSt.a, binomSt.n - binomSt.k) * Math.pow(binomSt.b, binomSt.k);
+      const exp = binomSt.p1 * (binomSt.n - binomSt.k) + binomSt.p2 * binomSt.k;
+      diag.innerHTML = `<div class="diag-row"><span>当前通项 T_${binomSt.k + 1}</span><strong style="color:var(--amber)">${coeff} · x^${exp}</strong></div>
+        <div class="diag-row"><span>二项式系数 C(${binomSt.n},${binomSt.k})</span><strong>${cnk}</strong></div>`;
+    }
+  }
+
+  renderHistory();
+  draw();
+}
+
+function buildComboControls(container) {
+  const keys = [
+    { t: 'C(', c: 'fn' }, { t: 'A(', c: 'fn' }, { t: '!', c: 'fn' }, { t: '(', c: '' }, { t: ')', c: '' }, { t: ',', c: '' },
+    { t: '×', c: 'op' }, { t: '÷', c: 'op' }, { t: '+', c: 'op' }, { t: '−', c: 'op' }, { t: '⌫', c: 'danger', act: 'back' }, { t: '清空', c: 'warn', act: 'clear' }
+  ];
+  container.innerHTML = `
+    <div class="formula-input-wrap">
+      <input class="formula-input" id="comboExprInput" value="${comboInput.replace(/"/g,'&quot;')}" placeholder="如 C(6,3)、4!×2!、C(9,4)-C(5,4)-C(4,4)" oninput="onComboType(this.value)">
+    </div>
+    <div class="keypad">
+      ${keys.map(k => `<button class="${k.c}" onclick="${k.act ? `editCombo('${k.act}')` : `editCombo('${k.t}')`}">${k.t}</button>`).join('')}
+    </div>`;
+}
+
+function buildBinomSliders(container, st, list, isSand) {
+  const fn = isSand ? 'updateSandBinom' : 'updateBinom';
+  let html = '';
+  if (list.includes('n')) {
+    html += `<div class="slider-row"><div class="slider-head"><span>二项式次数 n</span><span class="val">n = ${st.n}</span></div>
+      <input type="range" min="2" max="9" step="1" value="${st.n}" oninput="${fn}('n', parseInt(this.value,10))"></div>`;
+  }
+  if (list.includes('a')) {
+    const minA = isSand ? -3 : (LEVELS[curIdx].id === 10 ? -3 : 1);
+    const maxA = isSand ? 5 : (LEVELS[curIdx].id === 18 ? 4 : 5);
+    html += `<div class="slider-row"><div class="slider-head"><span>首项系数 a</span><span class="val">a = ${st.a}</span></div>
+      <input type="range" min="${minA}" max="${maxA}" step="1" value="${st.a}" oninput="${fn}('a', parseInt(this.value,10))"></div>`;
+  }
+  if (list.includes('b')) {
+    html += `<div class="slider-row"><div class="slider-head"><span>次项系数 b</span><span class="val">b = ${st.b}</span></div>
+      <input type="range" min="-3" max="3" step="1" value="${st.b}" oninput="${fn}('b', parseInt(this.value,10))"></div>`;
+  }
+  if (list.includes('k')) {
+    html += `<div class="slider-row"><div class="slider-head"><span>项序指标 k (T_{k+1})</span><span class="val">k = ${st.k} (第 ${st.k + 1} 项)</span></div>
+      <input type="range" min="0" max="${st.n}" step="1" value="${Math.min(st.k, st.n)}" oninput="${fn}('k', parseInt(this.value,10))"></div>`;
+  }
+  container.innerHTML = html;
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!save.recentRuns.length) { el.innerHTML = `<div style="color:var(--muted)">${T('noRecent')}</div>`; return; }
+  el.innerHTML = save.recentRuns.map(r => `<div class="history-item"><span>#${r.levelId} ${r.title}</span><span><span class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</span> · ${r.steps}步</span></div>`).join('');
+}
+
+// ============================================================
+// 9. Actions & Verification
+// ============================================================
+window.onComboType = (v) => { comboInput = v; hideFeedback(); draw(); const res = evalComboExpr(comboInput); document.getElementById('diagPanel').innerHTML = `<div class="diag-row"><span>公式解析状态</span><strong style="color:${res.ok?'var(--emerald)':'var(--muted)'}">${res.ok ? '有效表达式' : '待输入 / 语法未完'}</strong></div><div class="diag-row"><span>当前求值结果</span><strong style="color:var(--amber)">${res.ok ? res.val : '-'}</strong></div>`; };
+window.editCombo = (tk) => {
+  playSfx('click');
+  if (tk === 'back') comboInput = comboInput.slice(0, -1);
+  else if (tk === 'clear') comboInput = '';
+  else comboInput += tk;
+  hideFeedback(); renderUI();
+};
+window.updateBinom = (k, v) => {
+  binomSt[k] = v;
+  if (k === 'n' && binomSt.k > binomSt.n) binomSt.k = binomSt.n;
+  steps++; hideFeedback(); renderUI();
+};
+window.updateSandBinom = (k, v) => {
+  sandBinom[k] = v;
+  if (k === 'n' && sandBinom.k > sandBinom.n) sandBinom.k = sandBinom.n;
+  renderUI();
+};
+window.clearSandObstacles = () => { playSfx('click'); sandBlocked.clear(); renderUI(); };
+
+function showFeedback(type, msg) {
+  const el = document.getElementById('feedbackBanner');
+  el.className = `feedback-banner show ${type}`;
+  el.textContent = msg;
+}
+function hideFeedback() { document.getElementById('feedbackBanner').className = 'feedback-banner'; }
+
+window.verifyLevel = function() {
+  if (appMode !== 'campaign') return;
+  const lvl = LEVELS[curIdx];
+  let passed = false, errMsg = '';
+
+  if (lvl.mode === 'grid_path') {
+    if (!gridSel) { playSfx('err'); showFeedback('err', '请先在左侧杨辉格点上点击选中一个节点！'); return; }
+    const blocked = lvl.gridKind === 'obstacle' ? new Set([`${gridSel.r},${gridSel.c}`]) : new Set();
+    const dp = solveGridDP(lvl.rows, lvl.cols, blocked);
+    passed = lvl.checkGrid(gridSel, dp);
+    if (!passed) errMsg = `当前选中 (${gridSel.r}, ${gridSel.c}) 尚未满足本关目标路径数，请观察格点数值与乘法/补集关系！`;
+  } else if (lvl.mode === 'combo_expr') {
+    steps++;
+    const res = evalComboExpr(comboInput);
+    if (!res.ok) { playSfx('err'); showFeedback('err', '请输入合法的组合数学表达式（支持 C(n,k)、A(n,k)、n! 及四则运算）。'); renderUI(); return; }
+    if (lvl.requireNonLiteral && /^\s*\d+\s*$/.test(comboInput)) {
+      playSfx('err'); showFeedback('err', '请写出组合算式（如 C(6,3)、4!×2! 等），不要直接填纯数字！'); renderUI(); return;
+    }
+    passed = Math.abs(res.val - lvl.targetVal) < 1e-6;
+    if (!passed) errMsg = `当前表达式求值为 ${res.val}，与目标组合结构不符，请查看左侧倍差诊断！`;
+  } else if (lvl.mode === 'binomial') {
+    passed = lvl.checkBinom(binomSt);
+    if (!passed) errMsg = '当前二项式参数尚未命中精确目标，请观察左侧柱状图峰值、常数项 x⁰ 标记及系数和面板！';
+  }
+
+  if (!passed) { playSfx('err'); showFeedback('err', errMsg); renderUI(); return; }
+
+  playSfx('win');
+  const earned = steps <= lvl.par ? 3 : (steps <= lvl.par + 3 ? 2 : 1);
+  save.stars[lvl.id] = Math.max(save.stars[lvl.id] || 0, earned);
+  save.recentRuns.unshift({ levelId: lvl.id, title: lvl.zhTitle, stars: earned, steps });
+  save.recentRuns = save.recentRuns.slice(0, 5);
+  if (curIdx + 1 < LEVELS.length) save.currentIdx = Math.max(save.currentIdx, curIdx + 1);
+  persistSave();
+
+  document.getElementById('winTitle').textContent = `🎉 第 ${lvl.id} 关通过：${lvl.zhTitle}`;
+  document.getElementById('winStars').textContent = '★'.repeat(earned) + '☆'.repeat(3 - earned);
+  document.getElementById('winSummary').textContent = `本次操作 ${steps} 步（三星标准 ≤ ${lvl.par} 步），已自动存档！`;
+  const thBox = document.getElementById('winTheorem');
+  if (lvl.theoremId) {
+    const th = THEOREMS.find(t => t.id === lvl.theoremId);
+    thBox.style.display = 'block';
+    thBox.innerHTML = `<div class="title">📜 解锁定理：${th.zh}</div><div style="color:var(--amber);font-family:ui-monospace,monospace;">${th.formula}</div><div>${th.desc}</div>`;
+  } else thBox.style.display = 'none';
+  document.getElementById('btnNextLevel').style.display = curIdx + 1 < LEVELS.length ? 'inline-block' : 'none';
+  openModal('winModal');
+  renderUI();
+};
+
+window.showNextHint = function() {
+  if (appMode !== 'campaign') return;
+  playSfx('click');
+  const lvl = LEVELS[curIdx];
+  const idx = Math.min(hintStage, lvl.hints.length - 1);
+  showFeedback('hint', `💡 提示 ${idx + 1}/${lvl.hints.length}：${lvl.hints[idx]}`);
+  if (hintStage < lvl.hints.length - 1) hintStage++;
+};
+
+function loadLevel(index) {
+  curIdx = Math.max(0, Math.min(LEVELS.length - 1, index));
+  appMode = 'campaign'; steps = 0; hintStage = 0;
+  gridSel = null; comboInput = '';
+  const lvl = LEVELS[curIdx];
+  if (lvl.mode === 'binomial') binomSt = { ...lvl.init };
+  hideFeedback(); renderUI();
+}
+
+window.resetLevel = () => { playSfx('click'); loadLevel(curIdx); };
+window.nextLevel = () => { closeModal('winModal'); loadLevel(curIdx + 1); };
+window.setMode = (m) => { playSfx('click'); appMode = m; hideFeedback(); renderUI(); };
+window.setSandboxSub = (s) => { playSfx('click'); sandboxSub = s; renderUI(); };
+window.toggleMute = () => { muted = !muted; document.getElementById('btnMute').textContent = muted ? '🔇' : '🔊'; };
+window.toggleLang = () => { lang = lang === 'zh' ? 'en' : 'zh'; document.getElementById('btnLang').textContent = lang === 'zh' ? 'EN' : '中文'; renderUI(); };
+window.openModal = (id) => {
+  if (id === 'levelsModal') {
+    document.getElementById('levelGrid').innerHTML = LEVELS.map((l, i) => {
+      const st = save.stars[l.id] || 0;
+      return `<button class="lvl-card ${i===curIdx?'current':''} ${st>0?'cleared':''}" onclick="closeModal('levelsModal');window.__jumpLevel(${i});">
+        <div class="l-top"><span class="badge ${l.tier}" style="padding:1px 6px;font-size:10px;">${l.tier}</span><span class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></div>
+        <div class="l-name">${l.id}. ${lang==='zh'?l.zhTitle:l.enTitle}</div></button>`;
+    }).join('');
+  }
+  if (id === 'codexModal') {
+    const cnt = Object.keys(save.stars).length;
+    document.getElementById('codexList').innerHTML = THEOREMS.map(t => {
+      const ok = cnt >= t.unlockAt || save.stars[t.unlockAt] > 0;
+      return `<div class="codex-item ${ok?'':'locked'}"><strong>${ok?'🔓':'🔒'} ${lang==='zh'?t.zh:t.en}</strong>
+        <div class="c-formula">${ok?t.formula:'通关第 '+t.unlockAt+' 关解锁'}</div>
+        <div style="color:var(--muted)">${ok?t.desc:'...'}</div></div>`;
+    }).join('');
+  }
+  document.getElementById(id).classList.add('open');
+};
+window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+window.__jumpLevel = (i) => { playSfx('click'); loadLevel(i); };
+window.clearAllProgress = () => {
+  if (!confirm('确定清空所有关卡进度、星级和记录吗？')) return;
+  save = { currentIdx: 0, stars: {}, recentRuns: [] };
+  persistSave(); openModal('levelsModal'); loadLevel(0);
+};
+
+document.addEventListener('keydown', (e) => {
+  if (document.querySelector('.modal-backdrop.open')) {
+    if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    return;
+  }
+  if (e.key === 'Enter') verifyLevel();
+  else if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  else if (e.key === 'h' || e.key === 'H') showNextHint();
+  else if (e.key === 'r' || e.key === 'R') resetLevel();
+  else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') openModal('pauseModal');
+});
+
+// ============================================================
+// 10. Deterministic window.__GA__ v1 Interface
+// ============================================================
+window.__GA__ = {
+  version: 1,
+  gameId: 'm-g11s2-03',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  getState: () => ({
+    mode: appMode, levelIndex: curIdx, levelId: LEVELS[curIdx].id, tier: LEVELS[curIdx].tier,
+    steps, stars: { ...save.stars },
+    totalStars: Object.values(save.stars).reduce((a, b) => a + b, 0),
+    gridSel, comboInput, binomSt: { ...binomSt }
+  }),
+  setLevel: (idx) => { loadLevel(idx); return window.__GA__.getState(); },
+  setMode: (m) => { setMode(m); return window.__GA__.getState(); },
+  evalFormula: (s) => evalComboExpr(s)
+};
+window.__GA_READY__ = true;
+
+loadSave();
+loadLevel(save.currentIdx);
+})();
+</script>
+</body>
+</html>

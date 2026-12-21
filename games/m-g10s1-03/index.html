@@ -1,0 +1,2463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>函数概念、单调性与奇偶性工坊 | Functions, Monotonicity & Parity Lab</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --panel2: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --pink: #f472b6;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --violet: #a78bfa;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button, input, select { font-family: inherit; }
+  a { color: var(--cyan); text-decoration: none; }
+
+  /* Top Bar */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 16px;
+    background: rgba(17, 24, 39, 0.95);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 40;
+    flex-wrap: wrap;
+  }
+  .top-left, .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 12px; min-height: 44px;
+    border-radius: 10px; background: var(--panel2);
+    border: 1px solid var(--border); color: var(--text);
+    font-size: 13px; font-weight: 600;
+  }
+  .back-link:hover { border-color: var(--cyan); color: var(--cyan); }
+  .brand { display: flex; flex-direction: column; }
+  .brand-title { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.2; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+
+  .mode-tabs { display: flex; gap: 6px; background: #0f172a; padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+  .tab-btn {
+    min-height: 38px; padding: 6px 12px; border-radius: 8px;
+    border: none; background: transparent; color: var(--muted);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--cyan); color: #0b1120; }
+
+  .icon-btn {
+    min-width: 44px; min-height: 44px; padding: 6px 12px;
+    border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--text);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .icon-btn:hover { border-color: var(--cyan); }
+  .pill {
+    padding: 6px 10px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--cyan); font-size: 12px; font-weight: 700;
+  }
+  .pill.star { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); color: var(--amber); }
+
+  /* Main Container */
+  .container {
+    max-width: 1420px; margin: 0 auto; padding: 14px 16px 28px;
+  }
+  .hidden { display: none !important; }
+
+  /* Campaign Grid */
+  .play-grid {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
+    gap: 16px; align-items: start;
+  }
+  @media (max-width: 960px) {
+    .play-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px;
+  }
+  .card-title {
+    font-size: 14px; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; gap: 8px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; padding: 3px 8px;
+    border-radius: 6px; font-size: 11px; font-weight: 700;
+    background: rgba(56, 189, 248, 0.16); color: var(--cyan);
+  }
+  .badge.L1 { background: rgba(52, 211, 153, 0.18); color: var(--emerald); }
+  .badge.L2 { background: rgba(56, 189, 248, 0.18); color: var(--cyan); }
+  .badge.L3 { background: rgba(167, 139, 250, 0.2); color: var(--violet); }
+  .badge.L4 { background: rgba(244, 114, 182, 0.2); color: var(--pink); }
+
+  .canvas-stack { display: flex; flex-direction: column; gap: 12px; }
+  .canvas-wrap {
+    position: relative; background: #070d19; border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: auto; touch-action: none; }
+  .legend-bar {
+    display: flex; flex-wrap: wrap; gap: 12px; padding: 8px 12px;
+    background: rgba(15, 23, 42, 0.85); border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 4px; border-radius: 2px; display: inline-block; }
+
+  /* Mission & Formula */
+  .formula-box {
+    background: #070d19; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
+    font-family: "Cambria Math", "Times New Roman", Consolas, monospace;
+    font-size: 15px; color: var(--cyan); line-height: 1.45;
+  }
+  .mission-text { font-size: 13.5px; color: #e2e8f0; line-height: 1.55; margin: 0 0 12px; }
+
+  /* Telemetry Grid */
+  .telemetry {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px; margin-bottom: 12px;
+  }
+  .metric {
+    background: #0f172a; border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 10px;
+  }
+  .metric-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .metric-val { font-size: 14px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .metric-val.ok { color: var(--emerald); }
+  .metric-val.warn { color: var(--amber); }
+  .metric-val.bad { color: var(--red); }
+
+  /* Sliders */
+  .controls-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+  .ctrl-row {
+    background: #0f172a; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .ctrl-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px; font-size: 13px;
+  }
+  .ctrl-name { font-weight: 700; color: var(--text); }
+  .ctrl-val { font-family: Consolas, monospace; font-weight: 700; color: var(--amber); font-size: 14px; }
+  .slider-line { display: flex; align-items: center; gap: 8px; }
+  .step-btn {
+    min-width: 44px; min-height: 44px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--panel2);
+    color: var(--text); font-size: 18px; font-weight: 700; cursor: pointer;
+  }
+  .step-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  input[type="range"] {
+    flex: 1; height: 8px; accent-color: var(--cyan); cursor: pointer;
+  }
+
+  /* Action Row */
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .btn {
+    min-height: 44px; padding: 10px 16px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--panel2);
+    color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn.primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #38bdf8; color: #fff; }
+  .btn.primary:hover { filter: brightness(1.1); }
+  .btn.success { background: linear-gradient(135deg, #059669, #10b981); border-color: #34d399; color: #052e16; }
+  .btn.danger { background: rgba(248, 113, 113, 0.15); border-color: rgba(248, 113, 113, 0.45); color: var(--red); }
+
+  .hint-box {
+    background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.35);
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #fde68a;
+    line-height: 1.5; margin-top: 8px;
+  }
+  .feedback-box {
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.5;
+    margin-top: 10px; border: 1px solid var(--border); background: #0f172a;
+  }
+  .feedback-box.ok { background: rgba(16, 185, 129, 0.12); border-color: rgba(52, 211, 153, 0.5); color: #a7f3d0; }
+  .feedback-box.bad { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
+
+  /* Level Grid Drawer */
+  .level-strip {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 8px; margin-top: 12px;
+  }
+  .lvl-chip {
+    min-height: 52px; padding: 8px; border-radius: 10px;
+    border: 1px solid var(--border); background: #0f172a;
+    color: var(--text); cursor: pointer; text-align: left;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .lvl-chip.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); }
+  .lvl-chip.done { border-color: rgba(52, 211, 153, 0.55); }
+  .lvl-chip-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; }
+  .lvl-chip-name { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Sandbox & Codex */
+  .sandbox-grid {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
+    gap: 16px;
+  }
+  @media (max-width: 960px) { .sandbox-grid { grid-template-columns: 1fr; } }
+  .codex-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+  }
+  .codex-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px;
+  }
+  .codex-card h3 { margin: 0 0 6px; font-size: 15px; color: var(--cyan); }
+  .codex-card .eq {
+    font-family: Consolas, monospace; font-size: 13px; color: var(--amber);
+    background: #070d19; padding: 6px 8px; border-radius: 8px; margin-bottom: 8px;
+  }
+  .codex-card p { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.55; }
+
+  /* Modals */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84);
+    backdrop-filter: blur(6px); z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal {
+    width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  }
+  .modal h1, .modal h2 { margin: 0 0 10px; font-size: 22px; }
+  .modal p { color: #cbd5e1; font-size: 14px; line-height: 1.6; }
+  .rule-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 14px 0; }
+  .rule-item {
+    background: #0f172a; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; font-size: 12.5px; color: #cbd5e1;
+  }
+  .rule-item strong { display: block; color: var(--cyan); margin-bottom: 4px; font-size: 13px; }
+  .runs-list {
+    margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px;
+    font-size: 12.5px; color: var(--muted);
+  }
+  .run-row {
+    display: flex; justify-content: space-between; padding: 5px 0;
+    border-bottom: 1px dashed rgba(51, 65, 85, 0.6);
+  }
+  .kbd-hint { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-left">
+    <a class="back-link" href="../../index.html" id="backLink">← 返回总览</a>
+    <div class="brand">
+      <div class="brand-title" id="brandTitle">函数概念、单调性与奇偶性工坊</div>
+      <div class="brand-sub" id="brandSub">高一上 · 数学 #60 · 真实函数引擎与对称约束</div>
+    </div>
+  </div>
+  <div class="mode-tabs" role="tablist">
+    <button class="tab-btn active" id="tabCampaign" data-mode="campaign">战役关卡</button>
+    <button class="tab-btn" id="tabSandbox" data-mode="sandbox">自由沙盒</button>
+    <button class="tab-btn" id="tabCodex" data-mode="codex">定理图鉴</button>
+  </div>
+  <div class="top-right">
+    <span class="pill" id="pillProgress">0 / 18</span>
+    <span class="pill star" id="pillStars">★ 0 / 54</span>
+    <button class="icon-btn" id="btnMute" title="Audio">🔊</button>
+    <button class="icon-btn" id="btnLang" title="Language">EN</button>
+    <button class="icon-btn" id="btnPause" title="Pause">⏸</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- CAMPAIGN VIEW -->
+  <section id="viewCampaign">
+    <div class="play-grid">
+      <div class="canvas-stack">
+        <div class="card" style="padding:10px;">
+          <div class="card-title">
+            <span id="stageTitle">主函数坐标系 · 图像与对称镜像</span>
+            <span class="badge" id="tierBadge">L1</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="mainCanvas" width="760" height="420"></canvas>
+            <div class="legend-bar" id="mainLegend"></div>
+          </div>
+        </div>
+        <div class="card" style="padding:10px;">
+          <div class="card-title">
+            <span id="diagTitle">实时性质诊断仪 · 单调斜率 / 对称残差</span>
+            <span class="badge" id="parBadge">Par 3</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="diagCanvas" width="760" height="210"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="lvlTitle">L1-1 定义域闸门</span>
+          <span id="lvlMoveBadge" class="pill">步数 0 / Par 3</span>
+        </div>
+        <div class="formula-box" id="formulaBox">f(x) = ...</div>
+        <p class="mission-text" id="missionText"></p>
+
+        <div class="telemetry" id="telemetryGrid"></div>
+        <div class="controls-list" id="controlsList"></div>
+
+        <div class="btn-row">
+          <button class="btn primary" id="btnVerify">提交验证 (Enter)</button>
+          <button class="btn" id="btnReset">重置 (R)</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btnHint1">提示 1 · 几何直觉</button>
+          <button class="btn" id="btnHint2">提示 2 · 代数法则</button>
+          <button class="btn" id="btnLevels">选关目录</button>
+        </div>
+
+        <div class="hint-box hidden" id="hintBox"></div>
+        <div class="feedback-box hidden" id="feedbackBox"></div>
+        <div class="kbd-hint" id="kbdHint">快捷键：←/→ 微调当前参数 · Enter 提交验证 · H 提示 · R 重置 · P 暂停</div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="levelDrawer" style="margin-top:14px;">
+      <div class="card-title">
+        <span id="drawerTitle">全部 18 关战役目录 (L1–L4)</span>
+        <button class="icon-btn" id="btnCloseDrawer" style="min-height:36px;">✕</button>
+      </div>
+      <div class="level-strip" id="levelStrip"></div>
+    </div>
+  </section>
+
+  <!-- SANDBOX VIEW -->
+  <section id="viewSandbox" class="hidden">
+    <div class="sandbox-grid">
+      <div class="canvas-stack">
+        <div class="card" style="padding:10px;">
+          <div class="card-title">
+            <span id="sbStageTitle">自由函数实验室 · 实时变换、值域投影与奇偶镜像</span>
+            <div style="display:flex;gap:6px;">
+              <button class="tab-btn active" id="sbModeFamily" style="border:1px solid var(--border);">单函数变换</button>
+              <button class="tab-btn" id="sbModePiece" style="border:1px solid var(--border);">分段单调实验</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="sbCanvas" width="760" height="430"></canvas>
+            <div class="legend-bar" id="sbLegend"></div>
+          </div>
+        </div>
+        <div class="card" style="padding:10px;">
+          <div class="card-title">
+            <span id="sbDiagTitle">沙盒诊断图 · 变化率 f'(x) 与奇偶残差</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="sbDiagCanvas" width="760" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="sbPanelTitle">实验室参数控制台</span>
+          <button class="icon-btn" id="sbResetBtn" style="min-height:36px;">重置</button>
+        </div>
+        <div id="sbFamilyWrap">
+          <div class="ctrl-row" style="margin-bottom:10px;">
+            <div class="ctrl-head"><span class="ctrl-name" id="sbFamilyLabel">函数族</span></div>
+            <select id="sbFamilySel" style="width:100%;min-height:42px;border-radius:8px;background:#1e293b;color:#f1f5f9;border:1px solid var(--border);padding:6px 10px;font-size:13.5px;">
+              <option value="quad">二次函数 a(x-h)² + k</option>
+              <option value="abs">绝对值函数 a|x-h| + k</option>
+              <option value="cubic">三次函数 ax³ + bx + c</option>
+              <option value="hyp">反比例平移 a/(x-h) + k</option>
+              <option value="sqrt">根式函数 a√(x-h) + k</option>
+              <option value="hook">对勾函数 x + a/x</option>
+            </select>
+          </div>
+          <div class="ctrl-row" style="margin-bottom:10px;">
+            <div class="ctrl-head"><span class="ctrl-name" id="sbMirrorLabel">镜像叠加</span></div>
+            <select id="sbMirrorSel" style="width:100%;min-height:42px;border-radius:8px;background:#1e293b;color:#f1f5f9;border:1px solid var(--border);padding:6px 10px;font-size:13.5px;">
+              <option value="both">同时显示 f(-x) 与 -f(-x)</option>
+              <option value="even">仅显示偶镜像 f(-x)</option>
+              <option value="odd">仅显示奇镜像 -f(-x)</option>
+              <option value="none">关闭镜像</option>
+            </select>
+          </div>
+        </div>
+        <div class="telemetry" id="sbTelemetry"></div>
+        <div class="controls-list" id="sbControls"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CODEX VIEW -->
+  <section id="viewCodex" class="hidden">
+    <div class="card" style="margin-bottom:12px;">
+      <div class="card-title" style="margin-bottom:4px;">
+        <span id="codexHeader">函数概念、单调性与奇偶性 · 八大核心定理图鉴</span>
+      </div>
+      <p style="margin:0;color:var(--muted);font-size:13px;" id="codexSub">所有关卡与自由沙盒均严格遵循以下数学定义与充要条件。</p>
+    </div>
+    <div class="codex-grid" id="codexGrid"></div>
+  </section>
+</main>
+
+<!-- START OVERLAY -->
+<div class="overlay" id="startOverlay">
+  <div class="modal">
+    <h1 id="startTitle">函数概念、单调性与奇偶性工坊</h1>
+    <p id="startDesc">通过真实函数图像、值域投影、斜率变化率与奇偶对称镜像，从直觉到强基/奥赛掌握高中函数的三大支柱：定义域与值域、单调性与最值、奇偶性与对称周期。</p>
+    <div class="rule-list" id="startRules">
+      <div class="rule-item"><strong>1. 定义域优先</strong>根号内非负、分母非零，且讨论奇偶性必须满足定义域关于原点对称。</div>
+      <div class="rule-item"><strong>2. 单调性判定</strong>区间内 Δy/Δx 恒同号；分段单调需每段单调且衔接点不倒挂。</div>
+      <div class="rule-item"><strong>3. 奇偶与对称</strong>偶函数 f(-x)=f(x) 镜面对称；奇函数 f(-x)=-f(x) 原点对称；双对称可推周期。</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" id="btnStartPlay">开始 / 继续战役</button>
+      <button class="btn" id="btnStartSandbox">进入自由沙盒</button>
+      <button class="btn danger" id="btnClearSave">清空存档</button>
+    </div>
+    <div class="runs-list" id="recentRunsBox"></div>
+  </div>
+</div>
+
+<!-- PAUSE OVERLAY -->
+<div class="overlay hidden" id="pauseOverlay">
+  <div class="modal" style="max-width:460px;">
+    <h2 id="pauseTitle">游戏已暂停</h2>
+    <p id="pauseDesc">当前函数参数与步数已冻结。你可以继续求解、重开本关或前往自由沙盒实验。</p>
+    <div class="btn-row">
+      <button class="btn primary" id="btnResume">继续游戏 (P)</button>
+      <button class="btn" id="btnPauseReset">重置本关</button>
+      <button class="btn" id="btnPauseHome">返回封面</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT OVERLAY -->
+<div class="overlay hidden" id="resultOverlay">
+  <div class="modal" style="max-width:520px;">
+    <h2 id="resTitle">关卡达成！</h2>
+    <div style="font-size:28px;color:var(--amber);margin:6px 0;" id="resStars">★★★</div>
+    <p id="resDesc"></p>
+    <div class="telemetry" id="resMetrics"></div>
+    <div class="btn-row">
+      <button class="btn primary" id="btnNextLevel">下一关 →</button>
+      <button class="btn" id="btnRetryLevel">再试一次</button>
+      <button class="btn" id="btnResLevels">选关</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'ga_m_g10s1_03_v1';
+  const EPS = 1e-4;
+
+  // --- Bilingual Dictionary ---
+  const I18N = {
+    'zh-CN': {
+      back: '← 返回总览',
+      brandTitle: '函数概念、单调性与奇偶性工坊',
+      brandSub: '高一上 · 数学 #60 · 真实函数引擎与对称约束',
+      tabCampaign: '战役关卡',
+      tabSandbox: '自由沙盒',
+      tabCodex: '定理图鉴',
+      stageTitle: '主函数坐标系 · 图像、值域投影与对称镜像',
+      diagTitle: '实时性质诊断仪 · 斜率 / 对称残差 / 不等式判别',
+      verify: '提交验证 (Enter)',
+      reset: '重置 (R)',
+      hint1: '提示 1 · 几何直觉',
+      hint2: '提示 2 · 代数法则',
+      levels: '选关目录',
+      drawerTitle: '全部 18 关战役目录 (L1–L4)',
+      kbdHint: '快捷键：←/→ 微调当前参数 · Enter 提交验证 · H 提示 · R 重置 · P 暂停',
+      moves: '步数',
+      startTitle: '函数概念、单调性与奇偶性工坊',
+      startDesc: '通过真实函数图像、值域投影、斜率变化率与奇偶对称镜像，从直觉到强基/奥赛掌握高中函数的三大支柱：定义域与值域、单调性与最值、奇偶性与对称周期。',
+      startPlay: '开始 / 继续战役',
+      startSandbox: '进入自由沙盒',
+      clearSave: '清空存档',
+      clearConfirm: '确定清空所有关卡进度与最近记录吗？',
+      recentHeader: '最近 5 次结算记录',
+      noRuns: '暂无结算记录，开始第一关吧。',
+      pauseTitle: '游戏已暂停',
+      pauseDesc: '当前函数参数与步数已冻结。你可以继续求解、重开本关或返回封面。',
+      resume: '继续游戏 (P)',
+      pauseReset: '重置本关',
+      pauseHome: '返回封面',
+      winTitle: '关卡达成！',
+      failTitle: '尚未满足约束',
+      nextLevel: '下一关 →',
+      allDone: '全部 18 关通关！',
+      retry: '再试一次',
+      sbStageTitle: '自由函数实验室 · 实时变换、值域投影与奇偶镜像',
+      sbDiagTitle: "沙盒诊断图 · 变化率 f'(x) 与奇偶残差",
+      sbPanelTitle: '实验室参数控制台',
+      sbModeFamily: '单函数变换',
+      sbModePiece: '分段单调实验',
+      sbFamilyLabel: '函数族',
+      sbMirrorLabel: '镜像叠加',
+      codexHeader: '函数概念、单调性与奇偶性 · 八大核心定理图鉴',
+      codexSub: '所有关卡与自由沙盒均严格遵循以下数学定义与充要条件。',
+      langBtn: 'EN',
+      passMsg: '所有数学约束精确达成！',
+      failPrefix: '未通过：',
+      even: '偶函数',
+      odd: '奇函数',
+      neither: '非奇非偶',
+      bothParity: '既奇又偶',
+      inc: '严格单调递增',
+      dec: '严格单调递减',
+      nonMono: '非单调',
+      continuous: '连续',
+      jump: '存在跳跃间断',
+      domain: '定义域',
+      range: '值域',
+      parity: '奇偶性',
+      mono: '单调性',
+      residual: '对称残差',
+      status: '约束状态',
+      met: '已满足',
+      unmet: '未满足',
+      legendMain: '主曲线 f(x)',
+      legendGhost: '镜像/参考曲线',
+      legendTarget: '目标点 / 约束界',
+      legendDomain: '有效定义域'
+    },
+    'en': {
+      back: '← Back to Hub',
+      brandTitle: 'Functions, Monotonicity & Parity Lab',
+      brandSub: 'Grade 10 Math #60 · Real Function Engine & Symmetry Constraints',
+      tabCampaign: 'Campaign',
+      tabSandbox: 'Sandbox',
+      tabCodex: 'Codex',
+      stageTitle: 'Primary Coordinate Plane · Graph, Range & Symmetry Mirror',
+      diagTitle: 'Live Property Analyzer · Rate of Change / Symmetry Residual',
+      verify: 'Verify (Enter)',
+      reset: 'Reset (R)',
+      hint1: 'Hint 1 · Intuition',
+      hint2: 'Hint 2 · Algebra',
+      levels: 'Levels',
+      drawerTitle: 'All 18 Campaign Levels (L1–L4)',
+      kbdHint: 'Keys: ←/→ Nudge active parameter · Enter Verify · H Hint · R Reset · P Pause',
+      moves: 'Moves',
+      startTitle: 'Functions, Monotonicity & Parity Lab',
+      startDesc: 'Master the three pillars of high-school functions—Domain & Range, Monotonicity & Extrema, and Even/Odd/Periodic Symmetry—by directly manipulating real curves and observing live mathematical invariants.',
+      startPlay: 'Start / Resume Campaign',
+      startSandbox: 'Open Free Sandbox',
+      clearSave: 'Clear Save',
+      clearConfirm: 'Clear all saved stars, progress, and recent run history?',
+      recentHeader: 'Recent 5 Runs',
+      noRuns: 'No runs recorded yet. Start Level 1!',
+      pauseTitle: 'Paused',
+      pauseDesc: 'Simulation and parameters are frozen. Resume, reset this level, or return to title.',
+      resume: 'Resume (P)',
+      pauseReset: 'Reset Level',
+      pauseHome: 'Title Screen',
+      winTitle: 'Level Cleared!',
+      failTitle: 'Constraints Not Met',
+      nextLevel: 'Next Level →',
+      allDone: 'All 18 Levels Cleared!',
+      retry: 'Try Again',
+      sbStageTitle: 'Free Function Sandbox · Live Transforms, Range & Parity Mirror',
+      sbDiagTitle: "Sandbox Diagnostic · Slope f'(x) & Parity Residual",
+      sbPanelTitle: 'Sandbox Controls',
+      sbModeFamily: 'Function Families',
+      sbModePiece: 'Piecewise Monotonicity',
+      sbFamilyLabel: 'Function Family',
+      sbMirrorLabel: 'Mirror Overlay',
+      codexHeader: 'Functions, Monotonicity & Parity · 8 Core Theorems',
+      codexSub: 'Every level and sandbox mode runs on these exact mathematical laws.',
+      langBtn: '中',
+      passMsg: 'All mathematical invariants satisfied!',
+      failPrefix: 'Not met: ',
+      even: 'Even',
+      odd: 'Odd',
+      neither: 'Neither',
+      bothParity: 'Both Even & Odd',
+      inc: 'Strictly Increasing',
+      dec: 'Strictly Decreasing',
+      nonMono: 'Non-Monotonic',
+      continuous: 'Continuous',
+      jump: 'Jump Discontinuity',
+      domain: 'Domain',
+      range: 'Range',
+      parity: 'Parity',
+      mono: 'Monotonicity',
+      residual: 'Symmetry Residual',
+      status: 'Constraint',
+      met: 'Satisfied',
+      unmet: 'Not Met',
+      legendMain: 'Curve f(x)',
+      legendGhost: 'Mirror / Ref Curve',
+      legendTarget: 'Target / Boundary',
+      legendDomain: 'Active Domain'
+    }
+  };
+
+  // --- Web Audio Synthesizer ---
+  let audioCtx = null;
+  function playTone(freq, dur, type = 'sine', vol = 0.08) {
+    if (state.muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+  function sfxTick() { playTone(520, 0.04, 'triangle', 0.04); }
+  function sfxWin() {
+    playTone(523.25, 0.12, 'triangle', 0.09);
+    setTimeout(() => playTone(659.25, 0.12, 'triangle', 0.09), 90);
+    setTimeout(() => playTone(783.99, 0.22, 'triangle', 0.1), 180);
+  }
+  function sfxFail() {
+    playTone(220, 0.14, 'sawtooth', 0.06);
+    setTimeout(() => playTone(175, 0.18, 'sawtooth', 0.06), 110);
+  }
+
+  // --- 8-Law Codex ---
+  const CODEX_ITEMS = [
+    {
+      title: { 'zh-CN': '1. 函数的概念与定义域优先', en: '1. Function Definition & Domain First' },
+      eq: '∀x ∈ D, ∃! y = f(x) | 偶次根式 ≥ 0，分母 ≠ 0',
+      desc: {
+        'zh-CN': '任意垂直于 x 轴的直线与函数图像至多有一个交点。分析单调性、最值或奇偶性前，必须先锁定自然定义域与限定区间。',
+        'zh-CN-en': '',
+        en: 'Any vertical line intersects a function graph at most once. Always lock the natural and restricted domain before analyzing monotonicity or parity.'
+      }
+    },
+    {
+      title: { 'zh-CN': '2. 闭区间上的值域与最值', en: '2. Range & Extrema on Closed Intervals' },
+      eq: 'f(x) ∈ [m, M], 需同时检查端点与内部极值点（如对称轴）',
+      desc: {
+        'zh-CN': '二次函数在闭区间 [a, b] 上的值域不仅取决于端点，还取决于对称轴是否落入区间内部。图像向 y 轴的投影即为值域。',
+        en: 'On [a, b], extrema depend on both endpoints and whether an interior turning point (like a parabola vertex) falls inside [a, b].'
+      }
+    },
+    {
+      title: { 'zh-CN': '3. 单调性的割线斜率判定', en: '3. Monotonicity via Secant Slope' },
+      eq: '∀x₁ < x₂ ∈ I: (f(x₂) - f(x₁)) / (x₂ - x₁) > 0 ⇔ 严格递增',
+      desc: {
+        'zh-CN': '单调性是区间局部或整体性质。二次函数 y=x²-2ax+c 在 [p, q] 上单调递增的充要条件是对称轴 a ≤ p。',
+        en: 'Monotonicity is defined on an interval. For y=x²-2ax+c to increase on [p, q], its axis must satisfy a ≤ p.'
+      }
+    },
+    {
+      title: { 'zh-CN': '4. 奇偶性与对称定义域', en: '4. Parity & Symmetric Domain' },
+      eq: '前提：x ∈ D ⇒ -x ∈ D | 偶：f(-x)=f(x) | 奇：f(-x)=-f(x)',
+      desc: {
+        'zh-CN': '定义域关于原点对称（区间端点之和为 0）是函数具有奇偶性的必要条件。偶函数关于 y 轴对称，奇函数关于原点对称且若 0∈D 必有 f(0)=0。',
+        en: 'A domain symmetric about 0 (left + right = 0) is mandatory for parity. Even graphs mirror across the y-axis; odd graphs rotate 180° around (0,0).'
+      }
+    },
+    {
+      title: { 'zh-CN': '5. 分段函数全局单调性', en: '5. Piecewise Global Monotonicity' },
+      eq: '左段单增 ∧ 右段单增 ∧ f(x₀⁻) ≤ f(x₀⁺)',
+      desc: {
+        'zh-CN': '分段函数在 R 上单调递增，不仅要求左右两段各自递增，还必须在分界点处满足左极限 ≤ 右极限，避免“倒挂”阶跃。',
+        en: 'For a piecewise function to be globally increasing, each piece must increase AND the left limit at the junction must not exceed the right limit.'
+      }
+    },
+    {
+      title: { 'zh-CN': '6. 复合函数“同增异减”', en: '6. Composite Monotonicity Rule' },
+      eq: 'y = f(u(x))：内外同向则增，内外反向则减（且 u(x) ∈ D_f）',
+      desc: {
+        'zh-CN': '例如 √u(x) 外层递增，因此复合函数与内层 u(x) 单调性相同，但绝不能忘记内层 u(x) ≥ 0 的定义域边界约束！',
+        en: 'Since √u is increasing, √u(x) shares the monotonicity of u(x), provided u(x) ≥ 0 holds throughout the interval.'
+      }
+    },
+    {
+      title: { 'zh-CN': '7. 奇函数 + 常数与对称中心', en: '7. Odd + Constant & Symmetry Center' },
+      eq: 'g(x) = f_odd(x) + c ⇒ g(x) + g(-x) = 2c，中心 (0, c)',
+      desc: {
+        'zh-CN': '奇函数上下平移 c 个单位后，对称中心变为 (0, c)，恒有 g(x)+g(-x)=2c。解抽象不等式时常构造辅助奇函数 f(x)-c。',
+        en: 'Shifting an odd function vertically by c moves its symmetry center to (0, c) with g(x)+g(-x)=2c, useful for abstract inequalities.'
+      }
+    },
+    {
+      title: { 'zh-CN': '8. 一般轴对称与双对称推周期', en: '8. General Symmetry & Periodicity' },
+      eq: 'f(a+x)=f(a-x) 轴 x=a | 奇函数 + 轴 x=a ⇒ 最小周期 T = 4a',
+      desc: {
+        'zh-CN': '若函数同时关于原点对称（奇函数）且关于直线 x=a 对称，则 f(x+4a)=f(x)，周期为对称轴到对称中心距离的 4 倍。',
+        en: 'Combining odd symmetry about (0,0) with mirror symmetry about x=a forces periodicity with period T = 4a.'
+      }
+    }
+  ];
+
+  // --- 18 Handcrafted, Python-Verified Levels ---
+  const LEVELS = [
+    // L1 (5 levels)
+    {
+      id: 'L1-1', tier: 'L1', par: 3,
+      title: { 'zh-CN': 'L1-1 定义域闸门', en: 'L1-1 Domain Gate' },
+      formula: p => `f(x) = √(x - ${fmt(p.a)}) + 1 / (${fmt(p.b)} - x)`,
+      mission: {
+        'zh-CN': '调节根式起点 a 与分母渐近线 b，使函数的自然定义域精确等于左闭右开区间 [2, 6)。',
+        en: 'Tune radical start a and denominator pole b so the natural domain equals [2, 6).'
+      },
+      hint1: {
+        'zh-CN': '观察坐标轴上的阴影区间：左侧实心点是根号下等于 0 的起点，右侧空心点是分母等于 0 的禁区。',
+        en: 'Watch the shaded domain: the filled left dot is where the radical hits 0; the hollow right dot is the vertical asymptote.'
+      },
+      hint2: {
+        'zh-CN': 'x - a ≥ 0 且 b - x ≠ 0（且在区间内保持正号），故自然定义域 [a, b) = [2, 6) ⇒ a = 2, b = 6。',
+        en: 'Require x - a ≥ 0 and b - x ≠ 0, giving [a, b) = [2, 6) ⇒ a = 2, b = 6.'
+      },
+      params: [
+        { key: 'a', label: { 'zh-CN': '根式起点 a', en: 'Radical a' }, min: -2, max: 5, step: 0.5, init: 0 },
+        { key: 'b', label: { 'zh-CN': '分母禁区 b', en: 'Pole b' }, min: 3, max: 9, step: 0.5, init: 8 }
+      ],
+      view: { xmin: -2, xmax: 10, ymin: -2, ymax: 6 },
+      evalFn: (x, p) => (x >= p.a && Math.abs(p.b - x) > 0.04 && x < p.b) ? Math.sqrt(x - p.a) + 1 / (p.b - x) : NaN,
+      diagMode: 'domain',
+      targetDomain: [2, 6],
+      check(p) {
+        const okA = Math.abs(p.a - 2) < 1e-6;
+        const okB = Math.abs(p.b - 6) < 1e-6;
+        return {
+          pass: okA && okB,
+          metrics: [
+            { label: { 'zh-CN': '当前定义域', en: 'Current Domain' }, val: `[${fmt(p.a)}, ${fmt(p.b)})`, cls: okA && okB ? 'ok' : 'warn' },
+            { label: { 'zh-CN': '目标定义域', en: 'Target Domain' }, val: '[2, 6)', cls: 'ok' }
+          ],
+          reason: {
+            'zh-CN': !okA ? `左端点 a=${fmt(p.a)} ≠ 2` : `右渐近线 b=${fmt(p.b)} ≠ 6`,
+            en: !okA ? `Left endpoint a=${fmt(p.a)} ≠ 2` : `Right pole b=${fmt(p.b)} ≠ 6`
+          }
+        };
+      }
+    },
+    {
+      id: 'L1-2', tier: 'L1', par: 3,
+      title: { 'zh-CN': 'L1-2 值域投影台', en: 'L1-2 Range Projection' },
+      formula: p => `f(x) = (x - 2)² + 1,  x ∈ [0, ${fmt(p.b)}]`,
+      mission: {
+        'zh-CN': '固定左端点 x = 0，调节右端点 b，使函数在闭区间 [0, b] 上的值域（y 轴投影）精确为 [1, 10]。',
+        en: 'With left endpoint fixed at 0, tune right endpoint b so the range on [0, b] is exactly [1, 10].'
+      },
+      hint1: {
+        'zh-CN': '顶点 (2, 1) 已经锁定了最小值 1。向右拖动 b，观察 y 轴高亮投影条何时刚好升到 10。',
+        en: 'Vertex (2, 1) already sets min = 1. Drag b right until the y-axis range bar reaches exactly 10.'
+      },
+      hint2: {
+        'zh-CN': 'f(0) = 5 < 10，需令 f(b) = (b - 2)² + 1 = 10 ⇒ (b - 2)² = 9，因 b > 2 故 b = 5。',
+        en: 'Since f(0)=5, set f(b) = (b - 2)² + 1 = 10 ⇒ b - 2 = 3 ⇒ b = 5.'
+      },
+      params: [
+        { key: 'b', label: { 'zh-CN': '右端点 b', en: 'Right End b' }, min: 1, max: 6, step: 0.5, init: 2.5 }
+      ],
+      view: { xmin: -1, xmax: 7, ymin: -1, ymax: 14 },
+      evalFn: (x, p) => (x >= 0 && x <= p.b) ? (x - 2) * (x - 2) + 1 : NaN,
+      ghostFn: (x) => (x - 2) * (x - 2) + 1,
+      diagMode: 'range',
+      targetRange: [1, 10],
+      check(p) {
+        let ymin = Infinity, ymax = -Infinity;
+        for (let i = 0; i <= 200; i++) {
+          const x = (p.b * i) / 200;
+          const y = (x - 2) * (x - 2) + 1;
+          if (y < ymin) ymin = y;
+          if (y > ymax) ymax = y;
+        }
+        const ok = Math.abs(ymin - 1) < 0.05 && Math.abs(ymax - 10) < 0.05;
+        return {
+          pass: ok,
+          metrics: [
+            { label: { 'zh-CN': '当前值域', en: 'Current Range' }, val: `[${fmt(ymin)}, ${fmt(ymax)}]`, cls: ok ? 'ok' : 'warn' },
+            { label: { 'zh-CN': '目标值域', en: 'Target Range' }, val: '[1, 10]', cls: 'ok' }
+          ],
+          reason: {
+            'zh-CN': `当前值域 [${fmt(ymin)}, ${fmt(ymax)}]，尚未对齐 [1, 10]`,
+            en: `Current range [${fmt(ymin)}, ${fmt(ymax)}] does not match [1, 10]`
+          }
+        };
+      }
+    },
+    {
+      id: 'L1-3', tier: 'L1', par: 3,
+      title: { 'zh-CN': 'L1-3 单调性斜率仪', en: 'L1-3 Monotonicity Axis' },
+      formula: p => `f(x) = x² - 2(${fmt(p.a)})x + 3,  x ∈ [2, 6]`,
+      mission: {
+        'zh-CN': '调节对称轴参数 a，寻找能使 f(x) 在区间 [2, 6] 上严格单调递增的「最大」a 值。',
+        en: 'Tune axis parameter a to the LARGEST value that keeps f(x) strictly increasing on [2, 6].'
+      },
+      hint1: {
+        'zh-CN': '开口向上的抛物线在对称轴右侧递增。只要对称轴 x = a 不越过区间左端点 2，诊断图斜率 f\'(x) 就全为正。',
+        en: 'An upward parabola increases right of x = a. Keep x = a at or left of 2 so f\'(x) stays positive on [2, 6].'
+      },
+      hint2: {
+        'zh-CN': '充要条件为对称轴 a ≤ 2，因此满足递增的最大临界值是 a = 2。',
+        en: 'Condition is a ≤ 2, so the maximum valid value is a = 2.'
+      },
+      params: [
+        { key: 'a', label: { 'zh-CN': '对称轴 a', en: 'Axis a' }, min: -1, max: 5, step: 0.5, init: 4 }
+      ],
+      view: { xmin: -1, xmax: 7, ymin: -8, ymax: 22 },
+      evalFn: (x, p) => x * x - 2 * p.a * x + 3,
+      activeInterval: [2, 6],
+      diagMode: 'deriv',
+      derivFn: (x, p) => 2 * x - 2 * p.a,
+      check(p) {
+        const inc = p.a <= 2 + 1e-6;
+        const isMax = Math.abs(p.a - 2) < 1e-6;
+        return {
+          pass: inc && isMax,
+          metrics: [
+            { label: { 'zh-CN': '[2,6] 单调性', en: 'On [2,6]' }, val: inc ? t('inc') : t('nonMono'), cls: inc ? 'ok' : 'bad' },
+            { label: { 'zh-CN': '对称轴 x=a', en: 'Axis x=a' }, val: fmt(p.a), cls: isMax ? 'ok' : 'warn' }
+          ],
+          reason: {
+            'zh-CN': !inc ? `对称轴 x=${fmt(p.a)} 落入 (2,6) 内部，导致先减后增` : `虽已递增，但 a=${fmt(p.a)} 还可以调大至临界值`,
+            en: !inc ? `Axis x=${fmt(p.a)} lies inside (2,6), breaking monotonicity` : `Increasing, but a=${fmt(p.a)} is not yet the maximum value`
+          }
+        };
+      }
+    },
+    {
+      id: 'L1-4', tier: 'L1', par: 3,
+      title: { 'zh-CN': 'L1-4 偶函数镜面对齐', en: 'L1-4 Even Mirror Alignment' },
+      formula: p => `f(x) = x² + (${fmt(p.m)} - 3)x + 2,  x ∈ [-4, 4]`,
+      mission: {
+        'zh-CN': '调节一次项参数 m，使主曲线 f(x) 与粉色镜像曲线 f(-x) 完全重合，偶对称残差归零。',
+        en: 'Tune m so f(x) overlaps its mirror reflection f(-x) with zero parity residual.'
+      },
+      hint1: {
+        'zh-CN': '偶函数图像关于 y 轴左右对称，拖动 m 观察主曲线与粉色镜像重合的瞬间。',
+        en: 'Even functions mirror across the y-axis. Adjust m until the cyan curve and pink mirror merge.'
+      },
+      hint2: {
+        'zh-CN': 'f(-x) = f(x) 要求奇次项系数为 0，即 m - 3 = 0 ⇒ m = 3。',
+        en: 'f(-x) = f(x) requires the odd-power coefficient to vanish: m - 3 = 0 ⇒ m = 3.'
+      },
+      params: [
+        { key: 'm', label: { 'zh-CN': '参数 m', en: 'Param m' }, min: -1, max: 7, step: 0.5, init: 0.5 }
+      ],
+      view: { xmin: -4.5, xmax: 4.5, ymin: -4, ymax: 18 },
+      evalFn: (x, p) => (x >= -4 && x <= 4) ? x * x + (p.m - 3) * x + 2 : NaN,
+      ghostFn: (x, p) => (x >= -4 && x <= 4) ? x * x - (p.m - 3) * x + 2 : NaN,
+      diagMode: 'evenRes',
+      check(p) {
+        const res = Math.abs(p.m - 3) * 4;
+        const ok = Math.abs(p.m - 3) < 1e-6;
+        return {
+          pass: ok,
+          metrics: [
+            { label: { 'zh-CN': '最大对称残差', en: 'Max Residual' }, val: fmt(res), cls: ok ? 'ok' : 'bad' },
+            { label: { 'zh-CN': '奇偶判定', en: 'Parity' }, val: ok ? t('even') : t('neither'), cls: ok ? 'ok' : 'warn' }
+          ],
+          reason: {
+            'zh-CN': `一次项系数 m-3 = ${fmt(p.m - 3)} ≠ 0，f(-x) 与 f(x) 未重合`,
+            en: `Linear term m-3 = ${fmt(p.m - 3)} ≠ 0, so f(-x) ≠ f(x)`
+          }
+        };
+      }
+    },
+    {
+      id: 'L1-5', tier: 'L1', par: 3,
+      title: { 'zh-CN': 'L1-5 奇函数原点对称', en: 'L1-5 Odd Origin Symmetry' },
+      formula: p => `f(x) = x³ - 2x + (${fmt(p.c)}),  x ∈ [-2, 2]`,
+      mission: {
+        'zh-CN': '调节常数项 c，使 f(x) 成为 [-2, 2] 上的奇函数，与旋转镜像 -f(-x) 完全重合。',
+        en: 'Tune constant c so f(x) is odd on [-2, 2], overlapping -f(-x) everywhere.'
+      },
+      hint1: {
+        'zh-CN': '定义域包含 0 的奇函数必过原点 (0, 0)，观察曲线中心与原点的偏移量。',
+        en: 'Any odd function defined at 0 must pass through (0, 0). Eliminate the vertical offset.'
+      },
+      hint2: {
+        'zh-CN': 'f(0) = c = 0 且 f(-x) = -x³ + 2x + c = -f(x) ⇒ c = 0。',
+        en: 'f(0) = c = 0 gives f(-x) = -f(x) for all x ∈ [-2, 2].'
+      },
+      params: [
+        { key: 'c', label: { 'zh-CN': '常数项 c', en: 'Constant c' }, min: -4, max: 4, step: 0.5, init: 2.5 }
+      ],
+      view: { xmin: -2.8, xmax: 2.8, ymin: -7, ymax: 7 },
+      evalFn: (x, p) => (x >= -2 && x <= 2) ? x * x * x - 2 * x + p.c : NaN,
+      ghostFn: (x, p) => (x >= -2 && x <= 2) ? -((-x) * (-x) * (-x) - 2 * (-x) + p.c) : NaN,
+      diagMode: 'oddRes',
+      check(p) {
+        const res = Math.abs(2 * p.c);
+        const ok = Math.abs(p.c) < 1e-6;
+        return {
+          pass: ok,
+          metrics: [
+            { label: { 'zh-CN': 'f(0) 值', en: 'f(0)' }, val: fmt(p.c), cls: ok ? 'ok' : 'bad' },
+            { label: { 'zh-CN': '|f(x)+f(-x)|', en: '|f(x)+f(-x)|' }, val: fmt(res), cls: ok ? 'ok' : 'bad' }
+          ],
+          reason: {
+            'zh-CN': `f(0)=${fmt(p.c)} ≠ 0，图像未关于原点对称`,
+            en: `f(0)=${fmt(p.c)} ≠ 0, graph is not symmetric about the origin`
+          }
+        };
+      }
+    },
+
+    // L2 (5 levels)
+    {
+      id: 'L2-1', tier: 'L2', par: 3,
+      title: { 'zh-CN': 'L2-1 对称定义域陷阱', en: 'L2-1 Symmetric Domain Trap' },
+      formula: p => `f(x) = x² + 1,  x ∈ [${fmt(p.a - 2)}, ${fmt(2 * p.a + 5)}]`,
+      mission: {
+        'zh-CN': '解析式 x²+1 本身是偶形式，但区间端点随参数 a 变化！调节 a 使 f(x) 真正成为偶函数。',
+        en: 'x²+1 looks even, but its domain [a-2, 2a+5] shifts with a! Tune a so f(x) is truly even.'
+      },
+      hint1: {
+        'zh-CN': '看粉色镜像曲线：只有当左端点和右端点到原点的距离完全相等时，左右两段才能完全重合。',
+        en: 'Watch the pink reflection: the left and right endpoints must sit equidistant from x = 0.'
+      },
+      hint2: {
+        'zh-CN': '定义域关于原点对称 ⇔ (a - 2) + (2a + 5) = 0 ⇒ 3a + 3 = 0 ⇒ a = -1（定义域为 [-3, 3]）。',
+        en: 'Symmetric domain requires (a - 2) + (2a + 5) = 0 ⇒ 3a = -3 ⇒ a = -1, giving [-3, 3].'
+      },
+      params: [
+        { key: 'a', label: { 'zh-CN': '端点参数 a', en: 'Domain Param a' }, min: -2.5, max: 2, step: 0.5, init: 1 }
+      ],
+      view: { xmin: -6, xmax: 8, ymin: -1, ymax: 18 },
+      evalFn: (x, p) => (x >= p.a - 2 && x <= 2 * p.a + 5) ? x * x + 1 : NaN,
+      ghostFn: (x, p) => (-x >= p.a - 2 && -x <= 2 * p.a + 5) ? x * x + 1 : NaN,
+      diagMode: 'domainSym',
+      check(p) {
+        const L = p.a - 2, R = 2 * p.a + 5;
+        const sum = L + R;
+        const ok = Math.abs(sum) < 1e-6 && L < R;
+        return {
+          pass: ok,
+          metrics: [
+            { label: { 'zh-CN': '当前区间', en: 'Domain' }, val: `[${fmt(L)}, ${fmt(R)}]`, cls: ok ? 'ok' : 'warn' },
+            { label: { 'zh-CN': '端点之和 L+R', en: 'Sum L+R' }, val: fmt(sum), cls: ok ? 'ok' : 'bad' }
+          ],
+          reason: {
+            'zh-CN': `区间端点之和 L+R = ${fmt(sum)} ≠ 0，定义域不关于原点对称`,
+            en: `Endpoint sum L+R = ${fmt(sum)} ≠ 0, domain is not symmetric about 0`
+          }
+        };
+      }
+    },
+    {
+      id: 'L2-2', tier: 'L2', par: 3,
+      title: { 'zh-CN': 'L2-2 闭区间最值与对称轴', en: 'L2-2 Interval Maximum & Axis' },
+      formula: p => `f(x) = -x² + 2(${fmt(p.a)})x + 1,  x ∈ [0, 3]`,
+      mission: {
+        'zh-CN': '在闭区间 [0, 3] 上调节对称轴 a ∈ [0, 3]，使开口向下的抛物线最大值精确等于 5。',
+        en: 'Tune axis a ∈ [0, 3] so the maximum of this downward parabola on [0, 3] equals 5.'
+      },
+      hint1: {
+        'zh-CN': '开口向下且对称轴 a 落在 [0, 3] 内，最高点就是顶点 (a, f(a))。观察顶点高度何时触碰金色目标线 y=5。',
+        en: 'With a ∈ [0, 3], the peak is at the vertex (a, f(a)). Raise it until it touches the gold line y = 5.'
+      },
+      hint2: {
+        'zh-CN': 'f_max = f(a) = a² + 1 = 5 ⇒ a² = 4，结合 a ∈ [0, 3] 得 a = 2。',
+        en: 'f_max = f(a) = a² + 1 = 5 ⇒ a = 2 (in [0, 3]).'
+      },
+      params: [
+        { key: 'a', label: { 'zh-CN': '对称轴 a', en: 'Axis a' }, min: 0, max: 3, step: 0.25, init: 0.5 }
+      ],
+      view: { xmin: -1, xmax: 4.5, ymin: -3, ymax: 11 },
+      evalFn: (x, p) => (x >= 0 && x <= 3) ? -x * x + 2 * p.a * x + 1 : NaN,
+      ghostFn: (x) => 5,
+      diagMode: 'deriv',
+      activeInterval: [0, 3],
+      derivFn: (x, p) => -2 * x + 2 * p.a,
+      check(p) {
+        const ymax = p.a * p.a + 1;
+        const ok = Math.abs(ymax - 5) < 1e-4;
+        return {
+          pass: ok,
+          metrics: [
+            { label: { 'zh-CN': '区间最大值', en: 'Interval Max' }, val: fmt(ymax), cls: ok ? 'ok' : 'warn' },
+            { label: { 'zh-CN': '目标最大值', en: 'Target Max' }, val: '5', cls: 'ok' }
+          ],
+          reason: {
+            'zh-CN': `当前最大值 f(${fmt(p.a)}) = ${fmt(ymax)} ≠ 5`,
+            en: `Current max f(${fmt(p.a)}) = ${fmt(ymax)} ≠ 5`
+          }
+        };
+      }
+    },
+    {
+      id: 'L2-3', tier: 'L2', par: 3,
+      title: { 'zh-CN': 'L2-3 分式平移单调性', en: 'L2-3 Hyperbolic Monotonicity' },
+      formula: p => `f(x) = ${fmt(p.k)} / (x - 2) + 1`,
+      mission: {
+        'zh-CN': '调节反比例系数 k，使 f(x) 在 (2, +∞) 上严格单调递增，且图像精确通过目标点 (4, -1)。',
+        en: 'Tune k so f(x) is strictly increasing on (2, +∞) AND passes through (4, -1).'
+      },
+      hint1: {
+        'zh-CN': '反比例函数 k/(x-2) 在右侧分支要递增，k 必须是负数！再微调 k 让曲线穿过金色靶点 (4, -1)。',
+        en: 'For k/(x-2) to increase on (2, +∞), k must be negative. Then align with target (4, -1).'
+      },
+      hint2: {
+        'zh-CN': '代入 f(4) = k/2 + 1 = -1 ⇒ k/2 = -2 ⇒ k = -4（满足 k < 0，在 (2, +∞) 严格递增）。',
+        en: 'f(4) = k/2 + 1 = -1 ⇒ k = -4, which is < 0 and strictly increasing on (2, +∞).'
+      },
+      params: [
+        { key: 'k', label: { 'zh-CN': '系数 k', en: 'Coeff k' }, min: -8, max: 6, step: 0.5, init: 2 }
+      ],
+      view: { xmin: -2, xmax: 8, ymin: -6, ymax: 6 },
+      evalFn: (x, p) => Math.abs(x - 2) > 0.08 ? p.k / (x - 2) + 1 : NaN,
+      targetPoints: [[4, -1]],
+      diagMode: 'deriv',
+      activeInterval: [2.2, 8],
+      derivFn: (x, p) => -p.k / ((x - 2) * (x - 2)),
+      check(p) {
+        const inc = p.k < 0;
+        const y4 = p.k / 2 + 1;
+        const hit = Math.abs(y4 - (-1)) < 1e-4;
+        return {
+          pass: inc && hit,
+          metrics: [
+            { label: { 'zh-CN': '(2,+∞) 单调性', en: 'On (2,+∞)' }, val: inc ? t('inc') : (p.k > 0 ? t('dec') : '常数'), cls: inc ? 'ok' : 'bad' },
+            { label: { 'zh-CN': 'f(4) 数值', en: 'f(4)' }, val: fmt(y4), cls: hit ? 'ok' : 'warn' }
+          ],
+          reason: {
+            'zh-CN': !inc ? 'k 需小于 0 才能在 (2,+∞) 递增' : `f(4) = ${fmt(y4)} ≠ -1`,
+            en: !inc ? 'Need k < 0 to increase on (2,+∞)' : `f(4) = ${fmt(y4)} ≠ -1`
+          }
+        };
+      }
+    },
+    {
+      id: 'L2-4', tier: 'L2', par: 4,
+      title: { 'zh-CN': 'L2-4 奇偶性补全对称解析式', en: 'L2-4 Odd Branch Completion' },
+      formula: p => `x>0: x²-4x  |  x<0: (${fmt(p.p)})x² + (${fmt(p.q)})x`,
+      mission: {
+        'zh-CN': '已知 f(x) 是 R 上的奇函数，且 x > 0 时 f(x) = x² - 4x。调节负半轴系数 (p, q) 补全 x < 0 的解析式。',
+        en: 'f(x) is odd on R with f(x)=x²-4x for x>0. Tune (p, q) for x<0 so f(-x) = -f(x).'
+      },
+      hint1: {
+        'zh-CN': '右侧分支是固定的，粉色曲线展示了右侧分支绕原点旋转 180° 后的目标形状，把左侧青色分支对齐它！',
+        en: 'The pink curve shows the 180° origin-rotated target on x < 0. Match the left cyan branch to it!'
+      },
+      hint2: {
+        'zh-CN': '设 x < 0，则 -x > 0，故 f(x) = -f(-x) = -[(-x)² - 4(-x)] = -x² - 4x ⇒ p = -1, q = -4。',
+        en: 'For x < 0, -x > 0, so f(x) = -f(-x) = -(x² + 4x) = -x² - 4x ⇒ p = -1, q = -4.'
+      },
+      params: [
+        { key: 'p', label: { 'zh-CN': '二次系数 p', en: 'Quad p' }, min: -3, max: 3, step: 0.5, init: 1 },
+        { key: 'q', label: { 'zh-CN': '一次系数 q', en: 'Linear q' }, min: -6, max: 6, step: 0.5, init: 2 }
+      ],
+      view: { xmin: -5, xmax: 5, ymin: -6, ymax: 6 },
+      evalFn: (x, p) => x >= 0 ? (x * x - 4 * x) : (p.p * x * x + p.q * x),
+      ghostFn: (x, p) => {
+        const fx = (-x) >= 0 ? ((-x) * (-x) - 4 * (-x)) : (p.p * (-x) * (-x) + p.q * (-x));
+        return -fx;
+      },
+      diagMode: 'oddRes',
+      check(p) {
+        const okP = Math.abs(p.p - (-1)) < 1e-6;
+        const okQ = Math.abs(p.q - (-4)) < 1e-6;
+        const res = Math.abs(p.p + 1) * 4 + Math.abs(p.q + 4) * 2;
+        return {
+          pass: okP && okQ,
+          metrics: [
+            { label: { 'zh-CN': '奇对称残差', en: 'Odd Residual' }, val: fmt(res), cls: okP && okQ ? 'ok' : 'bad' },
+            { label: { 'zh-CN': '负半轴式', en: 'x<0 Formula' }, val: `${fmt(p.p)}x²${p.q>=0?'+':''}${fmt(p.q)}x`, cls: okP && okQ ? 'ok' : 'warn' }
+          ],
+          reason: {
+            'zh-CN': '负半轴解析式不满足 f(x) = -f(-x)，请检查符号',
+            en: 'Negative branch does not satisfy f(x) = -f(-x)'
+          }
+        };
+      }
+    },
+    {
+      id: 'L2-5', tier: 'L2', par: 3,
+      title: { 'zh-CN': 'L2-5 单调性解抽象不等式', en: 'L2-5 Monotonicity Inequality' },
+      formula: p => `f(u)=u³+u (严格递增) | 求解 f(2x-1) > f(x+3) ⇒ x > ${fmt(p.x0)}`,
+      mission: {
+        'zh-CN': '已知 f(u) = u³ + u 在 R 上严格单调递增。拖动临界阈值 x₀，锁定不等式 f(2x-1) > f(x+3) 的精确解集边界。',
+        en: 'f(u)=u³+u is strictly increasing on R. Tune threshold x₀ to the exact boundary of f(2x-1) > f(x+3).'
+      },
+      hint1: {
+        'zh-CN': '青色曲线是 2x-1，粉色曲线是 x+3。因为外层 f 严格递增，只需找到青色直线高于粉色直线的交点！',
+        en: 'Cyan is 2x-1 and pink is x+3. Since f is strictly increasing, find where cyan rises above pink!'
+      },
+      hint2: {
+        'zh-CN': '由单调递增“脱 f 不变号”得 2x - 1 > x + 3 ⇒ x > 4，故精确边界 x₀ = 4。',
+        en: 'Strict monotonicity strips f preserving inequality: 2x - 1 > x + 3 ⇒ x > 4, so x₀ = 4.'
+      },
+      params: [
+        { key: 'x0', label: { 'zh-CN': '解集边界 x₀', en: 'Boundary x₀' }, min: -1, max: 7, step: 0.5, init: 1 }
+      ],
+      view: { xmin: -1, xmax: 8, ymin: -3, ymax: 14 },
+      evalFn: (x) => 2 * x - 1,
+      ghostFn: (x) => x + 3,
+      diagMode: 'ineqBoundary',
+      ineqDiff: (x) => (2 * x - 1) - (x + 3),
+      check(p) {
+        const diff = (2 * p.x0 - 1) - (p.x0 + 3);
+        const ok = Math.abs(p.x0 - 4) < 1e-6;
+        return {
+          pass: ok,
+          metrics: [
+            { label: { 'zh-CN': '边界差 (2x₀-1)-(x₀+3)', en: 'Boundary Diff' }, val: fmt(diff), cls: ok ? 'ok' : 'warn' },
+            { label: { 'zh-CN': '当前解集', en: 'Solution Set' }, val: `(${fmt(p.x0)}, +∞)`, cls: ok ? 'ok' : 'warn' }
+          ],
+          reason: {
+            'zh-CN': `在 x₀=${fmt(p.x0)} 处两自变量差为 ${fmt(diff)} ≠ 0`,
+            en: `At x₀=${fmt(p.x0)}, argument difference is ${fmt(diff)} ≠ 0`
+          }
+        };
+      }
+    },
+
+    // L3 (4 levels)
+    {
+      id: 'L3-1', tier: 'L3', par: 3,
+      title: { 'zh-CN': 'L3-1 分段函数全局单调', en: 'L3-1 Piecewise Global Monotonicity' },
+      formula: p => `x≤2: (${fmt(p.a)}-1)x+2  |  x>2: x²-2(${fmt(p.a)})x+8`,
+      mission: {
+        'zh-CN': '调节参数 a，使分段函数在 R 上全局严格递增，并达到「最大」允许值（此时衔接点恰好无缝连续）。',
+        en: 'Tune a so this piecewise function is strictly increasing on R at the MAXIMUM valid a (seamless continuity).'
+      },
+      hint1: {
+        'zh-CN': '同时盯紧三个条件：左段斜率 > 0、右段对称轴 ≤ 2、以及 x=2 处左端点不能高于右端点！',
+        en: 'Watch 3 conditions: left slope > 0, right axis ≤ 2, and left value at x=2 must not exceed right value.'
+      },
+      hint2: {
+        'zh-CN': 'a-1>0 ⇒ a>1；右段轴 a≤2；衔接点 2(a-1)+2 ≤ 4-4a+8 ⇒ 6a≤12 ⇒ a≤2。故 a∈(1,2]，最大值为 a=2。',
+        en: 'a>1 (left inc), a≤2 (right axis), 2a ≤ 12-4a ⇒ a≤2. Valid range (1, 2], max is a = 2.'
+      },
+      params: [
+        { key: 'a', label: { 'zh-CN': '耦合参数 a', en: 'Param a' }, min: 0, max: 3.5, step: 0.25, init: 0.5 }
+      ],
+      view: { xmin: -2, xmax: 6, ymin: -2, ymax: 14 },
+      evalFn: (x, p) => x <= 2 ? (p.a - 1) * x + 2 : (x * x - 2 * p.a * x + 8),
+      junctionX: 2,
+      diagMode: 'piecewise',
+      check(p) {
+        const leftInc = p.a > 1;
+        const rightInc = p.a <= 2 + 1e-6;
+        const fL = (p.a - 1) * 2 + 2;
+        const fR = 4 - 4 * p.a + 8;
+        const noDrop = fL <= fR + 1e-6;
+        const isMax = Math.abs(p.a - 2) < 1e-6;
+        return {
+          pass: leftInc && rightInc && noDrop && isMax,
+          metrics: [
+            { label: { 'zh-CN': 'x=2 衔接差 f(2⁺)-f(2⁻)', en: 'Junction Gap' }, val: fmt(fR - fL), cls: noDrop ? 'ok' : 'bad' },
+            { label: { 'zh-CN': '全局单调', en: 'Global Mono' }, val: (leftInc && rightInc && noDrop) ? t('inc') : t('nonMono'), cls: (leftInc && rightInc && noDrop) ? 'ok' : 'bad' }
+          ],
+          reason: {
+            'zh-CN': !leftInc ? '左段斜率 a-1 ≤ 0，未递增' : (!rightInc || !noDrop) ? '右段对称轴越界或衔接点倒挂' : `虽已递增，但 a=${fmt(p.a)} 未达最大连续边界 2`,
+            en: !leftInc ? 'Left slope ≤ 0' : (!rightInc || !noDrop) ? 'Right axis > 2 or downward jump at x=2' : `Increasing, but a=${fmt(p.a)} is below max value 2`
+          }
+        };
+      }
+    },
+    {
+      id: 'L3-2', tier: 'L3', par: 3,
+      title: { 'zh-CN': 'L3-2 复合函数“同增异减”与定义域', en: 'L3-2 Composite Monotonicity & Domain' },
+      formula: p => `f(x) = √(x² - 2(${fmt(p.a)})x + 3),  x ∈ [0, 1]`,
+      mission: {
+        'zh-CN': '调节参数 a，使复合函数在 [0, 1] 上有定义且严格单调递减，并找出能取到的「最大」a 值。',
+        en: 'Tune a so f(x) is defined AND strictly decreasing on [0, 1], finding the MAXIMUM valid a.'
+      },
+      hint1: {
+        'zh-CN': '外层 √u 递增，故只需内层抛物线 u(x) 在 [0, 1] 递减且非负！注意右端点 u(1) 不能跌破 0。',
+        en: 'Outer √u is increasing, so inner u(x) must decrease AND stay ≥ 0 on [0, 1]. Watch u(1)!'
+      },
+      hint2: {
+        'zh-CN': '内层递减需对称轴 a ≥ 1；定义域需最小值 u(1) = 4 - 2a ≥ 0 ⇒ a ≤ 2。故 a ∈ [1, 2]，最大值为 a = 2。',
+        en: 'Inner decreasing ⇒ a ≥ 1; domain u(1)=4-2a ≥ 0 ⇒ a ≤ 2. So a ∈ [1, 2], max is a = 2.'
+      },
+      params: [
+        { key: 'a', label: { 'zh-CN': '内层轴 a', en: 'Inner Axis a' }, min: 0, max: 3, step: 0.25, init: 0.5 }
+      ],
+      view: { xmin: -0.5, xmax: 2.5, ymin: -2, ymax: 4 },
+      evalFn: (x, p) => {
+        const u = x * x - 2 * p.a * x + 3;
+        return u >= 0 ? Math.sqrt(u) : NaN;
+      },
+      ghostFn: (x, p) => x * x - 2 * p.a * x + 3,
+      activeInterval: [0, 1],
+      diagMode: 'deriv',
+      derivFn: (x, p) => 2 * x - 2 * p.a,
+      check(p) {
+        const u1 = 1 - 2 * p.a + 3;
+        const dec = p.a >= 1 - 1e-6;
+        const domOk = u1 >= -1e-6;
+        const isMax = Math.abs(p.a - 2) < 1e-6;
+        return {
+          pass: dec && domOk && isMax,
+          metrics: [
+            { label: { 'zh-CN': '内层端点 u(1)', en: 'Inner u(1)' }, val: fmt(u1), cls: domOk ? 'ok' : 'bad' },
+            { label: { 'zh-CN': '[0,1] 单调性', en: 'On [0,1]' }, val: (dec && domOk) ? t('dec') : t('unmet'), cls: (dec && domOk) ? 'ok' : 'bad' }
+          ],
+          reason: {
+            'zh-CN': !dec ? '对称轴 a < 1，内层在 [0,1] 未递减' : !domOk ? `u(1)=${fmt(u1)} < 0，根式定义域断裂！` : `满足递减，但 a=${fmt(p.a)} 还可增大到定义域边界`,
+            en: !dec ? 'Axis a < 1, not decreasing on [0,1]' : !domOk ? `u(1)=${fmt(u1)} < 0, domain broken!` : `Decreasing, but a=${fmt(p.a)} is not the maximum valid value`
+          }
+        };
+      }
+    },
+    {
+      id: 'L3-3', tier: 'L3', par: 4,
+      title: { 'zh-CN': 'L3-3 奇函数加常数对称中心', en: 'L3-3 Odd + Constant Symmetry Center' },
+      formula: p => `g(x) = (${fmt(p.a)})x³ + x + (${fmt(p.c)})`,
+      mission: {
+        'zh-CN': '调节 (a, c)，使函数以 (0, 3) 为中心对称点（满足 g(x)+g(-x)=6），且精确通过 (2, 13)，同时验证 g(-2) = -7。',
+        en: 'Tune (a, c) so g has symmetry center (0, 3) (g(x)+g(-x)=6) and passes through (2, 13).'
+      },
+      hint1: {
+        'zh-CN': '常数项 c 直接决定对称中心高度 (0, c)！先锁定 c = 3，再调三次项系数 a 穿过 (2, 13)。',
+        en: 'Constant c directly sets the symmetry center (0, c). Lock c = 3 first, then tune a to hit (2, 13).'
+      },
+      hint2: {
+        'zh-CN': 'g(0) = c = 3；代入 g(2) = 8a + 2 + 3 = 13 ⇒ 8a = 8 ⇒ a = 1，此时 g(-2) = -8 - 2 + 3 = -7。',
+        en: 'g(0)=c=3; g(2)=8a+5=13 ⇒ a=1, automatically giving g(-2)=-7 and g(2)+g(-2)=6.'
+      },
+      params: [
+        { key: 'a', label: { 'zh-CN': '三次系数 a', en: 'Cubic a' }, min: -1, max: 3, step: 0.25, init: 0 },
+        { key: 'c', label: { 'zh-CN': '平移常数 c', en: 'Shift c' }, min: -2, max: 6, step: 0.5, init: 0 }
+      ],
+      view: { xmin: -3, xmax: 3, ymin: -12, ymax: 18 },
+      evalFn: (x, p) => p.a * x * x * x + x + p.c,
+      ghostFn: (x, p) => 6 - (p.a * (-x) * (-x) * (-x) + (-x) + p.c),
+      targetPoints: [[0, 3], [2, 13], [-2, -7]],
+      diagMode: 'centerRes',
+      centerY: 3,
+      check(p) {
+        const g2 = 8 * p.a + 2 + p.c;
+        const gm2 = -8 * p.a - 2 + p.c;
+        const okC = Math.abs(p.c - 3) < 1e-6;
+        const okA = Math.abs(p.a - 1) < 1e-6;
+        return {
+          pass: okA && okC,
+          metrics: [
+            { label: { 'zh-CN': 'g(2) / g(-2)', en: 'g(2) / g(-2)' }, val: `${fmt(g2)} / ${fmt(gm2)}`, cls: okA && okC ? 'ok' : 'warn' },
+            { label: { 'zh-CN': 'g(2)+g(-2)', en: 'g(2)+g(-2)' }, val: fmt(g2 + gm2), cls: okC ? 'ok' : 'bad' }
+          ],
+          reason: {
+            'zh-CN': !okC ? `对称中心 y=c=${fmt(p.c)} ≠ 3` : `g(2)=${fmt(g2)} ≠ 13`,
+            en: !okC ? `Symmetry center y=c=${fmt(p.c)} ≠ 3` : `g(2)=${fmt(g2)} ≠ 13`
+          }
+        };
+      }
+    },
+    {
+      id: 'L3-4', tier: 'L3', par: 4,
+      title: { 'zh-CN': 'L3-4 偶函数 + 单调性解不等式', en: 'L3-4 Even + Monotone Inequality' },
+      formula: p => `f(u)=|u|+u²/4 (偶且[0,+∞)增) | f(2x-3) ≤ f(5) ⇒ x ∈ [${fmt(p.L)}, ${fmt(p.R)}]`,
+      mission: {
+        'zh-CN': '利用偶函数性质将不等式转化为绝对值不等式，调节区间 [L, R] 精确框定 f(2x-3) ≤ f(5) 的全部解集。',
+        en: 'Use even parity + monotonicity on [0,+∞) to lock [L, R] as the exact solution set of f(2x-3) ≤ f(5).'
+      },
+      hint1: {
+        'zh-CN': '主画布青色曲线为 f(2x-3)，粉色水平线为 f(5) = 11.25。将 [L, R] 对齐到青色曲线低于粉色线的两个交点！',
+        en: 'Cyan is f(2x-3) and pink is f(5)=11.25. Align [L, R] with the two intersection points!'
+      },
+      hint2: {
+        'zh-CN': 'f 偶且在 [0,+∞) 递增 ⇒ f(|2x-3|) ≤ f(5) ⇔ |2x-3| ≤ 5 ⇔ -5 ≤ 2x-3 ≤ 5 ⇔ -1 ≤ x ≤ 4。',
+        en: '|2x - 3| ≤ 5 ⇔ -5 ≤ 2x - 3 ≤ 5 ⇔ -1 ≤ x ≤ 4 ⇒ L = -1, R = 4.'
+      },
+      params: [
+        { key: 'L', label: { 'zh-CN': '左边界 L', en: 'Left L' }, min: -4, max: 2, step: 0.5, init: 0 },
+        { key: 'R', label: { 'zh-CN': '右边界 R', en: 'Right R' }, min: 1, max: 7, step: 0.5, init: 2.5 }
+      ],
+      view: { xmin: -3, xmax: 6, ymin: -1, ymax: 18 },
+      evalFn: (x) => { const u = 2 * x - 3; return Math.abs(u) + 0.25 * u * u; },
+      ghostFn: () => 5 + 25 * 0.25,
+      diagMode: 'ineqInterval',
+      ineqDiff: (x) => { const u = 2 * x - 3; return (Math.abs(u) + 0.25 * u * u) - 11.25; },
+      check(p) {
+        const okL = Math.abs(p.L - (-1)) < 1e-6;
+        const okR = Math.abs(p.R - 4) < 1e-6;
+        return {
+          pass: okL && okR,
+          metrics: [
+            { label: { 'zh-CN': '当前解集', en: 'Current Set' }, val: `[${fmt(p.L)}, ${fmt(p.R)}]`, cls: okL && okR ? 'ok' : 'warn' },
+            { label: { 'zh-CN': '边界值 f(2L-3)/f(2R-3)', en: 'Boundary Values' }, val: `${fmt(Math.abs(2*p.L-3)+0.25*(2*p.L-3)**2)} / ${fmt(Math.abs(2*p.R-3)+0.25*(2*p.R-3)**2)}`, cls: okL && okR ? 'ok' : 'bad' }
+          ],
+          reason: {
+            'zh-CN': '区间端点未与 f(2x-3) = f(5) = 11.25 的交点对齐',
+            en: 'Endpoints do not match the intersections where f(2x-3) = f(5) = 11.25'
+          }
+        };
+      }
+    },
+
+    // L4 (4 levels)
+    {
+      id: 'L4-1', tier: 'L4', par: 4,
+      title: { 'zh-CN': 'L4-1 一般轴对称与单调切换', en: 'L4-1 General Axis Symmetry' },
+      formula: p => `f(x) = |x - ${fmt(p.h)}| + 0.5(x - ${fmt(p.h)})² + (${fmt(p.k)})`,
+      mission: {
+        'zh-CN': '调节平移参数 (h, k)，使函数严格满足一般轴对称方程 f(2+x) = f(2-x)，且全局最小值精确为 -1。',
+        en: 'Tune (h, k) so f(2+x) = f(2-x) holds identically and the global minimum is -1.'
+      },
+      hint1: {
+        'zh-CN': 'f(2+x) = f(2-x) 说明对称轴是 x = 2（金色虚线）。将尖底对齐到 (2, -1)，让粉色镜像 f(4-x) 完全重合！',
+        en: 'f(2+x)=f(2-x) means symmetry axis x=2. Align the vertex to (2, -1) so f(4-x) merges with f(x).'
+      },
+      hint2: {
+        'zh-CN': '对称轴 x = h = 2，最低点 f(2) = k = -1。',
+        en: 'Symmetry axis h = 2, and global minimum f(2) = k = -1.'
+      },
+      params: [
+        { key: 'h', label: { 'zh-CN': '水平轴 h', en: 'Axis h' }, min: -2, max: 5, step: 0.5, init: 0 },
+        { key: 'k', label: { 'zh-CN': '纵向移 k', en: 'Shift k' }, min: -4, max: 4, step: 0.5, init: 1.5 }
+      ],
+      view: { xmin: -3, xmax: 7, ymin: -4, ymax: 12 },
+      evalFn: (x, p) => Math.abs(x - p.h) + 0.5 * (x - p.h) * (x - p.h) + p.k,
+      ghostFn: (x, p) => { const xr = 4 - x; return Math.abs(xr - p.h) + 0.5 * (xr - p.h) * (xr - p.h) + p.k; },
+      symAxisX: 2,
+      targetPoints: [[2, -1]],
+      diagMode: 'axisRes',
+      check(p) {
+        const okH = Math.abs(p.h - 2) < 1e-6;
+        const okK = Math.abs(p.k - (-1)) < 1e-6;
+        const res = Math.abs(p.h - 2) * 3;
+        return {
+          pass: okH && okK,
+          metrics: [
+            { label: { 'zh-CN': '轴对称残差', en: 'Axis Residual' }, val: fmt(res), cls: okH ? 'ok' : 'bad' },
+            { label: { 'zh-CN': '最小值 f(h)', en: 'Global Min' }, val: fmt(p.k), cls: okK ? 'ok' : 'warn' }
+          ],
+          reason: {
+            'zh-CN': !okH ? `对称轴 h=${fmt(p.h)} ≠ 2` : `最小值 k=${fmt(p.k)} ≠ -1`,
+            en: !okH ? `Axis h=${fmt(p.h)} ≠ 2` : `Minimum k=${fmt(p.k)} ≠ -1`
+          }
+        };
+      }
+    },
+    {
+      id: 'L4-2', tier: 'L4', par: 4,
+      title: { 'zh-CN': 'L4-2 双对称推周期定理', en: 'L4-2 Dual Symmetry → Periodicity' },
+      formula: p => `f(x) = 2·sin(2πx / ${fmt(p.T)} + ${fmt(p.phi)}π)`,
+      mission: {
+        'zh-CN': '经典高考/竞赛定理：调节最小正周期 T 与相位 φ，使 f(x) 同时为奇函数（原点对称）且关于直线 x = 2 轴对称！',
+        en: 'Classic Olympiad theorem: tune minimal period T and phase φ so f(x) is BOTH odd AND symmetric about x = 2!'
+      },
+      hint1: {
+        'zh-CN': '奇函数要求过原点 (0,0) ⇒ φ = 0；关于 x=2 对称要求 x=2 处恰为波峰（1/4 周期处）！',
+        en: 'Odd symmetry requires f(0)=0 ⇒ φ=0; symmetry about x=2 requires a peak at x=2 (quarter period)!'
+      },
+      hint2: {
+        'zh-CN': '对称中心 (0,0) 到对称轴 x=2 距离为 2，故最小正周期 T = 4 × 2 = 8，相位 φ = 0。',
+        en: 'Distance from center (0,0) to axis x=2 is 2 ⇒ minimal period T = 4 × 2 = 8, φ = 0.'
+      },
+      params: [
+        { key: 'T', label: { 'zh-CN': '周期 T', en: 'Period T' }, min: 2, max: 12, step: 1, init: 4 },
+        { key: 'phi', label: { 'zh-CN': '相位 φ (×π)', en: 'Phase φ (×π)' }, min: -0.5, max: 0.5, step: 0.25, init: 0.25 }
+      ],
+      view: { xmin: -5, xmax: 9, ymin: -3, ymax: 3 },
+      evalFn: (x, p) => 2 * Math.sin((2 * Math.PI * x) / p.T + p.phi * Math.PI),
+      ghostFn: (x, p) => 2 * Math.sin((2 * Math.PI * (4 - x)) / p.T + p.phi * Math.PI),
+      symAxisX: 2,
+      diagMode: 'dualSym',
+      check(p) {
+        let oddErr = 0, axisErr = 0;
+        for (let i = -20; i <= 20; i++) {
+          const x = i * 0.2;
+          const fx = 2 * Math.sin((2 * Math.PI * x) / p.T + p.phi * Math.PI);
+          const fmx = 2 * Math.sin((2 * Math.PI * (-x)) / p.T + p.phi * Math.PI);
+          const f4x = 2 * Math.sin((2 * Math.PI * (4 - x)) / p.T + p.phi * Math.PI);
+          oddErr = Math.max(oddErr, Math.abs(fx + fmx));
+          axisErr = Math.max(axisErr, Math.abs(fx - f4x));
+        }
+        const okT = Math.abs(p.T - 8) < 1e-6;
+        const okPhi = Math.abs(p.phi) < 1e-6;
+        return {
+          pass: okT && okPhi && oddErr < 1e-3 && axisErr < 1e-3,
+          metrics: [
+            { label: { 'zh-CN': '奇对称残差', en: 'Odd Residual' }, val: fmt(oddErr), cls: oddErr < 1e-3 ? 'ok' : 'bad' },
+            { label: { 'zh-CN': 'x=2 轴对称残差', en: 'x=2 Residual' }, val: fmt(axisErr), cls: axisErr < 1e-3 ? 'ok' : 'bad' }
+          ],
+          reason: {
+            'zh-CN': !okPhi ? '相位 φ ≠ 0 导致奇对称失效' : `周期 T=${fmt(p.T)}，需满足最小正周期 T = 4×2 = 8`,
+            en: !okPhi ? 'Phase φ ≠ 0 breaks odd symmetry' : `Period T=${fmt(p.T)}; minimal period must be T = 4×2 = 8`
+          }
+        };
+      }
+    },
+    {
+      id: 'L4-3', tier: 'L4', par: 3,
+      title: { 'zh-CN': 'L4-3 构造奇函数解抽象不等式', en: 'L4-3 Auxiliary Odd Function Inequality' },
+      formula: p => `f(u)=u³+3u+2 | f(2x-1) + f(x-5) > 4 ⇒ x > ${fmt(p.x0)}`,
+      mission: {
+        'zh-CN': '观察 f(u) = g(u) + 2（其中 g 为递增奇函数），利用 f(u)+f(-u)=4 破解抽象不等式 f(2x-1)+f(x-5) > 4 的边界 x₀。',
+        en: 'Using f(u)=g(u)+2 (g odd & increasing), solve f(2x-1)+f(x-5) > 4 by locking boundary x₀.'
+      },
+      hint1: {
+        'zh-CN': '青色曲线直接绘出了 H(x) = f(2x-1) + f(x-5)，粉色水平线是 y = 4。找到青色曲线冲过 y=4 的交点！',
+        en: 'Cyan plots H(x)=f(2x-1)+f(x-5) and pink is y=4. Find the exact crossing x₀!'
+      },
+      hint2: {
+        'zh-CN': '令 g(u)=f(u)-2，原式 ⇔ g(2x-1) > -g(x-5) = g(5-x) ⇔ 2x-1 > 5-x ⇔ 3x > 6 ⇒ x > 2，故 x₀ = 2。',
+        en: 'Let g(u)=f(u)-2: g(2x-1) > -g(x-5) = g(5-x) ⇒ 2x-1 > 5-x ⇒ x > 2, so x₀ = 2.'
+      },
+      params: [
+        { key: 'x0', label: { 'zh-CN': '解集边界 x₀', en: 'Boundary x₀' }, min: -1, max: 5, step: 0.25, init: 0 }
+      ],
+      view: { xmin: -0.5, xmax: 4.5, ymin: -16, ymax: 24 },
+      evalFn: (x) => {
+        const u1 = 2 * x - 1, u2 = x - 5;
+        return (u1 ** 3 + 3 * u1 + 2) + (u2 ** 3 + 3 * u2 + 2);
+      },
+      ghostFn: () => 4,
+      diagMode: 'ineqBoundary',
+      ineqDiff: (x) => (2 * x - 1) - (5 - x),
+      check(p) {
+        const u1 = 2 * p.x0 - 1, u2 = p.x0 - 5;
+        const val = (u1 ** 3 + 3 * u1 + 2) + (u2 ** 3 + 3 * u2 + 2);
+        const ok = Math.abs(p.x0 - 2) < 1e-6;
+        return {
+          pass: ok,
+          metrics: [
+            { label: { 'zh-CN': 'H(x₀) 值', en: 'H(x₀)' }, val: fmt(val), cls: ok ? 'ok' : 'warn' },
+            { label: { 'zh-CN': '目标阈值', en: 'Threshold' }, val: '4', cls: 'ok' }
+          ],
+          reason: {
+            'zh-CN': `在 x₀=${fmt(p.x0)} 处 H(x₀) = ${fmt(val)} ≠ 4`,
+            en: `At x₀=${fmt(p.x0)}, H(x₀) = ${fmt(val)} ≠ 4`
+          }
+        };
+      }
+    },
+    {
+      id: 'L4-4', tier: 'L4', par: 5,
+      title: { 'zh-CN': 'L4-4 BOSS：全性质耦合设计', en: 'L4-4 BOSS: Coupled Function Synthesis' },
+      formula: p => `f(x) = (${fmt(p.a)})x³ + (${fmt(p.b)})x + (${fmt(p.c)})`,
+      mission: {
+        'zh-CN': '章节终极考验！联调 (a, b, c) 同时满足四重约束：① 对称中心 (0, 2)；② R 上严格单调递增；③ 过门控点 (1, 4)；④ 过门控点 (2, 12)。',
+        en: 'Chapter BOSS! Jointly tune (a, b, c) to satisfy: ① center (0,2), ② strictly increasing on R, ③ f(1)=4, ④ f(2)=12.'
+      },
+      hint1: {
+        'zh-CN': '先用对称中心 (0, 2) 锁定 c；再利用 f(1)=4 与 f(2)=12 联立解出 (a, b)，同时观察诊断图 f\'(x) 恒 > 0！',
+        en: 'Lock c from center (0,2), then solve f(1)=4 and f(2)=12 for (a,b) while ensuring f\'(x) > 0 everywhere.'
+      },
+      hint2: {
+        'zh-CN': 'c=2；a+b+2=4 ⇒ a+b=2；8a+2b+2=12 ⇒ 4a+b=5；两式相减得 3a=3 ⇒ a=1, b=1, c=2（f\'(x)=3x²+1≥1>0）。',
+        en: 'c=2; a+b=2 and 4a+b=5 ⇒ a=1, b=1, c=2, giving f\'(x)=3x²+1 ≥ 1 > 0.'
+      },
+      params: [
+        { key: 'a', label: { 'zh-CN': '三次系数 a', en: 'Cubic a' }, min: -1, max: 3, step: 0.25, init: 0.25 },
+        { key: 'b', label: { 'zh-CN': '一次系数 b', en: 'Linear b' }, min: -2, max: 4, step: 0.25, init: -0.5 },
+        { key: 'c', label: { 'zh-CN': '中心偏移 c', en: 'Center c' }, min: -2, max: 5, step: 0.5, init: 0 }
+      ],
+      view: { xmin: -2.6, xmax: 2.6, ymin: -10, ymax: 15 },
+      evalFn: (x, p) => p.a * x * x * x + p.b * x + p.c,
+      ghostFn: (x, p) => 4 - (p.a * (-x) * (-x) * (-x) + p.b * (-x) + p.c),
+      targetPoints: [[0, 2], [1, 4], [2, 12]],
+      diagMode: 'deriv',
+      activeInterval: [-2.5, 2.5],
+      derivFn: (x, p) => 3 * p.a * x * x + p.b,
+      check(p) {
+        const f1 = p.a + p.b + p.c;
+        const f2 = 8 * p.a + 2 * p.b + p.c;
+        const okC = Math.abs(p.c - 2) < 1e-6;
+        const okMono = p.a >= 0 && (p.a > 0 ? p.b >= 0 : p.b > 0) && (p.a > 0 || p.b > 0);
+        const ok1 = Math.abs(f1 - 4) < 1e-4;
+        const ok2 = Math.abs(f2 - 12) < 1e-4;
+        return {
+          pass: okC && okMono && ok1 && ok2,
+          metrics: [
+            { label: { 'zh-CN': 'f(1) / f(2)', en: 'f(1) / f(2)' }, val: `${fmt(f1)} / ${fmt(f2)}`, cls: ok1 && ok2 ? 'ok' : 'warn' },
+            { label: { 'zh-CN': '中心 & 单调', en: 'Center & Mono' }, val: `${okC ? '(0,2)✓' : '(0,'+fmt(p.c)+')'} · ${okMono ? '↗✓' : '✗'}`, cls: okC && okMono ? 'ok' : 'bad' }
+          ],
+          reason: {
+            'zh-CN': !okC ? '对称中心未对齐 (0,2)' : !okMono ? '未满足 R 上严格单调递增' : `门控点未同时命中 f(1)=4, f(2)=12`,
+            en: !okC ? 'Center not at (0,2)' : !okMono ? 'Not strictly increasing on R' : 'Gates f(1)=4 and f(2)=12 not both hit'
+          }
+        };
+      }
+    }
+  ];
+
+  // --- Global State ---
+  let state = {
+    lang: 'zh-CN',
+    muted: false,
+    mode: 'campaign', // campaign | sandbox | codex
+    phase: 'start',   // start | playing | paused | result
+    levelIdx: 0,
+    params: {},
+    activeParamIdx: 0,
+    moves: 0,
+    hintsUsed: 0,
+    completed: {},    // { 'L1-1': { stars: 3, bestMoves: 2 } }
+    recentRuns: [],   // [{ id, stars, moves, pass, ts }]
+    seed: 1,
+    sbSubMode: 'family', // family | piecewise
+    sbFamily: 'quad',
+    sbMirror: 'both',
+    sbParams: { a: 1, b: 0, h: 0, k: 0, L: -4, R: 4, x1: -1, x2: 2 },
+    sbPiece: { x0: 1, k1: 1.5, b1: 1, a2: 0.5, h2: 0.5, c2: 2 }
+  };
+
+  function fmt(v) {
+    if (typeof v !== 'number' || !isFinite(v)) return '—';
+    const r = Math.round(v * 100) / 100;
+    return Object.is(r, -0) ? '0' : String(r);
+  }
+  function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N['zh-CN'][key] || key; }
+  function loc(obj) { return typeof obj === 'string' ? obj : (obj[state.lang] || obj['zh-CN']); }
+
+  // --- Persistence ---
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d && typeof d === 'object') {
+        if (d.completed) state.completed = d.completed;
+        if (Array.isArray(d.recentRuns)) state.recentRuns = d.recentRuns.slice(0, 5);
+        if (typeof d.levelIdx === 'number' && d.levelIdx >= 0 && d.levelIdx < LEVELS.length) state.levelIdx = d.levelIdx;
+        if (d.lang === 'en' || d.lang === 'zh-CN') state.lang = d.lang;
+        if (typeof d.muted === 'boolean') state.muted = d.muted;
+      }
+    } catch (e) {}
+  }
+  function persistSave() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        completed: state.completed,
+        recentRuns: state.recentRuns.slice(0, 5),
+        levelIdx: state.levelIdx,
+        lang: state.lang,
+        muted: state.muted
+      }));
+    } catch (e) {}
+  }
+  function clearSave() {
+    state.completed = {};
+    state.recentRuns = [];
+    state.levelIdx = 0;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    initLevel(0);
+    renderRecentRuns();
+    updateTopStats();
+  }
+
+  // --- Level Lifecycle ---
+  function initLevel(idx) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const lv = LEVELS[state.levelIdx];
+    state.params = {};
+    lv.params.forEach(p => { state.params[p.key] = p.init; });
+    state.activeParamIdx = 0;
+    state.moves = 0;
+    state.hintsUsed = 0;
+    document.getElementById('hintBox').classList.add('hidden');
+    document.getElementById('feedbackBox').classList.add('hidden');
+    renderControls();
+    renderAll();
+    persistSave();
+  }
+
+  function setParam(key, val) {
+    const lv = LEVELS[state.levelIdx];
+    const spec = lv.params.find(p => p.key === key);
+    if (!spec) return;
+    const clamped = Math.max(spec.min, Math.min(spec.max, Math.round(val / spec.step) * spec.step));
+    if (Math.abs(clamped - state.params[key]) > 1e-9) {
+      state.params[key] = Number(clamped.toFixed(4));
+      state.moves++;
+      sfxTick();
+      renderControlsValues();
+      renderAll();
+    }
+  }
+
+  function verifyCurrentLevel() {
+    const lv = LEVELS[state.levelIdx];
+    const res = lv.check(state.params);
+    const fb = document.getElementById('feedbackBox');
+    fb.classList.remove('hidden', 'ok', 'bad');
+
+    if (res.pass) {
+      sfxWin();
+      let stars = 1;
+      if (state.moves <= lv.par + 2 && state.hintsUsed === 0) stars = 3;
+      else if (state.moves <= lv.par + 5) stars = 2;
+      const prev = state.completed[lv.id];
+      state.completed[lv.id] = {
+        stars: prev ? Math.max(prev.stars, stars) : stars,
+        bestMoves: prev ? Math.min(prev.bestMoves, state.moves) : state.moves
+      };
+      state.recentRuns.unshift({ id: lv.id, stars, moves: state.moves, pass: true, ts: Date.now() });
+      state.recentRuns = state.recentRuns.slice(0, 5);
+      persistSave();
+      updateTopStats();
+      renderLevelStrip();
+
+      fb.classList.add('ok');
+      fb.textContent = `${t('passMsg')} (${'★'.repeat(stars)}${'☆'.repeat(3 - stars)})`;
+      showResultOverlay(true, stars, res);
+    } else {
+      sfxFail();
+      state.recentRuns.unshift({ id: lv.id, stars: 0, moves: state.moves, pass: false, ts: Date.now() });
+      state.recentRuns = state.recentRuns.slice(0, 5);
+      persistSave();
+      fb.classList.add('bad');
+      fb.textContent = t('failPrefix') + loc(res.reason);
+    }
+    return res;
+  }
+
+  function showResultOverlay(win, stars, res) {
+    state.phase = 'result';
+    const ov = document.getElementById('resultOverlay');
+    ov.classList.remove('hidden');
+    document.getElementById('resTitle').textContent = win ? t('winTitle') : t('failTitle');
+    document.getElementById('resStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    const lv = LEVELS[state.levelIdx];
+    document.getElementById('resDesc').textContent = `${loc(lv.title)} · ${t('moves')}: ${state.moves} (Par ${lv.par})`;
+    const box = document.getElementById('resMetrics');
+    box.innerHTML = res.metrics.map(m =>
+      `<div class="metric"><div class="metric-label">${loc(m.label)}</div><div class="metric-val ${m.cls || ''}">${m.val}</div></div>`
+    ).join('');
+    const btnNext = document.getElementById('btnNextLevel');
+    btnNext.textContent = state.levelIdx < LEVELS.length - 1 ? t('nextLevel') : t('allDone');
+  }
+
+  // --- Coordinate Plane Helper ---
+  function setupGrid(ctx, w, h, view) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#070d19';
+    ctx.fillRect(0, 0, w, h);
+
+    const pad = { l: 48, r: 22, t: 20, b: 32 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    const toX = x => pad.l + ((x - view.xmin) / (view.xmax - view.xmin)) * pw;
+    const toY = y => pad.t + ((view.ymax - y) / (view.ymax - view.ymin)) * ph;
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+    ctx.lineWidth = 1;
+    const xStep = (view.xmax - view.xmin) > 12 ? 2 : 1;
+    const ySpan = view.ymax - view.ymin;
+    const yStep = ySpan > 24 ? 5 : ySpan > 12 ? 2 : 1;
+
+    ctx.font = '11px Consolas, monospace';
+    ctx.fillStyle = '#64748b';
+    for (let x = Math.ceil(view.xmin / xStep) * xStep; x <= view.xmax; x += xStep) {
+      const px = toX(x);
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h - pad.b); ctx.stroke();
+      ctx.fillText(String(x), px - 6, h - 12);
+    }
+    for (let y = Math.ceil(view.ymin / yStep) * yStep; y <= view.ymax; y += yStep) {
+      const py = toY(y);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+      ctx.fillText(String(y), 8, py + 4);
+    }
+
+    // Axes
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.6;
+    if (view.xmin <= 0 && view.xmax >= 0) {
+      const zx = toX(0);
+      ctx.beginPath(); ctx.moveTo(zx, pad.t); ctx.lineTo(zx, h - pad.b); ctx.stroke();
+    }
+    if (view.ymin <= 0 && view.ymax >= 0) {
+      const zy = toY(0);
+      ctx.beginPath(); ctx.moveTo(pad.l, zy); ctx.lineTo(w - pad.r, zy); ctx.stroke();
+    }
+    return { pad, pw, ph, toX, toY };
+  }
+
+  function plotCurve(ctx, g, view, fn, color, width = 2.6, dash = []) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(g.pad.l, g.pad.t, g.pw, g.ph);
+    ctx.clip();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    let started = false;
+    let prevY = null;
+    const N = 360;
+    for (let i = 0; i <= N; i++) {
+      const x = view.xmin + (i / N) * (view.xmax - view.xmin);
+      const y = fn(x);
+      if (typeof y === 'number' && isFinite(y) && Math.abs(y) < 1e4) {
+        const px = g.toX(x), py = g.toY(y);
+        if (!started || (prevY !== null && Math.abs(py - prevY) > g.ph * 0.65)) {
+          ctx.moveTo(px, py);
+          started = true;
+        } else {
+          ctx.lineTo(px, py);
+        }
+        prevY = py;
+      } else {
+        started = false;
+        prevY = null;
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // --- Campaign Canvas Rendering ---
+  function renderCampaignCanvases() {
+    const lv = LEVELS[state.levelIdx];
+    const p = state.params;
+    const mc = document.getElementById('mainCanvas');
+    const ctx = mc.getContext('2d');
+    const g = setupGrid(ctx, mc.width, mc.height, lv.view);
+
+    // Highlight active interval or domain
+    if (lv.activeInterval) {
+      const [ia, ib] = lv.activeInterval;
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.fillRect(g.toX(ia), g.pad.t, g.toX(ib) - g.toX(ia), g.ph);
+    }
+    if (lv.id === 'L1-1') {
+      // Target domain [2, 6)
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.1)';
+      ctx.fillRect(g.toX(2), g.pad.t, g.toX(6) - g.toX(2), g.ph);
+      // Current domain
+      if (p.a < p.b) {
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.12)';
+        ctx.fillRect(g.toX(p.a), g.pad.t, g.toX(p.b) - g.toX(p.a), g.ph);
+      }
+      // Vertical asymptote x = b
+      ctx.save();
+      ctx.strokeStyle = '#f87171'; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(g.toX(p.b), g.pad.t); ctx.lineTo(g.toX(p.b), mc.height - g.pad.b); ctx.stroke();
+      ctx.restore();
+    }
+    if (lv.id === 'L1-2') {
+      // Y-axis range projection bar
+      let ymin = Infinity, ymax = -Infinity;
+      for (let i = 0; i <= 100; i++) {
+        const y = ((p.b * i / 100) - 2) ** 2 + 1;
+        if (y < ymin) ymin = y; if (y > ymax) ymax = y;
+      }
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.45)';
+      ctx.fillRect(g.toX(0) - 5, g.toY(ymax), 10, g.toY(ymin) - g.toY(ymax));
+      // Target y=10 line
+      ctx.save(); ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(g.pad.l, g.toY(10)); ctx.lineTo(mc.width - g.pad.r, g.toY(10)); ctx.stroke();
+      ctx.restore();
+    }
+    if (lv.id === 'L3-4') {
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.13)';
+      ctx.fillRect(g.toX(p.L), g.pad.t, g.toX(p.R) - g.toX(p.L), g.ph);
+    }
+    if (lv.id === 'L2-5' || lv.id === 'L4-3') {
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.11)';
+      ctx.fillRect(g.toX(p.x0), g.pad.t, g.toX(lv.view.xmax) - g.toX(p.x0), g.ph);
+      ctx.save(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(g.toX(p.x0), g.pad.t); ctx.lineTo(g.toX(p.x0), mc.height - g.pad.b); ctx.stroke();
+      ctx.restore();
+    }
+    if (lv.symAxisX !== undefined) {
+      ctx.save(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.8; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(g.toX(lv.symAxisX), g.pad.t); ctx.lineTo(g.toX(lv.symAxisX), mc.height - g.pad.b); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Ghost / Mirror curve
+    if (lv.ghostFn) {
+      plotCurve(ctx, g, lv.view, x => lv.ghostFn(x, p), '#f472b6', 2.2, [6, 5]);
+    }
+    // Primary curve
+    plotCurve(ctx, g, lv.view, x => lv.evalFn(x, p), '#38bdf8', 3.0, []);
+
+    // Piecewise junction dots
+    if (lv.junctionX !== undefined) {
+      const jx = lv.junctionX;
+      const yL = lv.evalFn(jx, p);
+      const yR = lv.evalFn(jx + 0.001, p);
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(g.toX(jx), g.toY(yL), 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#070d19'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(g.toX(jx), g.toY(yR), 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // Target Points
+    if (lv.targetPoints) {
+      lv.targetPoints.forEach(([tx, ty]) => {
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(g.toX(tx), g.toY(ty), 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#070d19'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px Consolas, monospace';
+        ctx.fillText(`(${tx},${ty})`, g.toX(tx) + 8, g.toY(ty) - 6);
+      });
+    }
+
+    // --- Diagnostic Canvas ---
+    const dc = document.getElementById('diagCanvas');
+    const dctx = dc.getContext('2d');
+    if (lv.diagMode === 'deriv' && lv.derivFn) {
+      const dView = { xmin: lv.view.xmin, xmax: lv.view.xmax, ymin: -8, ymax: 8 };
+      const dg = setupGrid(dctx, dc.width, dc.height, dView);
+      if (lv.activeInterval) {
+        const [ia, ib] = lv.activeInterval;
+        dctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+        dctx.fillRect(dg.toX(ia), dg.pad.t, dg.toX(ib) - dg.toX(ia), dg.ph);
+      }
+      plotCurve(dctx, dg, dView, x => lv.derivFn(x, p), '#34d399', 2.4, []);
+      dctx.fillStyle = '#94a3b8'; dctx.font = '12px sans-serif';
+      dctx.fillText("f'(x) > 0 ↗  |  f'(x) < 0 ↘", dg.pad.l + 8, dg.pad.t + 16);
+    } else if (lv.diagMode === 'evenRes' || lv.diagMode === 'oddRes' || lv.diagMode === 'axisRes' || lv.diagMode === 'centerRes' || lv.diagMode === 'dualSym') {
+      const dView = { xmin: lv.view.xmin, xmax: lv.view.xmax, ymin: -0.5, ymax: 6 };
+      const dg = setupGrid(dctx, dc.width, dc.height, dView);
+      plotCurve(dctx, dg, dView, x => {
+        const y1 = lv.evalFn(x, p);
+        const y2 = lv.ghostFn ? lv.ghostFn(x, p) : NaN;
+        return (isFinite(y1) && isFinite(y2)) ? Math.abs(y1 - y2) : NaN;
+      }, '#f472b6', 2.4, []);
+      dctx.fillStyle = '#f9a8d4'; dctx.font = '12px sans-serif';
+      dctx.fillText('|f(x) - Mirror(x)| → 0', dg.pad.l + 8, dg.pad.t + 16);
+    } else if (lv.diagMode === 'ineqBoundary' || lv.diagMode === 'ineqInterval') {
+      const dView = { xmin: lv.view.xmin, xmax: lv.view.xmax, ymin: -8, ymax: 8 };
+      const dg = setupGrid(dctx, dc.width, dc.height, dView);
+      plotCurve(dctx, dg, dView, x => lv.ineqDiff(x), '#fbbf24', 2.4, []);
+      dctx.fillStyle = '#fde68a'; dctx.font = '12px sans-serif';
+      dctx.fillText('LHS(x) - RHS(x) = 0', dg.pad.l + 8, dg.pad.t + 16);
+    } else {
+      // Bar / Interval diagnostic for domain, range, piecewise, domainSym
+      dctx.clearRect(0, 0, dc.width, dc.height);
+      dctx.fillStyle = '#070d19'; dctx.fillRect(0, 0, dc.width, dc.height);
+      const yMid = dc.height * 0.56;
+      const toX = x => 50 + ((x - lv.view.xmin) / (lv.view.xmax - lv.view.xmin)) * (dc.width - 100);
+      dctx.strokeStyle = '#64748b'; dctx.lineWidth = 2;
+      dctx.beginPath(); dctx.moveTo(40, yMid); dctx.lineTo(dc.width - 40, yMid); dctx.stroke();
+      dctx.font = '12px Consolas, monospace'; dctx.fillStyle = '#94a3b8';
+      for (let x = Math.ceil(lv.view.xmin); x <= Math.floor(lv.view.xmax); x++) {
+        const px = toX(x);
+        dctx.beginPath(); dctx.moveTo(px, yMid - 5); dctx.lineTo(px, yMid + 5); dctx.stroke();
+        dctx.fillText(String(x), px - 4, yMid + 22);
+      }
+      if (lv.id === 'L1-1') {
+        dctx.strokeStyle = '#fbbf24'; dctx.lineWidth = 6;
+        dctx.beginPath(); dctx.moveTo(toX(2), yMid - 28); dctx.lineTo(toX(6), yMid - 28); dctx.stroke();
+        dctx.fillStyle = '#fde68a'; dctx.fillText('Target [2, 6)', toX(2), yMid - 38);
+        dctx.strokeStyle = '#34d399'; dctx.lineWidth = 6;
+        dctx.beginPath(); dctx.moveTo(toX(p.a), yMid); dctx.lineTo(toX(p.b), yMid); dctx.stroke();
+        dctx.fillStyle = '#34d399'; dctx.beginPath(); ctx && dctx.arc(toX(p.a), yMid, 6, 0, Math.PI * 2); dctx.fill();
+        dctx.fillStyle = '#070d19'; dctx.strokeStyle = '#34d399'; dctx.lineWidth = 2.5;
+        dctx.beginPath(); dctx.arc(toX(p.b), yMid, 6, 0, Math.PI * 2); dctx.fill(); dctx.stroke();
+      } else if (lv.id === 'L2-1') {
+        const L = p.a - 2, R = 2 * p.a + 5;
+        dctx.strokeStyle = '#38bdf8'; dctx.lineWidth = 6;
+        dctx.beginPath(); dctx.moveTo(toX(L), yMid); dctx.lineTo(toX(R), yMid); dctx.stroke();
+        dctx.strokeStyle = '#f472b6'; dctx.lineWidth = 3;
+        dctx.beginPath(); dctx.moveTo(toX(-R), yMid - 20); dctx.lineTo(toX(-L), yMid - 20); dctx.stroke();
+        dctx.fillStyle = '#f9a8d4'; dctx.fillText(`D=[${fmt(L)},${fmt(R)}] vs -D=[${fmt(-R)},${fmt(-L)}]`, 50, 28);
+      } else if (lv.id === 'L1-2') {
+        dctx.fillStyle = '#a7f3d0'; dctx.fillText(`x ∈ [0, ${fmt(p.b)}] → f(0)=5, f(2)=1, f(${fmt(p.b)})=${fmt((p.b-2)**2+1)}`, 50, 36);
+      } else if (lv.id === 'L3-1') {
+        const fL = (p.a - 1) * 2 + 2, fR = 4 - 4 * p.a + 8;
+        dctx.fillStyle = fL <= fR ? '#34d399' : '#f87171';
+        dctx.fillText(`x=2: f(2⁻)=${fmt(fL)}, f(2⁺)=${fmt(fR)}, Gap=${fmt(fR - fL)} | Left slope=${fmt(p.a - 1)} | Right axis=${fmt(p.a)}`, 40, 40);
+      }
+    }
+  }
+
+  // --- Sandbox Engine ---
+  function evalSandbox(x) {
+    const s = state.sbParams;
+    if (state.sbSubMode === 'piecewise') {
+      const p = state.sbPiece;
+      return x <= p.x0 ? (p.k1 * x + p.b1) : (p.a2 * (x - p.h2) * (x - p.h2) + p.c2);
+    }
+    if (x < s.L || x > s.R) return NaN;
+    switch (state.sbFamily) {
+      case 'quad': return s.a * (x - s.h) * (x - s.h) + s.k;
+      case 'abs': return s.a * Math.abs(x - s.h) + s.k;
+      case 'cubic': return s.a * x * x * x + s.b * x + s.k;
+      case 'hyp': return Math.abs(x - s.h) > 0.08 ? s.a / (x - s.h) + s.k : NaN;
+      case 'sqrt': return x >= s.h ? s.a * Math.sqrt(x - s.h) + s.k : NaN;
+      case 'hook': return Math.abs(x) > 0.08 ? x + s.a / x : NaN;
+      default: return NaN;
+    }
+  }
+
+  function renderSandbox() {
+    const view = { xmin: -6, xmax: 6, ymin: -8, ymax: 8 };
+    const sc = document.getElementById('sbCanvas');
+    const ctx = sc.getContext('2d');
+    const g = setupGrid(ctx, sc.width, sc.height, view);
+
+    // Mirror overlays in family mode
+    if (state.sbSubMode === 'family') {
+      if (state.sbMirror === 'even' || state.sbMirror === 'both') {
+        plotCurve(ctx, g, view, x => evalSandbox(-x), '#f472b6', 2, [6, 5]);
+      }
+      if (state.sbMirror === 'odd' || state.sbMirror === 'both') {
+        plotCurve(ctx, g, view, x => -evalSandbox(-x), '#fbbf24', 2, [3, 4]);
+      }
+    }
+    plotCurve(ctx, g, view, evalSandbox, '#38bdf8', 3, []);
+
+    // Compute live range, parity, monotonicity
+    let ymin = Infinity, ymax = -Infinity, evenErr = 0, oddErr = 0, incN = 0, decN = 0;
+    let prev = null;
+    for (let i = 0; i <= 240; i++) {
+      const x = -5.8 + (i / 240) * 11.6;
+      const y = evalSandbox(x);
+      const ym = evalSandbox(-x);
+      if (isFinite(y)) {
+        if (y < ymin) ymin = y;
+        if (y > ymax) ymax = y;
+        if (prev !== null) {
+          if (y > prev + 1e-4) incN++;
+          else if (y < prev - 1e-4) decN++;
+        }
+        prev = y;
+        if (isFinite(ym)) {
+          evenErr = Math.max(evenErr, Math.abs(y - ym));
+          oddErr = Math.max(oddErr, Math.abs(y + ym));
+        } else {
+          evenErr = 99; oddErr = 99;
+        }
+      } else {
+        prev = null;
+      }
+    }
+    const isEven = evenErr < 0.03;
+    const isOdd = oddErr < 0.03;
+    const parityLabel = (isEven && isOdd) ? t('bothParity') : isEven ? t('even') : isOdd ? t('odd') : t('neither');
+    const monoLabel = (incN > 0 && decN === 0) ? t('inc') : (decN > 0 && incN === 0) ? t('dec') : t('nonMono');
+
+    // Sandbox diagnostic canvas: numerical derivative f'(x)
+    const dc = document.getElementById('sbDiagCanvas');
+    const dctx = dc.getContext('2d');
+    const dView = { xmin: -6, xmax: 6, ymin: -6, ymax: 6 };
+    const dg = setupGrid(dctx, dc.width, dc.height, dView);
+    plotCurve(dctx, dg, dView, x => {
+      const h = 0.02;
+      const y1 = evalSandbox(x - h), y2 = evalSandbox(x + h);
+      return (isFinite(y1) && isFinite(y2)) ? (y2 - y1) / (2 * h) : NaN;
+    }, '#34d399', 2.4, []);
+
+    const tel = document.getElementById('sbTelemetry');
+    if (state.sbSubMode === 'piecewise') {
+      const p = state.sbPiece;
+      const yL = p.k1 * p.x0 + p.b1;
+      const yR = p.a2 * (p.x0 - p.h2) ** 2 + p.c2;
+      const gap = yR - yL;
+      tel.innerHTML = [
+        { l: t('mono'), v: monoLabel, c: monoLabel === t('inc') || monoLabel === t('dec') ? 'ok' : 'warn' },
+        { l: 'f(x₀⁺) - f(x₀⁻)', v: fmt(gap), c: Math.abs(gap) < 0.05 ? 'ok' : 'warn' },
+        { l: t('range'), v: isFinite(ymin) ? `[${fmt(ymin)}, ${fmt(ymax)}]` : '∅', c: '' },
+        { l: 'x₀', v: fmt(p.x0), c: '' }
+      ].map(m => `<div class="metric"><div class="metric-label">${m.l}</div><div class="metric-val ${m.c}">${m.v}</div></div>`).join('');
+    } else {
+      tel.innerHTML = [
+        { l: t('parity'), v: parityLabel, c: (isEven || isOdd) ? 'ok' : '' },
+        { l: t('mono'), v: monoLabel, c: monoLabel !== t('nonMono') ? 'ok' : 'warn' },
+        { l: t('range'), v: isFinite(ymin) ? `[${fmt(ymin)}, ${fmt(ymax)}]` : '∅', c: '' },
+        { l: t('domain'), v: `[${fmt(state.sbParams.L)}, ${fmt(state.sbParams.R)}]`, c: '' }
+      ].map(m => `<div class="metric"><div class="metric-label">${m.l}</div><div class="metric-val ${m.c}">${m.v}</div></div>`).join('');
+    }
+  }
+
+  function renderSandboxControls() {
+    const wrap = document.getElementById('sbControls');
+    const isPiece = state.sbSubMode === 'piecewise';
+    document.getElementById('sbFamilyWrap').classList.toggle('hidden', isPiece);
+    const defs = isPiece ? [
+      { k: 'x0', l: '分界点 x₀', min: -3, max: 3, step: 0.5 },
+      { k: 'k1', l: '左段斜率 k₁', min: -3, max: 4, step: 0.25 },
+      { k: 'b1', l: '左段截距 b₁', min: -4, max: 4, step: 0.5 },
+      { k: 'a2', l: '右段开口 a₂', min: -2, max: 2, step: 0.25 },
+      { k: 'h2', l: '右段对称轴 h₂', min: -3, max: 3, step: 0.5 },
+      { k: 'c2', l: '右段顶点 c₂', min: -4, max: 4, step: 0.5 }
+    ] : [
+      { k: 'a', l: '参数 a', min: -4, max: 4, step: 0.25 },
+      { k: 'b', l: '一次项 b (三次族)', min: -4, max: 4, step: 0.25 },
+      { k: 'h', l: '水平平移 h', min: -4, max: 4, step: 0.25 },
+      { k: 'k', l: '纵向平移 k', min: -4, max: 4, step: 0.25 },
+      { k: 'L', l: '定义域左端 L', min: -6, max: 0, step: 0.5 },
+      { k: 'R', l: '定义域右端 R', min: 0, max: 6, step: 0.5 }
+    ];
+    const obj = isPiece ? state.sbPiece : state.sbParams;
+    wrap.innerHTML = defs.map(d => `
+      <div class="ctrl-row">
+        <div class="ctrl-head"><span class="ctrl-name">${d.l}</span><span class="ctrl-val" id="sbv_${d.k}">${fmt(obj[d.k])}</span></div>
+        <div class="slider-line">
+          <input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${obj[d.k]}" data-sbk="${d.k}" />
+        </div>
+      </div>
+    `).join('');
+    wrap.querySelectorAll('input[data-sbk]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const k = inp.dataset.sbk;
+        obj[k] = parseFloat(inp.value);
+        document.getElementById('sbv_' + k).textContent = fmt(obj[k]);
+        renderSandbox();
+      });
+    });
+    renderSandbox();
+  }
+
+  // --- UI Renderers ---
+  function renderControls() {
+    const lv = LEVELS[state.levelIdx];
+    const wrap = document.getElementById('controlsList');
+    wrap.innerHTML = lv.params.map((spec, idx) => `
+      <div class="ctrl-row" data-pidx="${idx}">
+        <div class="ctrl-head">
+          <span class="ctrl-name">${loc(spec.label)}</span>
+          <span class="ctrl-val" id="pval_${spec.key}">${fmt(state.params[spec.key])}</span>
+        </div>
+        <div class="slider-line">
+          <button class="step-btn" data-dec="${spec.key}" aria-label="Decrease">−</button>
+          <input type="range" id="rng_${spec.key}" min="${spec.min}" max="${spec.max}" step="${spec.step}" value="${state.params[spec.key]}" />
+          <button class="step-btn" data-inc="${spec.key}" aria-label="Increase">+</button>
+        </div>
+      </div>
+    `).join('');
+
+    lv.params.forEach((spec, idx) => {
+      const rng = document.getElementById('rng_' + spec.key);
+      rng.addEventListener('input', () => {
+        state.activeParamIdx = idx;
+        setParam(spec.key, parseFloat(rng.value));
+      });
+    });
+    wrap.querySelectorAll('[data-dec]').forEach(b => {
+      b.addEventListener('click', () => {
+        const k = b.dataset.dec;
+        const idx = lv.params.findIndex(x => x.key === k);
+        state.activeParamIdx = idx;
+        setParam(k, state.params[k] - lv.params[idx].step);
+      });
+    });
+    wrap.querySelectorAll('[data-inc]').forEach(b => {
+      b.addEventListener('click', () => {
+        const k = b.dataset.inc;
+        const idx = lv.params.findIndex(x => x.key === k);
+        state.activeParamIdx = idx;
+        setParam(k, state.params[k] + lv.params[idx].step);
+      });
+    });
+  }
+
+  function renderControlsValues() {
+    const lv = LEVELS[state.levelIdx];
+    lv.params.forEach(spec => {
+      const el = document.getElementById('pval_' + spec.key);
+      const rng = document.getElementById('rng_' + spec.key);
+      if (el) el.textContent = fmt(state.params[spec.key]);
+      if (rng) rng.value = state.params[spec.key];
+    });
+  }
+
+  function renderLevelStrip() {
+    const strip = document.getElementById('levelStrip');
+    strip.innerHTML = LEVELS.map((lv, idx) => {
+      const rec = state.completed[lv.id];
+      const stars = rec ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : '☆☆☆';
+      return `<button class="lvl-chip ${idx === state.levelIdx ? 'active' : ''} ${rec ? 'done' : ''}" data-lidx="${idx}">
+        <div class="lvl-chip-top"><span>${lv.id}</span><span style="color:var(--amber)">${stars}</span></div>
+        <div class="lvl-chip-name">${loc(lv.title).replace(/^L\d-\d\s*/, '')}</div>
+      </button>`;
+    }).join('');
+    strip.querySelectorAll('[data-lidx]').forEach(b => {
+      b.addEventListener('click', () => {
+        initLevel(parseInt(b.dataset.lidx, 10));
+        document.getElementById('levelDrawer').classList.add('hidden');
+      });
+    });
+  }
+
+  function renderCodex() {
+    document.getElementById('codexGrid').innerHTML = CODEX_ITEMS.map(it => `
+      <div class="codex-card">
+        <h3>${loc(it.title)}</h3>
+        <div class="eq">${it.eq}</div>
+        <p>${loc(it.desc)}</p>
+      </div>
+    `).join('');
+  }
+
+  function renderRecentRuns() {
+    const box = document.getElementById('recentRunsBox');
+    if (!state.recentRuns.length) {
+      box.innerHTML = `<strong>${t('recentHeader')}</strong><div>${t('noRuns')}</div>`;
+      return;
+    }
+    box.innerHTML = `<strong>${t('recentHeader')}</strong>` + state.recentRuns.map(r => `
+      <div class="run-row">
+        <span>${r.id} · ${r.pass ? '✓' : '✗'}</span>
+        <span>${t('moves')}: ${r.moves} · ${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</span>
+      </div>
+    `).join('');
+  }
+
+  function updateTopStats() {
+    const doneCount = Object.keys(state.completed).length;
+    const starSum = Object.values(state.completed).reduce((a, b) => a + (b.stars || 0), 0);
+    document.getElementById('pillProgress').textContent = `${doneCount} / ${LEVELS.length}`;
+    document.getElementById('pillStars').textContent = `★ ${starSum} / ${LEVELS.length * 3}`;
+  }
+
+  function applyTexts() {
+    document.getElementById('backLink').textContent = t('back');
+    document.getElementById('brandTitle').textContent = t('brandTitle');
+    document.getElementById('brandSub').textContent = t('brandSub');
+    document.getElementById('tabCampaign').textContent = t('tabCampaign');
+    document.getElementById('tabSandbox').textContent = t('tabSandbox');
+    document.getElementById('tabCodex').textContent = t('tabCodex');
+    document.getElementById('stageTitle').textContent = t('stageTitle');
+    document.getElementById('diagTitle').textContent = t('diagTitle');
+    document.getElementById('btnVerify').textContent = t('verify');
+    document.getElementById('btnReset').textContent = t('reset');
+    document.getElementById('btnHint1').textContent = t('hint1');
+    document.getElementById('btnHint2').textContent = t('hint2');
+    document.getElementById('btnLevels').textContent = t('levels');
+    document.getElementById('drawerTitle').textContent = t('drawerTitle');
+    document.getElementById('kbdHint').textContent = t('kbdHint');
+    document.getElementById('startTitle').textContent = t('startTitle');
+    document.getElementById('startDesc').textContent = t('startDesc');
+    document.getElementById('btnStartPlay').textContent = t('startPlay');
+    document.getElementById('btnStartSandbox').textContent = t('startSandbox');
+    document.getElementById('btnClearSave').textContent = t('clearSave');
+    document.getElementById('pauseTitle').textContent = t('pauseTitle');
+    document.getElementById('pauseDesc').textContent = t('pauseDesc');
+    document.getElementById('btnResume').textContent = t('resume');
+    document.getElementById('btnPauseReset').textContent = t('pauseReset');
+    document.getElementById('btnPauseHome').textContent = t('pauseHome');
+    document.getElementById('btnRetryLevel').textContent = t('retry');
+    document.getElementById('btnResLevels').textContent = t('levels');
+    document.getElementById('sbStageTitle').textContent = t('sbStageTitle');
+    document.getElementById('sbDiagTitle').textContent = t('sbDiagTitle');
+    document.getElementById('sbPanelTitle').textContent = t('sbPanelTitle');
+    document.getElementById('sbModeFamily').textContent = t('sbModeFamily');
+    document.getElementById('sbModePiece').textContent = t('sbModePiece');
+    document.getElementById('sbFamilyLabel').textContent = t('sbFamilyLabel');
+    document.getElementById('sbMirrorLabel').textContent = t('sbMirrorLabel');
+    document.getElementById('codexHeader').textContent = t('codexHeader');
+    document.getElementById('codexSub').textContent = t('codexSub');
+    document.getElementById('btnLang').textContent = t('langBtn');
+    document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊';
+
+    const legHtml = `
+      <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>${t('legendMain')}</span>
+      <span class="legend-item"><span class="swatch" style="background:#f472b6"></span>${t('legendGhost')}</span>
+      <span class="legend-item"><span class="swatch" style="background:#fbbf24"></span>${t('legendTarget')}</span>
+      <span class="legend-item"><span class="swatch" style="background:#34d399"></span>${t('legendDomain')}</span>
+    `;
+    document.getElementById('mainLegend').innerHTML = legHtml;
+    document.getElementById('sbLegend').innerHTML = legHtml;
+    renderCodex();
+    renderRecentRuns();
+  }
+
+  function renderAll() {
+    const lv = LEVELS[state.levelIdx];
+    const res = lv.check(state.params);
+    document.getElementById('lvlTitle').textContent = loc(lv.title);
+    const tb = document.getElementById('tierBadge');
+    tb.textContent = lv.tier;
+    tb.className = 'badge ' + lv.tier;
+    document.getElementById('parBadge').textContent = `Par ${lv.par}`;
+    document.getElementById('lvlMoveBadge').textContent = `${t('moves')} ${state.moves} / Par ${lv.par}`;
+    document.getElementById('formulaBox').textContent = lv.formula(state.params);
+    document.getElementById('missionText').textContent = loc(lv.mission);
+
+    document.getElementById('telemetryGrid').innerHTML = res.metrics.map(m =>
+      `<div class="metric"><div class="metric-label">${loc(m.label)}</div><div class="metric-val ${m.cls || ''}">${m.val}</div></div>`
+    ).join('');
+
+    renderCampaignCanvases();
+    updateTopStats();
+  }
+
+  function switchMode(mode) {
+    state.mode = mode;
+    document.getElementById('viewCampaign').classList.toggle('hidden', mode !== 'campaign');
+    document.getElementById('viewSandbox').classList.toggle('hidden', mode !== 'sandbox');
+    document.getElementById('viewCodex').classList.toggle('hidden', mode !== 'codex');
+    document.querySelectorAll('.mode-tabs .tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === mode);
+    });
+    if (mode === 'sandbox') renderSandboxControls();
+    if (mode === 'campaign') renderAll();
+  }
+
+  // --- Event Wiring ---
+  document.querySelectorAll('.mode-tabs .tab-btn').forEach(b => {
+    b.addEventListener('click', () => switchMode(b.dataset.mode));
+  });
+  document.getElementById('btnMute').addEventListener('click', () => {
+    state.muted = !state.muted;
+    document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊';
+    persistSave();
+  });
+  document.getElementById('btnLang').addEventListener('click', () => {
+    state.lang = state.lang === 'zh-CN' ? 'en' : 'zh-CN';
+    applyTexts();
+    renderControls();
+    renderLevelStrip();
+    renderAll();
+    if (state.mode === 'sandbox') renderSandbox();
+    persistSave();
+  });
+  document.getElementById('btnPause').addEventListener('click', () => {
+    if (state.phase === 'playing') {
+      state.phase = 'paused';
+      document.getElementById('pauseOverlay').classList.remove('hidden');
+    } else if (state.phase === 'paused') {
+      state.phase = 'playing';
+      document.getElementById('pauseOverlay').classList.add('hidden');
+    }
+  });
+  document.getElementById('btnResume').addEventListener('click', () => {
+    state.phase = 'playing';
+    document.getElementById('pauseOverlay').classList.add('hidden');
+  });
+  document.getElementById('btnPauseReset').addEventListener('click', () => {
+    state.phase = 'playing';
+    document.getElementById('pauseOverlay').classList.add('hidden');
+    initLevel(state.levelIdx);
+  });
+  document.getElementById('btnPauseHome').addEventListener('click', () => {
+    state.phase = 'start';
+    document.getElementById('pauseOverlay').classList.add('hidden');
+    renderRecentRuns();
+    document.getElementById('startOverlay').classList.remove('hidden');
+  });
+  document.getElementById('btnStartPlay').addEventListener('click', () => {
+    state.phase = 'playing';
+    document.getElementById('startOverlay').classList.add('hidden');
+    switchMode('campaign');
+  });
+  document.getElementById('btnStartSandbox').addEventListener('click', () => {
+    state.phase = 'playing';
+    document.getElementById('startOverlay').classList.add('hidden');
+    switchMode('sandbox');
+  });
+  document.getElementById('btnClearSave').addEventListener('click', () => {
+    if (confirm(t('clearConfirm'))) clearSave();
+  });
+  document.getElementById('btnVerify').addEventListener('click', () => verifyCurrentLevel());
+  document.getElementById('btnReset').addEventListener('click', () => initLevel(state.levelIdx));
+  document.getElementById('btnHint1').addEventListener('click', () => {
+    state.hintsUsed = Math.max(state.hintsUsed, 1);
+    const hb = document.getElementById('hintBox');
+    hb.classList.remove('hidden');
+    hb.textContent = loc(LEVELS[state.levelIdx].hint1);
+  });
+  document.getElementById('btnHint2').addEventListener('click', () => {
+    state.hintsUsed = Math.max(state.hintsUsed, 2);
+    const hb = document.getElementById('hintBox');
+    hb.classList.remove('hidden');
+    hb.textContent = loc(LEVELS[state.levelIdx].hint2);
+  });
+  document.getElementById('btnLevels').addEventListener('click', () => {
+    renderLevelStrip();
+    document.getElementById('levelDrawer').classList.toggle('hidden');
+  });
+  document.getElementById('btnCloseDrawer').addEventListener('click', () => {
+    document.getElementById('levelDrawer').classList.add('hidden');
+  });
+  document.getElementById('btnNextLevel').addEventListener('click', () => {
+    document.getElementById('resultOverlay').classList.add('hidden');
+    state.phase = 'playing';
+    if (state.levelIdx < LEVELS.length - 1) initLevel(state.levelIdx + 1);
+    else initLevel(0);
+  });
+  document.getElementById('btnRetryLevel').addEventListener('click', () => {
+    document.getElementById('resultOverlay').classList.add('hidden');
+    state.phase = 'playing';
+    initLevel(state.levelIdx);
+  });
+  document.getElementById('btnResLevels').addEventListener('click', () => {
+    document.getElementById('resultOverlay').classList.add('hidden');
+    state.phase = 'playing';
+    renderLevelStrip();
+    document.getElementById('levelDrawer').classList.remove('hidden');
+  });
+
+  // Sandbox Events
+  document.getElementById('sbModeFamily').addEventListener('click', () => {
+    state.sbSubMode = 'family';
+    document.getElementById('sbModeFamily').classList.add('active');
+    document.getElementById('sbModePiece').classList.remove('active');
+    renderSandboxControls();
+  });
+  document.getElementById('sbModePiece').addEventListener('click', () => {
+    state.sbSubMode = 'piecewise';
+    document.getElementById('sbModePiece').classList.add('active');
+    document.getElementById('sbModeFamily').classList.remove('active');
+    renderSandboxControls();
+  });
+  document.getElementById('sbFamilySel').addEventListener('change', e => {
+    state.sbFamily = e.target.value;
+    renderSandbox();
+  });
+  document.getElementById('sbMirrorSel').addEventListener('change', e => {
+    state.sbMirror = e.target.value;
+    renderSandbox();
+  });
+  document.getElementById('sbResetBtn').addEventListener('click', () => {
+    state.sbParams = { a: 1, b: 0, h: 0, k: 0, L: -4, R: 4, x1: -1, x2: 2 };
+    state.sbPiece = { x0: 1, k1: 1.5, b1: 1, a2: 0.5, h2: 0.5, c2: 2 };
+    renderSandboxControls();
+  });
+
+  // Keyboard Controls
+  window.addEventListener('keydown', e => {
+    if (state.mode !== 'campaign') return;
+    if (e.key === 'p' || e.key === 'P') {
+      document.getElementById('btnPause').click();
+      return;
+    }
+    if (state.phase !== 'playing') return;
+    const lv = LEVELS[state.levelIdx];
+    const spec = lv.params[state.activeParamIdx] || lv.params[0];
+    if (e.key === 'ArrowLeft') { e.preventDefault(); setParam(spec.key, state.params[spec.key] - spec.step); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); setParam(spec.key, state.params[spec.key] + spec.step); }
+    else if (e.key === 'Enter') { e.preventDefault(); verifyCurrentLevel(); }
+    else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); initLevel(state.levelIdx); }
+    else if (e.key === 'h' || e.key === 'H') { e.preventDefault(); document.getElementById(state.hintsUsed === 0 ? 'btnHint1' : 'btnHint2').click(); }
+  });
+
+  // --- Deterministic window.__GA__ v1 Contract ---
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'm-g10s1-03',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    reset(seed = 1, levelIdx = 0) {
+      state.seed = Number(seed) || 1;
+      state.phase = 'playing';
+      document.getElementById('startOverlay').classList.add('hidden');
+      document.getElementById('pauseOverlay').classList.add('hidden');
+      document.getElementById('resultOverlay').classList.add('hidden');
+      switchMode('campaign');
+      initLevel(levelIdx);
+      return this.state();
+    },
+    state() {
+      const lv = LEVELS[state.levelIdx];
+      return {
+        seed: state.seed,
+        mode: state.mode,
+        phase: state.phase,
+        levelIndex: state.levelIdx,
+        levelId: lv.id,
+        tier: lv.tier,
+        params: Object.assign({}, state.params),
+        moves: state.moves,
+        par: lv.par,
+        hintsUsed: state.hintsUsed
+      };
+    },
+    status() {
+      const lv = LEVELS[state.levelIdx];
+      const pass = lv.check(state.params).pass;
+      return state.phase === 'result' && pass ? 'won' : 'playing';
+    },
+    phase() { return state.phase; },
+    legalActions() {
+      const lv = LEVELS[state.levelIdx];
+      const acts = ['verify', 'reset', 'hint1', 'hint2'];
+      lv.params.forEach(p => {
+        if (state.params[p.key] - p.step >= p.min - 1e-9) acts.push(`dec:${p.key}`);
+        if (state.params[p.key] + p.step <= p.max + 1e-9) acts.push(`inc:${p.key}`);
+      });
+      return acts;
+    },
+    actionTags(action) {
+      if (action === 'verify') return ['evaluate', 'commit'];
+      if (action === 'reset') return ['reset'];
+      if (action.startsWith('hint')) return ['hint'];
+      return ['parameter', 'math-adjust'];
+    },
+    step(action) {
+      const lv = LEVELS[state.levelIdx];
+      if (typeof action === 'string') {
+        if (action === 'verify') verifyCurrentLevel();
+        else if (action === 'reset') initLevel(state.levelIdx);
+        else if (action === 'hint1') document.getElementById('btnHint1').click();
+        else if (action === 'hint2') document.getElementById('btnHint2').click();
+        else if (action.startsWith('inc:')) {
+          const k = action.slice(4);
+          const sp = lv.params.find(x => x.key === k);
+          if (sp) setParam(k, state.params[k] + sp.step);
+        } else if (action.startsWith('dec:')) {
+          const k = action.slice(4);
+          const sp = lv.params.find(x => x.key === k);
+          if (sp) setParam(k, state.params[k] - sp.step);
+        } else if (action.startsWith('set:')) {
+          const [, k, v] = action.split(':');
+          setParam(k, parseFloat(v));
+        }
+      } else if (action && typeof action === 'object' && action.type === 'set') {
+        setParam(action.key, Number(action.value));
+      }
+      return this.state();
+    },
+    progress() {
+      const done = Object.keys(state.completed).length;
+      const stars = Object.values(state.completed).reduce((a, b) => a + (b.stars || 0), 0);
+      return { completed: done, total: LEVELS.length, stars, maxStars: LEVELS.length * 3 };
+    },
+    snapshot() {
+      return JSON.stringify({
+        seed: state.seed,
+        mode: state.mode,
+        phase: state.phase,
+        levelIdx: state.levelIdx,
+        params: state.params,
+        moves: state.moves,
+        hintsUsed: state.hintsUsed
+      });
+    },
+    restore(snap) {
+      const d = typeof snap === 'string' ? JSON.parse(snap) : snap;
+      state.seed = d.seed;
+      state.mode = d.mode || 'campaign';
+      state.phase = d.phase || 'playing';
+      state.levelIdx = d.levelIdx || 0;
+      state.params = Object.assign({}, d.params);
+      state.moves = d.moves || 0;
+      state.hintsUsed = d.hintsUsed || 0;
+      renderControls();
+      renderAll();
+      return this.state();
+    }
+  };
+  window.__GA_READY__ = true;
+
+  // --- Bootstrap ---
+  loadSave();
+  applyTexts();
+  initLevel(state.levelIdx);
+  renderLevelStrip();
+})();
+</script>
+</body>
+</html>

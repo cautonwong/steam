@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>双曲线面积守恒与交点耦合台 · 反比例函数实验室</title>
+<style>
+:root{
+  --bg:#07111a;
+  --bg2:#0c1b29;
+  --panel:#102233;
+  --panel2:#152c42;
+  --border:#22425e;
+  --text:#e6f2fa;
+  --muted:#8fb1cc;
+  --accent:#38bdf8;
+  --accent2:#f59e0b;
+  --good:#22c55e;
+  --bad:#ef4444;
+  --purple:#a78bfa;
+  --pink:#f472b6;
+  --teal:#14b8a6;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden}
+button,input,select{font-family:inherit;color:inherit}
+a{color:var(--accent);text-decoration:none}
+
+/* Header */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:10px 14px;background:linear-gradient(180deg,#0f2336,#0a1826);
+  border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.back-btn{
+  display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;
+  background:#142c44;border:1px solid var(--border);font-size:13px;color:var(--text);
+  min-height:36px;white-space:nowrap;
+}
+.back-btn:hover{background:#1b3b5b;border-color:var(--accent)}
+.title-wrap{min-width:0}
+.title-main{font-size:15px;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title-sub{font-size:11px;color:var(--muted)}
+.top-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill-btn{
+  padding:6px 11px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);
+  color:var(--text);font-size:12px;font-weight:600;cursor:pointer;min-height:36px;
+  display:inline-flex;align-items:center;gap:5px;transition:.15s;
+}
+.pill-btn:hover{border-color:var(--accent);background:#1b3854}
+.pill-btn.active{background:var(--accent);color:#04131f;border-color:var(--accent)}
+.pill-btn.warn{border-color:#7f1d1d;color:#fca5a5}
+.pill-btn.warn:hover{background:#450a0a}
+.stat-badge{
+  padding:5px 10px;border-radius:999px;background:#0b1926;border:1px solid var(--border);
+  font-size:12px;font-family:var(--mono);color:var(--accent2);white-space:nowrap;
+}
+
+/* Main Layout */
+.app-shell{
+  display:grid;grid-template-columns:240px 1fr 340px;gap:12px;
+  padding:12px;max-width:1600px;margin:0 auto;min-height:calc(100vh - 60px);
+}
+@media(max-width:1180px){
+  .app-shell{grid-template-columns:1fr 340px}
+  .sidebar{display:none}
+  .sidebar.mobile-open{display:flex;position:fixed;inset:58px 0 0 0;z-index:40;background:var(--bg);padding:12px;overflow:auto}
+}
+@media(max-width:860px){
+  .app-shell{grid-template-columns:1fr;padding:8px;gap:10px}
+}
+.card{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.card-head{
+  padding:10px 12px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.card-title{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.3px}
+.card-body{padding:12px;flex:1;overflow:auto}
+
+/* Sidebar Level List */
+.tier-group{margin-bottom:12px}
+.tier-label{
+  font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.6px;margin-bottom:6px;display:flex;justify-content:space-between;
+}
+.lvl-item{
+  width:100%;text-align:left;padding:8px 10px;margin-bottom:5px;border-radius:8px;
+  border:1px solid transparent;background:#0c1a28;cursor:pointer;display:flex;
+  align-items:center;justify-content:space-between;gap:6px;transition:.14s;min-height:40px;
+}
+.lvl-item:hover{border-color:var(--border);background:#12263a}
+.lvl-item.active{border-color:var(--accent);background:#14324d}
+.lvl-item.done{border-left:3px solid var(--good)}
+.lvl-code{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:700;min-width:34px}
+.lvl-name{font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvl-stars{font-size:11px;color:var(--accent2);letter-spacing:-1px}
+
+/* Center Canvas Stage */
+.stage-card{min-height:520px}
+.stage-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 12px;border-bottom:1px solid var(--border);background:#0c1a27;
+}
+.canvas-wrap{
+  position:relative;flex:1;min-height:380px;background:#07121d;
+  display:flex;align-items:center;justify-content:center;touch-action:none;
+}
+canvas#mainCanvas{width:100%;height:100%;display:block;cursor:crosshair}
+.canvas-hud{
+  position:absolute;top:10px;left:10px;pointer-events:none;
+  display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px);
+}
+.hud-chip{
+  background:rgba(7,17,26,.86);border:1px solid var(--border);border-radius:8px;
+  padding:5px 9px;font-size:12px;font-family:var(--mono);backdrop-filter:blur(4px);
+}
+.hud-chip b{color:var(--accent2)}
+.hud-chip.good b{color:var(--good)}
+.hud-chip.purple b{color:var(--purple)}
+.drag-banner{
+  position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+  background:rgba(16,34,51,.9);border:1px solid var(--accent);border-radius:999px;
+  padding:5px 12px;font-size:11px;color:var(--text);pointer-events:none;white-space:nowrap;
+}
+.slider-dock{
+  padding:10px 12px;border-top:1px solid var(--border);background:#0c1a28;
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+}
+.slider-group{flex:1;min-width:150px;display:flex;flex-direction:column;gap:4px}
+.slider-row{display:flex;justify-content:space-between;font-size:12px}
+.slider-row span:last-child{font-family:var(--mono);color:var(--accent2);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--accent);height:6px;cursor:pointer}
+
+/* Right Control Panel */
+.mission-brief{
+  background:#0b1926;border:1px solid var(--border);border-radius:10px;padding:11px;
+  font-size:13px;line-height:1.6;margin-bottom:10px;
+}
+.mission-brief .formula{
+  display:inline-block;padding:1px 6px;border-radius:5px;background:#132b42;
+  font-family:var(--mono);color:var(--accent);font-weight:700;font-size:12px;
+}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{
+  font-size:11px;padding:3px 8px;border-radius:999px;background:#13293f;
+  border:1px solid var(--border);color:var(--muted);font-family:var(--mono);
+}
+.tag.boss{border-color:var(--accent2);color:var(--accent2);background:#2b1f09}
+.input-block{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.field{
+  background:#0b1926;border:1px solid var(--border);border-radius:9px;padding:9px 10px;
+  display:flex;flex-direction:column;gap:5px;
+}
+.field label{font-size:12px;color:var(--muted);font-weight:600}
+.field input[type=number],.field input[type=text]{
+  width:100%;padding:9px 10px;border-radius:7px;border:1px solid #2b4e6e;
+  background:#061019;color:var(--text);font-family:var(--mono);font-size:14px;min-height:42px;
+}
+.field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(56,189,248,.2)}
+.choice-grid{display:grid;grid-template-columns:1fr;gap:6px}
+.choice-btn{
+  padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:#0c1c2b;
+  text-align:left;font-size:13px;font-family:var(--mono);cursor:pointer;min-height:44px;
+  transition:.15s;
+}
+.choice-btn:hover{border-color:var(--accent);background:#132b42}
+.choice-btn.selected{border-color:var(--accent2);background:#251f0e;color:#fde68a}
+
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.primary-btn{
+  flex:1;min-width:120px;min-height:44px;border-radius:9px;border:none;
+  background:linear-gradient(135deg,#0284c7,#38bdf8);color:#03131f;font-weight:800;
+  font-size:14px;cursor:pointer;transition:.15s;
+}
+.primary-btn:hover{filter:brightness(1.08)}
+.primary-btn:disabled{opacity:.45;cursor:not-allowed}
+.sec-btn{
+  min-height:44px;padding:0 12px;border-radius:9px;border:1px solid var(--border);
+  background:var(--panel2);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;
+}
+.sec-btn:hover{border-color:var(--accent)}
+
+/* Feedback & Hints */
+.feedback-box{
+  margin-top:10px;padding:10px 12px;border-radius:9px;font-size:12.5px;line-height:1.55;
+  display:none;
+}
+.feedback-box.show{display:block}
+.feedback-box.good{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.45);color:#bbf7d0}
+.feedback-box.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.45);color:#fecaca}
+.feedback-box.info{background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4);color:#bae6fd}
+
+.hint-box{
+  margin-top:8px;padding:9px 11px;border-radius:8px;background:#192313;
+  border:1px solid #4d6b2a;font-size:12px;color:#d9f99d;line-height:1.5;display:none;
+}
+.hint-box.show{display:block}
+
+/* Telemetry Mini Table */
+.telemetry-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;
+}
+.tel-cell{
+  background:#0a1724;border:1px solid var(--border);border-radius:8px;padding:7px 9px;
+}
+.tel-label{font-size:10.5px;color:var(--muted)}
+.tel-val{font-size:14px;font-family:var(--mono);font-weight:700;color:var(--text);margin-top:2px}
+
+/* Overlays */
+.overlay{
+  position:fixed;inset:0;z-index:60;background:rgba(4,10,16,.84);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.overlay.show{display:flex}
+.modal{
+  width:100%;max-width:620px;max-height:90vh;overflow:auto;
+  background:linear-gradient(180deg,#12263a,#0c1a28);border:1px solid var(--accent);
+  border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.65);
+}
+.modal h2{font-size:20px;margin-bottom:8px;color:var(--accent)}
+.modal p{font-size:13.5px;line-height:1.65;color:#cfe4f5;margin-bottom:10px}
+.rule-list{list-style:none;display:grid;gap:7px;margin:12px 0 16px}
+.rule-list li{
+  padding:8px 10px;border-radius:8px;background:#0a1724;border:1px solid var(--border);
+  font-size:12.5px;line-height:1.5;
+}
+.rule-list b{color:var(--accent2)}
+.runs-list{display:grid;gap:6px;margin-top:8px}
+.run-row{
+  display:flex;justify-content:space-between;font-size:12px;font-family:var(--mono);
+  padding:6px 9px;border-radius:7px;background:#08131e;border:1px solid var(--border);
+}
+
+/* Codex Grid */
+.codex-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media(max-width:600px){.codex-grid{grid-template-columns:1fr}}
+.codex-item{
+  background:#091521;border:1px solid var(--border);border-radius:10px;padding:10px;
+}
+.codex-item h4{font-size:13px;color:var(--accent2);margin-bottom:4px}
+.codex-item .eq{font-family:var(--mono);font-size:12px;color:var(--accent);margin-bottom:4px}
+.codex-item p{font-size:12px;color:var(--muted);margin:0;line-height:1.45}
+
+.mobile-only{display:none}
+@media(max-width:1180px){.mobile-only{display:inline-flex}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="back-btn" href="../../index.html" data-i18n="backHome">← 返回图谱</a>
+    <div class="title-wrap">
+      <div class="title-main" data-i18n="gameTitle">双曲线面积守恒与交点耦合台</div>
+      <div class="title-sub" data-i18n="gameSub">九年级下 · 反比例函数 |k| 几何意义 · 单调性陷阱 · 直线耦合不等式</div>
+    </div>
+  </div>
+  <div class="top-controls">
+    <span class="stat-badge" id="starSummary">★ 0 / 54</span>
+    <button class="pill-btn mobile-only" id="btnToggleLevels" data-i18n="levelsBtn">关卡目录</button>
+    <button class="pill-btn active" id="btnModeCampaign" data-i18n="modeCampaign">闯关 (18)</button>
+    <button class="pill-btn" id="btnModeSandbox" data-i18n="modeSandbox">自由沙盒</button>
+    <button class="pill-btn" id="btnCodex" data-i18n="codexBtn">定理图鉴</button>
+    <button class="pill-btn" id="btnPause" data-i18n="pauseBtn">暂停</button>
+    <button class="pill-btn" id="btnMute">🔊</button>
+    <button class="pill-btn" id="btnLang">EN</button>
+  </div>
+</header>
+
+<main class="app-shell">
+  <!-- Left: 18-Level Navigator -->
+  <aside class="card sidebar" id="sidebar">
+    <div class="card-head">
+      <span class="card-title" data-i18n="curriculumNav">拓扑关卡 (L1–L4)</span>
+      <button class="pill-btn warn" id="btnClearSave" style="padding:3px 7px;min-height:28px;font-size:11px" data-i18n="clearSave">清档</button>
+    </div>
+    <div class="card-body" id="levelList"></div>
+  </aside>
+
+  <!-- Center: Interactive Canvas Lab -->
+  <section class="card stage-card">
+    <div class="stage-toolbar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="card-title" id="stageHeading">L1-1 · 锁定反比例系数 k</span>
+        <span class="tag" id="stageEngineTag">AREA-ENGINE</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="pill-btn" id="btnResetView" style="min-height:30px;padding:4px 9px" data-i18n="resetProbe">重置探针</button>
+        <button class="pill-btn" id="btnPrevLvl" style="min-height:30px;padding:4px 9px">◀</button>
+        <button class="pill-btn" id="btnNextLvl" style="min-height:30px;padding:4px 9px">▶</button>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="mainCanvas"></canvas>
+      <div class="canvas-hud" id="canvasHud"></div>
+      <div class="drag-banner" id="dragBanner">提示：可直接在双曲线上拖动动点 P，观察面积与交点变化</div>
+    </div>
+    <div class="slider-dock" id="sliderDock"></div>
+  </section>
+
+  <!-- Right: Mission / Sandbox Controls -->
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title" id="rightHeading" data-i18n="missionPanel">实验任务台</span>
+      <span class="stat-badge" id="parBadge">Par: 1 步</span>
+    </div>
+    <div class="card-body" id="rightBody"></div>
+  </section>
+</main>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal">
+    <h2 data-i18n="startTitle">双曲线面积守恒与交点耦合台</h2>
+    <p data-i18n="startDesc">欢迎来到反比例函数深度实验室。这里不是选择题库——你将在真实笛卡尔坐标系中拖动双曲线动点、调节线性耦合参数、压缩玻意耳气体活塞与欧姆变阻器，亲手验证 <b>xy = k</b> 的面积守恒律与渐近线断点。</p>
+    <ul class="rule-list">
+      <li data-i18n="rule1"><b>面积守恒律</b>：双曲线 y = k/x 上任意一点 P 作两轴垂线，矩形面积恒等于 |k|，直角三角形 △PMO 面积恒等于 |k|/2。</li>
+      <li data-i18n="rule2"><b>单调性跨支陷阱</b>：k &gt; 0 时，函数只在“各自象限内”递减，绝不能跨越 x = 0 渐近线直接比较两支大小。</li>
+      <li data-i18n="rule3"><b>直线-双曲线耦合</b>：一次函数与双曲线交点由二次方程决定；解数形不等式必须切开 x = 0 断点；割补法求 △AOB 面积。</li>
+      <li data-i18n="rule4"><b>18 关 L1–L4 + 双模式沙盒</b>：含 3 星 Par 评分、2 级提示、典型误区诊断与自动存档。</li>
+    </ul>
+    <div id="recentRunsStart"></div>
+    <div class="action-row" style="margin-top:14px">
+      <button class="primary-btn" id="btnStartGame" data-i18n="startBtn">进入实验室</button>
+      <button class="sec-btn" id="btnStartSandbox" data-i18n="startSandboxBtn">直接打开自由沙盒</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div class="overlay" id="pauseOverlay">
+  <div class="modal">
+    <h2 data-i18n="pauseTitle">实验已暂停</h2>
+    <p data-i18n="pauseDesc">当前进度与最近 5 次实验记录已自动保存至本地存储。</p>
+    <div id="recentRunsPause"></div>
+    <div class="action-row" style="margin-top:14px">
+      <button class="primary-btn" id="btnResume" data-i18n="resumeBtn">继续实验</button>
+      <button class="sec-btn" id="btnRetryFromPause" data-i18n="retryBtn">重做本关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Overlay -->
+<div class="overlay" id="codexOverlay">
+  <div class="modal" style="max-width:760px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h2 style="margin:0" data-i18n="codexTitle">反比例函数 · 8 大核心定理图鉴</h2>
+      <button class="pill-btn" id="btnCloseCodex">✕</button>
+    </div>
+    <div class="codex-grid" id="codexGrid"></div>
+  </div>
+</div>
+
+<!-- Result Overlay (Level Complete or All Clear) -->
+<div class="overlay" id="resultOverlay">
+  <div class="modal">
+    <h2 id="resTitle">关卡达成</h2>
+    <p id="resBody"></p>
+    <div class="action-row">
+      <button class="primary-btn" id="btnResNext" data-i18n="nextLvlBtn">下一关</button>
+      <button class="sec-btn" id="btnResRetry" data-i18n="retryBtn">再做一次</button>
+      <button class="sec-btn" id="btnResClose" data-i18n="stayBtn">留在画布</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================
+// 1. I18N DICTIONARY (zh-CN / en)
+// ============================================================
+const I18N = {
+  'zh-CN': {
+    backHome: '← 返回图谱',
+    gameTitle: '双曲线面积守恒与交点耦合台',
+    gameSub: '九年级下 · 反比例函数 |k| 几何意义 · 单调性陷阱 · 直线耦合不等式',
+    levelsBtn: '关卡目录',
+    modeCampaign: '闯关 (18)',
+    modeSandbox: '自由沙盒',
+    codexBtn: '定理图鉴',
+    pauseBtn: '暂停',
+    curriculumNav: '拓扑关卡 (L1–L4)',
+    clearSave: '清档',
+    resetProbe: '重置探针',
+    missionPanel: '实验任务台',
+    sandboxPanel: '自由沙盒控制台',
+    startTitle: '双曲线面积守恒与交点耦合台',
+    startDesc: '欢迎来到反比例函数深度实验室。这里不是选择题库——你将在真实笛卡尔坐标系中拖动双曲线动点、调节线性耦合参数、压缩玻意耳气体活塞与欧姆变阻器，亲手验证 xy = k 的面积守恒律与渐近线断点。',
+    rule1: '<b>面积守恒律</b>：双曲线 y = k/x 上任意一点 P 作两轴垂线，矩形面积恒等于 |k|，直角三角形 △PMO 面积恒等于 |k|/2。',
+    rule2: '<b>单调性跨支陷阱</b>：k > 0 时，函数只在“各自象限内”递减，绝不能跨越 x = 0 渐近线直接比较两支大小。',
+    rule3: '<b>直线-双曲线耦合</b>：一次函数与双曲线交点由二次方程决定；解数形不等式必须切开 x = 0 断点；割补法求 △AOB 面积。',
+    rule4: '<b>18 关 L1–L4 + 双模式沙盒</b>：含 3 星 Par 评分、2 级提示、典型误区诊断与自动存档。',
+    startBtn: '进入实验室',
+    startSandboxBtn: '直接打开自由沙盒',
+    pauseTitle: '实验已暂停',
+    pauseDesc: '当前进度与最近 5 次实验记录已自动保存至本地存储。',
+    resumeBtn: '继续实验',
+    retryBtn: '重做本关',
+    codexTitle: '反比例函数 · 8 大核心定理图鉴',
+    nextLvlBtn: '下一关 →',
+    stayBtn: '留在画布',
+    verifyBtn: '提交验证',
+    hintBtn: '获取提示',
+    hintUsedAll: '已显示全部提示',
+    recentRunsTitle: '最近 5 次实验记录',
+    noRuns: '尚无完成记录，完成任意关卡后将自动记录。',
+    dragHintArea: '提示：拖动曲线上的高亮动点 P，实时验证 S_矩 = |k| 面积守恒',
+    dragHintMono: '提示：观察 x = 0 红色渐近线隔离墙，切勿跨象限误判单调性',
+    dragHintCouple: '提示：拖动滑块或观察直线与双曲线交点 A、B 及阴影区域',
+    dragHintPhys: '提示：拖动下方物理参数滑块，感受反比例曲线上的真实物理响应',
+    parLabel: 'Par',
+    attemptsLabel: '尝试',
+    tierNames: { L1: 'L1 · 概念与 |k| 面积守恒', L2: 'L2 · 单调性陷阱与交点方程', L3: 'L3 · 数形不等式与双曲面积', L4: 'L4 · 压轴几何与相切综合' },
+    clearConfirm: '确定清空所有关卡星级与实验记录吗？'
+  },
+  'en': {
+    backHome: '← Map',
+    gameTitle: 'Hyperbola Area-Invariant & Coupling Bench',
+    gameSub: 'Grade 9 · Inverse Proportion |k| Area · Monotonicity Trap · Line Coupling',
+    levelsBtn: 'Levels',
+    modeCampaign: 'Campaign (18)',
+    modeSandbox: 'Sandbox',
+    codexBtn: 'Codex',
+    pauseBtn: 'Pause',
+    curriculumNav: 'Levels (L1–L4)',
+    clearSave: 'Reset',
+    resetProbe: 'Reset Probe',
+    missionPanel: 'Lab Mission',
+    sandboxPanel: 'Sandbox Console',
+    startTitle: 'Hyperbola Area-Invariant & Coupling Bench',
+    startDesc: 'Welcome to the Inverse Proportion Lab. Drag point P along y = k/x, tune linear-hyperbola couplings, adjust Ohm rheostats and Boyle pistons, and verify the xy = k area conservation law directly on the coordinate plane.',
+    rule1: '<b>Area Conservation</b>: Drop perpendiculars from any P on y = k/x to both axes: rectangle area = |k|, right triangle △PMO = |k|/2.',
+    rule2: '<b>Cross-Branch Trap</b>: When k > 0, y = k/x decreases ONLY within each quadrant separately—never compare across the x = 0 asymptote blindly.',
+    rule3: '<b>Line-Hyperbola Coupling</b>: Intersections satisfy a quadratic equation; graphical inequalities must split at x = 0; compute △AOB via intercept splitting.',
+    rule4: '<b>18 Levels (L1–L4) + Dual Sandbox</b>: 3-star Par scoring, 2-tier hints, misconception diagnostics & auto-save.',
+    startBtn: 'Enter Lab',
+    startSandboxBtn: 'Open Free Sandbox',
+    pauseTitle: 'Lab Paused',
+    pauseDesc: 'Your progress and recent 5 runs are auto-saved in localStorage.',
+    resumeBtn: 'Resume',
+    retryBtn: 'Retry Level',
+    codexTitle: 'Inverse Proportion · 8 Core Laws',
+    nextLvlBtn: 'Next Level →',
+    stayBtn: 'Stay Here',
+    verifyBtn: 'Verify Solution',
+    hintBtn: 'Hint',
+    hintUsedAll: 'All Hints Shown',
+    recentRunsTitle: 'Recent 5 Runs',
+    noRuns: 'No completed runs yet.',
+    dragHintArea: 'Drag glowing point P along the hyperbola to verify S_rect = |k| invariance',
+    dragHintMono: 'Watch the red x = 0 asymptote wall — never compare across branches blindly',
+    dragHintCouple: 'Inspect intersections A, B, shaded △AOB, and x-axis inequality intervals',
+    dragHintPhys: 'Drag the physical parameter slider to observe real inverse-proportion response',
+    parLabel: 'Par',
+    attemptsLabel: 'Tries',
+    tierNames: { L1: 'L1 · Concept & |k| Area Law', L2: 'L2 · Monotonicity & Intersections', L3: 'L3 · Inequalities & Dual Hyperbolas', L4: 'L4 · Tangency & Boss Geometry' },
+    clearConfirm: 'Clear all saved stars and recent runs?'
+  }
+};
+
+const CODEX_LAWS = [
+  {
+    title: '① 矩形面积守恒律', enTitle: '① Rectangle Area Law',
+    eq: 'S(PMON) = |x|·|y| = |k|',
+    desc: '双曲线 y = k/x 上任意一点 P 向 x 轴、y 轴作垂线，所得矩形面积恒为 |k|，与 P 点位置无关。',
+    enDesc: 'Perpendiculars from any P(x,y) on y = k/x form a rectangle of constant area |k|.'
+  },
+  {
+    title: '② 直角三角形面积律', enTitle: '② Right Triangle Law',
+    eq: 'S(△PMO) = ½|k|',
+    desc: '过双曲线上任一点 P 作单轴垂线并连原点 O，Rt△PMO 面积恒等于 |k|/2。由面积反求 k 时务必看象限正负！',
+    enDesc: 'Rt△PMO has constant area |k|/2. Always check quadrant sign when recovering k!'
+  },
+  {
+    title: '③ 象限符号铁律', enTitle: '③ Quadrant Sign Rule',
+    eq: 'k > 0 ⇒ Q1,Q3  |  k < 0 ⇒ Q2,Q4',
+    desc: '面积永远非负，但 k 有正负：图像在二、四象限时，若矩形面积为 S，则 k = -S（高频易错点）。',
+    enDesc: 'Area is positive, k is signed: in Q2/Q4, rectangle area S implies k = -S.'
+  },
+  {
+    title: '④ 原点中心对称律', enTitle: '④ Origin Symmetry',
+    eq: 'P(a, b) ↔ P′(-a, -b)',
+    desc: '正比例直线 y = mx 与双曲线 y = k/x 的两个交点必关于原点中心对称，且 △ABC（平行两轴构造）面积恒为 2|k|。',
+    enDesc: 'Intersections of y = mx and y = k/x are origin-symmetric; axis-aligned △ABC has area 2|k|.'
+  },
+  {
+    title: '⑤ 分支单调性隔离墙', enTitle: '⑤ Branch Monotonicity',
+    eq: 'x = 0 为渐近线断点',
+    desc: 'k > 0 时在 Q1 和 Q3 各自递减，但 Q1 的正值恒大于 Q3 的负值！比较大小前先按 x 正负分组。',
+    enDesc: 'For k > 0, y decreases within Q1 and within Q3 separately, but Q1 > 0 > Q3 always.'
+  },
+  {
+    title: '⑥ 双曲差值三角形', enTitle: '⑥ Dual-Hyperbola Difference',
+    eq: 'S(△OPQ) = ½|k₁ - k₂|',
+    desc: '若垂直于 x 轴的线段 PQ 夹在 y = k₁/x 与 y = k₂/x 之间，则 △OPQ 面积恒等于两系数之差绝对值的一半。',
+    enDesc: 'A vertical segment PQ between y = k₁/x and y = k₂/x gives constant S(△OPQ) = ½|k₁ - k₂|.'
+  },
+  {
+    title: '⑦ 直线耦合与割补面积', enTitle: '⑦ Line Coupling & △AOB',
+    eq: 'S(△AOB) = ½·|y_C|·|x_B - x_A|',
+    desc: '联立 y = ax + b 与 y = k/x 得 ax² + bx - k = 0；Δ = 0 时相切；求 △AOB 面积用 y 轴截距 C(0,b) 水平宽割补最快。',
+    enDesc: 'Solving ax² + bx - k = 0 gives intersections (Δ = 0 for tangency); split △AOB via y-intercept C(0,b).'
+  },
+  {
+    title: '⑧ 矩形双中点定理', enTitle: '⑧ Rectangle Midpoint Law',
+    eq: 'D 为 AB 中点 ⇔ E 为 BC 中点',
+    desc: '矩形 OABC 顶点 B 在 y = k₁/x 上，若 y = k₂/x 交 AB 于中点 D，则必交 BC 于中点 E（k₂ = k₁/2），且 S(△ODE) = ⅜k₁。',
+    enDesc: 'If y = k₂/x bisects AB of rectangle OABC, it also bisects BC (k₂ = k₁/2) and S(△ODE) = 3/8·k₁.'
+  }
+];
+
+// ============================================================
+// 2. 18 PYTHON-VERIFIED LEVELS (L1:5, L2:5, L3:4, L4:4)
+// ============================================================
+const LEVELS = [
+  // ---------- L1 (5) ----------
+  {
+    id: 'L1-1', tier: 'L1', engine: 'area', par: 1,
+    title: '锁定双曲线系数 k', enTitle: 'Lock Hyperbola Constant k',
+    brief: '已知反比例函数 <span class="formula">y = k/x</span> 的图像经过基准点 <span class="formula">A(3, 4)</span>。请计算常数 <span class="formula">k</span>，并求当 <span class="formula">x = 6</span> 时的纵坐标 <span class="formula">y</span>。',
+    enBrief: 'The hyperbola <span class="formula">y = k/x</span> passes through <span class="formula">A(3, 4)</span>. Find <span class="formula">k</span> and the value of <span class="formula">y</span> when <span class="formula">x = 6</span>.',
+    cfg: { k: 12, px: 3, range: 8, showRect: true, showTri: false, refPts: [{x:3,y:4,lbl:'A(3,4)'},{x:6,y:2,lbl:'B(6,?)'}], draggable: true },
+    inputs: [
+      { key: 'k', label: '常数 k =', enLabel: 'Constant k =', type: 'number', ans: 12, tol: 0.01 },
+      { key: 'y', label: 'x = 6 时的 y =', enLabel: 'y at x = 6 =', type: 'number', ans: 2, tol: 0.01 }
+    ],
+    hints: [
+      '由反比例定义 xy = k，直接代入 A(3, 4) 的横纵坐标相乘。',
+      'k = 3 × 4 = 12；当 x = 6 时，y = 12 / 6 = 2。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.k - 7) < 0.01) return '误区提醒：k 是横纵坐标之“积”（3×4=12），不是之和（3+4=7）。';
+      if (Math.abs(vals.k - 12) < 0.01 && Math.abs(vals.y - 2) > 0.01) return 'k = 12 正确！请用 y = 12 / 6 重新计算纵坐标。';
+      return null;
+    }
+  },
+  {
+    id: 'L1-2', tier: 'L1', engine: 'area', par: 1,
+    title: '拖动验证 |k| 面积守恒', enTitle: 'Drag & Verify |k| Area Invariance',
+    brief: '在第一象限拖动双曲线 <span class="formula">y = 12/x</span> 上的动点 <span class="formula">P</span>（至少拖动一次），观察垂线矩形 <span class="formula">PMON</span> 与直角三角形 <span class="formula">△PMO</span> 的面积是否变化，并填出守恒定值。',
+    enBrief: 'Drag point <span class="formula">P</span> along <span class="formula">y = 12/x</span> in Q1 (at least once) and record the invariant areas of rectangle <span class="formula">PMON</span> and right triangle <span class="formula">△PMO</span>.',
+    cfg: { k: 12, px: 2.5, range: 9, showRect: true, showTri: true, draggable: true, requireDrag: true },
+    inputs: [
+      { key: 'sRect', label: '矩形 PMON 恒定面积 =', enLabel: 'Invariant S(PMON) =', type: 'number', ans: 12, tol: 0.01 },
+      { key: 'sTri', label: '直角 △PMO 恒定面积 =', enLabel: 'Invariant S(△PMO) =', type: 'number', ans: 6, tol: 0.01 }
+    ],
+    hints: [
+      '在画布上按住黄色的动点 P 左右拖动，看左上角实时面积读数！',
+      '因为 x·y = 12 恒定，所以矩形面积 S_矩 = |k| = 12，直角三角形面积 S_△ = |k|/2 = 6。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.sRect - 12) < 0.01 && Math.abs(vals.sTri - 12) < 0.01) return '注意：△PMO 只是矩形 PMON 的一半，面积应为 |k|/2 = 6！';
+      return null;
+    }
+  },
+  {
+    id: 'L1-3', tier: 'L1', engine: 'area', par: 1,
+    title: '第二象限负 k 符号陷阱', enTitle: 'Q2 Negative-k Sign Trap',
+    brief: '双曲线 <span class="formula">y = k/x</span> 位于第二、四象限。在第二象限任取点 <span class="formula">P</span> 作两轴垂线，测得矩形 <span class="formula">PMON</span> 面积恒为 <span class="formula">8</span>。请问比例系数 <span class="formula">k</span> 等于多少？',
+    enBrief: 'The hyperbola <span class="formula">y = k/x</span> lies in Q2 & Q4. Any Q2 point <span class="formula">P</span> forms a rectangle of area <span class="formula">8</span>. What is <span class="formula">k</span>?',
+    cfg: { k: -8, px: -2, range: 7, showRect: true, showTri: false, draggable: true },
+    inputs: [
+      { key: 'k', label: '比例系数 k =', enLabel: 'Constant k =', type: 'number', ans: -8, tol: 0.01 }
+    ],
+    hints: [
+      '矩形面积 S = |k| = 8，所以 k = ±8。请看图像在哪个象限！',
+      '第二象限中 x < 0, y > 0，故 k = x·y < 0，因此 k = -8。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.k - 8) < 0.01) return '踩中经典符号陷阱！面积是 |k| = 8，但第二象限 x < 0、y > 0，乘积 k 必须为负数 (-8)！';
+      return null;
+    }
+  },
+  {
+    id: 'L1-4', tier: 'L1', engine: 'area', par: 1,
+    title: '原点中心对称交点', enTitle: 'Origin-Symmetric Intersections',
+    brief: '正比例直线 <span class="formula">y = 2x</span> 与双曲线 <span class="formula">y = 8/x</span> 相交于第一象限点 <span class="formula">A(2, 4)</span> 与第三象限点 <span class="formula">B</span>。利用中心对称性写出 <span class="formula">B</span> 点坐标。',
+    enBrief: 'Line <span class="formula">y = 2x</span> meets <span class="formula">y = 8/x</span> at <span class="formula">A(2, 4)</span> and <span class="formula">B</span>. Use origin symmetry to find <span class="formula">B(x_B, y_B)</span>.',
+    cfg: { k: 8, px: 2, range: 6, showRect: false, showLine: { m: 2, b: 0 }, refPts: [{x:2,y:4,lbl:'A(2,4)'},{x:-2,y:-4,lbl:'B(?,?)'}], draggable: true },
+    inputs: [
+      { key: 'xb', label: 'B 点横坐标 x_B =', enLabel: 'x_B =', type: 'number', ans: -2, tol: 0.01 },
+      { key: 'yb', label: 'B 点纵坐标 y_B =', enLabel: 'y_B =', type: 'number', ans: -4, tol: 0.01 }
+    ],
+    hints: [
+      '正比例函数与反比例函数都关于原点 (0, 0) 中心对称。',
+      '点 (a, b) 关于原点的对称点为 (-a, -b)，故 B(-2, -4)。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.xb + 2) < 0.01 && Math.abs(vals.yb - 4) < 0.01) return '这是关于 y 轴对称的点 (-2, 4)，不在双曲线 y = 8/x 上；关于原点对称需横纵坐标同时取反！';
+      return null;
+    }
+  },
+  {
+    id: 'L1-5', tier: 'L1', engine: 'phys', par: 1,
+    title: '欧姆定律安全电阻下限', enTitle: 'Ohm’s Law Safe Resistance Floor',
+    brief: '恒压电路满足欧姆定律 <span class="formula">I = 12 / R</span>（电压 U = 12 V）。拖动下方变阻器滑块测试电流变化：为保证安全电流 <span class="formula">I ≤ 3 A</span>，电阻 <span class="formula">R</span> 最小不能低于多少欧姆？',
+    enBrief: 'A 12 V circuit follows <span class="formula">I = 12 / R</span>. Drag the rheostat slider to test current: to keep <span class="formula">I ≤ 3 A</span>, what is the minimum resistance <span class="formula">R_min</span> (Ω)?',
+    cfg: { physType: 'ohm', U: 12, Imax: 3, initR: 6, minR: 1, maxR: 12 },
+    inputs: [
+      { key: 'rmin', label: '最小安全电阻 R_min (Ω) =', enLabel: 'Min Resistance R_min (Ω) =', type: 'number', ans: 4, tol: 0.01 }
+    ],
+    hints: [
+      '拖动变阻器 R 变小，观察电流表 I 飙升至红色报警线 3 A 的临界点。',
+      '由 12 / R ≤ 3 且 R > 0，解得 R ≥ 4 Ω，故 R_min = 4。'
+    ],
+    diagnose(vals) {
+      if (vals.rmin < 4 && vals.rmin > 0) return `当 R = ${vals.rmin} Ω 时，I = ${(12/vals.rmin).toFixed(1)} A > 3 A，电路过载烧毁！`;
+      return null;
+    }
+  },
+
+  // ---------- L2 (5) ----------
+  {
+    id: 'L2-1', tier: 'L2', engine: 'mono', par: 1,
+    title: '跨象限单调性高危陷阱', enTitle: 'Cross-Branch Monotonicity Trap',
+    brief: '点 <span class="formula">A(-2, y₁)</span>、<span class="formula">B(1, y₂)</span>、<span class="formula">C(3, y₃)</span> 均在双曲线 <span class="formula">y = 6/x</span> 上。观察画布中 x = 0 红色渐近线墙与右侧柱状高度，选出正确的大小关系。',
+    enBrief: 'Points <span class="formula">A(-2, y₁)</span>, <span class="formula">B(1, y₂)</span>, <span class="formula">C(3, y₃)</span> lie on <span class="formula">y = 6/x</span>. Watch the x = 0 asymptote wall and choose the true ordering.',
+    cfg: { k: 6, pts: [{x:-2,y:-3,lbl:'A(-2,y₁)'},{x:1,y:6,lbl:'B(1,y₂)'},{x:3,y:2,lbl:'C(3,y₃)'}], range: 7 },
+    inputs: [
+      {
+        key: 'order', label: '选择正确的纵坐标大小关系：', enLabel: 'Choose the true order:',
+        type: 'choice', ans: 'y1<y3<y2',
+        options: [
+          { val: 'y1<y3<y2', text: 'y₁ < y₃ < y₂   (-3 < 2 < 6)' },
+          { val: 'y2<y3<y1', text: 'y₂ < y₃ < y₁   (误以为全定义域递减)' },
+          { val: 'y1<y2<y3', text: 'y₁ < y₂ < y₃   (误以为随 x 增大而增大)' },
+          { val: 'y3<y2<y1', text: 'y₃ < y₂ < y₁' }
+        ]
+      }
+    ],
+    hints: [
+      '先按 x 的正负分组：A 在第三象限（y₁ < 0），B、C 在第一象限（y₂, y₃ > 0）。',
+      '第一象限内 k = 6 > 0 递减，1 < 3 ⇒ y₂ > y₃ > 0 > y₁，即 y₁ < y₃ < y₂。'
+    ],
+    diagnose(vals) {
+      if (vals.order === 'y2<y3<y1') return '踩中最高频单调性陷阱！y = 6/x 只在“各自象限内”递减，A 在第三象限 y₁ = -3 是负数，绝不可能大于第一象限的 y₂、y₃！';
+      if (vals.order === 'y1<y2<y3') return '第一象限内随着 x 从 1 增到 3，y 从 6 降到 2，所以 y₂ > y₃，不是 y₂ < y₃。';
+      return null;
+    }
+  },
+  {
+    id: 'L2-2', tier: 'L2', engine: 'area', par: 1,
+    title: '由三角形面积反推 k', enTitle: 'Recover k from Triangle Area',
+    brief: '已知第一象限双曲线 <span class="formula">y = k/x</span> 上任意一点 <span class="formula">P</span> 向 x 轴作垂线交于 <span class="formula">M</span>，测得 <span class="formula">S(△PMO) = 9</span>。求比例系数 <span class="formula">k</span>。',
+    enBrief: 'For any Q1 point <span class="formula">P</span> on <span class="formula">y = k/x</span> with <span class="formula">PM ⊥ x-axis</span>, <span class="formula">S(△PMO) = 9</span>. Find <span class="formula">k</span>.',
+    cfg: { k: 18, px: 3, range: 10, showRect: false, showTri: true, draggable: true },
+    inputs: [
+      { key: 'k', label: '比例系数 k =', enLabel: 'Constant k =', type: 'number', ans: 18, tol: 0.01 }
+    ],
+    hints: [
+      '回忆直角三角形面积律：S(△PMO) = ½|k|。',
+      '½|k| = 9 ⇒ |k| = 18；又因点在第一象限 k > 0，故 k = 18。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.k - 9) < 0.01) return '漏乘了 2！9 是三角形面积 ½|k|，不是矩形面积 |k|，所以 k = 2 × 9 = 18。';
+      if (Math.abs(vals.k + 18) < 0.01) return '注意题目限定第一象限，k 必须为正数 +18。';
+      return null;
+    }
+  },
+  {
+    id: 'L2-3', tier: 'L2', engine: 'couple', par: 1,
+    title: '正比例与双曲线交点反推', enTitle: 'Proportional Line & Hyperbola Coupling',
+    brief: '直线 <span class="formula">y = ½x</span> 与双曲线 <span class="formula">y = k/x</span> 交于 <span class="formula">A(4, y_A)</span> 和 <span class="formula">B</span> 两点。请依次求出 <span class="formula">y_A</span>、常数 <span class="formula">k</span> 以及另一交点横坐标 <span class="formula">x_B</span>。',
+    enBrief: 'Line <span class="formula">y = ½x</span> meets <span class="formula">y = k/x</span> at <span class="formula">A(4, y_A)</span> and <span class="formula">B</span>. Find <span class="formula">y_A</span>, <span class="formula">k</span>, and <span class="formula">x_B</span>.',
+    cfg: { k: 8, m: 0.5, b: 0, range: 7, showTriAOB: false, showIneq: false },
+    inputs: [
+      { key: 'ya', label: 'A 点纵坐标 y_A =', enLabel: 'y_A =', type: 'number', ans: 2, tol: 0.01 },
+      { key: 'k', label: '双曲线系数 k =', enLabel: 'k =', type: 'number', ans: 8, tol: 0.01 },
+      { key: 'xb', label: '另一交点横坐标 x_B =', enLabel: 'x_B =', type: 'number', ans: -4, tol: 0.01 }
+    ],
+    hints: [
+      '交点 A 同时在两条曲线上，先把 x = 4 代入已知直线 y = ½x 求出 y_A。',
+      'y_A = 2 ⇒ k = 4 × 2 = 8；由原点对称性直接得 x_B = -4。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.xb - 4) < 0.01) return '另一交点 B 在第三象限，与 A(4, 2) 关于原点对称，x_B 应为 -4。';
+      return null;
+    }
+  },
+  {
+    id: 'L2-4', tier: 'L2', engine: 'couple', par: 1,
+    title: '联立一次与反比例求交点', enTitle: 'Linear-Hyperbola Intersection Roots',
+    brief: '直线 <span class="formula">y = x + 2</span> 与双曲线 <span class="formula">y = 8/x</span> 相交于两点 <span class="formula">A、B</span>（记 <span class="formula">x_A &lt; x_B</span>）。联立方程并在画布中核验，写出两个交点的横坐标。',
+    enBrief: 'Line <span class="formula">y = x + 2</span> meets <span class="formula">y = 8/x</span> at <span class="formula">A, B</span> (<span class="formula">x_A &lt; x_B</span>). Find both x-coordinates.',
+    cfg: { k: 8, m: 1, b: 2, range: 7, showTriAOB: false, showIneq: false },
+    inputs: [
+      { key: 'xa', label: '较小横坐标 x_A =', enLabel: 'Smaller x_A =', type: 'number', ans: -4, tol: 0.01 },
+      { key: 'xb', label: '较大横坐标 x_B =', enLabel: 'Larger x_B =', type: 'number', ans: 2, tol: 0.01 }
+    ],
+    hints: [
+      '联立 x + 2 = 8/x，两边同乘 x（x ≠ 0）化为一元二次方程 x² + 2x - 8 = 0。',
+      '因式分解 (x + 4)(x - 2) = 0，解得 x_A = -4，x_B = 2。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.xa - 2) < 0.01 && Math.abs(vals.xb + 4) < 0.01) return '两个根都算对了，但题目约定 x_A < x_B，请把 -4 填在 x_A，2 填在 x_B！';
+      return null;
+    }
+  },
+  {
+    id: 'L2-5', tier: 'L2', engine: 'phys', par: 1,
+    title: '玻意耳等温气缸压强', enTitle: 'Boyle’s Law Isothermal Piston',
+    brief: '密闭等温气缸满足玻意耳定律 <span class="formula">P·V = 120</span>（单位 kPa·L）。拖动活塞将体积从 <span class="formula">4 L</span> 压缩到 <span class="formula">1.5 L</span>，此时气体压强 <span class="formula">P</span> 飙升至多少 kPa？',
+    enBrief: 'An isothermal cylinder obeys <span class="formula">P·V = 120</span> (kPa·L). Compress volume from <span class="formula">4 L</span> to <span class="formula">1.5 L</span>. What is the resulting pressure <span class="formula">P</span> (kPa)?',
+    cfg: { physType: 'boyle', C: 120, initV: 4, targetV: 1.5, minV: 1, maxV: 6 },
+    inputs: [
+      { key: 'p', label: '压缩后压强 P (kPa) =', enLabel: 'Pressure P (kPa) =', type: 'number', ans: 80, tol: 0.01 }
+    ],
+    hints: [
+      '拖动下方体积滑块 V 到 1.5 L，观察 P-V 双曲线上的压强读数。',
+      'P = 120 / 1.5 = 80 kPa。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.p - 30) < 0.01) return '30 kPa 是压缩前（V = 4 L）的初始压强，压缩到 1.5 L 后压强为 120 / 1.5 = 80 kPa。';
+      return null;
+    }
+  },
+
+  // ---------- L3 (4) ----------
+  {
+    id: 'L3-1', tier: 'L3', engine: 'couple', par: 1,
+    title: '数形结合解不等式（渐近线断点）', enTitle: 'Graphical Inequality & Asymptote Split',
+    brief: '延续上一组图像：直线 <span class="formula">y = x + 2</span> 与双曲线 <span class="formula">y = 8/x</span> 交于 <span class="formula">A(-4, -2)</span> 和 <span class="formula">B(2, 4)</span>。观察画布中蓝色直线位于橙色双曲线<b>上方</b>的绿色区间，写出 <span class="formula">x + 2 &gt; 8/x</span> 的完整解集。',
+    enBrief: 'Line <span class="formula">y = x + 2</span> meets <span class="formula">y = 8/x</span> at <span class="formula">A(-4,-2)</span> and <span class="formula">B(2,4)</span>. Select the exact solution set for <span class="formula">x + 2 &gt; 8/x</span>.',
+    cfg: { k: 8, m: 1, b: 2, range: 7, showTriAOB: false, showIneq: true, ineqMode: 'lineGt' },
+    inputs: [
+      {
+        key: 'sol', label: '选择不等式 x + 2 > 8/x 的解集：', enLabel: 'Solution set of x + 2 > 8/x:',
+        type: 'choice', ans: '-4<x<0 or x>2',
+        options: [
+          { val: '-4<x<0 or x>2', text: '-4 < x < 0 或 x > 2' },
+          { val: 'x>-4', text: 'x > -4   (忽略了 0 < x < 2 与渐近线断点)' },
+          { val: '-4<x<2', text: '-4 < x < 2   (误连跨越了 x = 0)' },
+          { val: 'x<-4 or 0<x<2', text: 'x < -4 或 0 < x < 2   (恰好相反)' }
+        ]
+      }
+    ],
+    hints: [
+      '用两条竖线 x = -4、x = 2 加上 y 轴（x = 0 渐近线）把数轴切成 4 段，逐段看谁在上！',
+      '在 (-4, 0) 上直线在双曲线上方；在 (0, 2) 上双曲线飙向 +∞ 在上方；在 (2, +∞) 上直线再次高于双曲线。'
+    ],
+    diagnose(vals) {
+      if (vals.sol === '-4<x<2' || vals.sol === 'x>-4') return '致命误区！x = 0 是双曲线的渐近线断点，在 0 < x < 2 区间双曲线冲向正无穷，远高于直线！必须把区间拆成 -4 < x < 0 或 x > 2。';
+      if (vals.sol === 'x<-4 or 0<x<2') return '你选的恰好是 x + 2 < 8/x（直线在下方）的解集！';
+      return null;
+    }
+  },
+  {
+    id: 'L3-2', tier: 'L3', engine: 'couple', par: 1,
+    title: '割补法求 △AOB 面积', enTitle: '△AOB Area via Intercept Splitting',
+    brief: '直线 <span class="formula">y = -x + 5</span> 与双曲线 <span class="formula">y = 4/x</span> 交于 <span class="formula">A(1, 4)</span>、<span class="formula">B(4, 1)</span>，直线交 y 轴于 <span class="formula">C(0, 5)</span>。以 <span class="formula">OC</span> 为公共底边割补计算 <span class="formula">S(△AOB)</span>。',
+    enBrief: 'Line <span class="formula">y = -x + 5</span> meets <span class="formula">y = 4/x</span> at <span class="formula">A(1,4)</span>, <span class="formula">B(4,1)</span> and y-axis at <span class="formula">C(0,5)</span>. Compute <span class="formula">S(△AOB)</span>.',
+    cfg: { k: 4, m: -1, b: 5, range: 6.5, showTriAOB: true, showIneq: false },
+    inputs: [
+      { key: 'area', label: 'S(△AOB) =', enLabel: 'S(△AOB) =', type: 'number', ans: 7.5, tol: 0.01 }
+    ],
+    hints: [
+      '把 △AOB 看作 S(△COB) - S(△COA)，公共底边 OC = 5。',
+      'S(△AOB) = ½ × OC × |x_B - x_A| = ½ × 5 × (4 - 1) = 7.5。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.area - 15) < 0.01) return '忘了三角形面积公式里的 ½！½ × 5 × 3 = 7.5。';
+      if (Math.abs(vals.area - 12.5) < 0.01) return '12.5 是大三角形 △COD 的面积，还要减去 △AOC(2.5) 和 △BOD(2.5) 才得 7.5！';
+      return null;
+    }
+  },
+  {
+    id: 'L3-3', tier: 'L3', engine: 'area', par: 1,
+    title: '双曲差值三角形恒定面积', enTitle: 'Dual-Hyperbola Constant △OPQ',
+    brief: '第一象限有两条双曲线 <span class="formula">y = 10/x</span> 与 <span class="formula">y = 4/x</span>。过 x 轴正半轴动点作垂线分别交两曲线于 <span class="formula">P、Q</span>。拖动观察并计算 <span class="formula">S(△OPQ)</span> 的恒定值。',
+    enBrief: 'A vertical line in Q1 meets <span class="formula">y = 10/x</span> at <span class="formula">P</span> and <span class="formula">y = 4/x</span> at <span class="formula">Q</span>. Drag and compute the invariant <span class="formula">S(△OPQ)</span>.',
+    cfg: { k: 10, k2: 4, px: 2.5, range: 8, modeDual: true, draggable: true },
+    inputs: [
+      { key: 'area', label: '恒定面积 S(△OPQ) =', enLabel: 'Invariant S(△OPQ) =', type: 'number', ans: 3, tol: 0.01 }
+    ],
+    hints: [
+      'S(△OPQ) = S(△OPM) - S(△OQM)，它们共用垂足 M！',
+      'S(△OPQ) = ½k₁ - ½k₂ = ½(10 - 4) = 3，与 x 位置无关！'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.area - 6) < 0.01) return '6 是两系数之差 (10 - 4)，三角形面积还要除以 2，等于 3！';
+      return null;
+    }
+  },
+  {
+    id: 'L3-4', tier: 'L3', engine: 'area', par: 1,
+    title: '对称构造 △ABC = 2|k| 定律', enTitle: 'Symmetric △ABC = 2|k| Law',
+    brief: '双曲线 <span class="formula">y = 6/x</span> 上两点 <span class="formula">A、B</span> 关于原点对称，过 A 作 <span class="formula">AC ∥ y 轴</span>、过 B 作 <span class="formula">BC ∥ x 轴</span> 交于 <span class="formula">C</span>。拖动点 A 观察并求 <span class="formula">S(△ABC)</span>。',
+    enBrief: '<span class="formula">A, B</span> are origin-symmetric on <span class="formula">y = 6/x</span>; <span class="formula">AC ∥ y-axis</span>, <span class="formula">BC ∥ x-axis</span> meet at <span class="formula">C</span>. Find invariant <span class="formula">S(△ABC)</span>.',
+    cfg: { k: 6, px: 2, range: 7, modeSymTri: true, draggable: true },
+    inputs: [
+      { key: 'area', label: '恒定面积 S(△ABC) =', enLabel: 'Invariant S(△ABC) =', type: 'number', ans: 12, tol: 0.01 }
+    ],
+    hints: [
+      '设 A(a, b)，则 B(-a, -b)，交点 C(a, -b)。直角边 AC = 2b，BC = 2a！',
+      'S(△ABC) = ½ × (2a) × (2b) = 2ab = 2|k| = 2 × 6 = 12。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.area - 6) < 0.01) return '6 只是 |k|，由于横纵跨度各翻倍成 2a 和 2b，S = ½(2a)(2b) = 2|k| = 12！';
+      return null;
+    }
+  },
+
+  // ---------- L4 (4) ----------
+  {
+    id: 'L4-1', tier: 'L4', engine: 'area', par: 2,
+    title: '矩形双中点与 △ODE 面积', enTitle: 'Rectangle Midpoint & △ODE Area',
+    brief: '矩形 <span class="formula">OABC</span> 顶点 <span class="formula">B(4, 3)</span> 在 <span class="formula">y = 12/x</span> 上。另一双曲线 <span class="formula">y = k/x</span> 恰好经过 <span class="formula">AB</span> 中点 <span class="formula">D(2, 3)</span> 并交 <span class="formula">BC</span> 于 <span class="formula">E</span>。求 <span class="formula">k</span> 及 <span class="formula">S(△ODE)</span>。',
+    enBrief: 'Rectangle <span class="formula">OABC</span> has <span class="formula">B(4,3)</span>. Hyperbola <span class="formula">y = k/x</span> passes through midpoint <span class="formula">D(2,3)</span> of <span class="formula">AB</span> and meets <span class="formula">BC</span> at <span class="formula">E</span>. Find <span class="formula">k</span> and <span class="formula">S(△ODE)</span>.',
+    cfg: { k: 6, kOuter: 12, rectB: {x:4, y:3}, modeRectMid: true, range: 6, draggable: false },
+    inputs: [
+      { key: 'k', label: '内侧双曲线系数 k =', enLabel: 'Inner constant k =', type: 'number', ans: 6, tol: 0.01 },
+      { key: 'sode', label: 'S(△ODE) =', enLabel: 'S(△ODE) =', type: 'number', ans: 4.5, tol: 0.01 }
+    ],
+    hints: [
+      'D(2, 3) 在 y = k/x 上 ⇒ k = 6；于是 E(4, 6/4) = (4, 1.5)，恰好也是 BC 的中点！',
+      '割补法：S(△ODE) = S(矩形 OABC) - S(△OAD) - S(△OCE) - S(△DBE) = 12 - 3 - 3 - 1.5 = 4.5。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.k - 6) < 0.01 && Math.abs(vals.sode - 6) < 0.01) return '别忘了减去右上角小三角形 △DBE 的面积（½ × 2 × 1.5 = 1.5），12 - 3 - 3 - 1.5 = 4.5！';
+      return null;
+    }
+  },
+  {
+    id: 'L4-2', tier: 'L4', engine: 'couple', par: 2,
+    title: '直线与双曲线相切（Δ = 0）', enTitle: 'Line-Hyperbola Tangency (Δ = 0)',
+    brief: '直线 <span class="formula">y = -x + b</span>（<span class="formula">b &gt; 0</span>）与第一象限双曲线 <span class="formula">y = 9/x</span> <b>恰好相切</b>（唯一交点）。可拖动下方截距 <span class="formula">b</span> 滑块观察判别式 <span class="formula">Δ</span> 归零瞬间，求 <span class="formula">b</span> 与切点横坐标 <span class="formula">x₀</span>。',
+    enBrief: 'Line <span class="formula">y = -x + b</span> (<span class="formula">b &gt; 0</span>) is <b>tangent</b> to <span class="formula">y = 9/x</span> in Q1. Slide <span class="formula">b</span> until <span class="formula">Δ = 0</span> and find <span class="formula">b</span> and tangency <span class="formula">x₀</span>.',
+    cfg: { k: 9, m: -1, b: 7.5, range: 8, tuneB: true, bMin: 2, bMax: 10, showTriAOB: false },
+    inputs: [
+      { key: 'b', label: '相切截距 b =', enLabel: 'Tangent intercept b =', type: 'number', ans: 6, tol: 0.01 },
+      { key: 'x0', label: '切点横坐标 x₀ =', enLabel: 'Tangent x₀ =', type: 'number', ans: 3, tol: 0.01 }
+    ],
+    hints: [
+      '联立 -x + b = 9/x 得 x² - bx + 9 = 0。相切等价于判别式 Δ = b² - 36 = 0！',
+      '由 b > 0 得 b = 6，代入 (x - 3)² = 0 得唯一切点 (3, 3)。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.b + 6) < 0.01) return '注意题目要求 b > 0（第一象限相切），应取 b = 6。';
+      return null;
+    }
+  },
+  {
+    id: 'L4-3', tier: 'L4', engine: 'couple', par: 2,
+    title: '等截距弦段与 △AOB 面积', enTitle: 'Equal Intercept Segments & △AOB',
+    brief: '直线 <span class="formula">y = -2x + 8</span> 交坐标轴于 <span class="formula">C(4, 0)</span>、<span class="formula">D(0, 8)</span>，交双曲线 <span class="formula">y = 6/x</span> 于 <span class="formula">A(1, 6)</span>、<span class="formula">B(3, 2)</span>（注意 <span class="formula">AD = BC</span> 等长性质！）。计算 <span class="formula">S(△AOB)</span>。',
+    enBrief: 'Line <span class="formula">y = -2x + 8</span> meets axes at <span class="formula">C(4,0), D(0,8)</span> and <span class="formula">y = 6/x</span> at <span class="formula">A(1,6), B(3,2)</span> (note <span class="formula">AD = BC</span>). Find <span class="formula">S(△AOB)</span>.',
+    cfg: { k: 6, m: -2, b: 8, range: 9, showTriAOB: true, showEqualSeg: true },
+    inputs: [
+      { key: 'area', label: 'S(△AOB) =', enLabel: 'S(△AOB) =', type: 'number', ans: 8, tol: 0.01 }
+    ],
+    hints: [
+      '用 y 轴截距 OD = 8 作公共底边：S(△AOB) = S(△DOB) - S(△DOA)。',
+      'S(△AOB) = ½ × 8 × (3 - 1) = 8。（也可用大 △DOC 面积 16 减去两翼各 4，得 8！）'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.area - 16) < 0.01) return '16 是整个直角三角形 △DOC 的面积，还需减去两侧 △DOA(4) 和 △COB(4) 得 8！';
+      return null;
+    }
+  },
+  {
+    id: 'L4-4', tier: 'L4', engine: 'couple', par: 2, boss: true,
+    title: 'BOSS · 反比例综合压轴台', enTitle: 'BOSS · Full Coupling Synthesis',
+    brief: '【终极综合】直线 <span class="formula">y = -½x + 4</span> 与双曲线 <span class="formula">y = k/x</span> 交于第一象限两点 <span class="formula">A(2, y_A)</span>、<span class="formula">B(x_B, 1)</span>。一次性攻克三问：① 求 <span class="formula">k</span>；② 求 <span class="formula">S(△AOB)</span>；③ 写出第一象限内直线高于双曲线的 <span class="formula">x</span> 范围。',
+    enBrief: '[BOSS] Line <span class="formula">y = -½x + 4</span> meets <span class="formula">y = k/x</span> in Q1 at <span class="formula">A(2, y_A)</span> and <span class="formula">B(x_B, 1)</span>. Solve: ① <span class="formula">k</span>, ② <span class="formula">S(△AOB)</span>, ③ Q1 interval where line > hyperbola.',
+    cfg: { k: 6, m: -0.5, b: 4, range: 8.5, showTriAOB: true, showIneq: true, ineqMode: 'q1LineGt' },
+    inputs: [
+      { key: 'k', label: '① 双曲线系数 k =', enLabel: '① Constant k =', type: 'number', ans: 6, tol: 0.01 },
+      { key: 'area', label: '② S(△AOB) =', enLabel: '② S(△AOB) =', type: 'number', ans: 8, tol: 0.01 },
+      {
+        key: 'q1', label: '③ 第一象限内直线高于双曲线的范围：', enLabel: '③ Q1 interval where line > hyperbola:',
+        type: 'choice', ans: '2<x<6',
+        options: [
+          { val: '2<x<6', text: '2 < x < 6' },
+          { val: '0<x<2 or x>6', text: '0 < x < 2 或 x > 6' },
+          { val: 'x>2', text: 'x > 2' },
+          { val: '1<x<3', text: '1 < x < 3   (误用了纵坐标 y 范围！)' }
+        ]
+      }
+    ],
+    hints: [
+      '先把 x = 2 代入 y = -½x + 4 得 y_A = 3，故 k = 2 × 3 = 6；再把 y = 1 代入得 x_B = 6。',
+      '直线 y 截距为 4 ⇒ S(△AOB) = ½ × 4 × (6 - 2) = 8；第一象限内两交点之间 (2 < x < 6) 直线位于上方。'
+    ],
+    diagnose(vals) {
+      if (vals.q1 === '1<x<3') return '注意第③问求的是自变量 x 的范围（2 < x < 6），不是纵坐标 y 的范围（1 < y < 3）！';
+      if (vals.q1 === '0<x<2 or x>6') return '在 0 < x < 2 或 x > 6 时是双曲线高于直线，直线高于双曲线夹在两交点之间 2 < x < 6。';
+      return null;
+    }
+  }
+];
+
+// ============================================================
+// 3. STATE, STORAGE & AUDIO
+// ============================================================
+const SAVE_KEY = 'steam_ga_m_g9s2_01_v1';
+const state = {
+  lang: 'zh-CN',
+  phase: 'start', // start | playing | paused | sandbox | result
+  mode: 'campaign', // campaign | sandbox
+  levelIdx: 0,
+  seed: 42,
+  muted: false,
+  attempts: 0,
+  hintsShown: 0,
+  dragged: false,
+  probeX: 3,
+  physVal: 6,
+  tuneB: 7.5,
+  fieldVals: {},
+  feedback: null, // { type:'good'|'bad'|'info', msg:'' }
+  completed: {}, // levelId -> { stars, attempts }
+  recentRuns: [], // [{ levelId, stars, attempts, ts }]
+  sandbox: {
+    sub: 'area', // area | couple
+    k: 12,
+    k2: 0, // 0 means off
+    px: 3,
+    m: 1,
+    b: 2,
+    showIneq: true
+  }
+};
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.completed && typeof d.completed === 'object') state.completed = d.completed;
+    if (Array.isArray(d.recentRuns)) state.recentRuns = d.recentRuns.slice(0, 5);
+    if (typeof d.levelIdx === 'number' && d.levelIdx >= 0 && d.levelIdx < LEVELS.length) state.levelIdx = d.levelIdx;
+    if (d.lang === 'en' || d.lang === 'zh-CN') state.lang = d.lang;
+  } catch (_) {}
+}
+function persistSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      completed: state.completed,
+      recentRuns: state.recentRuns.slice(0, 5),
+      levelIdx: state.levelIdx,
+      lang: state.lang
+    }));
+  } catch (_) {}
+}
+
+let audioCtx = null;
+function beep(freq = 520, dur = 0.08, type = 'sine', gain = 0.08) {
+  if (state.muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(gain, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch (_) {}
+}
+function playSuccessChime() {
+  beep(523.25, 0.1, 'triangle', 0.09);
+  setTimeout(() => beep(659.25, 0.1, 'triangle', 0.09), 90);
+  setTimeout(() => beep(783.99, 0.18, 'triangle', 0.1), 180);
+}
+function playErrorTone() {
+  beep(220, 0.14, 'sawtooth', 0.07);
+  setTimeout(() => beep(175, 0.18, 'sawtooth', 0.07), 110);
+}
+
+// ============================================================
+// 4. LEVEL LIFECYCLE & EVALUATION
+// ============================================================
+function currentLevel() { return LEVELS[state.levelIdx]; }
+
+function initLevel(idx, keepPhase = false) {
+  state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const lvl = currentLevel();
+  state.attempts = 0;
+  state.hintsShown = 0;
+  state.dragged = false;
+  state.feedback = null;
+  state.fieldVals = {};
+  state.probeX = lvl.cfg.px !== undefined ? lvl.cfg.px : 2;
+  state.physVal = lvl.cfg.initR !== undefined ? lvl.cfg.initR : (lvl.cfg.initV !== undefined ? lvl.cfg.initV : 4);
+  state.tuneB = lvl.cfg.b !== undefined ? lvl.cfg.b : 6;
+  if (!keepPhase) {
+    state.mode = 'campaign';
+    if (state.phase !== 'start') state.phase = 'playing';
+  }
+  persistSave();
+  renderAll();
+}
+
+function calcStars(attempts, par, hintsUsed) {
+  if (attempts <= par && hintsUsed === 0) return 3;
+  if (attempts <= par + 1 && hintsUsed <= 1) return 2;
+  return 1;
+}
+
+function submitAnswer(overrideVals = null) {
+  const lvl = currentLevel();
+  const vals = {};
+  for (const inp of lvl.inputs) {
+    let raw = overrideVals ? overrideVals[inp.key] : state.fieldVals[inp.key];
+    if (inp.type === 'number') {
+      const num = Number(raw);
+      if (raw === undefined || raw === '' || Number.isNaN(num)) {
+        state.feedback = { type: 'info', msg: state.lang === 'zh-CN' ? `请先填写「${inp.label}」。` : `Please enter "${inp.enLabel}".` };
+        renderRightPanel();
+        return { ok: false, reason: 'missing' };
+      }
+      vals[inp.key] = num;
+    } else {
+      if (!raw) {
+        state.feedback = { type: 'info', msg: state.lang === 'zh-CN' ? '请先选择一个选项。' : 'Please select an option first.' };
+        renderRightPanel();
+        return { ok: false, reason: 'missing' };
+      }
+      vals[inp.key] = String(raw);
+    }
+  }
+
+  if (lvl.cfg.requireDrag && !state.dragged && !overrideVals) {
+    state.feedback = { type: 'info', msg: state.lang === 'zh-CN' ? '请先在画布上拖动一次黄色动点 P，亲眼验证面积守恒后再提交！' : 'Drag point P on the canvas at least once before submitting!' };
+    renderRightPanel();
+    return { ok: false, reason: 'need_drag' };
+  }
+
+  state.attempts++;
+  let allCorrect = true;
+  for (const inp of lvl.inputs) {
+    if (inp.type === 'number') {
+      if (Math.abs(vals[inp.key] - inp.ans) > (inp.tol || 0.01)) allCorrect = false;
+    } else {
+      if (vals[inp.key] !== inp.ans) allCorrect = false;
+    }
+  }
+
+  if (allCorrect) {
+    const stars = calcStars(state.attempts, lvl.par, state.hintsShown);
+    const prev = state.completed[lvl.id];
+    if (!prev || stars > prev.stars) {
+      state.completed[lvl.id] = { stars, attempts: state.attempts };
+    }
+    state.recentRuns.unshift({
+      levelId: lvl.id,
+      stars,
+      attempts: state.attempts,
+      ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+    state.recentRuns = state.recentRuns.slice(0, 5);
+    persistSave();
+    playSuccessChime();
+    state.feedback = {
+      type: 'good',
+      msg: state.lang === 'zh-CN'
+        ? `验证通过！获得 ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}（尝试 ${state.attempts} 次，Par ${lvl.par}）。`
+        : `Verified! Earned ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} (${state.attempts} tries, Par ${lvl.par}).`
+    };
+    state.phase = 'result';
+    showResultModal(lvl, stars);
+    renderAll();
+    return { ok: true, stars };
+  } else {
+    playErrorTone();
+    const diag = lvl.diagnose ? lvl.diagnose(vals) : null;
+    state.feedback = {
+      type: 'bad',
+      msg: diag || (state.lang === 'zh-CN'
+        ? '结果与真实双曲线规律不符，请结合画布坐标与提示检查符号或系数。'
+        : 'Does not match the hyperbola engine. Check signs, asymptotes, or hints.')
+    };
+    renderRightPanel();
+    drawCanvas();
+    return { ok: false, reason: 'wrong' };
+  }
+}
+
+function showResultModal(lvl, stars) {
+  const ov = document.getElementById('resultOverlay');
+  const title = document.getElementById('resTitle');
+  const body = document.getElementById('resBody');
+  const btnNext = document.getElementById('btnResNext');
+  const isLast = state.levelIdx === LEVELS.length - 1;
+  title.textContent = state.lang === 'zh-CN'
+    ? `${lvl.id} 达成 · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`
+    : `${lvl.id} Cleared · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`;
+  body.textContent = isLast
+    ? (state.lang === 'zh-CN' ? '恭喜通关全部 18 关反比例函数实验！你已完全掌握 |k| 面积守恒、跨象限单调性隔离墙与直线耦合综合题。' : 'All 18 levels cleared! You mastered |k| area conservation, cross-branch monotonicity, and line-hyperbola coupling.')
+    : (state.lang === 'zh-CN' ? `本关「${lvl.title}」验证成功（尝试 ${state.attempts} 次，Par ${lvl.par}）。点击下一关继续拓扑推进！` : `Level "${lvl.enTitle}" verified in ${state.attempts} tries (Par ${lvl.par}).`);
+  btnNext.style.display = isLast ? 'none' : 'inline-flex';
+  ov.classList.add('show');
+}
+
+// ============================================================
+// 5. CANVAS RENDERING ENGINE (AREA / MONO / COUPLE / PHYS / SANDBOX)
+// ============================================================
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+let viewBox = { cx: 0, cy: 0, scale: 36, w: 640, h: 420 };
+let isDragging = false;
+
+function resizeCanvas() {
+  const wrap = document.getElementById('canvasWrap');
+  const rect = wrap.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(300, Math.floor(rect.width));
+  const h = Math.max(320, Math.floor(rect.height));
+  if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  viewBox.w = w; viewBox.h = h;
+  drawCanvas();
+}
+
+function toScreen(x, y) {
+  return [viewBox.cx + x * viewBox.scale, viewBox.cy - y * viewBox.scale];
+}
+function toWorld(sx, sy) {
+  return [(sx - viewBox.cx) / viewBox.scale, (viewBox.cy - sy) / viewBox.scale];
+}
+
+function drawGrid(range) {
+  const { w, h } = viewBox;
+  viewBox.cx = w / 2;
+  viewBox.cy = h / 2;
+  viewBox.scale = Math.min(w, h) / (range * 2.15);
+
+  // Background
+  ctx.fillStyle = '#07121d';
+  ctx.fillRect(0, 0, w, h);
+
+  const step = range > 10 ? 2 : 1;
+  ctx.strokeStyle = 'rgba(56,189,248,0.10)';
+  ctx.lineWidth = 1;
+  for (let gx = -Math.ceil(range * 1.5); gx <= Math.ceil(range * 1.5); gx += step) {
+    const [sx] = toScreen(gx, 0);
+    ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
+  }
+  for (let gy = -Math.ceil(range * 1.5); gy <= Math.ceil(range * 1.5); gy += step) {
+    const [, sy] = toScreen(0, gy);
+    ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = '#5c82a3';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(0, viewBox.cy); ctx.lineTo(w, viewBox.cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(viewBox.cx, 0); ctx.lineTo(viewBox.cx, h); ctx.stroke();
+
+  // Axis ticks & labels
+  ctx.fillStyle = '#7da2c2';
+  ctx.font = '11px ui-monospace, monospace';
+  ctx.textAlign = 'center';
+  for (let gx = -Math.floor(range); gx <= Math.floor(range); gx += step) {
+    if (gx === 0) continue;
+    const [sx, sy] = toScreen(gx, 0);
+    ctx.fillText(String(gx), sx, sy + 13);
+  }
+  ctx.textAlign = 'right';
+  for (let gy = -Math.floor(range); gy <= Math.floor(range); gy += step) {
+    if (gy === 0) continue;
+    const [sx, sy] = toScreen(0, gy);
+    ctx.fillText(String(gy), sx - 5, sy + 4);
+  }
+  ctx.fillStyle = '#9cc0de';
+  ctx.fillText('O', viewBox.cx - 5, viewBox.cy + 13);
+  ctx.fillText('x', w - 10, viewBox.cy - 6);
+  ctx.fillText('y', viewBox.cx + 12, 14);
+}
+
+function drawHyperbola(k, color = '#f59e0b', lineWidth = 2.6, dashed = false) {
+  if (Math.abs(k) < 1e-6) return;
+  const { w } = viewBox;
+  const maxW = (w / 2) / viewBox.scale + 1;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  if (dashed) ctx.setLineDash([6, 4]);
+  for (const sign of [-1, 1]) {
+    ctx.beginPath();
+    let started = false;
+    for (let i = 1; i <= 240; i++) {
+      const x = sign * (0.08 + (i / 240) * maxW);
+      const y = k / x;
+      const [sx, sy] = toScreen(x, y);
+      if (sy < -80 || sy > viewBox.h + 80) { started = false; continue; }
+      if (!started) { ctx.moveTo(sx, sy); started = true; }
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawLine(m, b, color = '#38bdf8', lineWidth = 2.4) {
+  const maxW = (viewBox.w / 2) / viewBox.scale + 2;
+  const [x1, y1] = toScreen(-maxW, m * (-maxW) + b);
+  const [x2, y2] = toScreen(maxW, m * maxW + b);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lineWidth;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.restore();
+}
+
+function drawDot(x, y, label, color = '#fbbf24', r = 6) {
+  const [sx, sy] = toScreen(x, y);
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#07121d'; ctx.lineWidth = 2; ctx.stroke();
+  if (label) {
+    ctx.font = 'bold 12px ui-monospace, monospace';
+    ctx.fillStyle = '#e6f2fa';
+    ctx.textAlign = 'left';
+    ctx.fillText(label, sx + 9, sy - 7);
+  }
+  ctx.restore();
+}
+
+function solveLineHyperbola(m, b, k) {
+  // m x^2 + b x - k = 0
+  if (Math.abs(m) < 1e-9) {
+    if (Math.abs(b) < 1e-9) return { disc: 0, pts: [] };
+    const x = k / b;
+    return { disc: 1, pts: [{ x, y: b }] };
+  }
+  const disc = b * b + 4 * m * k;
+  if (disc < -1e-7) return { disc, pts: [] };
+  if (Math.abs(disc) <= 1e-7) {
+    const x = -b / (2 * m);
+    return { disc: 0, pts: Math.abs(x) > 1e-6 ? [{ x, y: m * x + b }] : [] };
+  }
+  const sq = Math.sqrt(disc);
+  const r1 = (-b - sq) / (2 * m);
+  const r2 = (-b + sq) / (2 * m);
+  const xs = [r1, r2].filter(v => Math.abs(v) > 1e-6).sort((a, c) => a - c);
+  return { disc, pts: xs.map(x => ({ x, y: m * x + b })) };
+}
+
+function drawAreaScene(cfg) {
+  drawGrid(cfg.range || 8);
+  const k = cfg.k;
+  drawHyperbola(k, '#f59e0b', 2.8);
+  if (cfg.k2) drawHyperbola(cfg.k2, '#14b8a6', 2.4);
+  if (cfg.kOuter) drawHyperbola(cfg.kOuter, '#a78bfa', 2.0, true);
+  if (cfg.showLine) drawLine(cfg.showLine.m, cfg.showLine.b, '#38bdf8', 2.2);
+
+  // Special mode: L4-1 Rectangle OABC with midpoint D & E
+  if (cfg.modeRectMid) {
+    const { x: bx, y: by } = cfg.rectB;
+    const dx = bx / 2, dy = by;
+    const ex = bx, ey = cfg.k / bx;
+    const [ox, oy] = toScreen(0, 0);
+    const [bsx, bsy] = toScreen(bx, by);
+    ctx.fillStyle = 'rgba(56,189,248,0.08)';
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8;
+    ctx.fillRect(ox, bsy, bsx - ox, oy - bsy);
+    ctx.strokeRect(ox, bsy, bsx - ox, oy - bsy);
+
+    // Triangle ODE
+    const [dsx, dsy] = toScreen(dx, dy);
+    const [esx, esy] = toScreen(ex, ey);
+    ctx.fillStyle = 'rgba(34,197,94,0.28)';
+    ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(dsx, dsy); ctx.lineTo(esx, esy); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    drawDot(0, by, 'A(0,3)', '#94a3b8', 4);
+    drawDot(bx, by, 'B(4,3)', '#a78bfa', 5);
+    drawDot(bx, 0, 'C(4,0)', '#94a3b8', 4);
+    drawDot(dx, dy, 'D(2,3)', '#fbbf24', 6);
+    drawDot(ex, ey, 'E(4,1.5)', '#22c55e', 6);
+    setHud([
+      `y = 12/x (外) & y = k/x (内)`,
+      `S(OABC) = <b>12</b>`,
+      `D(2,3) 为 AB 中点`
+    ]);
+    return;
+  }
+
+  const px = state.probeX;
+  const py = k / px;
+
+  // Dual hyperbola △OPQ (L3-3 or Sandbox)
+  if (cfg.modeDual || (state.mode === 'sandbox' && Math.abs(cfg.k2 || 0) > 0.1)) {
+    const qy = cfg.k2 / px;
+    const [ox, oy] = toScreen(0, 0);
+    const [psx, psy] = toScreen(px, py);
+    const [qsx, qsy] = toScreen(px, qy);
+    const [msx, msy] = toScreen(px, 0);
+    ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(psx, psy); ctx.lineTo(msx, msy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(20,184,166,0.28)';
+    ctx.strokeStyle = '#14b8a6'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(psx, psy); ctx.lineTo(qsx, qsy); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    drawDot(px, py, `P(${px.toFixed(1)},${py.toFixed(1)})`, '#fbbf24', 7);
+    drawDot(px, qy, `Q(${px.toFixed(1)},${qy.toFixed(1)})`, '#14b8a6', 6);
+    const sOpq = Math.abs(k - cfg.k2) / 2;
+    setHud([
+      `k₁ = <b>${k}</b>, k₂ = <b>${cfg.k2}</b>`,
+      `P(${px.toFixed(2)}, ${py.toFixed(2)})`,
+      `<span class="good">S(△OPQ) = <b>${sOpq.toFixed(2)}</b></span>`
+    ]);
+    return;
+  }
+
+  // Origin-symmetric △ABC (L3-4)
+  if (cfg.modeSymTri) {
+    const [ax, ay] = toScreen(px, py);
+    const [bx, by] = toScreen(-px, -py);
+    const [cx, cy] = toScreen(px, -py);
+    ctx.fillStyle = 'rgba(167,139,250,0.24)';
+    ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(cx, cy); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    drawDot(px, py, `A(${px.toFixed(1)},${py.toFixed(1)})`, '#fbbf24', 7);
+    drawDot(-px, -py, `B(${(-px).toFixed(1)},${(-py).toFixed(1)})`, '#38bdf8', 6);
+    drawDot(px, -py, `C`, '#a78bfa', 5);
+    setHud([
+      `y = ${k}/x`,
+      `AC = <b>${(2 * Math.abs(py)).toFixed(2)}</b>, BC = <b>${(2 * Math.abs(px)).toFixed(2)}</b>`,
+      `<span class="purple">S(△ABC) = <b>${(2 * Math.abs(k)).toFixed(2)}</b></span>`
+    ]);
+    return;
+  }
+
+  // Standard Rectangle PMON and/or Rt△PMO
+  const [ox, oy] = toScreen(0, 0);
+  const [psx, psy] = toScreen(px, py);
+  const [msx, msy] = toScreen(px, 0);
+  const [nsx, nsy] = toScreen(0, py);
+
+  if (cfg.showRect) {
+    ctx.fillStyle = 'rgba(56,189,248,0.18)';
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8;
+    ctx.fillRect(Math.min(ox, psx), Math.min(oy, psy), Math.abs(psx - ox), Math.abs(psy - oy));
+    ctx.strokeRect(Math.min(ox, psx), Math.min(oy, psy), Math.abs(psx - ox), Math.abs(psy - oy));
+    drawDot(px, 0, 'M', '#94a3b8', 4);
+    drawDot(0, py, 'N', '#94a3b8', 4);
+  }
+  if (cfg.showTri) {
+    ctx.fillStyle = 'rgba(34,197,94,0.26)';
+    ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(msx, msy); ctx.lineTo(psx, psy); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    drawDot(px, 0, 'M', '#94a3b8', 4);
+  }
+
+  if (cfg.refPts) {
+    for (const rp of cfg.refPts) drawDot(rp.x, rp.y, rp.lbl, '#a78bfa', 5);
+  }
+  drawDot(px, py, `P(${px.toFixed(1)}, ${py.toFixed(1)})`, '#fbbf24', 7);
+
+  const sRect = Math.abs(px * py);
+  const hudItems = [
+    `P = (<b>${px.toFixed(2)}</b>, <b>${py.toFixed(2)}</b>)`,
+    `x·y = <b>${(px * py).toFixed(2)}</b>`
+  ];
+  if (cfg.showRect) hudItems.push(`S(PMON) = <b>${sRect.toFixed(2)}</b>`);
+  if (cfg.showTri) hudItems.push(`S(△PMO) = <b>${(sRect / 2).toFixed(2)}</b>`);
+  setHud(hudItems);
+}
+
+function drawMonoScene(cfg) {
+  drawGrid(cfg.range || 7);
+  // Red asymptote wall at x = 0
+  ctx.save();
+  ctx.strokeStyle = 'rgba(239,68,68,0.75)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([7, 5]);
+  ctx.beginPath(); ctx.moveTo(viewBox.cx, 0); ctx.lineTo(viewBox.cx, viewBox.h); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = '#fca5a5';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('x = 0 渐近线隔离墙', viewBox.cx + 6, 28);
+
+  drawHyperbola(cfg.k, '#f59e0b', 2.8);
+  const colors = ['#f472b6', '#22c55e', '#38bdf8'];
+  cfg.pts.forEach((p, i) => {
+    const [sx, sy] = toScreen(p.x, p.y);
+    const [, oy] = toScreen(0, 0);
+    ctx.strokeStyle = colors[i]; ctx.lineWidth = 2; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(sx, oy); ctx.lineTo(sx, sy); ctx.stroke();
+    ctx.setLineDash([]);
+    drawDot(p.x, p.y, `${p.lbl} = ${p.y}`, colors[i], 6.5);
+  });
+
+  setHud([
+    `y = <b>${cfg.k}/x</b> (k > 0)`,
+    `A: y₁ = <b>${cfg.pts[0].y}</b>`,
+    `B: y₂ = <b>${cfg.pts[1].y}</b>`,
+    `C: y₃ = <b>${cfg.pts[2].y}</b>`
+  ]);
+}
+
+function drawCoupleScene(cfg) {
+  drawGrid(cfg.range || 7.5);
+  const k = cfg.k;
+  const m = cfg.m;
+  const b = cfg.tuneB ? state.tuneB : cfg.b;
+
+  // Inequality shaded x-axis strips (respecting x = 0 asymptote!)
+  const { disc, pts } = solveLineHyperbola(m, b, k);
+  if (cfg.showIneq) {
+    // Draw red dashed asymptote at x = 0
+    ctx.save();
+    ctx.strokeStyle = 'rgba(239,68,68,0.65)'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(viewBox.cx, 0); ctx.lineTo(viewBox.cx, viewBox.h); ctx.stroke();
+    ctx.restore();
+
+    const maxW = (viewBox.w / 2) / viewBox.scale + 0.5;
+    const step = 0.08;
+    for (let x = -maxW; x <= maxW; x += step) {
+      if (Math.abs(x) < 0.06) continue;
+      if (cfg.ineqMode === 'q1LineGt' && x <= 0) continue;
+      const yLine = m * x + b;
+      const yHyp = k / x;
+      if (yLine > yHyp) {
+        const [sx] = toScreen(x, 0);
+        ctx.fillStyle = 'rgba(34,197,94,0.16)';
+        ctx.fillRect(sx, 0, Math.ceil(step * viewBox.scale) + 1, viewBox.h);
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(sx, viewBox.cy - 3, Math.ceil(step * viewBox.scale) + 1, 6);
+      }
+    }
+  }
+
+  drawHyperbola(k, '#f59e0b', 2.8);
+  drawLine(m, b, '#38bdf8', 2.5);
+
+  let areaAOB = null;
+  if (pts.length === 2 && cfg.showTriAOB) {
+    const [ox, oy] = toScreen(0, 0);
+    const [ax, ay] = toScreen(pts[0].x, pts[0].y);
+    const [bx, by] = toScreen(pts[1].x, pts[1].y);
+    ctx.fillStyle = 'rgba(167,139,250,0.28)';
+    ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ax, ay); ctx.lineTo(bx, by); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    areaAOB = 0.5 * Math.abs(pts[0].x * pts[1].y - pts[1].x * pts[0].y);
+    // Mark y-intercept C(0,b)
+    if (Math.abs(b) > 1e-6) drawDot(0, b, `C(0,${b.toFixed(1)})`, '#14b8a6', 5);
+  }
+
+  if (cfg.showEqualSeg && Math.abs(m) > 1e-6) {
+    const xInt = -b / m;
+    drawDot(xInt, 0, `C(${xInt.toFixed(0)},0)`, '#14b8a6', 5);
+    drawDot(0, b, `D(0,${b.toFixed(0)})`, '#14b8a6', 5);
+  }
+
+  pts.forEach((p, i) => {
+    const lbl = pts.length === 1 ? `T(${p.x.toFixed(1)},${p.y.toFixed(1)})` : `${i === 0 ? 'A' : 'B'}(${p.x.toFixed(1)},${p.y.toFixed(1)})`;
+    drawDot(p.x, p.y, lbl, '#fbbf24', 6.5);
+  });
+
+  const hud = [
+    `y = <b>${m}x ${b >= 0 ? '+' : '-'} ${Math.abs(b).toFixed(1)}</b>`,
+    `y = <b>${k}/x</b>`,
+    `Δ = <b>${disc.toFixed(2)}</b> (${pts.length} 交点)`
+  ];
+  if (areaAOB !== null) hud.push(`S(△AOB) = <b>${areaAOB.toFixed(2)}</b>`);
+  setHud(hud);
+}
+
+function drawPhysScene(cfg) {
+  const { w, h } = viewBox;
+  ctx.fillStyle = '#07121d';
+  ctx.fillRect(0, 0, w, h);
+
+  // Split: Left 62% Q1 graph, Right 38% physical apparatus
+  const graphW = Math.floor(w * 0.62);
+  const padL = 46, padB = 42, padT = 36, padR = 16;
+  const plotW = graphW - padL - padR;
+  const plotH = h - padT - padB;
+
+  const isOhm = cfg.physType === 'ohm';
+  const maxX = isOhm ? 12 : 6;
+  const maxY = isOhm ? 12 : 120;
+  const k = isOhm ? cfg.U : cfg.C;
+  const curX = state.physVal;
+  const curY = k / curX;
+
+  const pxToS = x => padL + (x / maxX) * plotW;
+  const pyToS = y => padT + plotH - (y / maxY) * plotH;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(56,189,248,0.12)'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 6; i++) {
+    const gx = padL + (i / 6) * plotW;
+    ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+    const gy = padT + (i / 6) * plotH;
+    ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+  }
+  // Axes
+  ctx.strokeStyle = '#648db0'; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + plotH); ctx.lineTo(padL + plotW, padT + plotH); ctx.stroke();
+  ctx.fillStyle = '#9cc0de'; ctx.font = '11px ui-monospace, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(isOhm ? '电阻 R (Ω)' : '体积 V (L)', padL + plotW / 2, h - 10);
+  ctx.save(); ctx.translate(14, padT + plotH / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillText(isOhm ? '电流 I (A)' : '压强 P (kPa)', 0, 0); ctx.restore();
+
+  // Safety threshold line for Ohm
+  if (isOhm) {
+    const syLim = pyToS(cfg.Imax);
+    ctx.fillStyle = 'rgba(239,68,68,0.12)';
+    ctx.fillRect(padL, padT, plotW, syLim - padT);
+    ctx.strokeStyle = '#ef4444'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(padL, syLim); ctx.lineTo(padL + plotW, syLim); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#fca5a5'; ctx.textAlign = 'right';
+    ctx.fillText('安全红线 I = 3 A', padL + plotW - 4, syLim - 5);
+  }
+
+  // Shaded rectangle = constant U or C
+  const sx = pxToS(curX), sy = Math.max(padT, pyToS(curY));
+  ctx.fillStyle = isOhm && curY > cfg.Imax ? 'rgba(239,68,68,0.22)' : 'rgba(56,189,248,0.18)';
+  ctx.fillRect(padL, sy, sx - padL, padT + plotH - sy);
+
+  // Curve
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  let st = false;
+  for (let i = 1; i <= 180; i++) {
+    const x = (i / 180) * maxX;
+    const y = k / x;
+    if (y > maxY) continue;
+    const cxp = pxToS(x), cyp = pyToS(y);
+    if (!st) { ctx.moveTo(cxp, cyp); st = true; } else ctx.lineTo(cxp, cyp);
+  }
+  ctx.stroke();
+
+  // Active dot
+  ctx.fillStyle = isOhm && curY > cfg.Imax ? '#ef4444' : '#22c55e';
+  ctx.beginPath(); ctx.arc(sx, sy, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#07121d'; ctx.lineWidth = 2; ctx.stroke();
+
+  // Right Apparatus Visualization
+  const ax = graphW + 12, aw = w - graphW - 24, ay = 52, ah = h - 84;
+  ctx.fillStyle = '#0c1b29'; ctx.strokeStyle = '#22425e'; ctx.lineWidth = 1.5;
+  ctx.fillRect(ax, ay, aw, ah); ctx.strokeRect(ax, ay, aw, ah);
+
+  if (isOhm) {
+    const danger = curY > cfg.Imax;
+    ctx.fillStyle = danger ? '#ef4444' : '#22c55e';
+    ctx.font = 'bold 14px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(danger ? '⚠ 过载报警' : '● 电路安全', ax + aw / 2, ay + 28);
+    // Gauge bar
+    const barH = ah - 110;
+    const fillRatio = Math.min(1, curY / 8);
+    ctx.fillStyle = '#07111a';
+    ctx.fillRect(ax + aw / 2 - 20, ay + 48, 40, barH);
+    ctx.fillStyle = danger ? '#ef4444' : '#38bdf8';
+    ctx.fillRect(ax + aw / 2 - 20, ay + 48 + barH * (1 - fillRatio), 40, barH * fillRatio);
+    ctx.fillStyle = '#e6f2fa'; ctx.font = 'bold 13px ui-monospace, monospace';
+    ctx.fillText(`I = ${curY.toFixed(2)} A`, ax + aw / 2, ay + ah - 32);
+    ctx.fillStyle = '#8fb1cc'; ctx.font = '12px ui-monospace, monospace';
+    ctx.fillText(`R = ${curX.toFixed(1)} Ω`, ax + aw / 2, ay + ah - 12);
+    setHud([`U = I·R = <b>12 V</b>`, `R = <b>${curX.toFixed(1)} Ω</b>`, `I = <b>${curY.toFixed(2)} A</b>`]);
+  } else {
+    // Boyle piston cylinder
+    const cylX = ax + aw * 0.22, cylW = aw * 0.56, cylTop = ay + 36, cylH = ah - 95;
+    const volRatio = (curX - cfg.minV) / (cfg.maxV - cfg.minV);
+    const gasH = cylH * (0.2 + 0.72 * volRatio);
+    const pistonY = cylTop + cylH - gasH;
+
+    // Cylinder walls
+    ctx.strokeStyle = '#648db0'; ctx.lineWidth = 3;
+    ctx.strokeRect(cylX, cylTop, cylW, cylH);
+    // Gas glow intensity proportional to P
+    const pRatio = Math.min(1, curY / 120);
+    ctx.fillStyle = `rgba(245, 158, 11, ${0.18 + 0.52 * pRatio})`;
+    ctx.fillRect(cylX + 2, pistonY, cylW - 4, gasH - 2);
+    // Piston head
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(cylX + 2, pistonY - 12, cylW - 4, 12);
+    ctx.fillRect(ax + aw / 2 - 4, cylTop - 10, 8, pistonY - cylTop);
+
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 14px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`P = ${curY.toFixed(1)} kPa`, ax + aw / 2, ay + ah - 30);
+    ctx.fillStyle = '#8fb1cc'; ctx.font = '12px ui-monospace, monospace';
+    ctx.fillText(`V = ${curX.toFixed(2)} L`, ax + aw / 2, ay + ah - 12);
+    setHud([`P·V = <b>120 kPa·L</b>`, `V = <b>${curX.toFixed(2)} L</b>`, `P = <b>${curY.toFixed(1)} kPa</b>`]);
+  }
+}
+
+function setHud(items) {
+  document.getElementById('canvasHud').innerHTML = items.map(h => `<div class="hud-chip">${h}</div>`).join('');
+}
+
+function drawCanvas() {
+  if (state.mode === 'sandbox') {
+    const sb = state.sandbox;
+    if (sb.sub === 'area') {
+      state.probeX = sb.px;
+      drawAreaScene({
+        k: sb.k, k2: sb.k2, range: 10,
+        showRect: true, showTri: true,
+        modeDual: Math.abs(sb.k2) > 0.1
+      });
+    } else {
+      drawCoupleScene({
+        k: sb.k, m: sb.m, b: sb.b, range: 9,
+        showTriAOB: true, showIneq: sb.showIneq
+      });
+    }
+    return;
+  }
+
+  const lvl = currentLevel();
+  if (lvl.engine === 'area') drawAreaScene(lvl.cfg);
+  else if (lvl.engine === 'mono') drawMonoScene(lvl.cfg);
+  else if (lvl.engine === 'couple') drawCoupleScene(lvl.cfg);
+  else if (lvl.engine === 'phys') drawPhysScene(lvl.cfg);
+}
+
+// Pointer dragging on hyperbola
+function handlePointer(e) {
+  const rect = canvas.getBoundingClientRect();
+  const sx = (e.clientX ?? (e.touches && e.touches[0].clientX)) - rect.left;
+  const sy = (e.clientY ?? (e.touches && e.touches[0].clientY)) - rect.top;
+  const [wx] = toWorld(sx, sy);
+
+  if (state.mode === 'sandbox' && state.sandbox.sub === 'area') {
+    let nx = Math.max(-9, Math.min(9, wx));
+    if (Math.abs(nx) < 0.6) nx = nx < 0 ? -0.6 : 0.6;
+    state.sandbox.px = Number(nx.toFixed(2));
+    state.probeX = state.sandbox.px;
+    drawCanvas();
+    renderSliderDock();
+    return;
+  }
+
+  const lvl = currentLevel();
+  if (lvl.engine === 'area' && lvl.cfg.draggable) {
+    const sign = lvl.cfg.px < 0 ? -1 : 1;
+    let nx = wx;
+    if (sign > 0) nx = Math.max(0.8, Math.min((lvl.cfg.range || 8) - 0.5, nx));
+    else nx = Math.min(-0.8, Math.max(-((lvl.cfg.range || 8) - 0.5), nx));
+    state.probeX = Number(nx.toFixed(2));
+    state.dragged = true;
+    drawCanvas();
+    renderSliderDock();
+  }
+}
+
+canvas.addEventListener('pointerdown', e => {
+  isDragging = true;
+  canvas.setPointerCapture(e.pointerId);
+  handlePointer(e);
+  beep(420, 0.04, 'sine', 0.04);
+});
+canvas.addEventListener('pointermove', e => { if (isDragging) handlePointer(e); });
+canvas.addEventListener('pointerup', () => { isDragging = false; });
+canvas.addEventListener('pointercancel', () => { isDragging = false; });
+
+// ============================================================
+// 6. UI RENDERERS
+// ============================================================
+function t(key) { return I18N[state.lang][key] || key; }
+
+function renderAll() {
+  // Static i18n
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (I18N[state.lang][k]) el.innerHTML = I18N[state.lang][k];
+  });
+  document.getElementById('btnLang').textContent = state.lang === 'zh-CN' ? 'EN' : '中文';
+  document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊';
+  document.getElementById('btnModeCampaign').classList.toggle('active', state.mode === 'campaign');
+  document.getElementById('btnModeSandbox').classList.toggle('active', state.mode === 'sandbox');
+
+  const totalStars = Object.values(state.completed).reduce((a, b) => a + (b.stars || 0), 0);
+  document.getElementById('starSummary').textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
+
+  renderLevelList();
+  renderStageHeader();
+  renderSliderDock();
+  renderRightPanel();
+  renderRecentRuns();
+  drawCanvas();
+}
+
+function renderLevelList() {
+  const box = document.getElementById('levelList');
+  const tiers = ['L1', 'L2', 'L3', 'L4'];
+  let html = '';
+  for (const tr of tiers) {
+    const list = LEVELS.map((l, i) => ({ l, i })).filter(x => x.l.tier === tr);
+    const doneCnt = list.filter(x => state.completed[x.l.id]).length;
+    html += `<div class="tier-group"><div class="tier-label"><span>${t('tierNames')[tr]}</span><span>${doneCnt}/${list.length}</span></div>`;
+    for (const { l, i } of list) {
+      const c = state.completed[l.id];
+      const active = state.mode === 'campaign' && state.levelIdx === i;
+      const starsStr = c ? '★'.repeat(c.stars) + '☆'.repeat(3 - c.stars) : '☆☆☆';
+      html += `<button class="lvl-item ${active ? 'active' : ''} ${c ? 'done' : ''}" data-idx="${i}">
+        <span class="lvl-code">${l.id}</span>
+        <span class="lvl-name">${state.lang === 'zh-CN' ? l.title : l.enTitle}</span>
+        <span class="lvl-stars">${starsStr}</span>
+      </button>`;
+    }
+    html += `</div>`;
+  }
+  box.innerHTML = html;
+  box.querySelectorAll('.lvl-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      initLevel(Number(btn.dataset.idx));
+      document.getElementById('sidebar').classList.remove('mobile-open');
+    });
+  });
+}
+
+function renderStageHeader() {
+  const heading = document.getElementById('stageHeading');
+  const engTag = document.getElementById('stageEngineTag');
+  const banner = document.getElementById('dragBanner');
+  if (state.mode === 'sandbox') {
+    heading.textContent = state.lang === 'zh-CN' ? '自由沙盒 · 双曲线全参数实验室' : 'Free Sandbox · Hyperbola Lab';
+    engTag.textContent = state.sandbox.sub === 'area' ? 'SANDBOX · AREA' : 'SANDBOX · COUPLE';
+    banner.textContent = state.sandbox.sub === 'area' ? t('dragHintArea') : t('dragHintCouple');
+    return;
+  }
+  const lvl = currentLevel();
+  heading.textContent = `${lvl.id} · ${state.lang === 'zh-CN' ? lvl.title : lvl.enTitle}`;
+  engTag.textContent = lvl.engine.toUpperCase() + '-ENGINE';
+  banner.textContent = lvl.engine === 'area' ? t('dragHintArea')
+    : lvl.engine === 'mono' ? t('dragHintMono')
+    : lvl.engine === 'couple' ? t('dragHintCouple') : t('dragHintPhys');
+}
+
+function renderSliderDock() {
+  const dock = document.getElementById('sliderDock');
+  if (state.mode === 'sandbox') {
+    const sb = state.sandbox;
+    if (sb.sub === 'area') {
+      dock.innerHTML = `
+        <div class="slider-group">
+          <div class="slider-row"><span>主双曲线 k₁</span><span>${sb.k}</span></div>
+          <input type="range" id="sbK" min="-20" max="20" step="1" value="${sb.k}">
+        </div>
+        <div class="slider-group">
+          <div class="slider-row"><span>副双曲线 k₂ (0关闭)</span><span>${sb.k2}</span></div>
+          <input type="range" id="sbK2" min="0" max="20" step="1" value="${sb.k2}">
+        </div>
+        <div class="slider-group">
+          <div class="slider-row"><span>动点横坐标 x_P</span><span>${sb.px.toFixed(1)}</span></div>
+          <input type="range" id="sbPx" min="-8" max="8" step="0.2" value="${sb.px}">
+        </div>`;
+      dock.querySelector('#sbK').oninput = e => {
+        let v = Number(e.target.value); if (v === 0) v = 1;
+        sb.k = v; drawCanvas(); renderSliderDock(); renderRightPanel();
+      };
+      dock.querySelector('#sbK2').oninput = e => {
+        sb.k2 = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel();
+      };
+      dock.querySelector('#sbPx').oninput = e => {
+        let v = Number(e.target.value); if (Math.abs(v) < 0.6) v = v < 0 ? -0.6 : 0.6;
+        sb.px = v; drawCanvas(); renderSliderDock(); renderRightPanel();
+      };
+    } else {
+      dock.innerHTML = `
+        <div class="slider-group">
+          <div class="slider-row"><span>双曲线 k</span><span>${sb.k}</span></div>
+          <input type="range" id="sbK" min="-16" max="16" step="1" value="${sb.k}">
+        </div>
+        <div class="slider-group">
+          <div class="slider-row"><span>直线斜率 m</span><span>${sb.m.toFixed(1)}</span></div>
+          <input type="range" id="sbM" min="-3" max="3" step="0.5" value="${sb.m}">
+        </div>
+        <div class="slider-group">
+          <div class="slider-row"><span>直线截距 b</span><span>${sb.b.toFixed(1)}</span></div>
+          <input type="range" id="sbB" min="-8" max="8" step="0.5" value="${sb.b}">
+        </div>`;
+      dock.querySelector('#sbK').oninput = e => {
+        let v = Number(e.target.value); if (v === 0) v = 1;
+        sb.k = v; drawCanvas(); renderSliderDock(); renderRightPanel();
+      };
+      dock.querySelector('#sbM').oninput = e => { sb.m = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+      dock.querySelector('#sbB').oninput = e => { sb.b = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+    }
+    return;
+  }
+
+  const lvl = currentLevel();
+  if (lvl.engine === 'area' && lvl.cfg.draggable) {
+    const neg = lvl.cfg.px < 0;
+    const min = neg ? -((lvl.cfg.range || 8) - 0.5) : 0.8;
+    const max = neg ? -0.8 : (lvl.cfg.range || 8) - 0.5;
+    dock.innerHTML = `
+      <div class="slider-group">
+        <div class="slider-row"><span>动点 P 横坐标 x</span><span>${state.probeX.toFixed(2)}</span></div>
+        <input type="range" id="slProbe" min="${min}" max="${max}" step="0.1" value="${state.probeX}">
+      </div>`;
+    dock.querySelector('#slProbe').oninput = e => {
+      state.probeX = Number(e.target.value);
+      state.dragged = true;
+      drawCanvas();
+      dock.querySelector('.slider-row span:last-child').textContent = state.probeX.toFixed(2);
+    };
+  } else if (lvl.engine === 'couple' && lvl.cfg.tuneB) {
+    dock.innerHTML = `
+      <div class="slider-group">
+        <div class="slider-row"><span>调节直线截距 b（观察 Δ 归零）</span><span>b = ${state.tuneB.toFixed(2)}</span></div>
+        <input type="range" id="slTuneB" min="${lvl.cfg.bMin}" max="${lvl.cfg.bMax}" step="0.1" value="${state.tuneB}">
+      </div>`;
+    dock.querySelector('#slTuneB').oninput = e => {
+      state.tuneB = Number(e.target.value);
+      drawCanvas();
+      dock.querySelector('.slider-row span:last-child').textContent = `b = ${state.tuneB.toFixed(2)}`;
+    };
+  } else if (lvl.engine === 'phys') {
+    const isOhm = lvl.cfg.physType === 'ohm';
+    const min = isOhm ? lvl.cfg.minR : lvl.cfg.minV;
+    const max = isOhm ? lvl.cfg.maxR : lvl.cfg.maxV;
+    const step = isOhm ? 0.2 : 0.1;
+    dock.innerHTML = `
+      <div class="slider-group">
+        <div class="slider-row"><span>${isOhm ? '滑动变阻器 R (Ω)' : '气缸活塞体积 V (L)'}</span><span>${state.physVal.toFixed(2)}</span></div>
+        <input type="range" id="slPhys" min="${min}" max="${max}" step="${step}" value="${state.physVal}">
+      </div>`;
+    dock.querySelector('#slPhys').oninput = e => {
+      state.physVal = Number(e.target.value);
+      drawCanvas();
+      dock.querySelector('.slider-row span:last-child').textContent = state.physVal.toFixed(2);
+    };
+  } else {
+    dock.innerHTML = `<div style="font-size:12px;color:var(--muted)">${state.lang === 'zh-CN' ? '观察坐标系中的几何构造与读数，在右侧任务台提交你的推导结果。' : 'Inspect the geometric construction above and submit your derivation on the right.'}</div>`;
+  }
+}
+
+function renderRightPanel() {
+  const head = document.getElementById('rightHeading');
+  const parBadge = document.getElementById('parBadge');
+  const body = document.getElementById('rightBody');
+
+  if (state.mode === 'sandbox') {
+    head.textContent = t('sandboxPanel');
+    parBadge.textContent = 'FREE LAB';
+    const sb = state.sandbox;
+    const { disc, pts } = solveLineHyperbola(sb.m, sb.b, sb.k);
+    const sAOB = pts.length === 2 ? (0.5 * Math.abs(pts[0].x * pts[1].y - pts[1].x * pts[0].y)).toFixed(2) : '—';
+    body.innerHTML = `
+      <div class="action-row" style="margin-top:0;margin-bottom:10px">
+        <button class="pill-btn ${sb.sub === 'area' ? 'active' : ''}" id="sbModeArea" style="flex:1;justify-content:center">面积守恒沙盒</button>
+        <button class="pill-btn ${sb.sub === 'couple' ? 'active' : ''}" id="sbModeCouple" style="flex:1;justify-content:center">直线耦合沙盒</button>
+      </div>
+      <div class="mission-brief">
+        ${sb.sub === 'area'
+          ? '自由调节 <b>k₁、k₂</b> 并拖动动点 P，验证单支矩形 <b>S = |k₁|</b>、三角形 <b>½|k₁|</b>，以及双曲差值三角形 <b>½|k₁-k₂|</b> 的完全守恒。'
+          : '自由调节 <b>y = mx + b</b> 与 <b>y = k/x</b>，实时观察二次判别式 <b>Δ = b² + 4mk</b>、交点个数、<b>△AOB</b> 面积与绿色不等式区间。'}
+      </div>
+      <div class="telemetry-grid">
+        <div class="tel-cell"><div class="tel-label">主双曲线</div><div class="tel-val">y = ${sb.k}/x</div></div>
+        <div class="tel-cell"><div class="tel-label">矩形面积 |k|</div><div class="tel-val">${Math.abs(sb.k)}</div></div>
+        ${sb.sub === 'area'
+          ? `<div class="tel-cell"><div class="tel-label">Rt△PMO</div><div class="tel-val">${(Math.abs(sb.k)/2).toFixed(1)}</div></div>
+             <div class="tel-cell"><div class="tel-label">双曲 △OPQ</div><div class="tel-val">${sb.k2 ? (Math.abs(sb.k - sb.k2)/2).toFixed(1) : '未开启'}</div></div>`
+          : `<div class="tel-cell"><div class="tel-label">判别式 Δ</div><div class="tel-val">${disc.toFixed(2)}</div></div>
+             <div class="tel-cell"><div class="tel-label">S(△AOB)</div><div class="tel-val">${sAOB}</div></div>`}
+      </div>
+      ${sb.sub === 'couple' ? `
+      <div class="action-row" style="margin-top:10px">
+        <button class="sec-btn" id="sbToggleIneq" style="flex:1">${sb.showIneq ? '✓ 已高亮 mx+b > k/x 区间' : '显示不等式区间'}</button>
+      </div>` : ''}
+    `;
+    body.querySelector('#sbModeArea').onclick = () => { sb.sub = 'area'; renderAll(); };
+    body.querySelector('#sbModeCouple').onclick = () => { sb.sub = 'couple'; renderAll(); };
+    const tBtn = body.querySelector('#sbToggleIneq');
+    if (tBtn) tBtn.onclick = () => { sb.showIneq = !sb.showIneq; drawCanvas(); renderRightPanel(); };
+    return;
+  }
+
+  const lvl = currentLevel();
+  head.textContent = t('missionPanel');
+  parBadge.textContent = `${t('parLabel')}: ${lvl.par} | ${t('attemptsLabel')}: ${state.attempts}`;
+
+  let fieldsHtml = '';
+  for (const inp of lvl.inputs) {
+    const lbl = state.lang === 'zh-CN' ? inp.label : inp.enLabel;
+    if (inp.type === 'number') {
+      const val = state.fieldVals[inp.key] !== undefined ? state.fieldVals[inp.key] : '';
+      fieldsHtml += `<div class="field"><label>${lbl}</label>
+        <input type="number" step="any" data-key="${inp.key}" value="${val}" placeholder="${state.lang === 'zh-CN' ? '输入数值...' : 'Enter number...'}"></div>`;
+    } else if (inp.type === 'choice') {
+      const cur = state.fieldVals[inp.key] || '';
+      fieldsHtml += `<div class="field"><label>${lbl}</label><div class="choice-grid">`;
+      for (const opt of inp.options) {
+        fieldsHtml += `<button type="button" class="choice-btn ${cur === opt.val ? 'selected' : ''}" data-key="${inp.key}" data-val="${opt.val}">${opt.text}</button>`;
+      }
+      fieldsHtml += `</div></div>`;
+    }
+  }
+
+  let hintsHtml = '';
+  if (state.hintsShown > 0) {
+    for (let i = 0; i < state.hintsShown && i < lvl.hints.length; i++) {
+      hintsHtml += `<div class="hint-box show"><b>提示 ${i + 1}：</b>${lvl.hints[i]}</div>`;
+    }
+  }
+
+  const fb = state.feedback;
+  const fbHtml = fb ? `<div class="feedback-box show ${fb.type}">${fb.msg}</div>` : '';
+
+  body.innerHTML = `
+    <div class="tag-row">
+      <span class="tag">${lvl.id}</span>
+      <span class="tag">${lvl.tier}</span>
+      ${lvl.boss ? '<span class="tag boss">★ BOSS 综合压轴</span>' : ''}
+      ${lvl.cfg.requireDrag ? `<span class="tag" style="color:${state.dragged ? 'var(--good)' : 'var(--accent2)'}">${state.dragged ? '✓ 已拖动验证' : '待拖动 P 点'}</span>` : ''}
+    </div>
+    <div class="mission-brief">${state.lang === 'zh-CN' ? lvl.brief : lvl.enBrief}</div>
+    <div class="input-block">${fieldsHtml}</div>
+    <div class="action-row">
+      <button class="primary-btn" id="btnVerify">${t('verifyBtn')}</button>
+      <button class="sec-btn" id="btnHint" ${state.hintsShown >= lvl.hints.length ? 'disabled' : ''}>${state.hintsShown >= lvl.hints.length ? t('hintUsedAll') : `${t('hintBtn')} (${state.hintsShown}/${lvl.hints.length})`}</button>
+    </div>
+    ${fbHtml}
+    ${hintsHtml}
+  `;
+
+  body.querySelectorAll('input[data-key]').forEach(el => {
+    el.addEventListener('input', e => { state.fieldVals[el.dataset.key] = e.target.value; });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') submitAnswer(); });
+  });
+  body.querySelectorAll('.choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.fieldVals[btn.dataset.key] = btn.dataset.val;
+      beep(480, 0.04, 'sine', 0.05);
+      renderRightPanel();
+    });
+  });
+  body.querySelector('#btnVerify').onclick = () => submitAnswer();
+  body.querySelector('#btnHint').onclick = () => {
+    if (state.hintsShown < lvl.hints.length) {
+      state.hintsShown++;
+      beep(380, 0.06, 'triangle', 0.05);
+      renderRightPanel();
+    }
+  };
+}
+
+function renderRecentRuns() {
+  const mk = () => {
+    if (!state.recentRuns.length) return `<div style="font-size:12px;color:var(--muted)">${t('noRuns')}</div>`;
+    return `<div style="font-size:12px;color:var(--accent);font-weight:700;margin-bottom:6px">${t('recentRunsTitle')}</div>
+      <div class="runs-list">${state.recentRuns.map(r => `<div class="run-row"><span>${r.levelId}</span><span style="color:var(--accent2)">${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</span><span>${r.attempts} tries · ${r.ts}</span></div>`).join('')}</div>`;
+  };
+  document.getElementById('recentRunsStart').innerHTML = mk();
+  document.getElementById('recentRunsPause').innerHTML = mk();
+}
+
+function renderCodex() {
+  document.getElementById('codexGrid').innerHTML = CODEX_LAWS.map(law => `
+    <div class="codex-item">
+      <h4>${state.lang === 'zh-CN' ? law.title : law.enTitle}</h4>
+      <div class="eq">${law.eq}</div>
+      <p>${state.lang === 'zh-CN' ? law.desc : law.enDesc}</p>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// 7. EVENT BINDINGS & KEYBOARD SHORTCUTS
+// ============================================================
+document.getElementById('btnStartGame').onclick = () => {
+  document.getElementById('startOverlay').classList.remove('show');
+  state.mode = 'campaign';
+  state.phase = 'playing';
+  beep(520, 0.07);
+  renderAll();
+};
+document.getElementById('btnStartSandbox').onclick = () => {
+  document.getElementById('startOverlay').classList.remove('show');
+  state.mode = 'sandbox';
+  state.phase = 'sandbox';
+  beep(520, 0.07);
+  renderAll();
+};
+document.getElementById('btnModeCampaign').onclick = () => {
+  state.mode = 'campaign';
+  state.phase = 'playing';
+  renderAll();
+};
+document.getElementById('btnModeSandbox').onclick = () => {
+  state.mode = 'sandbox';
+  state.phase = 'sandbox';
+  renderAll();
+};
+document.getElementById('btnPause').onclick = () => {
+  state.phase = 'paused';
+  renderRecentRuns();
+  document.getElementById('pauseOverlay').classList.add('show');
+};
+document.getElementById('btnResume').onclick = () => {
+  document.getElementById('pauseOverlay').classList.remove('show');
+  state.phase = state.mode === 'sandbox' ? 'sandbox' : 'playing';
+};
+document.getElementById('btnRetryFromPause').onclick = () => {
+  document.getElementById('pauseOverlay').classList.remove('show');
+  initLevel(state.levelIdx);
+};
+document.getElementById('btnCodex').onclick = () => {
+  renderCodex();
+  document.getElementById('codexOverlay').classList.add('show');
+};
+document.getElementById('btnCloseCodex').onclick = () => {
+  document.getElementById('codexOverlay').classList.remove('show');
+};
+document.getElementById('btnResNext').onclick = () => {
+  document.getElementById('resultOverlay').classList.remove('show');
+  initLevel(state.levelIdx + 1);
+};
+document.getElementById('btnResRetry').onclick = () => {
+  document.getElementById('resultOverlay').classList.remove('show');
+  initLevel(state.levelIdx);
+};
+document.getElementById('btnResClose').onclick = () => {
+  document.getElementById('resultOverlay').classList.remove('show');
+  state.phase = 'playing';
+};
+document.getElementById('btnMute').onclick = () => {
+  state.muted = !state.muted;
+  renderAll();
+};
+document.getElementById('btnLang').onclick = () => {
+  state.lang = state.lang === 'zh-CN' ? 'en' : 'zh-CN';
+  persistSave();
+  renderAll();
+};
+document.getElementById('btnToggleLevels').onclick = () => {
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+};
+document.getElementById('btnResetView').onclick = () => {
+  if (state.mode === 'sandbox') {
+    state.sandbox = { sub: state.sandbox.sub, k: 12, k2: 0, px: 3, m: 1, b: 2, showIneq: true };
+    renderAll();
+  } else {
+    initLevel(state.levelIdx);
+  }
+};
+document.getElementById('btnPrevLvl').onclick = () => {
+  if (state.levelIdx > 0) initLevel(state.levelIdx - 1);
+};
+document.getElementById('btnNextLvl').onclick = () => {
+  if (state.levelIdx < LEVELS.length - 1) initLevel(state.levelIdx + 1);
+};
+document.getElementById('btnClearSave').onclick = () => {
+  if (confirm(t('clearConfirm'))) {
+    state.completed = {};
+    state.recentRuns = [];
+    localStorage.removeItem(SAVE_KEY);
+    initLevel(0);
+  }
+};
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.getElementById('codexOverlay').classList.remove('show');
+    document.getElementById('resultOverlay').classList.remove('show');
+  }
+  if (state.phase === 'playing' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    const lvl = currentLevel();
+    if (lvl.engine === 'area' && lvl.cfg.draggable) {
+      const delta = e.key === 'ArrowRight' ? 0.3 : -0.3;
+      state.probeX = Number((state.probeX + delta).toFixed(2));
+      if (Math.abs(state.probeX) < 0.8) state.probeX = state.probeX < 0 ? -0.8 : 0.8;
+      state.dragged = true;
+      drawCanvas();
+      renderSliderDock();
+    }
+  }
+});
+
+window.addEventListener('resize', resizeCanvas);
+
+// ============================================================
+// 8. DETERMINISTIC AGENT CONTRACT (window.__GA__ v1)
+// ============================================================
+window.__GA__ = {
+  version: '1.0',
+  gameId: 'm-g9s2-01',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  reset(seed = 42) {
+    state.seed = seed;
+    state.completed = {};
+    state.recentRuns = [];
+    state.mode = 'campaign';
+    state.phase = 'playing';
+    document.getElementById('startOverlay').classList.remove('show');
+    document.getElementById('resultOverlay').classList.remove('show');
+    initLevel(0, true);
+    return this.state();
+  },
+  state() {
+    const lvl = currentLevel();
+    return {
+      seed: state.seed,
+      phase: state.phase,
+      mode: state.mode,
+      levelIdx: state.levelIdx,
+      levelId: lvl.id,
+      tier: lvl.tier,
+      engine: lvl.engine,
+      attempts: state.attempts,
+      hintsShown: state.hintsShown,
+      probeX: state.probeX,
+      physVal: state.physVal,
+      tuneB: state.tuneB,
+      completedCount: Object.keys(state.completed).length,
+      totalStars: Object.values(state.completed).reduce((a, b) => a + (b.stars || 0), 0),
+      sandbox: { ...state.sandbox }
+    };
+  },
+  status() {
+    return Object.keys(state.completed).length >= LEVELS.length ? 'won' : state.phase;
+  },
+  phase() { return state.phase; },
+  progress() {
+    return {
+      completed: Object.keys(state.completed).length,
+      total: LEVELS.length,
+      ratio: Number((Object.keys(state.completed).length / LEVELS.length).toFixed(4))
+    };
+  },
+  legalActions() {
+    return [
+      { type: 'select_level', index: '0..17' },
+      { type: 'set_probe', x: 'number' },
+      { type: 'submit', values: 'object' },
+      { type: 'hint' },
+      { type: 'sandbox', sub: 'area|couple' }
+    ];
+  },
+  actionTags(action) {
+    if (!action || !action.type) return ['unknown'];
+    return [action.type, currentLevel().tier, currentLevel().engine];
+  },
+  step(action) {
+    if (!action || !action.type) return { ok: false, state: this.state() };
+    if (action.type === 'select_level') {
+      initLevel(Number(action.index) || 0, true);
+      state.phase = 'playing';
+      return { ok: true, state: this.state() };
+    }
+    if (action.type === 'set_probe') {
+      state.probeX = Number(action.x) || 2;
+      state.dragged = true;
+      drawCanvas();
+      return { ok: true, state: this.state() };
+    }
+    if (action.type === 'hint') {
+      const lvl = currentLevel();
+      if (state.hintsShown < lvl.hints.length) state.hintsShown++;
+      renderRightPanel();
+      return { ok: true, state: this.state() };
+    }
+    if (action.type === 'sandbox') {
+      state.mode = 'sandbox';
+      state.phase = 'sandbox';
+      if (action.sub) state.sandbox.sub = action.sub;
+      renderAll();
+      return { ok: true, state: this.state() };
+    }
+    if (action.type === 'submit') {
+      const res = submitAnswer(action.values || {});
+      return { ...res, state: this.state() };
+    }
+    return { ok: false, state: this.state() };
+  },
+  snapshot() {
+    return JSON.stringify({
+      seed: state.seed, phase: state.phase, mode: state.mode, levelIdx: state.levelIdx,
+      attempts: state.attempts, hintsShown: state.hintsShown, probeX: state.probeX,
+      physVal: state.physVal, tuneB: state.tuneB, completed: state.completed,
+      recentRuns: state.recentRuns, sandbox: state.sandbox
+    });
+  },
+  restore(snap) {
+    const d = typeof snap === 'string' ? JSON.parse(snap) : snap;
+    Object.assign(state, d);
+    renderAll();
+    return this.state();
+  }
+};
+window.__GA_READY__ = true;
+
+// Bootstrap
+loadSave();
+initLevel(state.levelIdx, true);
+resizeCanvas();
+})();
+</script>
+</body>
+</html>

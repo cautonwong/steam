@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>判别式与韦达控制塔 · Discriminant & Vieta Control Tower</title>
+<style>
+:root{
+  --bg:#09101f;--panel:#111b31;--panel2:#172542;--border:#273d66;
+  --text:#e8f0fe;--muted:#8fa6cc;--accent:#38bdf8;--accent2:#a78bfa;
+  --good:#34d399;--warn:#fbbf24;--bad:#f87171;--cyan:#22d3ee;--pink:#f472b6;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 20% 0%,#152548 0%,var(--bg) 55%);color:var(--text);font-family:var(--font);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;outline:none;transition:all .15s ease}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:rgba(10,18,34,.94);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-badge{background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;font-weight:800;font-size:12px;padding:4px 8px;border-radius:6px;letter-spacing:.5px}
+.brand h1{font-size:16px;font-weight:700;letter-spacing:.3px}
+.brand .sub{font-size:11px;color:var(--muted)}
+.top-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:6px 11px;border-radius:8px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;min-height:34px}
+.btn:hover{border-color:var(--accent);background:#1f3359}
+.btn.primary{background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#38bdf8;color:#fff}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.good{background:linear-gradient(135deg,#059669,#10b981);border-color:#34d399;color:#fff}
+.btn.warn{background:rgba(251,191,36,.15);border-color:var(--warn);color:var(--warn)}
+.btn.bad{background:rgba(248,113,113,.15);border-color:var(--bad);color:var(--bad)}
+.btn.active{background:rgba(56,189,248,.2);border-color:var(--accent);color:var(--accent)}
+.stat-pill{background:var(--panel);border:1px solid var(--border);padding:5px 10px;border-radius:999px;font-size:12px;font-family:var(--mono);display:inline-flex;align-items:center;gap:6px}
+main{flex:1;display:grid;grid-template-columns:255px 1fr 335px;gap:12px;padding:12px 16px;max-width:1560px;width:100%;margin:0 auto}
+@media(max-width:1180px){main{grid-template-columns:1fr;}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.card-title{font-size:13px;font-weight:700;color:var(--accent);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(39,61,102,.7);padding-bottom:6px}
+.tier-group{display:flex;flex-direction:column;gap:5px}
+.tier-hdr{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:4px;display:flex;justify-content:space-between}
+.lvl-list{display:grid;grid-template-columns:1fr;gap:4px;max-height:calc(100vh - 210px);overflow-y:auto;padding-right:3px}
+.lvl-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:8px;background:var(--panel2);border:1px solid transparent;color:var(--text);font-size:12px;text-align:left;min-height:36px}
+.lvl-btn:hover{border-color:var(--accent)}
+.lvl-btn.active{background:rgba(56,189,248,.16);border-color:var(--accent)}
+.lvl-btn.done{border-left:3px solid var(--good)}
+.lvl-btn .stars{font-size:11px;color:var(--warn);white-space:nowrap}
+.canvas-wrap{position:relative;background:#060c18;border:1px solid var(--border);border-radius:12px;overflow:hidden;min-height:430px;display:flex;flex-direction:column}
+#simCanvas{width:100%;height:450px;display:block;touch-action:none}
+.overlay-mask{position:absolute;inset:0;background:rgba(6,12,24,.88);backdrop-filter:blur(5px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;z-index:10}
+.overlay-mask.hidden{display:none}
+.overlay-mask h2{font-size:22px;color:#fff}
+.overlay-mask p{max-width:520px;font-size:13.5px;line-height:1.6;color:#cbd5e1}
+.canvas-hud{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:rgba(10,18,34,.9);border-top:1px solid var(--border);font-size:12px;font-family:var(--mono)}
+.mission-box{background:rgba(23,37,66,.88);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:11px 13px;display:flex;flex-direction:column;gap:6px}
+.mission-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mission-tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(56,189,248,.18);color:var(--accent)}
+.mission-title{font-size:15px;font-weight:700}
+.mission-desc{font-size:13px;line-height:1.55;color:#d6e3fa}
+.formula-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.chip{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:6px;background:#0c1528;border:1px solid var(--border);color:var(--cyan)}
+.controls-area{display:flex;flex-direction:column;gap:10px}
+.ctrl-group{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.ctrl-label{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:#cfe0fc}
+.ctrl-val{font-family:var(--mono);color:var(--accent);font-size:13px;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;height:22px}
+.num-row{display:flex;align-items:center;gap:6px}
+.num-input{flex:1;background:#0a1222;border:1px solid var(--border);color:var(--text);padding:7px 9px;border-radius:7px;font-family:var(--mono);font-size:14px;font-weight:700;min-height:38px}
+.num-input:focus{border-color:var(--accent);outline:none}
+.step-btn{background:#0f1c36;border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:7px;font-family:var(--mono);font-size:12px;font-weight:700;min-height:38px}
+.step-btn:hover{border-color:var(--accent)}
+.opt-grid{display:grid;grid-template-columns:1fr;gap:7px}
+.opt-card{background:#0e182d;border:1px solid var(--border);border-radius:8px;padding:9px;color:var(--text);font-size:12px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:42px}
+.opt-card:hover{border-color:var(--accent)}
+.opt-card.selected{background:rgba(56,189,248,.18);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.action-row{display:flex;gap:8px;flex-wrap:wrap}
+.action-row .btn{flex:1;justify-content:center;padding:9px 12px;font-size:13px;min-height:42px}
+.feedback{border-radius:9px;padding:10px 12px;font-size:12.5px;line-height:1.5;display:none}
+.feedback.show{display:block}
+.feedback.good{background:rgba(16,185,129,.14);border:1px solid var(--good);color:#bbf7d0}
+.feedback.bad{background:rgba(248,113,113,.14);border:1px solid var(--bad);color:#fecaca}
+.feedback.info{background:rgba(251,191,36,.12);border:1px solid var(--warn);color:#fde68a}
+.tabs{display:flex;gap:4px;background:#0c1528;padding:4px;border-radius:9px;border:1px solid var(--border)}
+.tab-btn{flex:1;padding:6px 8px;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;font-weight:600}
+.tab-btn.active{background:var(--panel2);color:var(--accent)}
+.codex-list,.history-list{display:flex;flex-direction:column;gap:7px;max-height:220px;overflow-y:auto}
+.codex-item{background:#0e182d;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px}
+.codex-item.locked{opacity:.48}
+.codex-item .ctitle{font-weight:700;color:var(--accent2);margin-bottom:3px}
+.codex-item .cformula{font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:3px}
+.kbd-bar{font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;border-top:1px solid rgba(39,61,102,.6)}
+kbd{background:#0a1222;border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-family:var(--mono);font-size:10px;color:var(--text)}
+.sandbox-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.readout-box{background:#0a1222;border:1px solid var(--border);border-radius:8px;padding:8px;font-family:var(--mono);font-size:12px;display:flex;flex-direction:column;gap:3px}
+.readout-box .rk{font-size:10px;color:var(--muted)}
+.readout-box .rv{font-size:14px;font-weight:700;color:var(--good)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <a class="btn" href="../../index.html" id="backHubBtn">← 返回知识图谱</a>
+    <span class="brand-badge">MATH · G9S1-01</span>
+    <div>
+      <h1 id="gameTitle">判别式与韦达控制塔</h1>
+      <div class="sub" id="gameSub">配方法 · 判别式 Δ · 韦达定理与二次最值建模工坊</div>
+    </div>
+  </div>
+  <div class="top-controls">
+    <span class="stat-pill" id="starCounter">★ 0 / 54</span>
+    <span class="stat-pill" id="clearCounter">✓ 0 / 18</span>
+    <button class="btn active" id="modeCampaignBtn">🎯 闯关模式 (18关)</button>
+    <button class="btn" id="modeSandboxBtn">📈 自由沙盒</button>
+    <button class="btn" id="pauseBtn">⏸ 暂停</button>
+    <button class="btn" id="langBtn">EN / 中文</button>
+    <button class="btn" id="muteBtn">🔊 音效</button>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: LEVEL SELECTOR -->
+  <section class="card" id="leftPanel">
+    <div class="card-title">
+      <span id="lvlListTitle">拓扑关卡目录 (L1–L4)</span>
+      <button class="btn bad" id="clearSaveBtn" style="padding:2px 7px;font-size:10px;min-height:24px">清空存档</button>
+    </div>
+    <div class="lvl-list" id="levelList"></div>
+  </section>
+
+  <!-- CENTER: LIVE CANVAS + MISSION -->
+  <section class="card" style="gap:10px">
+    <div class="mission-box" id="missionBox">
+      <div class="mission-head">
+        <span class="mission-tag" id="missionTag">L1-1 · PARABOLA</span>
+        <span style="font-size:11px;color:var(--muted);font-family:var(--mono)" id="attemptInfo">尝试: 0 | 提示: 0/2</span>
+      </div>
+      <div class="mission-title" id="missionTitle">加载中...</div>
+      <div class="mission-desc" id="missionDesc"></div>
+      <div class="formula-strip" id="formulaStrip"></div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="simCanvas" width="760" height="450"></canvas>
+      <div class="overlay-mask" id="startOverlay">
+        <h2 id="ovTitle">📈 判别式与韦达控制塔</h2>
+        <p id="ovDesc">操控真实二次函数抛物线、几何配方法面积拼块、韦达根系天平与工程最值曲线，逐层攻克 18 道递进一元二次方程战役！</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+          <button class="btn primary" id="startPlayBtn" style="padding:10px 22px;font-size:14px">▶ 启动控制塔</button>
+          <button class="btn" id="startSandboxBtn" style="padding:10px 18px;font-size:14px">📈 进入自由沙盒</button>
+        </div>
+      </div>
+      <div class="canvas-hud">
+        <span id="hudLeft">Δ = b² − 4ac  |  x₁+x₂ = −b/a,  x₁x₂ = c/a</span>
+        <span id="hudRight">顶点 x_v = −b / (2a)</span>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedbackBox"></div>
+  </section>
+
+  <!-- RIGHT: CONTROLS + CODEX/HISTORY -->
+  <section class="card">
+    <div class="card-title">
+      <span id="ctrlPanelTitle">方程调控台</span>
+      <button class="btn" id="resetLvlBtn" style="padding:3px 8px;font-size:11px;min-height:28px">↺ 重置</button>
+    </div>
+
+    <div class="controls-area" id="controlsArea"></div>
+
+    <div class="action-row" id="campaignActions">
+      <button class="btn primary" id="submitBtn">⚡ 校验方程 (Enter)</button>
+      <button class="btn warn" id="hintBtn">💡 提示 (H)</button>
+      <button class="btn good" id="nextBtn" style="display:none">下一关 →</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabCodexBtn">📘 定理图鉴 (<span id="codexCount">0</span>/8)</button>
+      <button class="tab-btn" id="tabHistoryBtn">🕒 最近 5 次</button>
+    </div>
+
+    <div class="codex-list" id="codexList"></div>
+    <div class="history-list" id="historyList" style="display:none"></div>
+
+    <div class="kbd-bar">
+      <span><kbd>Enter</kbd> 提交</span>
+      <span><kbd>H</kbd> 提示</span>
+      <span><kbd>R</kbd> 重置</span>
+      <span><kbd>P</kbd> 暂停</span>
+      <span><kbd>←</kbd><kbd>→</kbd> 切关</span>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'steam_game_m_g9s1_01_v1';
+
+  // ========== BILINGUAL DICTIONARY ==========
+  const I18N = {
+    zh: {
+      backHub: '← 返回知识图谱',
+      title: '判别式与韦达控制塔',
+      sub: '配方法 · 判别式 Δ · 韦达定理与二次最值建模工坊',
+      campaign: '🎯 闯关模式 (18关)',
+      sandbox: '📈 自由沙盒',
+      pause: '⏸ 暂停',
+      resume: '▶ 继续',
+      clearSave: '清空存档',
+      lvlList: '拓扑关卡目录 (L1–L4)',
+      ctrlPanel: '方程调控台',
+      sandboxPanel: '自由二次实验室',
+      reset: '↺ 重置',
+      submit: '⚡ 校验方程 (Enter)',
+      hint: '💡 提示 (H)',
+      next: '下一关 →',
+      soundOn: '🔊 音效',
+      soundOff: '🔇 静音',
+      attempt: (a, h) => `尝试: ${a} | 提示: ${h}/2`,
+      noHistory: '暂无通关记录，完成任意关卡后自动保存最近 5 次结算。',
+      sandboxTitle: '双模自由二次实验室：抛物线/判别式联动仪 & 利润/围栏最值仿真',
+      sandboxDesc: '自由调节 a, b, c 实时观察 Δ 正负切换、a=0 退化为直线与韦达对称式，或调节定价弹性与围栏总长实时追踪理论顶点最优解！',
+      modePara: '📈 抛物线与判别式仪',
+      modeOpt: '💰 围栏/利润最值仪',
+      allClear: '🎉 恭喜！你已通关全部 18 个一元二次方程与韦达控制关卡！',
+      pausedTitle: '⏸ 控制塔已暂停',
+      pausedDesc: '当前进度已自动保存，点击继续按钮或按 P 键恢复仿真。',
+      tierNames: { L1: 'L1 基础解法 (5关)', L2: 'L2 陷阱与韦达 (5关)', L3: 'L3 建模与换元 (4关)', L4: 'L4 根分布与 BOSS (4关)' }
+    },
+    en: {
+      backHub: '← Back to Graph',
+      title: 'Discriminant & Vieta Control Tower',
+      sub: 'Completing the Square · Δ · Vieta & Quadratic Optimization',
+      campaign: '🎯 Campaign (18)',
+      sandbox: '📈 Sandbox',
+      pause: '⏸ Pause',
+      resume: '▶ Resume',
+      clearSave: 'Clear Save',
+      lvlList: 'Levels (L1–L4)',
+      ctrlPanel: 'Control Console',
+      sandboxPanel: 'Quadratic Sandbox',
+      reset: '↺ Reset',
+      submit: '⚡ Verify (Enter)',
+      hint: '💡 Hint (H)',
+      next: 'Next Level →',
+      soundOn: '🔊 Audio',
+      soundOff: '🔇 Muted',
+      attempt: (a, h) => `Tries: ${a} | Hints: ${h}/2`,
+      noHistory: 'No runs yet. Clear any level to log your recent 5 runs.',
+      sandboxTitle: 'Dual-Mode Sandbox: Parabola & Δ Lab + Vertex Optimization',
+      sandboxDesc: 'Adjust a, b, c to watch Δ transitions, a=0 linear collapse, and Vieta sums, or tune fence/profit curves to track the exact analytical vertex.',
+      modePara: '📈 Parabola & Δ Lab',
+      modeOpt: '💰 Optimization Curve',
+      allClear: '🎉 All 18 Quadratic Equation & Vieta Control Tower levels cleared!',
+      pausedTitle: '⏸ Paused',
+      pausedDesc: 'Progress is auto-saved. Click Resume or press P to continue.',
+      tierNames: { L1: 'L1 Core Methods (5)', L2: 'L2 Traps & Vieta (5)', L3: 'L3 Modeling (4)', L4: 'L4 Roots & BOSS (4)' }
+    }
+  };
+
+  // ========== 8 UNLOCKABLE THEOREM CODEX ==========
+  const CODEX = [
+    { id: 'q1', unlockAt: 'L1-2', title: '几何配方法', titleEn: 'Completing the Square', formula: 'x² + bx = (x + b/2)² − (b/2)²', desc: '将一次项系数一半的平方补到正方形缺角，把任意二次方程化为直接开平方形式。' },
+    { id: 'q2', unlockAt: 'L1-4', title: '判别式 Δ 根数定理', titleEn: 'Discriminant Theorem', formula: 'Δ = b² − 4ac (>0两异根, =0双等根, <0无实根)', desc: 'Δ 的符号决定抛物线与 x 轴交点个数，Δ = 0 时顶点恰好与 x 轴相切。' },
+    { id: 'q3', unlockAt: 'L1-5', title: '一元二次求根公式', titleEn: 'Quadratic Formula', formula: 'x = (−b ± √(b² − 4ac)) / (2a)', desc: '对所有 a ≠ 0 且 Δ ≥ 0 的一元二次方程普适，两根关于对称轴 x = −b/(2a) 严格对称。' },
+    { id: 'q4', unlockAt: 'L2-1', title: '二次项系数非零铁律', titleEn: 'Non-Zero Leading Coeff', formula: '一元二次方程 ⇒ a ≠ 0', desc: '含参方程若题干强调“一元二次方程”，必先写出 a ≠ 0，防止参数令二次项消失退化为一次方程！' },
+    { id: 'q5', unlockAt: 'L2-2', title: '韦达定理（根与系数关系）', titleEn: 'Vieta Formulas', formula: 'x₁ + x₂ = −b/a,  x₁ · x₂ = c/a', desc: '不求根即可直接通过系数控制两根之和与两根之积，切记先除以首项系数 a！' },
+    { id: 'q6', unlockAt: 'L2-4', title: '韦达对称式恒等变形', titleEn: 'Symmetric Root Identities', formula: 'x₁²+x₂² = S²−2P  |  (x₁−x₂)² = S²−4P', desc: '任何关于 x₁, x₂ 对称的代数式都可转化为和 S = x₁+x₂ 与积 P = x₁x₂ 的组合。' },
+    { id: 'q7', unlockAt: 'L3-1', title: '实际建模舍根检验', titleEn: 'Physical Domain Pruning', formula: '增长率 r > −1, 路宽 0 < x < min(L,W)', desc: '应用题解出两个数学根后，必须代回现实几何/经济定义域检验，果断舍去不合实际的增根！' },
+    { id: 'q8', unlockAt: 'L4-2', title: '韦达必检判别式铁律', titleEn: 'Vieta Requires Δ ≥ 0', formula: '反求参数 k 后必验证 Δ(k) ≥ 0', desc: '仅靠韦达对称式反求出的参数 k 可能导致 Δ < 0（复数根），若题干要求实根必须剔除！' }
+  ];
+
+  // ========== 18 PYTHON-VERIFIED LEVELS ==========
+  const LEVELS = [
+    // --- L1: Core Methods (5) ---
+    {
+      id: 'L1-1', tier: 'L1', mode: 'parabola',
+      title: '直接开平方与双根对称', titleEn: 'Square Root Symmetry',
+      desc: '解方程 (x − 2)² = 9（等价于 x² − 4x − 5 = 0）。请同时标出对称轴 x = 2 左右两侧的较小根 x₁ 与较大根 x₂（别漏掉负根！）。',
+      descEn: 'Solve (x − 2)² = 9. Set both symmetric roots x₁ < x₂.',
+      chips: ['(x − 2)² = 9', 'x − 2 = ±3', '对称轴 x = 2'],
+      cfg: { a: 1, b: -4, c: -5, kind: 'roots' },
+      controls: [
+        { key: 'x1', label: '较小根 x₁', min: -6, max: 6, step: 0.5, init: 0, unit: '' },
+        { key: 'x2', label: '较大根 x₂', min: -6, max: 8, step: 0.5, init: 4, unit: '' }
+      ],
+      target: { x1: -1, x2: 5 }, tol: 0.05,
+      hints: ['开平方必须取正负双号：x − 2 = +3 或 x − 2 = −3。', 'x₁ = 2 − 3 = −1，x₂ = 2 + 3 = 5。'],
+      diagnose: (v) => `检查两根是否关于对称轴 x = 2 对称且距离为 3：x₁ = −1，x₂ = 5。`,
+      successMsg: '对称双根锁定！x₁ = −1，x₂ = 5，完美关于 x = 2 对称。'
+    },
+    {
+      id: 'L1-2', tier: 'L1', mode: 'square',
+      title: '几何配方法补角', titleEn: 'Geometric Completing the Square',
+      desc: '将方程 x² + 6x − 7 = 0 配方化为 (x + p)² = q。观察左侧面积拼块：x² 与两块 3x 拼出大正方形，需在右下角补上边长为 p 的小正方形！请设定 p 与右端常数 q。',
+      descEn: 'Rewrite x² + 6x − 7 = 0 as (x + p)² = q by filling the missing corner square.',
+      chips: ['x² + 6x = 7', '补角 (6/2)² = 9', '(x + p)² = q'],
+      cfg: { b: 6, rhs: 7 },
+      controls: [
+        { key: 'p', label: '配方偏移 p (= b/2)', min: 1, max: 6, step: 0.5, init: 2, unit: '' },
+        { key: 'q', label: '右端总面积 q', min: 4, max: 25, step: 1, init: 10, unit: '' }
+      ],
+      target: { p: 3, q: 16 }, tol: 0.05,
+      hints: ['把 6x 平分成两块 3x 贴在 x² 两侧，所以 p = 6 / 2 = 3。', '右下角补上面积 3² = 9，方程两边同时加 9：q = 7 + 9 = 16（开方即得根 1 和 −7）。'],
+      diagnose: (v) => Math.abs(v.p - 3) > 0.05 ? `一次项系数是 6，一半为 p = 3！` : `左边补了 3² = 9，右边也要加 9：q = 7 + 9 = 16。`,
+      successMsg: '配方法几何直觉打通！(x + 3)² = 16 ⇒ x = 1 或 x = −7。'
+    },
+    {
+      id: 'L1-3', tier: 'L1', mode: 'parabola',
+      title: '十字相乘快速寻根', titleEn: 'Factoring x² − 7x + 12 = 0',
+      desc: '将方程 x² − 7x + 12 = 0 因式分解为 (x − x₁)(x − x₂) = 0，在抛物线与 x 轴交点处锁定两根 x₁ < x₂。',
+      descEn: 'Factor x² − 7x + 12 = 0 and lock both roots x₁ < x₂.',
+      chips: ['x₁ + x₂ = 7', 'x₁ · x₂ = 12'],
+      cfg: { a: 1, b: -7, c: 12, kind: 'roots' },
+      controls: [
+        { key: 'x1', label: '较小根 x₁', min: 0, max: 8, step: 0.5, init: 2, unit: '' },
+        { key: 'x2', label: '较大根 x₂', min: 0, max: 8, step: 0.5, init: 6, unit: '' }
+      ],
+      target: { x1: 3, x2: 4 }, tol: 0.05,
+      hints: ['寻找乘积为 12 且和为 7 的两个正整数。', '3 × 4 = 12 且 3 + 4 = 7 ⇒ (x − 3)(x − 4) = 0。'],
+      diagnose: (v) => `当前两根和 ${(v.x1+v.x2).toFixed(1)}、积 ${(v.x1*v.x2).toFixed(1)}，目标和为 7、积为 12。`,
+      successMsg: '十字相乘精准命中！x₁ = 3，x₂ = 4。'
+    },
+    {
+      id: 'L1-4', tier: 'L1', mode: 'parabola',
+      title: '判别式 Δ 临界相切调控', titleEn: 'Tangent Double Root (Δ = 0)',
+      desc: '调节抛物线 y = x² − 6x + k 的竖直高度常数 k，令抛物线底部恰好与 x 轴相切（有两个相等实数根，即 Δ = 0）！',
+      descEn: 'Slide constant k in x² − 6x + k = 0 so the parabola is tangent to the x-axis (Δ = 0).',
+      chips: ['Δ = (−6)² − 4(1)(k) = 0', '相切 ⇔ Δ = 0'],
+      cfg: { a: 1, b: -6, kind: 'tune_c' },
+      controls: [
+        { key: 'k', label: '常数项 k', min: 0, max: 16, step: 0.5, init: 4, unit: '' }
+      ],
+      target: { k: 9 }, tol: 0.05,
+      hints: ['令 Δ = b² − 4ac = 36 − 4k = 0。', '解得 k = 9，此时方程为 (x − 3)² = 0，顶点 (3, 0) 恰好贴合 x 轴！'],
+      diagnose: (v) => {
+        const d = 36 - 4 * v.k;
+        return d > 0 ? `当前 Δ = ${d.toFixed(1)} > 0，抛物线穿过 x 轴有 2 个交点，请调大 k 上移曲线。` : `当前 Δ = ${d.toFixed(1)} < 0，抛物线悬空无交点，请调小 k 下移曲线。`;
+      },
+      successMsg: '临界相切达成！k = 9 时 Δ = 0，二重实根 x₁ = x₂ = 3。'
+    },
+    {
+      id: 'L1-5', tier: 'L1', mode: 'parabola',
+      title: '求根公式与判别式计算', titleEn: 'Quadratic Formula Drill',
+      desc: '对一般式方程 2x² − 5x − 3 = 0，先算出判别式 Δ 的值，再用求根公式锁定两根 x₁ < x₂！',
+      descEn: 'For 2x² − 5x − 3 = 0, compute Δ and find both roots x₁ < x₂.',
+      chips: ['a = 2, b = −5, c = −3', 'Δ = b² − 4ac', 'x = (−b ± √Δ)/(2a)'],
+      cfg: { a: 2, b: -5, c: -3, kind: 'roots' },
+      controls: [
+        { key: 'D', label: '判别式 Δ', min: 1, max: 80, step: 1, init: 25, unit: '' },
+        { key: 'x1', label: '较小根 x₁', min: -3, max: 3, step: 0.5, init: -1, unit: '' },
+        { key: 'x2', label: '较大根 x₂', min: 0, max: 6, step: 0.5, init: 2, unit: '' }
+      ],
+      target: { D: 49, x1: -0.5, x2: 3 }, tol: 0.05,
+      hints: ['注意 c = −3 的负号！Δ = (−5)² − 4×2×(−3) = 25 + 24 = 49。', '√49 = 7，分母是 2a = 4，故 x = (5 ± 7) / 4 ⇒ x₁ = −0.5, x₂ = 3。'],
+      diagnose: (v) => {
+        if (Math.abs(v.D - 49) > 0.5) return `别漏掉 c = −3 的负号！−4×2×(−3) = +24，故 Δ = 25 + 24 = 49。`;
+        return `分母是 2a = 4 不是 2！x₁ = (5−7)/4 = −0.5，x₂ = (5+7)/4 = 3。`;
+      },
+      successMsg: '求根公式精准无误！Δ = 49，x₁ = −0.5，x₂ = 3。'
+    },
+
+    // --- L2: Traps & Vieta (5) ---
+    {
+      id: 'L2-1', tier: 'L2', mode: 'parabola',
+      title: '二次项系数 a ≠ 0 致命陷阱', titleEn: 'Leading Coeff a ≠ 0 Trap',
+      desc: '关于 x 的「一元二次方程」(m − 2)x² + 4x + 2 = 0 有两个不相等实数根。拖动 m 观察 m = 2 时抛物线如何坍缩为直线！请选出 m 的正确范围并填入允许的最大整数 m。',
+      descEn: 'Quadratic (m−2)x² + 4x + 2 = 0 has 2 distinct real roots. Drag m to see linear collapse at m=2, pick the exact range, and set the largest integer m.',
+      chips: ['m − 2 ≠ 0 ⇒ m ≠ 2', 'Δ = 16 − 8(m − 2) > 0 ⇒ m < 4'],
+      cfg: { kind: 'param_a' },
+      controls: [
+        { key: 'm', label: '拖动实验参数 m（求最大整数）', min: 0, max: 5, step: 0.5, init: 2, unit: '' },
+        { key: 'range', type: 'select', label: 'm 的严格取值范围', options: [
+          { id: 'lt4', label: 'm < 4' },
+          { id: 'le4', label: 'm ≤ 4 且 m ≠ 2' },
+          { id: 'lt4ne2', label: 'm < 4 且 m ≠ 2' }
+        ], init: 'lt4' }
+      ],
+      target: { m: 3, range: 'lt4ne2' }, tol: 0.05,
+      hints: ['两个“不相等”实根要求 Δ > 0（严格小于 4，不能取等号）。', '题干强调“一元二次方程”，所以二次项系数 m − 2 ≠ 0 ⇒ m ≠ 2！最大整数为 m = 3。'],
+      diagnose: (v) => {
+        if (v.range !== 'lt4ne2') return '警惕双约束！既要 Δ > 0 得 m < 4，又要二次项系数 m − 2 ≠ 0（否则退化为一次方程只有 1 个根）！';
+        return `在 m < 4 且 m ≠ 2 中，最大的整数是 m = 3（m=2 时直线无二次项）。`;
+      },
+      successMsg: '完美避开中考高频坑！m < 4 且 m ≠ 2，最大整数 m = 3。'
+    },
+    {
+      id: 'L2-2', tier: 'L2', mode: 'vieta',
+      title: '韦达定理直读根和与根积', titleEn: 'Vieta Sum & Product',
+      desc: '已知方程 2x² − 10x + 6 = 0（注意首项系数 a = 2！）。不解方程，直接用韦达定理调节天平两端：两根之和 S = x₁ + x₂ 与两根之积 P = x₁ · x₂。',
+      descEn: 'For 2x² − 10x + 6 = 0 (note a = 2!), set Vieta sum S = x₁+x₂ and product P = x₁x₂.',
+      chips: ['a = 2, b = −10, c = 6', 'S = −b/a', 'P = c/a'],
+      cfg: { a: 2, b: -10, c: 6, kind: 'basic' },
+      controls: [
+        { key: 'S', label: '两根之和 S = x₁ + x₂', min: -10, max: 12, step: 0.5, init: 10, unit: '' },
+        { key: 'P', label: '两根之积 P = x₁ · x₂', min: -6, max: 10, step: 0.5, init: 6, unit: '' }
+      ],
+      target: { S: 5, P: 3 }, tol: 0.05,
+      hints: ['千万别直接填 −b = 10 和 c = 6！必须先除以首项系数 a = 2！', 'S = −(−10)/2 = 5，P = 6/2 = 3。'],
+      diagnose: (v) => `忘记除以首项系数 a = 2 啦！S = 10/2 = 5，P = 6/2 = 3。`,
+      successMsg: '韦达天平平衡！先除 a 再读数：S = 5，P = 3。'
+    },
+    {
+      id: 'L2-3', tier: 'L2', mode: 'vieta',
+      title: '已知一根反求另一根与参数', titleEn: 'Reverse Vieta Parameter',
+      desc: '方程 x² + kx − 12 = 0 已知一个根为 x₁ = 4。利用韦达定理瞬间反推出另一根 x₂ 与一次项系数 k！',
+      descEn: 'Given x₁ = 4 is a root of x² + kx − 12 = 0, find the other root x₂ and coefficient k.',
+      chips: ['x₁ · x₂ = −12', 'x₁ + x₂ = −k'],
+      cfg: { a: 1, c: -12, x1: 4, kind: 'rev' },
+      controls: [
+        { key: 'x2', label: '另一实根 x₂', min: -8, max: 6, step: 0.5, init: 3, unit: '' },
+        { key: 'k', label: '一次项系数 k', min: -6, max: 6, step: 0.5, init: 1, unit: '' }
+      ],
+      target: { x2: -3, k: -1 }, tol: 0.05,
+      hints: ['由 x₁ · x₂ = −12 且 x₁ = 4，立得 x₂ = −3。', '由 x₁ + x₂ = 4 + (−3) = 1 = −k，注意负号得 k = −1！'],
+      diagnose: (v) => Math.abs(v.x2 - (-3)) > 0.05 ? `4 × x₂ = −12 ⇒ x₂ = −3。` : `x₁ + x₂ = 1 = −k，别丢负号，k = −1！`,
+      successMsg: '反推秒杀！x₂ = −3，k = −1（方程为 x² − x − 12 = 0）。'
+    },
+    {
+      id: 'L2-4', tier: 'L2', mode: 'vieta',
+      title: '韦达对称式：两根平方和', titleEn: 'Sum of Squares x₁² + x₂²',
+      desc: '方程 x² − 5x + 3 = 0 的两根为无理数（Δ = 13）。不用求根，直接用恒等变形 x₁² + x₂² = (x₁+x₂)² − 2x₁x₂ 算出两根平方和！',
+      descEn: 'For x² − 5x + 3 = 0, compute x₁² + x₂² using (x₁+x₂)² − 2x₁x₂ without solving for roots.',
+      chips: ['S = x₁ + x₂ = 5', 'P = x₁ · x₂ = 3', 'x₁² + x₂² = S² − 2P'],
+      cfg: { a: 1, b: -5, c: 3, kind: 'sqsum' },
+      controls: [
+        { key: 'val', label: '两根平方和 x₁² + x₂²', min: 5, max: 35, step: 1, init: 25, unit: '' }
+      ],
+      target: { val: 19 }, tol: 0.1,
+      hints: ['先读出 S = 5，P = 3。', 'x₁² + x₂² = 5² − 2×3 = 25 − 6 = 19。'],
+      diagnose: (v) => `注意完全平方展开多了 2x₁x₂！x₁² + x₂² = 5² − 2×3 = 19（不是 25）。`,
+      successMsg: '对称式变形通关！无需开无理根，x₁² + x₂² = 19。'
+    },
+    {
+      id: 'L2-5', tier: 'L2', mode: 'app',
+      title: '芯片产能两年复利增长率', titleEn: '2-Year Compound Growth',
+      desc: '某芯片产线月产能从 100 万片经过连续两年相同的年增长率 r，攀升至 144 万片。列方程 100(1 + r)² = 144，调出真实年增长率 r（%）！',
+      descEn: 'Output grows from 100 to 144 over 2 years at constant annual rate r: 100(1+r)² = 144. Find r (%).',
+      chips: ['P₀ = 100, P₂ = 144', '100(1 + r)² = 144', 'r > 0 (舍负根)'],
+      cfg: { type: 'growth', P0: 100, P2: 144 },
+      controls: [
+        { key: 'r', label: '年均增长率 r (%)', min: 0, max: 50, step: 1, init: 22, unit: '%' }
+      ],
+      target: { r: 20 }, tol: 0.2,
+      hints: ['(1 + r)² = 144 / 100 = 1.44，开方得 1 + r = ±1.2。', '增长率不可能为 −220%，舍去负根得 r = 0.2 = 20%（注意：不是 (144−100)/2 = 22%！）。'],
+      diagnose: (v) => Math.abs(v.r - 22) < 0.5 ? '掉进单利平均坑啦！复利是 (1+r)²=1.44，22% 两年会达到 148.84，正确为 20%！' : `当前两年后产能 = ${(100*(1+v.r/100)**2).toFixed(2)} 万片，目标 144 万片。`,
+      successMsg: '复利建模精准！100 → 120 → 144，年均增长率 20%。'
+    },
+
+    // --- L3: Modeling & Substitution (4) ---
+    {
+      id: 'L3-1', tier: 'L3', mode: 'app',
+      title: '矩形草坪十字小路宽度建模', titleEn: 'Garden Cross-Path Width',
+      desc: '长 20 m、宽 12 m 的矩形草坪内修筑等宽为 x（m）的十字形通道（等价于将 4 块草坪平移拼成 (20−x)(12−x) 的矩形）。要使剩余草坪面积恰好为 180 m²，求路宽 x！',
+      descEn: 'A 20m × 12m lawn has a cross-path of uniform width x leaving 180 m² of grass: (20−x)(12−x) = 180. Find valid x.',
+      chips: ['(20 − x)(12 − x) = 180', '0 < x < 12 (舍去 x=30)'],
+      cfg: { type: 'garden', L: 20, W: 12, targetA: 180 },
+      controls: [
+        { key: 'x', label: '小路宽度 x (m)', min: 0.5, max: 10, step: 0.5, init: 4, unit: 'm' }
+      ],
+      target: { x: 2 }, tol: 0.05,
+      hints: ['展开方程：x² − 32x + 240 = 180 ⇒ x² − 32x + 60 = 0。', '因式分解 (x − 2)(x − 30) = 0，因路宽必须小于 12 m，舍去 30 得 x = 2 m！'],
+      diagnose: (v) => `当路宽 x = ${v.x} m 时，剩余草坪面积 (20−${v.x})(12−${v.x}) = ${((20-v.x)*(12-v.x)).toFixed(1)} m²（目标 180 m²）。`,
+      successMsg: '平移拼块建模通关！18 × 10 = 180 m²，精准路宽 x = 2 m。'
+    },
+    {
+      id: 'L3-2', tier: 'L3', mode: 'vieta',
+      title: '韦达倒数和与两根差平方', titleEn: 'Reciprocal Sum & Difference²',
+      desc: '已知方程 x² − 6x + 4 = 0 的两实根为 x₁, x₂。请利用韦达定理同时求出倒数和 (1/x₁ + 1/x₂) 与两根差的平方 (x₁ − x₂)²！',
+      descEn: 'For x² − 6x + 4 = 0, compute 1/x₁ + 1/x₂ and (x₁ − x₂)² via Vieta.',
+      chips: ['S = 6, P = 4', '1/x₁ + 1/x₂ = S / P', '(x₁ − x₂)² = S² − 4P'],
+      cfg: { a: 1, b: -6, c: 4, kind: 'adv' },
+      controls: [
+        { key: 'inv', label: '倒数和 1/x₁ + 1/x₂', min: 0.5, max: 4, step: 0.25, init: 1.0, unit: '' },
+        { key: 'diff2', label: '两根差平方 (x₁ − x₂)²', min: 4, max: 36, step: 1, init: 12, unit: '' }
+      ],
+      target: { inv: 1.5, diff2: 20 }, tol: 0.05,
+      hints: ['通分：1/x₁ + 1/x₂ = (x₁ + x₂) / (x₁x₂) = 6 / 4 = 1.5。', '(x₁ − x₂)² = (x₁ + x₂)² − 4x₁x₂ = 36 − 16 = 20（正好等于 Δ/a²）！'],
+      diagnose: (v) => Math.abs(v.inv - 1.5) > 0.05 ? `1/x₁ + 1/x₂ = S/P = 6/4 = 1.5。` : `(x₁−x₂)² = S² − 4P = 36 − 16 = 20（注意是减 4P 不是减 2P！）。`,
+      successMsg: '高阶韦达恒等式全通！倒数和 1.5，两根差平方 20。'
+    },
+    {
+      id: 'L3-3', tier: 'L3', mode: 'parabola',
+      title: '换元降次解双二次方程', titleEn: 'Substitution Method',
+      desc: '解四次方程 (x² − 2x)² − 2(x² − 2x) − 3 = 0。令整体 t = x² − 2x，先解出 t 的两个值，再逐一回代检验实根个数 N 与最大实根 x_max！',
+      descEn: 'Solve (x²−2x)² − 2(x²−2x) − 3 = 0 via t = x²−2x. Find the count of distinct real roots N and largest root x_max.',
+      chips: ['令 t = x² − 2x', 't² − 2t − 3 = 0', '(t − 3)(t + 1) = 0'],
+      cfg: { kind: 'sub' },
+      controls: [
+        { key: 'cnt', label: '不同实数根的总个数 N', min: 1, max: 4, step: 1, init: 4, unit: '个' },
+        { key: 'xmax', label: '最大实数根 x_max', min: -2, max: 6, step: 0.5, init: 2, unit: '' }
+      ],
+      target: { cnt: 3, xmax: 3 }, tol: 0.05,
+      hints: ['t = 3 或 t = −1。回代 t = −1 得 x² − 2x + 1 = 0 ⇒ (x − 1)² = 0（二重根 x = 1，只算 1 个不同实根！）。', '回代 t = 3 得 x² − 2x − 3 = 0 ⇒ x = 3 或 x = −1。共有 {−1, 1, 3} 共 3 个不同实根，最大为 3！'],
+      diagnose: (v) => v.cnt !== 3 ? '注意重根去重！t = −1 给出重根 x = 1，t = 3 给出 x = −1 和 3，所以共有 3 个不同实根！' : '最大实根由 x² − 2x − 3 = 0 给出，为 x = 3。',
+      successMsg: '换元降次精准！3 个不同实根 {−1, 1, 3}，最大根 x = 3。'
+    },
+    {
+      id: 'L3-4', tier: 'L3', mode: 'app',
+      title: '靠墙围栏最大面积优化', titleEn: 'Wall-Fence Max Area',
+      desc: '用总长 24 m 的围栏靠一面足够长的墙围成矩形菜园（垂直墙宽 x，平行墙长 24 − 2x）。拖动宽 x 追踪面积抛物线 S(x) = x(24 − 2x)，锁定最大面积时的宽 x 与 S_max！',
+      descEn: '24 m fence against a wall forms area S(x) = x(24 − 2x). Find optimal width x and max area S_max.',
+      chips: ['S(x) = −2x² + 24x', '顶点 x = −b / (2a)'],
+      cfg: { type: 'fence', P: 24 },
+      controls: [
+        { key: 'x', label: '最优垂直墙宽 x (m)', min: 1, max: 11, step: 0.5, init: 4, unit: 'm' },
+        { key: 'Smax', label: '最大围栏面积 S_max (m²)', min: 30, max: 90, step: 2, init: 64, unit: 'm²' }
+      ],
+      target: { x: 6, Smax: 72 }, tol: 0.2,
+      hints: ['S(x) = −2x² + 24x = −2(x − 6)² + 72。', '当宽 x = 6 m（长 12 m，长宽比恰好 2:1）时，面积达到最大 72 m²！'],
+      diagnose: (v) => `当 x = ${v.x} m 时，长为 ${(24-2*v.x).toFixed(1)} m，面积 = ${(v.x*(24-2*v.x)).toFixed(1)} m²；顶点在 x = 6 m，S_max = 72 m²。`,
+      successMsg: '经典靠墙最优比例 1:2 达成！宽 6 m × 长 12 m = 72 m²。'
+    },
+
+    // --- L4: Root Distribution & BOSS (4) ---
+    {
+      id: 'L4-1', tier: 'L4', mode: 'parabola',
+      title: '根的分布控制（两异根均大于 1）', titleEn: 'Both Roots > 1 Control',
+      desc: '方程 x² − 6x + k = 0 要求有两个不相等实数根，且「两根均严格大于 1」。拖动 k 观察抛物线与直线 x = 1 的交点 f(1)，锁定区间 (k_min, k_max) 并选出有效整数 k！',
+      descEn: 'Require x² − 6x + k = 0 to have 2 distinct roots both > 1. Find open interval bounds (k_min, k_max) and set a valid k.',
+      chips: ['Δ > 0 ⇒ k < 9', '对称轴 x = 3 > 1', 'f(1) = 1 − 6 + k > 0 ⇒ k > 5'],
+      cfg: { a: 1, b: -6, kind: 'dist1' },
+      controls: [
+        { key: 'k', label: '在画布中调入有效区间 k', min: 1, max: 12, step: 0.5, init: 4, unit: '' },
+        { key: 'lo', label: '严格下界 k_min (由 f(1)>0 得)', min: 0, max: 10, step: 1, init: 3, unit: '' },
+        { key: 'hi', label: '严格上界 k_max (由 Δ>0 得)', min: 4, max: 14, step: 1, init: 10, unit: '' }
+      ],
+      target: { custom: 'dist1' },
+      hints: ['对称轴 x = 3 已在 1 右侧；要使两根均大于 1，只需 x = 1 处函数值 f(1) = k − 5 > 0 ⇒ k > 5！', '同时保证两不同实根需 Δ = 36 − 4k > 0 ⇒ k < 9。故区间为 (5, 9)，k 可调为 6、7 或 8！'],
+      diagnose: (v) => {
+        if (Math.abs(v.lo - 5) > 0.1 || Math.abs(v.hi - 9) > 0.1) return `检查双边界：f(1) = k − 5 > 0 得下界 5；Δ = 36 − 4k > 0 得上界 9。`;
+        return `边界 (5, 9) 已找对，请把滑块 k 调到 5 与 9 之间（如 k = 7）使画布两根同时落入 x > 1 绿区！`;
+      },
+      successMsg: '根的分布三要素（Δ、对称轴、端点值）全部掌握！区间 5 < k < 9。'
+    },
+    {
+      id: 'L4-2', tier: 'L4', mode: 'vieta',
+      title: '韦达反求参数的 Δ 隐含陷阱！', titleEn: 'Vieta + Hidden Δ ≥ 0 Trap',
+      desc: '【高危陷阱】已知方程 x² − kx + (k + 2) = 0 的两个实数根满足 x₁² + x₂² = 11。由韦达方程可解出两个候选 k（5 与 −3），但其中一个会让 Δ < 0 无实根！请调出唯一合法的 k！',
+      descEn: 'Roots of x² − kx + (k+2) = 0 satisfy x₁² + x₂² = 11. Vieta yields k = 5 or −3, but one fails Δ ≥ 0! Set the ONLY valid k.',
+      chips: ['k² − 2(k + 2) = 11', '(k − 5)(k + 3) = 0', '必检 Δ = k² − 4(k + 2) ≥ 0'],
+      cfg: { kind: 'vieta_trap' },
+      controls: [
+        { key: 'k', label: '唯一合法参数 k', min: -6, max: 8, step: 1, init: 5, unit: '' }
+      ],
+      target: { k: -3 }, tol: 0.05,
+      hints: ['把 k = 5 代入判别式：Δ = 5² − 4(5 + 2) = 25 − 28 = −3 < 0（无实根，必须舍去！）。', '把 k = −3 代入判别式：Δ = (−3)² − 4(−3 + 2) = 9 + 4 = 13 > 0，唯一合法解 k = −3！'],
+      diagnose: (v) => Math.abs(v.k - 5) < 0.2 ? '抓到陷阱！k = 5 虽然满足 k²−2(k+2)=11，但此时 Δ = 25−28 = −3 < 0，根本没有实数根！' : `检验 k = −3：x₁²+x₂² = 9 − 2(−1) = 11 且 Δ = 13 > 0！`,
+      successMsg: '火眼金睛避开奥赛/中考经典陷阱！用韦达求参数后永远不忘检 Δ ≥ 0！'
+    },
+    {
+      id: 'L4-3', tier: 'L4', mode: 'app',
+      title: '定价弹性与最大日利润曲线', titleEn: 'Pricing Elasticity Profit Max',
+      desc: '某降噪耳机进价 40 元，定价 60 元时日销 100 台；每涨价 1 元日销量减少 2 台。利润函数 W(x) = (20 + x)(100 − 2x)。请找出最大日利润时的最优涨价 x 与最高日利润 W_max！',
+      descEn: 'Unit margin (20 + x), daily volume (100 − 2x). Maximize profit W(x) = (20+x)(100−2x). Find optimal x and W_max.',
+      chips: ['W(x) = −2x² + 60x + 2000', '对称轴 x = −60 / (2×−2)'],
+      cfg: { type: 'profit' },
+      controls: [
+        { key: 'x', label: '最优涨价幅度 x (元)', min: 0, max: 40, step: 1, init: 10, unit: '元' },
+        { key: 'Wmax', label: '最大日利润 W_max (元)', min: 2000, max: 2700, step: 10, init: 2400, unit: '元' }
+      ],
+      target: { x: 15, Wmax: 2450 }, tol: 5,
+      hints: ['展开 W(x) = −2x² + 60x + 2000，对称轴 x = −60 / (−4) = 15 元。', '代入 x = 15：单台利润 35 元 × 日销 70 台 = 2450 元！'],
+      diagnose: (v) => `当涨价 x = ${v.x} 元时，日利润 = ${(20+v.x)*(100-2*v.x)} 元；顶点在 x = 15 元，W_max = 2450 元。`,
+      successMsg: '商业定价最优解锁定！涨价 15 元（定价 75 元）斩获最大日利润 2450 元！'
+    },
+    {
+      id: 'L4-4', tier: 'L4', mode: 'parabola',
+      title: '终极 BOSS：双轨弹道与韦达拦截网', titleEn: 'FINAL BOSS: Vieta Intercept Net',
+      desc: '【章节终极验收】调节首一二次方程 x² + bx + c = 0 的系数 (b, c)，令弹道抛物线同时满足：① 两实根之和 x₁ + x₂ = 8；② 两实根间距 |x₁ − x₂| = 4；③ 上报此时抛物线最低点纵坐标 y_min！',
+      descEn: '[FINAL BOSS] Tune x² + bx + c = 0 so ① x₁+x₂ = 8, ② |x₁−x₂| = 4, and ③ report vertex minimum y_min.',
+      chips: ['x₁ + x₂ = −b = 8', '|x₁ − x₂| = √(b² − 4c) = 4', 'y_min = (4c − b²) / 4'],
+      cfg: { a: 1, kind: 'boss' },
+      controls: [
+        { key: 'b', label: '① 一次项系数 b', min: -12, max: 0, step: 1, init: -6, unit: '' },
+        { key: 'c', label: '② 常数项 c', min: 0, max: 20, step: 1, init: 8, unit: '' },
+        { key: 'ymin', label: '③ 抛物线顶点最低纵坐标 y_min', min: -10, max: 4, step: 1, init: -1, unit: '' }
+      ],
+      target: { b: -8, c: 12, ymin: -4 }, tol: 0.1,
+      hints: ['由 x₁ + x₂ = −b = 8 得 b = −8；由 (x₁ − x₂)² = b² − 4c = 64 − 4c = 16 得 c = 12（两根为 2 和 6）。', '对称轴 x = 4，代入得最低点 y_min = 4² − 8×4 + 12 = −4（恰好等于 −Δ/4）！'],
+      diagnose: (v) => {
+        if (Math.abs(v.b - (-8)) > 0.1) return `两根之和 −b = 8 ⇒ b = −8！`;
+        if (Math.abs(v.c - 12) > 0.1) return `两根间距 √(b²−4c) = 4 ⇒ 64 − 4c = 16 ⇒ c = 12！`;
+        return `顶点横坐标 x = 4，代入 x² − 8x + 12 得 y_min = 16 − 32 + 12 = −4！`;
+      },
+      successMsg: '🏆 终极 BOSS 完美通关！x² − 8x + 12 = 0（双根 2 与 6，顶点 (4, −4)），你已全面掌控判别式与韦达控制塔！'
+    }
+  ];
+
+  // ========== STATE & STORAGE ==========
+  let state = {
+    lang: 'zh',
+    muted: false,
+    phase: 'start',
+    mode: 'campaign',
+    sandboxSub: 'para', // 'para' | 'opt'
+    levelIdx: 0,
+    values: {},
+    attempts: 0,
+    hintsUsed: 0,
+    completed: {},
+    history: [],
+    sandbox: { a: 1, b: -4, c: 3, P: 24, xFence: 6 },
+    animPhase: 0,
+    lastFeedback: null
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d.completed) state.completed = d.completed;
+        if (Array.isArray(d.history)) state.history = d.history.slice(0, 5);
+        if (typeof d.levelIdx === 'number' && d.levelIdx >= 0 && d.levelIdx < LEVELS.length) state.levelIdx = d.levelIdx;
+        if (d.lang === 'zh' || d.lang === 'en') state.lang = d.lang;
+        if (typeof d.muted === 'boolean') state.muted = d.muted;
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        completed: state.completed,
+        history: state.history.slice(0, 5),
+        levelIdx: state.levelIdx,
+        lang: state.lang,
+        muted: state.muted
+      }));
+    } catch (_) {}
+  }
+
+  // ========== WEB AUDIO SYNTH ==========
+  let audioCtx = null;
+  function playTone(freq, dur = 0.12, type = 'sine', gainVal = 0.11) {
+    if (state.muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  function sfxClick() { playTone(540, 0.05, 'triangle', 0.07); }
+  function sfxGood() { playTone(523, 0.1, 'sine', 0.12); setTimeout(() => playTone(659, 0.1, 'sine', 0.12), 90); setTimeout(() => playTone(784, 0.2, 'sine', 0.14), 180); }
+  function sfxBad() { playTone(220, 0.16, 'sawtooth', 0.09); setTimeout(() => playTone(185, 0.2, 'sawtooth', 0.08), 110); }
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('simCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // ========== LEVEL INIT ==========
+  function initLevel(idx, keepFeedback = false) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const lv = LEVELS[state.levelIdx];
+    state.attempts = 0;
+    state.hintsUsed = 0;
+    state.values = {};
+    (lv.controls || []).forEach(c => { state.values[c.key] = c.init; });
+    if (!keepFeedback) hideFeedback();
+    $('nextBtn').style.display = 'none';
+    renderAll();
+    saveState();
+  }
+
+  function showFeedback(type, msg) {
+    const fb = $('feedbackBox');
+    fb.className = `feedback show ${type}`;
+    fb.textContent = msg;
+    state.lastFeedback = { type, msg };
+  }
+  function hideFeedback() {
+    $('feedbackBox').className = 'feedback';
+    $('feedbackBox').textContent = '';
+    state.lastFeedback = null;
+  }
+
+  function updateOverlay() {
+    const ov = $('startOverlay');
+    const t = I18N[state.lang];
+    if (state.phase === 'playing') {
+      ov.classList.add('hidden');
+    } else if (state.phase === 'paused') {
+      ov.classList.remove('hidden');
+      $('ovTitle').textContent = t.pausedTitle;
+      $('ovDesc').textContent = t.pausedDesc;
+      $('startPlayBtn').textContent = t.resume;
+      $('startSandboxBtn').style.display = 'none';
+    } else {
+      ov.classList.remove('hidden');
+      $('startSandboxBtn').style.display = 'inline-flex';
+    }
+  }
+
+  // ========== VERIFICATION ENGINE ==========
+  function verifyCurrentLevel() {
+    if (state.mode !== 'campaign') return { ok: false, reason: 'sandbox' };
+    if (state.phase !== 'playing') { state.phase = 'playing'; updateOverlay(); }
+    const lv = LEVELS[state.levelIdx];
+    const v = state.values;
+    state.attempts += 1;
+
+    let ok = true;
+    if (lv.target.custom === 'dist1') {
+      ok = Math.abs(v.lo - 5) < 0.1 && Math.abs(v.hi - 9) < 0.1 && v.k > 5 && v.k < 9;
+    } else {
+      for (const k of Object.keys(lv.target)) {
+        const t = lv.target[k];
+        if (typeof t === 'string') {
+          if (v[k] !== t) ok = false;
+        } else {
+          if (Math.abs((Number(v[k]) || 0) - t) > (lv.tol || 0.05)) ok = false;
+        }
+      }
+    }
+
+    if (ok) {
+      let stars = 3;
+      if (state.attempts > 2 || state.hintsUsed >= 2) stars = 1;
+      else if (state.attempts === 2 || state.hintsUsed === 1) stars = 2;
+      const prev = state.completed[lv.id] || 0;
+      state.completed[lv.id] = Math.max(prev, stars);
+      state.history.unshift({
+        id: lv.id,
+        title: lv.title,
+        stars,
+        attempts: state.attempts,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      state.history = state.history.slice(0, 5);
+      saveState();
+      sfxGood();
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      showFeedback('good', `${starStr} ${lv.successMsg}`);
+      if (state.levelIdx < LEVELS.length - 1) {
+        $('nextBtn').style.display = 'inline-flex';
+      } else {
+        showFeedback('good', `${starStr} ${I18N[state.lang].allClear}`);
+      }
+      renderHeaderStats();
+      renderLevelList();
+      renderCodex();
+      renderHistory();
+      renderMissionHeader();
+      return { ok: true, stars };
+    } else {
+      sfxBad();
+      const msg = lv.diagnose ? lv.diagnose(v) : '方程参数未满足条件，请检查 Δ 与韦达关系。';
+      showFeedback('bad', `⚠ 诊断：${msg}`);
+      renderMissionHeader();
+      return { ok: false, message: msg };
+    }
+  }
+
+  function showNextHint() {
+    if (state.mode !== 'campaign') return;
+    const lv = LEVELS[state.levelIdx];
+    if (!lv.hints || !lv.hints.length) return;
+    const idx = Math.min(state.hintsUsed, lv.hints.length - 1);
+    if (state.hintsUsed < lv.hints.length) state.hintsUsed += 1;
+    sfxClick();
+    showFeedback('info', `💡 提示 ${idx + 1}/${lv.hints.length}：${lv.hints[idx]}`);
+    renderMissionHeader();
+  }
+
+  // ========== UI RENDERERS ==========
+  function renderHeaderStats() {
+    const t = I18N[state.lang];
+    $('backHubBtn').textContent = t.backHub;
+    $('gameTitle').textContent = t.title;
+    $('gameSub').textContent = t.sub;
+    $('modeCampaignBtn').textContent = t.campaign;
+    $('modeSandboxBtn').textContent = t.sandbox;
+    $('pauseBtn').textContent = state.phase === 'paused' ? t.resume : t.pause;
+    $('clearSaveBtn').textContent = t.clearSave;
+    $('lvlListTitle').textContent = t.lvlList;
+    $('ctrlPanelTitle').textContent = state.mode === 'campaign' ? t.ctrlPanel : t.sandboxPanel;
+    $('resetLvlBtn').textContent = t.reset;
+    $('submitBtn').textContent = t.submit;
+    $('hintBtn').textContent = t.hint;
+    $('nextBtn').textContent = t.next;
+    $('muteBtn').textContent = state.muted ? t.soundOff : t.soundOn;
+
+    const totalStars = Object.values(state.completed).reduce((a, b) => a + b, 0);
+    const cleared = Object.keys(state.completed).length;
+    $('starCounter').textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
+    $('clearCounter').textContent = `✓ ${cleared} / ${LEVELS.length}`;
+
+    $('modeCampaignBtn').classList.toggle('active', state.mode === 'campaign');
+    $('modeSandboxBtn').classList.toggle('active', state.mode === 'sandbox');
+    $('campaignActions').style.display = state.mode === 'campaign' ? 'flex' : 'none';
+    updateOverlay();
+  }
+
+  function renderLevelList() {
+    const box = $('levelList');
+    box.innerHTML = '';
+    const t = I18N[state.lang];
+    ['L1', 'L2', 'L3', 'L4'].forEach(tier => {
+      const grp = document.createElement('div');
+      grp.className = 'tier-group';
+      const hdr = document.createElement('div');
+      hdr.className = 'tier-hdr';
+      hdr.textContent = t.tierNames[tier];
+      grp.appendChild(hdr);
+
+      LEVELS.forEach((lv, idx) => {
+        if (lv.tier !== tier) return;
+        const btn = document.createElement('button');
+        const stars = state.completed[lv.id] || 0;
+        btn.className = 'lvl-btn' + (state.mode === 'campaign' && idx === state.levelIdx ? ' active' : '') + (stars ? ' done' : '');
+        const label = state.lang === 'zh' ? `${lv.id} ${lv.title}` : `${lv.id} ${lv.titleEn}`;
+        btn.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${label}</span><span class="stars">${stars ? '★'.repeat(stars) : '·'}</span>`;
+        btn.onclick = () => {
+          sfxClick();
+          state.mode = 'campaign';
+          state.phase = 'playing';
+          initLevel(idx);
+        };
+        grp.appendChild(btn);
+      });
+      box.appendChild(grp);
+    });
+  }
+
+  function renderMissionHeader() {
+    const t = I18N[state.lang];
+    if (state.mode === 'sandbox') {
+      $('missionTag').textContent = 'SANDBOX · 自由实验';
+      $('attemptInfo').textContent = state.sandboxSub === 'para' ? 'Parabola & Δ' : 'Fence Optimization';
+      $('missionTitle').textContent = t.sandboxTitle;
+      $('missionDesc').textContent = t.sandboxDesc;
+      $('formulaStrip').innerHTML = `<span class="chip">y = ax² + bx + c</span><span class="chip">Δ = b² − 4ac</span><span class="chip">x₁+x₂ = −b/a</span><span class="chip">x₁x₂ = c/a</span>`;
+      return;
+    }
+    const lv = LEVELS[state.levelIdx];
+    $('missionTag').textContent = `${lv.id} · ${lv.mode.toUpperCase()}`;
+    $('attemptInfo').textContent = t.attempt(state.attempts, state.hintsUsed);
+    $('missionTitle').textContent = state.lang === 'zh' ? lv.title : lv.titleEn;
+    $('missionDesc').textContent = state.lang === 'zh' ? lv.desc : lv.descEn;
+    $('formulaStrip').innerHTML = (lv.chips || []).map(c => `<span class="chip">${c}</span>`).join('');
+  }
+
+  function renderControls() {
+    const area = $('controlsArea');
+    area.innerHTML = '';
+    if (state.mode === 'sandbox') {
+      renderSandboxControls(area);
+      return;
+    }
+    const lv = LEVELS[state.levelIdx];
+    (lv.controls || []).forEach(c => {
+      const grp = document.createElement('div');
+      grp.className = 'ctrl-group';
+      if (c.type === 'select') {
+        grp.innerHTML = `<div class="ctrl-label"><span>${c.label}</span></div>`;
+        const grid = document.createElement('div');
+        grid.className = 'opt-grid';
+        c.options.forEach(opt => {
+          const b = document.createElement('button');
+          b.className = 'opt-card' + (state.values[c.key] === opt.id ? ' selected' : '');
+          b.textContent = opt.label;
+          b.onclick = () => {
+            sfxClick();
+            state.values[c.key] = opt.id;
+            renderControls();
+          };
+          grid.appendChild(b);
+        });
+        grp.appendChild(grid);
+      } else {
+        const val = state.values[c.key];
+        const hdr = document.createElement('div');
+        hdr.className = 'ctrl-label';
+        hdr.innerHTML = `<span>${c.label}</span><span class="ctrl-val" id="val_${c.key}">${val} ${c.unit || ''}</span>`;
+        grp.appendChild(hdr);
+
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.min = c.min; slider.max = c.max; slider.step = c.step; slider.value = val;
+
+        const row = document.createElement('div');
+        row.className = 'num-row';
+        const btnMinus = document.createElement('button');
+        btnMinus.className = 'step-btn'; btnMinus.textContent = `-${c.step}`;
+        const inp = document.createElement('input');
+        inp.type = 'number'; inp.className = 'num-input';
+        inp.min = c.min; inp.max = c.max; inp.step = c.step; inp.value = val;
+        const btnPlus = document.createElement('button');
+        btnPlus.className = 'step-btn'; btnPlus.textContent = `+${c.step}`;
+
+        const syncVal = (nv) => {
+          const clamped = Math.max(c.min, Math.min(c.max, Math.round(nv * 1000) / 1000));
+          state.values[c.key] = clamped;
+          slider.value = clamped;
+          inp.value = clamped;
+          const el = $(`val_${c.key}`);
+          if (el) el.textContent = `${clamped} ${c.unit || ''}`;
+        };
+        slider.oninput = (e) => syncVal(parseFloat(e.target.value));
+        inp.oninput = (e) => { const p = parseFloat(e.target.value); if (!isNaN(p)) syncVal(p); };
+        btnMinus.onclick = () => { sfxClick(); syncVal(state.values[c.key] - c.step); };
+        btnPlus.onclick = () => { sfxClick(); syncVal(state.values[c.key] + c.step); };
+
+        row.append(btnMinus, inp, btnPlus);
+        grp.append(slider, row);
+      }
+      area.appendChild(grp);
+    });
+  }
+
+  function renderSandboxControls(area) {
+    const t = I18N[state.lang];
+    const modeRow = document.createElement('div');
+    modeRow.className = 'action-row';
+    const b1 = document.createElement('button');
+    b1.className = 'btn' + (state.sandboxSub === 'para' ? ' active' : '');
+    b1.textContent = t.modePara;
+    b1.onclick = () => { sfxClick(); state.sandboxSub = 'para'; renderAll(); };
+    const b2 = document.createElement('button');
+    b2.className = 'btn' + (state.sandboxSub === 'opt' ? ' active' : '');
+    b2.textContent = t.modeOpt;
+    b2.onclick = () => { sfxClick(); state.sandboxSub = 'opt'; renderAll(); };
+    modeRow.append(b1, b2);
+    area.appendChild(modeRow);
+
+    const sb = state.sandbox;
+    if (state.sandboxSub === 'para') {
+      [['a', '二次项系数 a', -3, 3, 0.5], ['b', '一次项系数 b', -10, 10, 0.5], ['c', '常数项 c', -10, 12, 0.5]].forEach(([k, lbl, mn, mx, st]) => {
+        const g = document.createElement('div');
+        g.className = 'ctrl-group';
+        g.innerHTML = `<div class="ctrl-label"><span>${lbl}</span><span class="ctrl-val">${sb[k]}</span></div>`;
+        const sl = document.createElement('input');
+        sl.type = 'range'; sl.min = mn; sl.max = mx; sl.step = st; sl.value = sb[k];
+        sl.oninput = (e) => { sb[k] = parseFloat(e.target.value); renderControls(); };
+        g.appendChild(sl);
+        area.appendChild(g);
+      });
+      const isLin = Math.abs(sb.a) < 1e-6;
+      const D = sb.b * sb.b - 4 * sb.a * sb.c;
+      const S = isLin ? 'N/A' : (-sb.b / sb.a).toFixed(2);
+      const P = isLin ? 'N/A' : (sb.c / sb.a).toFixed(2);
+      const rootsStr = isLin ? (Math.abs(sb.b) < 1e-6 ? '常数线' : `一次根 ${(-sb.c/sb.b).toFixed(2)}`)
+        : D < 0 ? '无实根 (Δ<0)'
+        : Math.abs(D) < 1e-6 ? `双等根 ${(-sb.b/(2*sb.a)).toFixed(2)}`
+        : `${((-sb.b-Math.sqrt(D))/(2*sb.a)).toFixed(2)}, ${((-sb.b+Math.sqrt(D))/(2*sb.a)).toFixed(2)}`;
+      const rGrid = document.createElement('div');
+      rGrid.className = 'sandbox-grid';
+      rGrid.innerHTML = `
+        <div class="readout-box"><span class="rk">判别式 Δ</span><span class="rv" style="color:${isLin?'var(--warn)':D>0?'var(--good)':D===0?'var(--cyan)':'var(--bad)'}">${isLin?'退化直线':D.toFixed(1)}</span></div>
+        <div class="readout-box"><span class="rk">实根解集</span><span class="rv">${rootsStr}</span></div>
+        <div class="readout-box"><span class="rk">韦达和 / 积</span><span class="rv">${S} / ${P}</span></div>
+        <div class="readout-box"><span class="rk">x₁² + x₂²</span><span class="rv">${isLin || D<0 ? 'N/A' : ((sb.b/sb.a)**2 - 2*sb.c/sb.a).toFixed(2)}</span></div>
+      `;
+      area.appendChild(rGrid);
+    } else {
+      [['P', '围栏总长 P (m)', 12, 48, 2], ['xFence', '垂直墙宽 x (m)', 1, 20, 0.5]].forEach(([k, lbl, mn, mx, st]) => {
+        const g = document.createElement('div');
+        g.className = 'ctrl-group';
+        g.innerHTML = `<div class="ctrl-label"><span>${lbl}</span><span class="ctrl-val">${sb[k]} m</span></div>`;
+        const sl = document.createElement('input');
+        sl.type = 'range'; sl.min = mn; sl.max = mx; sl.step = st; sl.value = sb[k];
+        sl.oninput = (e) => { sb[k] = parseFloat(e.target.value); renderControls(); };
+        g.appendChild(sl);
+        area.appendChild(g);
+      });
+      const xOpt = sb.P / 4;
+      const curA = Math.max(0, sb.xFence * (sb.P - 2 * sb.xFence));
+      const maxA = xOpt * (sb.P - 2 * xOpt);
+      const rGrid = document.createElement('div');
+      rGrid.className = 'sandbox-grid';
+      rGrid.innerHTML = `
+        <div class="readout-box"><span class="rk">当前面积</span><span class="rv">${curA.toFixed(1)} m²</span></div>
+        <div class="readout-box"><span class="rk">理论最大 (x=${xOpt})</span><span class="rv" style="color:var(--cyan)">${maxA.toFixed(1)} m²</span></div>
+      `;
+      area.appendChild(rGrid);
+    }
+  }
+
+  function renderCodex() {
+    const box = $('codexList');
+    box.innerHTML = '';
+    let unlocked = 0;
+    CODEX.forEach(item => {
+      const isOpen = !!state.completed[item.unlockAt];
+      if (isOpen) unlocked++;
+      const el = document.createElement('div');
+      el.className = 'codex-item' + (isOpen ? '' : ' locked');
+      const title = state.lang === 'zh' ? item.title : item.titleEn;
+      el.innerHTML = `
+        <div class="ctitle">${isOpen ? '🔓' : '🔒'} ${title}</div>
+        <div class="cformula">${isOpen ? item.formula : `通关 ${item.unlockAt} 解锁`}</div>
+        <div>${isOpen ? item.desc : '...'}</div>
+      `;
+      box.appendChild(el);
+    });
+    $('codexCount').textContent = unlocked;
+  }
+
+  function renderHistory() {
+    const box = $('historyList');
+    box.innerHTML = '';
+    if (!state.history.length) {
+      box.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:8px">${I18N[state.lang].noHistory}</div>`;
+      return;
+    }
+    state.history.forEach(h => {
+      const el = document.createElement('div');
+      el.className = 'codex-item';
+      el.innerHTML = `<div style="display:flex;justify-content:space-between"><strong>${h.id} ${h.title}</strong><span style="color:var(--warn)">${'★'.repeat(h.stars)}</span></div><div style="font-size:11px;color:var(--muted);margin-top:2px">尝试 ${h.attempts} 次 · ${h.time}</div>`;
+      box.appendChild(el);
+    });
+  }
+
+  function renderAll() {
+    renderHeaderStats();
+    renderLevelList();
+    renderMissionHeader();
+    renderControls();
+    renderCodex();
+    renderHistory();
+  }
+
+  // ========== CANVAS RENDERING ENGINES ==========
+  function drawGridBg(w, h) {
+    ctx.fillStyle = '#060c18';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(56,189,248,0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  }
+
+  function drawRoundedRect(x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+  }
+
+  function drawParabola(w, h, a, b, c, opts = {}) {
+    const plotW = 470, ox = 235, oy = 240, scX = 34, scY = 20;
+    // Highlight x > 1 zone if dist1
+    if (opts.shadeRightOf1) {
+      ctx.fillStyle = 'rgba(52,211,153,0.08)';
+      ctx.fillRect(ox + 1 * scX, 20, plotW - (ox + scX) + 10, h - 40);
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(ox + scX, 20); ctx.lineTo(ox + scX, h - 20); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#34d399'; ctx.font = '700 11px monospace'; ctx.textAlign = 'left';
+      ctx.fillText('目标区 x > 1', ox + scX + 6, 36);
+    }
+
+    // Axes
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(20, oy); ctx.lineTo(plotW, oy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ox, 20); ctx.lineTo(ox, h - 20); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '10px monospace'; ctx.textAlign = 'center';
+    for (let i = -5; i <= 7; i++) {
+      const tx = ox + i * scX;
+      if (tx < 25 || tx > plotW - 10) continue;
+      ctx.beginPath(); ctx.moveTo(tx, oy - 4); ctx.lineTo(tx, oy + 4); ctx.stroke();
+      if (i !== 0) ctx.fillText(String(i), tx, oy + 15);
+    }
+
+    // Curve y = ax^2 + bx + c
+    ctx.strokeStyle = Math.abs(a) < 1e-6 ? '#fbbf24' : '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    let started = false;
+    for (let px = 22; px <= plotW - 4; px += 2) {
+      const x = (px - ox) / scX;
+      const y = a * x * x + b * x + c;
+      const py = oy - y * scY;
+      if (py >= 15 && py <= h - 15) {
+        if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+      } else started = false;
+    }
+    ctx.stroke();
+
+    // Roots & Vertex
+    const D = b * b - 4 * a * c;
+    if (Math.abs(a) >= 1e-6) {
+      const xv = -b / (2 * a), yv = a * xv * xv + b * xv + c;
+      const vx = ox + xv * scX, vy = oy - yv * scY;
+      if (vy >= 20 && vy <= h - 20 && vx >= 20 && vx <= plotW) {
+        ctx.fillStyle = '#a78bfa'; ctx.beginPath(); ctx.arc(vx, vy, 5.5, 0, Math.PI * 2); ctx.fill();
+      }
+      if (D >= 0) {
+        const r1 = (-b - Math.sqrt(D)) / (2 * a), r2 = (-b + Math.sqrt(D)) / (2 * a);
+        [r1, r2].forEach(r => {
+          const rx = ox + r * scX;
+          if (rx >= 20 && rx <= plotW) {
+            ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(rx, oy, 6, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+      }
+    }
+
+    // User marker roots if provided
+    if (Array.isArray(opts.userRoots)) {
+      opts.userRoots.forEach(ur => {
+        const ux = ox + ur * scX;
+        if (ux >= 20 && ux <= plotW) {
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(ux, oy, 9, 0, Math.PI * 2); ctx.stroke();
+        }
+      });
+    }
+
+    // Right info card
+    drawRoundedRect(490, 50, 245, 345, 12, '#101b32', '#273d66');
+    ctx.textAlign = 'left'; ctx.fillStyle = '#38bdf8'; ctx.font = '700 14px sans-serif';
+    ctx.fillText(opts.title || '抛物线与判别式监测', 510, 84);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '13px monospace';
+    ctx.fillText(`y = ${a}x² ${b>=0?'+':'−'} ${Math.abs(b)}x ${c>=0?'+':'−'} ${Math.abs(c)}`, 510, 120);
+
+    const isLin = Math.abs(a) < 1e-6;
+    ctx.fillStyle = isLin ? '#fbbf24' : D > 0 ? '#34d399' : Math.abs(D) < 0.05 ? '#22d3ee' : '#f87171';
+    ctx.font = '700 16px monospace';
+    ctx.fillText(isLin ? '⚠ 退化为一次直线！' : `Δ = ${D.toFixed(1)}`, 510, 162);
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = '12px monospace';
+    if (!isLin) {
+      const xv = -b / (2 * a), yv = a * xv * xv + b * xv + c;
+      ctx.fillText(`对称轴: x = ${xv.toFixed(2)}`, 510, 200);
+      ctx.fillText(`顶点纵坐标: y_v = ${yv.toFixed(2)}`, 510, 228);
+      ctx.fillText(`韦达和: ${(-b/a).toFixed(2)}`, 510, 256);
+      ctx.fillText(`韦达积: ${(c/a).toFixed(2)}`, 510, 284);
+      if (D >= 0) {
+        ctx.fillStyle = '#34d399';
+        ctx.fillText(`两根间距: ${(Math.sqrt(D)/Math.abs(a)).toFixed(2)}`, 510, 316);
+      } else {
+        ctx.fillStyle = '#f87171';
+        ctx.fillText('无实数根 (曲线悬空)', 510, 316);
+      }
+    }
+    if (opts.extraNote) {
+      ctx.fillStyle = '#fbbf24'; ctx.font = '700 12px monospace';
+      ctx.fillText(opts.extraNote, 510, 355);
+    }
+  }
+
+  function drawSquareComplete(w, h, b, rhs, userP, userQ) {
+    const ox = 110, oy = 85, X = 155, P = userP * 28;
+    // x^2 square
+    drawRoundedRect(ox, oy, X, X, 4, 'rgba(56,189,248,0.28)', '#38bdf8');
+    // Right rect (x * p)
+    drawRoundedRect(ox + X, oy, P, X, 4, 'rgba(167,139,250,0.28)', '#a78bfa');
+    // Bottom rect (p * x)
+    drawRoundedRect(ox, oy + X, X, P, 4, 'rgba(167,139,250,0.28)', '#a78bfa');
+    // Corner p^2
+    drawRoundedRect(ox + X, oy + X, P, P, 4, 'rgba(52,211,153,0.45)', '#34d399');
+
+    ctx.fillStyle = '#fff'; ctx.font = '700 16px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('x²', ox + X / 2, oy + X / 2 + 6);
+    ctx.fillText(`${userP}x`, ox + X + P / 2, oy + X / 2 + 6);
+    ctx.fillText(`${userP}x`, ox + X / 2, oy + X + P / 2 + 6);
+    ctx.fillStyle = '#34d399';
+    ctx.fillText(`${(userP*userP).toFixed(1)}`, ox + X + P / 2, oy + X + P / 2 + 6);
+
+    drawRoundedRect(445, 85, 285, 270, 12, '#101b32', '#273d66');
+    ctx.textAlign = 'left'; ctx.fillStyle = '#38bdf8'; ctx.font = '700 15px sans-serif';
+    ctx.fillText('几何配方法面积守恒仪', 465, 122);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '13px monospace';
+    ctx.fillText(`原式: x² + ${b}x = ${rhs}`, 465, 162);
+    ctx.fillText(`当前两矩形和: ${(2*userP).toFixed(1)}x`, 465, 198);
+    ctx.fillStyle = '#34d399';
+    ctx.fillText(`补角面积 p² = ${(userP*userP).toFixed(1)}`, 465, 234);
+    ctx.fillStyle = '#fbbf24'; ctx.font = '700 15px monospace';
+    ctx.fillText(`(x + ${userP})² = ${userQ}`, 465, 285);
+  }
+
+  function drawVietaScene(w, h, lv) {
+    const v = state.values;
+    const cfg = lv.cfg;
+    ctx.textAlign = 'center'; ctx.fillStyle = '#38bdf8'; ctx.font = '700 16px sans-serif';
+    ctx.fillText('韦达定理根系天平与判别式检验台', w / 2, 42);
+
+    if (cfg.kind === 'vieta_trap') {
+      const k = v.k;
+      const D = k * k - 4 * (k + 2);
+      const sqSum = k * k - 2 * (k + 2);
+      drawRoundedRect(85, 80, 590, 290, 12, '#101b32', D >= 0 && Math.abs(sqSum - 11) < 0.1 ? '#34d399' : '#273d66');
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '700 18px monospace';
+      ctx.fillText(`方程: x² − (${k})x + (${k + 2}) = 0`, w / 2, 132);
+      ctx.fillStyle = Math.abs(sqSum - 11) < 0.1 ? '#34d399' : '#fbbf24';
+      ctx.font = '700 17px monospace';
+      ctx.fillText(`韦达计算 x₁² + x₂² = k² − 2(k+2) = ${sqSum}  (目标: 11)`, w / 2, 190);
+      ctx.fillStyle = D >= 0 ? '#34d399' : '#f87171';
+      ctx.font = '800 20px monospace';
+      ctx.fillText(`判别式检验 Δ = k² − 4(k+2) = ${D}  ${D >= 0 ? '✓ 存在实数根！' : '✗ 无实数根 (必须舍去)！'}`, w / 2, 260);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '13px sans-serif';
+      ctx.fillText('提示：对比 k = 5 与 k = −3 的判别式符号差异！', w / 2, 325);
+      return;
+    }
+
+    drawRoundedRect(90, 80, 580, 290, 12, '#101b32', '#273d66');
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '700 17px monospace';
+    if (cfg.kind === 'basic') {
+      ctx.fillText('2x² − 10x + 6 = 0   ⇒   x² − 5x + 3 = 0', w / 2, 135);
+      ctx.fillStyle = '#38bdf8'; ctx.fillText(`你的 S = x₁ + x₂ = ${v.S}`, w / 2, 200);
+      ctx.fillStyle = '#a78bfa'; ctx.fillText(`你的 P = x₁ · x₂ = ${v.P}`, w / 2, 255);
+    } else if (cfg.kind === 'rev') {
+      ctx.fillText('x² + kx − 12 = 0   (已知 x₁ = 4)', w / 2, 135);
+      ctx.fillStyle = '#34d399'; ctx.fillText(`4 × x₂ = ${(4 * v.x2).toFixed(1)}  (目标 −12)`, w / 2, 200);
+      ctx.fillStyle = '#fbbf24'; ctx.fillText(`4 + x₂ = ${(4 + v.x2).toFixed(1)}  vs  −k = ${(-v.k).toFixed(1)}`, w / 2, 255);
+    } else if (cfg.kind === 'sqsum') {
+      ctx.fillText('x² − 5x + 3 = 0   ⇒   S = 5, P = 3', w / 2, 135);
+      ctx.fillStyle = '#38bdf8'; ctx.fillText('x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂', w / 2, 200);
+      ctx.fillStyle = '#34d399'; ctx.font = '800 22px monospace';
+      ctx.fillText(`当前提交值 = ${v.val}`, w / 2, 265);
+    } else if (cfg.kind === 'adv') {
+      ctx.fillText('x² − 6x + 4 = 0   ⇒   S = 6, P = 4', w / 2, 135);
+      ctx.fillStyle = '#38bdf8'; ctx.fillText(`1/x₁ + 1/x₂ = S / P  →  当前: ${v.inv}`, w / 2, 200);
+      ctx.fillStyle = '#a78bfa'; ctx.fillText(`(x₁ − x₂)² = S² − 4P  →  当前: ${v.diff2}`, w / 2, 260);
+    }
+  }
+
+  function drawAppScene(w, h, cfg, v) {
+    if (cfg.type === 'growth') {
+      const r = v.r / 100;
+      const y0 = 100, y1 = 100 * (1 + r), y2 = 100 * (1 + r) * (1 + r);
+      const base = 355, sc = 1.65;
+      ctx.textAlign = 'center'; ctx.fillStyle = '#38bdf8'; ctx.font = '700 15px sans-serif';
+      ctx.fillText('芯片月产能复利增长柱状仿真 (目标第 2 年 = 144 万片)', w / 2, 38);
+      [[180, y0, '第 0 年', '#64748b'], [360, y1, '第 1 年', '#38bdf8'], [540, y2, '第 2 年', Math.abs(y2 - 144) < 0.5 ? '#34d399' : '#fbbf24']].forEach(([bx, val, lb, col]) => {
+        const bh = Math.min(270, val * sc);
+        ctx.fillStyle = col; ctx.fillRect(bx - 42, base - bh, 84, bh);
+        ctx.fillStyle = '#fff'; ctx.font = '700 14px monospace';
+        ctx.fillText(`${val.toFixed(1)}`, bx, base - bh - 10);
+        ctx.fillStyle = '#94a3b8'; ctx.fillText(lb, bx, base + 22);
+      });
+      // Target dashed line at 144
+      const ty = base - 144 * sc;
+      ctx.setLineDash([6, 4]); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(90, ty); ctx.lineTo(670, ty); ctx.stroke();
+      ctx.setLineDash([]);
+    } else if (cfg.type === 'garden') {
+      const x = v.x, sc = 14, ox = 110, oy = 110;
+      const Lw = 20 * sc, Ww = 12 * sc;
+      // Full plot (path color)
+      drawRoundedRect(ox, oy, Lw, Ww, 4, '#334155', '#94a3b8');
+      // Translated remaining lawn (20-x) x (12-x)
+      const remL = Math.max(0, 20 - x) * sc, remW = Math.max(0, 12 - x) * sc;
+      drawRoundedRect(ox, oy, remL, remW, 4, 'rgba(52,211,153,0.45)', '#34d399');
+      ctx.fillStyle = '#fff'; ctx.font = '700 14px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`剩余草坪: ${(20-x).toFixed(1)} × ${(12-x).toFixed(1)} = ${((20-x)*(12-x)).toFixed(1)} m²`, ox + Lw / 2, oy + Ww + 32);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(`小路宽 x = ${x} m (目标剩余 180 m²)`, ox + Lw / 2, oy - 16);
+
+      drawRoundedRect(445, 100, 285, 220, 12, '#101b32', '#273d66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#34d399'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('平移拼块建模仪', 465, 138);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '13px monospace';
+      ctx.fillText('(20 − x)(12 − x) = 180', 465, 178);
+      ctx.fillText(`当前面积 = ${((20-x)*(12-x)).toFixed(1)} m²`, 465, 218);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+      ctx.fillText('平移法把十字路移到边缘，一步列方程！', 465, 268);
+    } else if (cfg.type === 'fence' || cfg.type === 'profit') {
+      const isProfit = cfg.type === 'profit';
+      const maxX = isProfit ? 40 : cfg.P / 2;
+      const fn = (t) => isProfit ? (20 + t) * (100 - 2 * t) : t * (cfg.P - 2 * t);
+      const maxY = isProfit ? 2600 : (cfg.P * cfg.P) / 8 + 15;
+      const minY = isProfit ? 1800 : 0;
+      const curX = isProfit ? v.x : (v.x ?? state.sandbox.xFence);
+
+      const ox = 85, oy = 365, pw = 580, ph = 280;
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + pw, oy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy - ph); ctx.stroke();
+
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const t = (i / 100) * maxX;
+        const val = fn(t);
+        const px = ox + (t / maxX) * pw;
+        const py = oy - ((val - minY) / (maxY - minY)) * ph;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      const curVal = fn(curX);
+      const cx = ox + (curX / maxX) * pw;
+      const cy = oy - ((curVal - minY) / (maxY - minY)) * ph;
+      ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = '700 15px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(isProfit ? `涨价 x = ${curX} 元 → 日利润 W = ${curVal.toFixed(0)} 元` : `宽 x = ${curX} m → 面积 S = ${curVal.toFixed(1)} m²`, w / 2, 46);
+    }
+  }
+
+  function renderCanvas() {
+    const w = canvas.width, h = canvas.height;
+    drawGridBg(w, h);
+
+    if (state.mode === 'sandbox') {
+      const sb = state.sandbox;
+      if (state.sandboxSub === 'para') drawParabola(w, h, sb.a, sb.b, sb.c, { title: '自由抛物线 & Δ 实时仪' });
+      else drawAppScene(w, h, { type: 'fence', P: sb.P }, { x: sb.xFence });
+      return;
+    }
+
+    const lv = LEVELS[state.levelIdx];
+    const v = state.values;
+    if (lv.mode === 'parabola') {
+      const c = lv.cfg;
+      if (c.kind === 'roots') drawParabola(w, h, c.a, c.b, c.c, { userRoots: [v.x1, v.x2] });
+      else if (c.kind === 'tune_c') drawParabola(w, h, c.a, c.b, v.k);
+      else if (c.kind === 'param_a') drawParabola(w, h, v.m - 2, 4, 2, { extraNote: v.m === 2 ? 'm=2 退化为一次方程!' : `当前 m = ${v.m}` });
+      else if (c.kind === 'dist1') drawParabola(w, h, 1, -6, v.k, { shadeRightOf1: true, extraNote: `f(1) = ${(v.k - 5).toFixed(1)}` });
+      else if (c.kind === 'sub') drawParabola(w, h, 1, -2, -3, { title: '换元 t² − 2t − 3 = 0 曲线', extraNote: 't=3 (2根) & t=−1 (1重根)' });
+      else if (c.kind === 'boss') drawParabola(w, h, 1, v.b, v.c, { title: 'BOSS 弹道拦截抛物线', extraNote: `你上报 y_min = ${v.ymin}` });
+    } else if (lv.mode === 'square') {
+      drawSquareComplete(w, h, lv.cfg.b, lv.cfg.rhs, v.p, v.q);
+    } else if (lv.mode === 'vieta') {
+      drawVietaScene(w, h, lv);
+    } else if (lv.mode === 'app') {
+      drawAppScene(w, h, lv.cfg, v);
+    }
+  }
+
+  // ========== EVENTS & SHORTCUTS ==========
+  $('startPlayBtn').onclick = () => { sfxClick(); state.phase = 'playing'; renderHeaderStats(); };
+  $('startSandboxBtn').onclick = () => { sfxClick(); state.mode = 'sandbox'; state.phase = 'playing'; renderAll(); };
+  $('pauseBtn').onclick = () => { sfxClick(); state.phase = state.phase === 'paused' ? 'playing' : 'paused'; renderHeaderStats(); };
+  $('modeCampaignBtn').onclick = () => { sfxClick(); state.mode = 'campaign'; state.phase = 'playing'; renderAll(); };
+  $('modeSandboxBtn').onclick = () => { sfxClick(); state.mode = 'sandbox'; state.phase = 'playing'; hideFeedback(); renderAll(); };
+  $('langBtn').onclick = () => { sfxClick(); state.lang = state.lang === 'zh' ? 'en' : 'zh'; saveState(); renderAll(); };
+  $('muteBtn').onclick = () => { state.muted = !state.muted; saveState(); renderHeaderStats(); };
+  $('clearSaveBtn').onclick = () => {
+    sfxClick();
+    state.completed = {}; state.history = [];
+    localStorage.removeItem(STORAGE_KEY);
+    initLevel(0);
+  };
+  $('resetLvlBtn').onclick = () => {
+    sfxClick();
+    if (state.mode === 'campaign') initLevel(state.levelIdx);
+    else { state.sandbox = { a: 1, b: -4, c: 3, P: 24, xFence: 6 }; renderAll(); }
+  };
+  $('submitBtn').onclick = () => verifyCurrentLevel();
+  $('hintBtn').onclick = () => showNextHint();
+  $('nextBtn').onclick = () => { sfxClick(); if (state.levelIdx < LEVELS.length - 1) initLevel(state.levelIdx + 1); };
+  $('tabCodexBtn').onclick = () => {
+    sfxClick();
+    $('tabCodexBtn').classList.add('active'); $('tabHistoryBtn').classList.remove('active');
+    $('codexList').style.display = 'flex'; $('historyList').style.display = 'none';
+  };
+  $('tabHistoryBtn').onclick = () => {
+    sfxClick();
+    $('tabHistoryBtn').classList.add('active'); $('tabCodexBtn').classList.remove('active');
+    $('codexList').style.display = 'none'; $('historyList').style.display = 'flex';
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+      if (e.key === 'Enter') verifyCurrentLevel();
+      return;
+    }
+    if (e.key === 'Enter') verifyCurrentLevel();
+    else if (e.key === 'h' || e.key === 'H') showNextHint();
+    else if (e.key === 'r' || e.key === 'R') initLevel(state.levelIdx);
+    else if (e.key === 'p' || e.key === 'P') { state.phase = state.phase === 'paused' ? 'playing' : 'paused'; renderHeaderStats(); }
+    else if (e.key === 'ArrowRight' && state.levelIdx < LEVELS.length - 1) initLevel(state.levelIdx + 1);
+    else if (e.key === 'ArrowLeft' && state.levelIdx > 0) initLevel(state.levelIdx - 1);
+  });
+
+  // ========== DETERMINISTIC AGENT API (window.__GA__ v1) ==========
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'm-g9s1-01',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    reset: (seed = 0) => {
+      state.mode = 'campaign';
+      state.phase = 'playing';
+      initLevel(typeof seed === 'number' && seed >= 0 && seed < LEVELS.length ? seed : 0);
+      return window.__GA__.state();
+    },
+    state: () => ({
+      phase: state.phase,
+      mode: state.mode,
+      levelIdx: state.levelIdx,
+      levelId: LEVELS[state.levelIdx].id,
+      values: { ...state.values },
+      completedCount: Object.keys(state.completed).length,
+      totalLevels: LEVELS.length,
+      totalStars: Object.values(state.completed).reduce((a, b) => a + b, 0),
+      attempts: state.attempts,
+      hintsUsed: state.hintsUsed
+    }),
+    status: () => (Object.keys(state.completed).length === LEVELS.length ? 'won' : state.phase),
+    phase: () => state.phase,
+    progress: () => Object.keys(state.completed).length / LEVELS.length,
+    legalActions: () => ['setValues', 'submit', 'hint', 'selectLevel', 'setMode', 'reset'],
+    actionTags: (action) => [action && action.type ? action.type : 'unknown'],
+    step: (action) => {
+      if (!action || typeof action !== 'object') return window.__GA__.state();
+      if (action.type === 'selectLevel') { state.mode = 'campaign'; state.phase = 'playing'; initLevel(action.idx || 0); }
+      else if (action.type === 'setValues') { Object.assign(state.values, action.patch || {}); renderControls(); }
+      else if (action.type === 'submit') { return verifyCurrentLevel(); }
+      else if (action.type === 'hint') { showNextHint(); }
+      else if (action.type === 'setMode') { state.mode = action.mode === 'sandbox' ? 'sandbox' : 'campaign'; renderAll(); }
+      else if (action.type === 'reset') { initLevel(state.levelIdx); }
+      return window.__GA__.state();
+    },
+    snapshot: () => JSON.parse(JSON.stringify({
+      mode: state.mode, phase: state.phase, levelIdx: state.levelIdx,
+      values: state.values, completed: state.completed, attempts: state.attempts, hintsUsed: state.hintsUsed
+    })),
+    restore: (snap) => {
+      if (!snap) return;
+      state.mode = snap.mode || 'campaign';
+      state.phase = snap.phase || 'playing';
+      state.levelIdx = snap.levelIdx || 0;
+      state.values = { ...(snap.values || {}) };
+      state.completed = { ...(snap.completed || {}) };
+      state.attempts = snap.attempts || 0;
+      state.hintsUsed = snap.hintsUsed || 0;
+      renderAll();
+    }
+  };
+  window.__GA_READY__ = true;
+
+  function loop() {
+    if (state.phase === 'playing') state.animPhase += 0.02;
+    renderCanvas();
+    requestAnimationFrame(loop);
+  }
+
+  loadState();
+  initLevel(state.levelIdx);
+  loop();
+})();
+</script>
+</body>
+</html>

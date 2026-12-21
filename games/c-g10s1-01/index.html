@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>摩尔枢纽与配液调度中心 · Mole Hub & Volumetric Lab</title>
+<style>
+:root{
+  --bg:#0b1220;--panel:#121c30;--panel2:#182540;--border:#273a5e;
+  --text:#e6eefc;--muted:#90a4c8;--accent:#38bdf8;--accent2:#a78bfa;
+  --good:#34d399;--warn:#fbbf24;--bad:#f87171;--cyan:#22d3ee;--pink:#f472b6;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 20% 0%,#152444 0%,var(--bg) 55%);color:var(--text);font-family:var(--font);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;outline:none;transition:all .15s ease}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:rgba(12,20,36,.92);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-badge{background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;font-weight:800;font-size:12px;padding:4px 8px;border-radius:6px;letter-spacing:.5px}
+.brand h1{font-size:16px;font-weight:700;letter-spacing:.3px}
+.brand .sub{font-size:11px;color:var(--muted)}
+.top-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:6px 11px;border-radius:8px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{border-color:var(--accent);background:#1f3154}
+.btn.primary{background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#38bdf8;color:#fff}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.good{background:linear-gradient(135deg,#059669,#10b981);border-color:#34d399;color:#fff}
+.btn.warn{background:rgba(251,191,36,.15);border-color:var(--warn);color:var(--warn)}
+.btn.active{background:rgba(56,189,248,.2);border-color:var(--accent);color:var(--accent)}
+.stat-pill{background:var(--panel);border:1px solid var(--border);padding:5px 10px;border-radius:999px;font-size:12px;font-family:var(--mono);display:inline-flex;align-items:center;gap:6px}
+main{flex:1;display:grid;grid-template-columns:250px 1fr 330px;gap:12px;padding:12px 16px;max-width:1540px;width:100%;margin:0 auto}
+@media(max-width:1180px){main{grid-template-columns:1fr;}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.card-title{font-size:13px;font-weight:700;color:var(--accent);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(39,58,94,.7);padding-bottom:6px}
+.tier-group{display:flex;flex-direction:column;gap:5px}
+.tier-hdr{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:4px;display:flex;justify-content:space-between}
+.lvl-list{display:grid;grid-template-columns:1fr;gap:4px;max-height:calc(100vh - 210px);overflow-y:auto;padding-right:3px}
+.lvl-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:8px;background:var(--panel2);border:1px solid transparent;color:var(--text);font-size:12px;text-align:left}
+.lvl-btn:hover{border-color:var(--accent)}
+.lvl-btn.active{background:rgba(56,189,248,.16);border-color:var(--accent)}
+.lvl-btn.done{border-left:3px solid var(--good)}
+.lvl-btn .stars{font-size:11px;color:var(--warn);white-space:nowrap}
+.canvas-wrap{position:relative;background:#080e1a;border:1px solid var(--border);border-radius:12px;overflow:hidden;min-height:430px;display:flex;flex-direction:column}
+#simCanvas{width:100%;height:450px;display:block;touch-action:none}
+.canvas-hud{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:rgba(12,20,36,.88);border-top:1px solid var(--border);font-size:12px;font-family:var(--mono)}
+.mission-box{background:rgba(24,37,64,.85);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:11px 13px;display:flex;flex-direction:column;gap:6px}
+.mission-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mission-tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(56,189,248,.18);color:var(--accent)}
+.mission-title{font-size:15px;font-weight:700}
+.mission-desc{font-size:13px;line-height:1.55;color:#d6e3fa}
+.formula-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.chip{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:6px;background:#0d1629;border:1px solid var(--border);color:var(--cyan)}
+.controls-area{display:flex;flex-direction:column;gap:10px}
+.ctrl-group{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.ctrl-label{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:#cfe0fc}
+.ctrl-val{font-family:var(--mono);color:var(--accent);font-size:13px;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+.num-row{display:flex;align-items:center;gap:6px}
+.num-input{flex:1;background:#0b1324;border:1px solid var(--border);color:var(--text);padding:7px 9px;border-radius:7px;font-family:var(--mono);font-size:14px;font-weight:700}
+.num-input:focus{border-color:var(--accent);outline:none}
+.step-btn{background:#0f1b33;border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:7px;font-family:var(--mono);font-size:12px;font-weight:700}
+.step-btn:hover{border-color:var(--accent)}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.opt-card{background:#0e182d;border:1px solid var(--border);border-radius:8px;padding:9px;color:var(--text);font-size:12px;text-align:left;display:flex;flex-direction:column;gap:3px}
+.opt-card:hover{border-color:var(--accent)}
+.opt-card.selected{background:rgba(56,189,248,.18);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.opt-card .sub-t{font-size:11px;color:var(--muted)}
+.action-row{display:flex;gap:8px;flex-wrap:wrap}
+.action-row .btn{flex:1;justify-content:center;padding:9px 12px;font-size:13px}
+.feedback{border-radius:9px;padding:10px 12px;font-size:12.5px;line-height:1.5;display:none}
+.feedback.show{display:block}
+.feedback.good{background:rgba(16,185,129,.14);border:1px solid var(--good);color:#bbf7d0}
+.feedback.bad{background:rgba(248,113,113,.14);border:1px solid var(--bad);color:#fecaca}
+.feedback.info{background:rgba(251,191,36,.12);border:1px solid var(--warn);color:#fde68a}
+.tabs{display:flex;gap:4px;background:#0d1629;padding:4px;border-radius:9px;border:1px solid var(--border)}
+.tab-btn{flex:1;padding:6px 8px;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;font-weight:600}
+.tab-btn.active{background:var(--panel2);color:var(--accent)}
+.codex-list,.history-list{display:flex;flex-direction:column;gap:7px;max-height:240px;overflow-y:auto}
+.codex-item{background:#0e182d;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px}
+.codex-item.locked{opacity:.48}
+.codex-item .ctitle{font-weight:700;color:var(--accent2);margin-bottom:3px}
+.codex-item .cformula{font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:3px}
+.kbd-bar{font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;border-top:1px solid rgba(39,58,94,.6)}
+kbd{background:#0b1324;border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-family:var(--mono);font-size:10px;color:var(--text)}
+.sandbox-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.readout-box{background:#0b1324;border:1px solid var(--border);border-radius:8px;padding:8px;font-family:var(--mono);font-size:12px;display:flex;flex-direction:column;gap:3px}
+.readout-box .rk{font-size:10px;color:var(--muted)}
+.readout-box .rv{font-size:15px;font-weight:700;color:var(--good)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <a class="btn" href="../../index.html" id="backHubBtn">← 返回知识图谱</a>
+    <span class="brand-badge">CHEM · G10S1-01</span>
+    <div>
+      <h1 id="gameTitle">摩尔枢纽与配液调度中心</h1>
+      <div class="sub" id="gameSub">阿伏伽德罗常数 · 标况气体 · 容量瓶误差与守恒工坊</div>
+    </div>
+  </div>
+  <div class="top-controls">
+    <span class="stat-pill" id="starCounter">★ 0 / 54</span>
+    <span class="stat-pill" id="clearCounter">✓ 0 / 18</span>
+    <button class="btn active" id="modeCampaignBtn">🎯 闯关模式 (18关)</button>
+    <button class="btn" id="modeSandboxBtn">🧪 自由沙盒</button>
+    <button class="btn" id="langBtn">EN / 中文</button>
+    <button class="btn" id="muteBtn">🔊 音效</button>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: LEVEL SELECTOR -->
+  <section class="card" id="leftPanel">
+    <div class="card-title">
+      <span id="lvlListTitle">拓扑关卡目录 (L1–L4)</span>
+      <span id="parBadge" style="font-size:11px;color:var(--muted)">Par 3★</span>
+    </div>
+    <div class="lvl-list" id="levelList"></div>
+  </section>
+
+  <!-- CENTER: LIVE CANVAS + MISSION -->
+  <section class="card" style="gap:10px">
+    <div class="mission-box" id="missionBox">
+      <div class="mission-head">
+        <span class="mission-tag" id="missionTag">L1-1 · 枢纽换算</span>
+        <span style="font-size:11px;color:var(--muted);font-family:var(--mono)" id="attemptInfo">尝试: 0 | 提示: 0/2</span>
+      </div>
+      <div class="mission-title" id="missionTitle">加载中...</div>
+      <div class="mission-desc" id="missionDesc"></div>
+      <div class="formula-strip" id="formulaStrip"></div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="simCanvas" width="760" height="450"></canvas>
+      <div class="canvas-hud">
+        <span id="hudLeft">n = m / M = N / N_A = V / V_m = c · V</span>
+        <span id="hudRight">STP: 0°C, 101 kPa, V_m = 22.4 L/mol</span>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedbackBox"></div>
+  </section>
+
+  <!-- RIGHT: CONTROLS + CODEX/HISTORY -->
+  <section class="card">
+    <div class="card-title">
+      <span id="ctrlPanelTitle">实验控制台</span>
+      <button class="btn" id="resetLvlBtn" style="padding:3px 8px;font-size:11px">↺ 重置</button>
+    </div>
+
+    <div class="controls-area" id="controlsArea"></div>
+
+    <div class="action-row" id="campaignActions">
+      <button class="btn primary" id="submitBtn">⚡ 校验调度 (Enter)</button>
+      <button class="btn warn" id="hintBtn">💡 提示 (H)</button>
+      <button class="btn good" id="nextBtn" style="display:none">下一关 →</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabCodexBtn">📘 规律图鉴 (<span id="codexCount">0</span>/8)</button>
+      <button class="tab-btn" id="tabHistoryBtn">🕒 最近记录</button>
+    </div>
+
+    <div class="codex-list" id="codexList"></div>
+    <div class="history-list" id="historyList" style="display:none"></div>
+
+    <div class="kbd-bar">
+      <span><kbd>Enter</kbd> 提交</span>
+      <span><kbd>H</kbd> 提示</span>
+      <span><kbd>R</kbd> 重置</span>
+      <span><kbd>←</kbd><kbd>→</kbd> 切关</span>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'steam_game_c_g10s1_01_v1';
+  const VM = 22.4;
+
+  // ========== BILINGUAL DICTIONARY ==========
+  const I18N = {
+    zh: {
+      backHub: '← 返回知识图谱',
+      title: '摩尔枢纽与配液调度中心',
+      sub: '阿伏伽德罗常数 · 标况气体 · 容量瓶误差与守恒工坊',
+      campaign: '🎯 闯关模式 (18关)',
+      sandbox: '🧪 自由沙盒',
+      lvlList: '拓扑关卡目录 (L1–L4)',
+      ctrlPanel: '实验控制台',
+      sandboxPanel: '自由沙盒实验台',
+      reset: '↺ 重置',
+      submit: '⚡ 校验调度 (Enter)',
+      hint: '💡 提示 (H)',
+      next: '下一关 →',
+      codex: '📘 规律图鉴',
+      history: '🕒 最近记录',
+      soundOn: '🔊 音效',
+      soundOff: '🔇 静音',
+      attempt: (a, h) => `尝试: ${a} | 提示: ${h}/2`,
+      noHistory: '暂无通关记录，完成任意关卡后自动保存。',
+      sandboxTitle: '自由双模实验台：四向摩尔枢纽 & 容量瓶定容误差仪',
+      sandboxDesc: '自由切换化学物质与参数，实时观察质量 m、微粒数 N、标况体积 V、浓度 c 的联动守恒，或拖动视线角度体验俯视/仰视对容量瓶定容浓度的真实影响。',
+      modeHub: '⚛ 四向摩尔枢纽',
+      modeFlask: '🧪 容量瓶误差仪',
+      allClear: '🎉 恭喜！你已通关全部 18 个摩尔枢纽与配液调度关卡！',
+      tierNames: { L1: 'L1 基础枢纽 (5关)', L2: 'L2 陷阱与稀释 (5关)', L3: 'L3 守恒与浓溶液 (4关)', L4: 'L4 综合与终极BOSS (4关)' }
+    },
+    en: {
+      backHub: '← Back to Graph',
+      title: 'Mole Hub & Volumetric Lab',
+      sub: 'Avogadro Constant · STP Gases · Volumetric Flask & Charge Balance',
+      campaign: '🎯 Campaign (18)',
+      sandbox: '🧪 Sandbox',
+      lvlList: 'Levels (L1–L4)',
+      ctrlPanel: 'Lab Console',
+      sandboxPanel: 'Sandbox Console',
+      reset: '↺ Reset',
+      submit: '⚡ Verify (Enter)',
+      hint: '💡 Hint (H)',
+      next: 'Next Level →',
+      codex: '📘 Laws Codex',
+      history: '🕒 Recent Runs',
+      soundOn: '🔊 Audio',
+      soundOff: '🔇 Muted',
+      attempt: (a, h) => `Tries: ${a} | Hints: ${h}/2`,
+      noHistory: 'No runs yet. Clear any level to log your performance.',
+      sandboxTitle: 'Dual-Mode Sandbox: 4-Spoke Mole Hub & Volumetric Meniscus Lab',
+      sandboxDesc: 'Pick any substance and drag m, n, V(STP), or c to watch live conservation across all 4 spokes, or tilt the sight-line angle to inspect real meniscus parallax error.',
+      modeHub: '⚛ 4-Spoke Mole Hub',
+      modeFlask: '🧪 Meniscus Error Lab',
+      allClear: '🎉 All 18 Mole Hub & Volumetric Lab missions cleared!',
+      tierNames: { L1: 'L1 Core Hub (5)', L2: 'L2 Traps & Dilution (5)', L3: 'L3 Mixtures & Stock (4)', L4: 'L4 Synthesis & BOSS (4)' }
+    }
+  };
+
+  // ========== 8 UNLOCKABLE CHEMISTRY LAWS (CODEX) ==========
+  const CODEX = [
+    { id: 'law1', unlockAt: 'L1-1', title: '质量-物质的量枢纽', titleEn: 'Mass–Mole Bridge', formula: 'n = m / M,  N = n · N_A', desc: '摩尔质量 M 的数值等于相对分子/原子质量（单位 g/mol），n 是连接宏观质量与微观粒子数的唯一桥梁。' },
+    { id: 'law2', unlockAt: 'L1-2', title: '标准状况气体摩尔体积', titleEn: 'STP Molar Volume', formula: 'n = V / V_m  (V_m = 22.4 L/mol)', desc: '仅限标准状况（0°C、101 kPa）下的气体（单一气体或混合气体均可）。非标况或液/固态严禁套用 22.4！' },
+    { id: 'law3', unlockAt: 'L1-4', title: '分子与原子/电子计数', titleEn: 'Sub-Particle Counting', formula: 'N(原子) = n(分子) × 脚标和 × N_A', desc: '求特定原子数或电子数时，必须先求分子/离子物质的量 n，再乘以单个微粒所含的原子数或电子数。' },
+    { id: 'law4', unlockAt: 'L2-2', title: '稀释守恒定律', titleEn: 'Dilution Conservation', formula: 'c₁ · V₁ = c₂ · V₂', desc: '稀释前后溶质的物质的量 n 不变。注意容量瓶体积以升（L）或统一毫升（mL）代入。' },
+    { id: 'law5', unlockAt: 'L2-4', title: '阿伏伽德罗推论（相对密度）', titleEn: 'Gas Relative Density', formula: 'D = ρ₁ / ρ₂ = M₁ / M₂', desc: '同温同压下，气体密度之比等于摩尔质量之比。对 H₂ 的相对密度乘以 2 即得目标气体摩尔质量。' },
+    { id: 'law6', unlockAt: 'L2-5', title: '容量瓶定容视线误差', titleEn: 'Meniscus Parallax Error', formula: 'c = n / V  ⇒  俯视 V↓ c↑，仰视 V↑ c↓', desc: '俯视刻度线时提前看到液面达到刻度，实际加水量偏少（V 偏小），故浓度 c 偏高；仰视则 V 偏大，c 偏低。' },
+    { id: 'law7', unlockAt: 'L3-2', title: '质量分数与物质的量浓度换算', titleEn: 'Mass % to Molarity', formula: 'c = 1000 · ρ · w / M', desc: '已知浓溶液密度 ρ (g/cm³) 与质量分数 w 时，直接用 1000ρw/M 算出物质的量浓度。' },
+    { id: 'law8', unlockAt: 'L4-2', title: '溶液电中性（电荷守恒）', titleEn: 'Electroneutrality', formula: 'Σ c(阳离子)·q₊ = Σ c(阴离子)·q₋', desc: '任何电解质溶液整体呈电中性，所有阳离子所带正电荷总浓度必等于所有阴离子所带负电荷总浓度。' }
+  ];
+
+  // ========== 18 PYTHON-VERIFIED LEVELS ==========
+  const LEVELS = [
+    // --- L1: Core Hub (5) ---
+    {
+      id: 'L1-1', tier: 'L1', mode: 'hub',
+      title: '水分子计量启动', titleEn: 'Water Mole Calibration',
+      desc: '反应釜需要精确投入 36 g 纯水 H₂O（M = 18 g/mol）。请调节核心物质的量 n 与分子总数 N（以 N_A 为单位），完成首次宏微对接。',
+      descEn: 'Calibrate 36 g of H₂O (M = 18 g/mol). Set the core mole amount n and molecule count N (in N_A).',
+      chips: ['m = 36 g', 'M(H₂O) = 18 g/mol', 'n = m / M'],
+      substance: { formula: 'H₂O', M: 18, state: 'liq', atoms: 3, electrons: 10 },
+      given: { m: 36 },
+      controls: [
+        { key: 'n', label: '物质的量 n (mol)', min: 0, max: 6, step: 0.5, init: 1.0, unit: 'mol' },
+        { key: 'N', label: '水分子数 N (× N_A)', min: 0, max: 6, step: 0.5, init: 1.0, unit: 'N_A' }
+      ],
+      target: { n: 2.0, N: 2.0 }, tol: 0.05,
+      hints: ['先用 n = m / M = 36 / 18 计算出水的物质的量 n。', '1 mol 分子含有 1 N_A 个分子，所以 n = 2.0 mol 对应 N = 2.0 N_A。'],
+      diagnose: (v) => {
+        if (Math.abs(v.n - 2.0) > 0.05) return `n = m / M = 36 / 18 = 2.0 mol，你当前设定 n = ${v.n} mol。`;
+        return `分子数 N = n · N_A，2.0 mol H₂O 含 2.0 N_A 个分子（不是原子数）。`;
+      },
+      successMsg: '宏微对接成功！36 g H₂O = 2.0 mol = 2.0 N_A 个水分子。'
+    },
+    {
+      id: 'L1-2', tier: 'L1', mode: 'hub',
+      title: '标况二氧化碳称重', titleEn: 'STP CO₂ Cylinder',
+      desc: '标况（0°C, 101 kPa）下气瓶充入 44.8 L 二氧化碳 CO₂（M = 44 g/mol）。请计算其物质的量 n 及对应质量 m。',
+      descEn: '44.8 L of CO₂ at STP (M = 44 g/mol). Find n (mol) and mass m (g).',
+      chips: ['V(STP) = 44.8 L', 'V_m = 22.4 L/mol', 'M(CO₂) = 44 g/mol'],
+      substance: { formula: 'CO₂', M: 44, state: 'gas', atoms: 3, electrons: 22 },
+      given: { V: 44.8 },
+      controls: [
+        { key: 'n', label: '物质的量 n (mol)', min: 0, max: 5, step: 0.5, init: 1.0, unit: 'mol' },
+        { key: 'm', label: '二氧化碳质量 m (g)', min: 0, max: 132, step: 4, init: 44, unit: 'g' }
+      ],
+      target: { n: 2.0, m: 88 }, tol: 0.2,
+      hints: ['标况下气体物质的量 n = V / 22.4 = 44.8 / 22.4。', '求得 n = 2.0 mol 后，质量 m = n × M = 2.0 × 44 = 88 g。'],
+      diagnose: (v) => {
+        if (Math.abs(v.n - 2.0) > 0.05) return `标况气体 n = 44.8 / 22.4 = 2.0 mol，检查除法是否误算。`;
+        return `质量 m = n · M = 2.0 × 44 = 88 g，不要直接把体积数当质量！`;
+      },
+      successMsg: '标况气体枢纽贯通！44.8 L CO₂ → 2.0 mol → 88 g。'
+    },
+    {
+      id: 'L1-3', tier: 'L1', mode: 'flask',
+      title: '生理盐水母液称量', titleEn: 'NaCl Stock Prep',
+      desc: '需配制 0.5 L、浓度为 2.0 mol/L 的 NaCl 溶液（M = 58.5 g/mol）。请在天平上称取准确的 NaCl 质量 m。',
+      descEn: 'Prepare 0.5 L of 2.0 mol/L NaCl (M = 58.5 g/mol). Set the exact solute mass m (g).',
+      chips: ['V = 0.5 L', 'c = 2.0 mol/L', 'M(NaCl) = 58.5 g/mol'],
+      substance: { formula: 'NaCl', M: 58.5, state: 'sol' },
+      flaskCfg: { V_nom: 0.5, c_target: 2.0, eyeFixed: 0 },
+      controls: [
+        { key: 'm', label: '称取 NaCl 质量 m (g)', min: 0, max: 117, step: 0.5, init: 29.5, unit: 'g' }
+      ],
+      target: { m: 58.5 }, tol: 0.2,
+      hints: ['先求溶质物质的量 n = c · V = 2.0 × 0.5 = 1.0 mol。', '再求质量 m = n · M = 1.0 × 58.5 = 58.5 g。'],
+      diagnose: (v) => v.m > 58.5 ? `溶质偏多！n = c·V = 2.0 × 0.5 = 1.0 mol，只需 58.5 g（你称了 ${v.m} g，浓度会偏高）。` : `溶质偏少！1.0 mol NaCl 需要 58.5 g。`,
+      successMsg: '配液精准！0.5 L × 2.0 mol/L = 1.0 mol NaCl = 58.5 g。'
+    },
+    {
+      id: 'L1-4', tier: 'L1', mode: 'hub',
+      title: '硫酸分子原子拆解', titleEn: 'H₂SO₄ Atom Counter',
+      desc: '取 1.0 mol 硫酸分子 H₂SO₄。请统计其中含有的氢原子数 N(H) 以及全部原子总数 N(总)（均以 N_A 为单位）。',
+      descEn: 'Given 1.0 mol H₂SO₄, determine H atoms N(H) and total atoms N(total) in N_A.',
+      chips: ['n(H₂SO₄) = 1.0 mol', '1 分子 = 2 H + 1 S + 4 O'],
+      substance: { formula: 'H₂SO₄', M: 98, state: 'liq', atoms: 7, electrons: 50 },
+      given: { n: 1.0 },
+      controls: [
+        { key: 'nH', label: '氢原子数 N(H) (× N_A)', min: 0, max: 8, step: 0.5, init: 1.0, unit: 'N_A' },
+        { key: 'nAll', label: '总原子数 N(总) (× N_A)', min: 0, max: 12, step: 0.5, init: 3.0, unit: 'N_A' }
+      ],
+      target: { nH: 2.0, nAll: 7.0 }, tol: 0.05,
+      hints: ['每个 H₂SO₄ 分子有 2 个 H、1 个 S、4 个 O。', '总原子脚标和 = 2 + 1 + 4 = 7，因此 1.0 mol 分子含 7.0 N_A 个原子。'],
+      diagnose: (v) => {
+        if (Math.abs(v.nH - 2.0) > 0.05) return `每个 H₂SO₄ 含 2 个 H 原子，所以 N(H) = 2.0 N_A。`;
+        return `别漏掉 S 原子！2(H) + 1(S) + 4(O) = 7，总原子数应为 7.0 N_A。`;
+      },
+      successMsg: '微粒拆解准确！1 mol H₂SO₄ 含 2 N_A H 原子、7 N_A 总原子。'
+    },
+    {
+      id: 'L1-5', tier: 'L1', mode: 'hub',
+      title: '双原子氧气跨轴换算', titleEn: 'Diatomic O₂ Bridge',
+      desc: '标况下有 11.2 L 氧气 O₂（M = 32 g/mol）。请同时算出其中氧原子总数 N(O)（× N_A）与氧气质量 m（g）。',
+      descEn: '11.2 L O₂ at STP (M = 32 g/mol). Find O atoms N(O) in N_A and mass m (g).',
+      chips: ['V(STP) = 11.2 L', 'O₂ 为双原子分子', 'M(O₂) = 32 g/mol'],
+      substance: { formula: 'O₂', M: 32, state: 'gas', atoms: 2, electrons: 16 },
+      given: { V: 11.2 },
+      controls: [
+        { key: 'nO', label: '氧原子数 N(O) (× N_A)', min: 0, max: 4, step: 0.5, init: 0.5, unit: 'N_A' },
+        { key: 'm', label: '氧气质量 m (g)', min: 0, max: 64, step: 2, init: 32, unit: 'g' }
+      ],
+      target: { nO: 1.0, m: 16 }, tol: 0.1,
+      hints: ['先算 n(O₂) = 11.2 / 22.4 = 0.5 mol。', '每个 O₂ 含 2 个 O 原子，故 n(O) = 0.5 × 2 = 1.0 mol；质量 m = 0.5 × 32 = 16 g。'],
+      diagnose: (v) => {
+        if (Math.abs(v.nO - 1.0) > 0.05) return `常见陷阱！0.5 mol 是 O₂ 分子数，但题目问的是氧原子数 N(O) = 0.5 × 2 = 1.0 N_A。`;
+        return `质量 m = n(O₂) × M(O₂) = 0.5 × 32 = 16 g。`;
+      },
+      successMsg: '完美避开双原子陷阱！11.2 L O₂ = 0.5 mol O₂ = 1.0 N_A O 原子 = 16 g。'
+    },
+
+    // --- L2: Traps & Dilution (5) ---
+    {
+      id: 'L2-1', tier: 'L2', mode: 'trap',
+      title: '标况 22.4 L 致命物态陷阱', titleEn: 'STP 22.4 L Phase Trap',
+      desc: '检验室在标准状况（0°C、101 kPa）下各量取了 22.4 L 的四种物质。请点击选出「唯一」物质的量恰好为 1.0 mol 的物质！',
+      descEn: 'At STP (0°C, 101 kPa), 22.4 L of 4 substances are measured. Select the ONLY one equal to 1.0 mol!',
+      chips: ['STP = 0°C, 101 kPa', 'V_m = 22.4 L/mol 仅限气体'],
+      options: [
+        { id: 'H2O', label: 'H₂O (水)', sub: '0°C 时为液态/冰水混合物', state: 'liq', realMol: '~1244 mol' },
+        { id: 'CCl4', label: 'CCl₄ (四氯化碳)', sub: '沸点 76.8°C，0°C 为液态', state: 'liq', realMol: '~232 mol' },
+        { id: 'N2', label: 'N₂ (氮气)', sub: '沸点 -196°C，0°C 为气态', state: 'gas', realMol: '1.00 mol' },
+        { id: 'SO3', label: 'SO₃ (三氧化硫)', sub: '熔点 16.8°C，0°C 为固态晶体', state: 'sol', realMol: '~538 mol' }
+      ],
+      target: { pick: 'N2' },
+      hints: ['22.4 L/mol 的前提是：标况（0°C, 101 kPa）且必须为气态。', '水、CCl₄ 在 0°C 是液体，SO₃ 熔点 16.8°C 在 0°C 是固体，只有 N₂ 是气体！'],
+      diagnose: (v) => {
+        if (v.pick === 'H2O') return '错！0°C 时水是液态（或冰），22.4 L 水约重 22.4 kg，远超 1 mol（约 1244 mol）！';
+        if (v.pick === 'CCl4') return '错！CCl₄ 常温标况下都是液态，严禁套用 22.4 L/mol！';
+        if (v.pick === 'SO3') return '经典高频坑！SO₃ 熔点 16.8°C，标况 0°C 下是固态晶体，不能用 22.4 L/mol！';
+        return '请选择一种物质进行物态检测。';
+      },
+      successMsg: '火眼金睛！标况 0°C 下只有 N₂ 是气体，22.4 L 恰好为 1.0 mol。'
+    },
+    {
+      id: 'L2-2', tier: 'L2', mode: 'flask',
+      title: '浓盐酸精准稀释', titleEn: 'HCl Dilution c₁V₁=c₂V₂',
+      desc: '现有 100 mL 浓度为 4.0 mol/L 的盐酸母液。现需将其稀释至 0.5 mol/L，请调节稀释后的最终溶液总体积 V₂（mL）。',
+      descEn: 'Dilute 100 mL of 4.0 mol/L HCl to 0.5 mol/L. Set the final total volume V₂ (mL).',
+      chips: ['c₁ = 4.0 mol/L', 'V₁ = 100 mL', 'c₂ = 0.5 mol/L', 'c₁V₁ = c₂V₂'],
+      substance: { formula: 'HCl', M: 36.5, state: 'sol' },
+      flaskCfg: { dilution: true, c1: 4.0, V1: 100, c_target: 0.5, eyeFixed: 0 },
+      controls: [
+        { key: 'V2', label: '稀释后总体积 V₂ (mL)', min: 100, max: 1200, step: 50, init: 400, unit: 'mL' }
+      ],
+      target: { V2: 800 }, tol: 5,
+      hints: ['稀释前后溶质物质的量守恒：c₁ · V₁ = c₂ · V₂。', '4.0 × 100 = 0.5 × V₂ ⇒ V₂ = 800 mL。'],
+      diagnose: (v) => {
+        const curC = (4.0 * 100) / v.V2;
+        return `当前总体积 ${v.V2} mL 时，实际浓度 c₂ = 400 / ${v.V2} = ${curC.toFixed(2)} mol/L（目标 0.50 mol/L）。`;
+      },
+      successMsg: '稀释守恒达成！100 mL × 4.0 mol/L = 800 mL × 0.5 mol/L。'
+    },
+    {
+      id: 'L2-3', tier: 'L2', mode: 'hub',
+      title: '硫酸铝离子浓度解码', titleEn: 'Al₂(SO₄)₃ Ion Molarity',
+      desc: '配制好的 0.5 mol/L 硫酸铝 Al₂(SO₄)₃ 溶液中完全电离。请调出 Al³⁺ 浓度与 SO₄²⁻ 浓度（mol/L）。',
+      descEn: 'In 0.5 mol/L Al₂(SO₄)₃ (fully dissociated), determine c(Al³⁺) and c(SO₄²⁻).',
+      chips: ['Al₂(SO₄)₃ = 2 Al³⁺ + 3 SO₄²⁻', 'c(溶质) = 0.5 mol/L'],
+      substance: { formula: 'Al₂(SO₄)₃', M: 342, state: 'sol', atoms: 17 },
+      given: { c: 0.5 },
+      controls: [
+        { key: 'cAl', label: 'c(Al³⁺) (mol/L)', min: 0, max: 3, step: 0.25, init: 0.5, unit: 'mol/L' },
+        { key: 'cSO4', label: 'c(SO₄²⁻) (mol/L)', min: 0, max: 3, step: 0.25, init: 0.5, unit: 'mol/L' }
+      ],
+      target: { cAl: 1.0, cSO4: 1.5 }, tol: 0.05,
+      hints: ['1 mol Al₂(SO₄)₃ 电离出 2 mol Al³⁺ 和 3 mol SO₄²⁻，与溶液体积大小无关！', 'c(Al³⁺) = 0.5 × 2 = 1.0 mol/L，c(SO₄²⁻) = 0.5 × 3 = 1.5 mol/L。'],
+      diagnose: (v) => `注意电离化学计量比！Al₂(SO₄)₃ 含 2 个 Al³⁺ 和 3 个 SO₄²⁻，浓度直接乘以 2 和 3。`,
+      successMsg: '电离比例准确！c(Al³⁺) = 1.0 mol/L，c(SO₄²⁻) = 1.5 mol/L（正负电荷均为 3.0 mol/L）。'
+    },
+    {
+      id: 'L2-4', tier: 'L2', mode: 'hub',
+      title: '未知气体相对密度破案', titleEn: 'Gas Relative Density',
+      desc: '同温同压下，测得某未知气体对氢气 H₂ 的相对密度 D = ρ(气) / ρ(H₂) = 22。请推算其摩尔质量 M，并识别气体身份。',
+      descEn: 'An unknown gas has relative density D = 22 vs H₂ at the same T, P. Find its molar mass M and identity.',
+      chips: ['D = M(气) / M(H₂) = 22', 'M(H₂) = 2 g/mol'],
+      substance: { formula: '未知气体', M: 44, state: 'gas', atoms: 3 },
+      given: { D_H2: 22 },
+      controls: [
+        { key: 'M', label: '推算摩尔质量 M (g/mol)', min: 10, max: 80, step: 2, init: 22, unit: 'g/mol' },
+        { key: 'gas', type: 'select', label: '匹配气体身份', options: [
+          { id: 'CH4', label: 'CH₄ (16)' }, { id: 'CO', label: 'CO (28)' },
+          { id: 'O2', label: 'O₂ (32)' }, { id: 'CO2', label: 'CO₂ (44)' }
+        ], init: 'CO' }
+      ],
+      target: { M: 44, gas: 'CO2' }, tol: 0.5,
+      hints: ['同温同压下，密度比等于摩尔质量比：M(气) = D × M(H₂)。', 'M(气) = 22 × 2 = 44 g/mol，对应二氧化碳 CO₂。'],
+      diagnose: (v) => {
+        if (Math.abs(v.M - 44) > 0.5) return `别忘了 H₂ 的摩尔质量是 2 g/mol 而不是 1！M = 22 × 2 = 44 g/mol。`;
+        return `摩尔质量 44 g/mol 对应的气体是 CO₂（12 + 16×2 = 44）。`;
+      },
+      successMsg: '破案成功！M = 22 × 2 = 44 g/mol，锁定目标气体 CO₂。'
+    },
+    {
+      id: 'L2-5', tier: 'L2', mode: 'flask',
+      title: '容量瓶定容俯视误差诊断', titleEn: 'Meniscus Parallax Trap',
+      desc: '操作员在容量瓶定容时「俯视」刻度线（视线从上方斜向下看）。请拖动视线角度模拟俯视，观察真实液面高度，并判定最终浓度偏差！',
+      descEn: 'An operator looks DOWN (overhead parallax) at the volumetric flask mark. Tilt the eye angle to simulate looking down and diagnose the concentration error.',
+      chips: ['c = n / V', '俯视 ⇒ 提前看到液面达标'],
+      substance: { formula: 'NaCl', M: 58.5, state: 'sol' },
+      flaskCfg: { V_nom: 0.5, c_target: 1.0, parallaxMode: true },
+      controls: [
+        { key: 'eye', label: '视线角度 (+为俯视，-为仰视)', min: -25, max: 25, step: 5, init: 0, unit: '°' },
+        { key: 'err', type: 'select', label: '俯视定容导致的浓度结果', options: [
+          { id: 'high', label: '偏高 (V偏小 → c偏大)' },
+          { id: 'exact', label: '无影响 (c不变)' },
+          { id: 'low', label: '偏低 (V偏大 → c偏小)' }
+        ], init: 'exact' }
+      ],
+      target: { eyeMin: 10, err: 'high' },
+      hints: ['把视线滑块向右拉到正角度（≥ +10°），观察蓝色视线穿过刻度线落在液面凹处下方！', '俯视时实际液面低于刻度线，溶剂加少了（V 偏小），由 c = n/V 可知浓度偏高！'],
+      diagnose: (v) => {
+        if (v.eye < 10) return '请先将视线角度滑块向右调至俯视状态（≥ +10°），亲自观察光路与液面位置！';
+        return '看画布上的真实液面！俯视时实际液面在刻度线下方，V 偏小，n 不变，所以 c = n/V 偏高！';
+      },
+      successMsg: '误差原理彻底掌握！口诀：俯视“高”（V小c高），仰视“低”（V大c低）。'
+    },
+
+    // --- L3: Mixtures & Stock (4) ---
+    {
+      id: 'L3-1', tier: 'L3', mode: 'mix',
+      title: 'O₂/O₃ 混合气体原子守恒', titleEn: 'O₂ / O₃ Constant Atoms',
+      desc: '密闭容器中装有总质量恒为 48 g 的 O₂ 与 O₃ 混合气体。试拖动 O₂ 质量占比滑块，观察氧原子总数如何变化，并提交最终氧原子数 N(O)！',
+      descEn: 'A 48 g mixture of O₂ and O₃. Drag the O₂ mass split slider to observe N(O), then submit total O atoms (in N_A).',
+      chips: ['m(总) = 48 g', 'O₂ 与 O₃ 均只含 O 原子', 'M(O) = 16 g/mol'],
+      mixCfg: { type: 'o2o3', totalMass: 48 },
+      controls: [
+        { key: 'o2Mass', label: '实验探索：O₂ 所占质量 (g)', min: 0, max: 48, step: 4, init: 24, unit: 'g' },
+        { key: 'nO', label: '氧原子总数 N(O) (× N_A)', min: 0, max: 6, step: 0.5, init: 2.0, unit: 'N_A' }
+      ],
+      target: { nO: 3.0 }, tol: 0.05,
+      hints: ['无论 O₂ 和 O₃ 怎么分配比例，这 48 g 气体里全都是氧元素！', '直接用氧原子摩尔质量 16 g/mol：n(O) = 48 / 16 = 3.0 mol ⇒ 3.0 N_A。'],
+      diagnose: (v) => `不管 O₂ 占 ${v.o2Mass} g 还是 0 g，总质量 48 g 全是氧原子：48 / 16 = 3.0 N_A（与混合比无关）！`,
+      successMsg: '极简守恒美学！同元素单质混合物求原子数，直接 m(总)/M(原子) = 48/16 = 3.0 N_A。'
+    },
+    {
+      id: 'L3-2', tier: 'L3', mode: 'flask',
+      title: '98% 浓硫酸浓度换算', titleEn: '98% H₂SO₄ Molarity',
+      desc: '试剂瓶标签标注：浓硫酸质量分数 w = 98%，密度 ρ = 1.84 g/cm³，M = 98 g/mol。请用 c = 1000ρw / M 算出其物质的量浓度。',
+      descEn: 'Conc. H₂SO₄: w = 98%, ρ = 1.84 g/cm³, M = 98 g/mol. Compute its molarity c (mol/L).',
+      chips: ['w = 98% = 0.98', 'ρ = 1.84 g/cm³', 'c = 1000ρw / M'],
+      substance: { formula: 'H₂SO₄', M: 98, state: 'sol' },
+      flaskCfg: { stockCalc: true, rho: 1.84, w: 0.98, M: 98, eyeFixed: 0 },
+      controls: [
+        { key: 'c', label: '浓硫酸浓度 c (mol/L)', min: 1, max: 25, step: 0.2, init: 10.0, unit: 'mol/L' }
+      ],
+      target: { c: 18.4 }, tol: 0.15,
+      hints: ['代入公式 c = 1000 × 1.84 × 0.98 / 98。', '0.98 / 98 = 0.01，1000 × 0.01 = 10，所以 c = 10 × 1.84 = 18.4 mol/L！'],
+      diagnose: (v) => `注意 w = 98% = 0.98 不是 98！1000 × 1.84 × 0.98 / 98 = 18.4 mol/L。`,
+      successMsg: '记住这个经典常数！98% 浓硫酸（ρ=1.84）的浓度恰好是 18.4 mol/L。'
+    },
+    {
+      id: 'L3-3', tier: 'L3', mode: 'flask',
+      title: '浓硫酸量取稀释调度', titleEn: 'Diluting 18.4 M H₂SO₄',
+      desc: '利用上一关的 18.4 mol/L 浓硫酸母液，现需配制 500 mL 浓度为 1.84 mol/L 的稀硫酸。需要用量筒量取多少 mL 浓硫酸？',
+      descEn: 'Prepare 500 mL of 1.84 mol/L H₂SO₄ from 18.4 mol/L stock. How many mL of stock are needed?',
+      chips: ['c₁ = 18.4 mol/L', 'c₂ = 1.84 mol/L', 'V₂ = 500 mL'],
+      substance: { formula: 'H₂SO₄', M: 98, state: 'sol' },
+      flaskCfg: { dilutionRev: true, c1: 18.4, c2: 1.84, V2: 500, eyeFixed: 0 },
+      controls: [
+        { key: 'V1', label: '量取浓硫酸体积 V₁ (mL)', min: 5, max: 150, step: 5, init: 25, unit: 'mL' }
+      ],
+      target: { V1: 50 }, tol: 1,
+      hints: ['浓度从 18.4 降到 1.84，恰好稀释了 10 倍。', 'V₁ = c₂V₂ / c₁ = 1.84 × 500 / 18.4 = 50 mL（切记：酸入水，不可水入酸！）。'],
+      diagnose: (v) => `按 c₁V₁ = c₂V₂：18.4 × V₁ = 1.84 × 500 ⇒ V₁ = 50 mL。`,
+      successMsg: '量取准确！50 mL 浓硫酸缓慢沿玻璃棒注入水中，冷却后转入 500 mL 容量瓶定容。'
+    },
+    {
+      id: 'L3-4', tier: 'L3', mode: 'hub',
+      title: '铵根离子电子数计数', titleEn: 'NH₄⁺ Electron Counter',
+      desc: '测得溶液中含有 36 g 铵根离子 NH₄⁺（M = 18 g/mol）。请计算 NH₄⁺ 的物质的量以及所含电子总数 N(e⁻)（× N_A）！',
+      descEn: 'Given 36 g of NH₄⁺ ions (M = 18 g/mol), find n(NH₄⁺) and total electrons N(e⁻) in N_A.',
+      chips: ['m(NH₄⁺) = 36 g', 'N(7e⁻) + 4×H(1e⁻) − 1e⁻ = 10e⁻'],
+      substance: { formula: 'NH₄⁺', M: 18, state: 'sol', atoms: 5, electrons: 10 },
+      given: { m: 36 },
+      controls: [
+        { key: 'n', label: 'n(NH₄⁺) (mol)', min: 0, max: 5, step: 0.5, init: 1.0, unit: 'mol' },
+        { key: 'nE', label: '电子总数 N(e⁻) (× N_A)', min: 0, max: 30, step: 1, init: 10, unit: 'N_A' }
+      ],
+      target: { n: 2.0, nE: 20.0 }, tol: 0.2,
+      hints: ['n(NH₄⁺) = 36 / 18 = 2.0 mol。带 +1 价说明失去 1 个电子！', '1 个 NH₄⁺ 含 7 + 4×1 - 1 = 10 个电子（与 Ne 等电子），故 2.0 mol 含 20 N_A 个电子。'],
+      diagnose: (v) => {
+        if (Math.abs(v.n - 2.0) > 0.1) return `NH₄⁺ 摩尔质量 = 14 + 4 = 18 g/mol，36 g 为 2.0 mol。`;
+        if (Math.abs(v.nE - 22) < 0.5) return '掉进正电荷坑啦！NH₄⁺ 带 1 个正电荷意味着「失去」1 个电子，每个离子是 10 个电子而非 11 个！';
+        return `1 个 NH₄⁺ 含 10 个电子，2.0 mol 共含 2.0 × 10 = 20 N_A 个电子。`;
+      },
+      successMsg: '十电子微粒精通！NH₄⁺、H₂O、CH₄、OH⁻ 均为经典 10e⁻ 微粒，2.0 mol 含 20 N_A 电子。'
+    },
+
+    // --- L4: Synthesis & BOSS (4) ---
+    {
+      id: 'L4-1', tier: 'L4', mode: 'mix',
+      title: 'CO / CO₂ 平均摩尔质量配比', titleEn: 'Average Molar Mass Lever',
+      desc: '合成气管道需要由 CO（M=28）与 CO₂（M=44）混合出平均摩尔质量 M̄ = 36 g/mol 的原料气（总物质的量 4.0 mol）。请调节两者物质的量！',
+      descEn: 'Mix CO (M=28) and CO₂ (M=44) to total 4.0 mol with average molar mass M̄ = 36 g/mol.',
+      chips: ['M(CO) = 28', 'M(CO₂) = 44', '目标 M̄ = 36 g/mol', '总计 4.0 mol'],
+      mixCfg: { type: 'avgM', M1: 28, M2: 44, targetM: 36, totalN: 4.0 },
+      controls: [
+        { key: 'nCO', label: 'CO 物质的量 (mol)', min: 0, max: 4, step: 0.5, init: 1.0, unit: 'mol' },
+        { key: 'nCO2', label: 'CO₂ 物质的量 (mol)', min: 0, max: 4, step: 0.5, init: 3.0, unit: 'mol' }
+      ],
+      target: { nCO: 2.0, nCO2: 2.0 }, tol: 0.05,
+      hints: ['十字交叉法：|36 - 28| = 8，|44 - 36| = 8，故 n(CO) : n(CO₂) = 1 : 1。', '总物质的量要求 4.0 mol，因此各取 2.0 mol。'],
+      diagnose: (v) => {
+        const tot = v.nCO + v.nCO2;
+        if (Math.abs(tot - 4.0) > 0.05) return `总物质的量需为 4.0 mol，当前合计 ${tot.toFixed(1)} mol。`;
+        const avg = (v.nCO * 28 + v.nCO2 * 44) / tot;
+        return `当前平均摩尔质量 M̄ = ${avg.toFixed(1)} g/mol，目标 36.0 g/mol（36 恰好是 28 和 44 的中点）。`;
+      },
+      successMsg: '杠杆平衡！CO 与 CO₂ 按 1:1 混合，M̄ = (2×28 + 2×44)/4 = 36.0 g/mol。'
+    },
+    {
+      id: 'L4-2', tier: 'L4', mode: 'mix',
+      title: '电解质溶液电荷守恒天平', titleEn: 'Ion Charge Balance Scale',
+      desc: '某混合溶液中测得：c(Na⁺) = 0.4 mol/L，c(Mg²⁺) = 0.3 mol/L，c(Cl⁻) = 0.2 mol/L，其余阴离子只有 SO₄²⁻。请利用电荷守恒求出 c(SO₄²⁻)！',
+      descEn: 'Given c(Na⁺)=0.4, c(Mg²⁺)=0.3, c(Cl⁻)=0.2 mol/L, find c(SO₄²⁻) by electroneutrality.',
+      chips: ['c(Na⁺)+2c(Mg²⁺) = c(Cl⁻)+2c(SO₄²⁻)'],
+      mixCfg: { type: 'charge', Na: 0.4, Mg: 0.3, Cl: 0.2 },
+      controls: [
+        { key: 'cSO4', label: 'c(SO₄²⁻) (mol/L)', min: 0, max: 1.2, step: 0.05, init: 0.2, unit: 'mol/L' }
+      ],
+      target: { cSO4: 0.4 }, tol: 0.02,
+      hints: ['正电荷总浓度 = 1×0.4 + 2×0.3 = 1.0 mol/L（别忘了 Mg²⁺ 带 2 个正电荷！）。', '负电荷总浓度 = 1×0.2 + 2×c(SO₄²⁻) = 1.0 ⇒ 2c(SO₄²⁻) = 0.8 ⇒ c(SO₄²⁻) = 0.4 mol/L。'],
+      diagnose: (v) => {
+        const neg = 0.2 + 2 * v.cSO4;
+        if (Math.abs(v.cSO4 - 0.8) < 0.03) return '忘记除以 2 啦！SO₄²⁻ 带 2 个负电荷，负电荷差值 0.8 对应 c(SO₄²⁻) = 0.4 mol/L！';
+        return `正电荷总计 1.00 mol/L，你当前负电荷总计 ${neg.toFixed(2)} mol/L，溶液未达电中性！`;
+      },
+      successMsg: '电荷天平完美归零！正电荷 1.0 mol/L = 负电荷 0.2 + 2×0.4 = 1.0 mol/L。'
+    },
+    {
+      id: 'L4-3', tier: 'L4', mode: 'flask',
+      title: '氨气喷泉溶解浓度计算', titleEn: 'NH₃ Gas Dissolution',
+      desc: '将标况下 22.4 L 氨气 NH₃ 完全溶于水，最终配成 0.25 L（250 mL）氨水。请算出氨水浓度 c(NH₃)（注意：溶解后体积不是溶剂水体积，而是溶液总体积 0.25 L）。',
+      descEn: 'Dissolve 22.4 L STP NH₃ into water to form 0.25 L total solution. Find molarity c (mol/L).',
+      chips: ['V(NH₃, STP) = 22.4 L', 'V(溶液) = 0.25 L', 'c = n / V(溶液)'],
+      substance: { formula: 'NH₃', M: 17, state: 'sol' },
+      flaskCfg: { V_nom: 0.25, c_target: 4.0, gasDissolve: true, eyeFixed: 0 },
+      controls: [
+        { key: 'c', label: '氨水物质的量浓度 c (mol/L)', min: 0.5, max: 8, step: 0.5, init: 2.0, unit: 'mol/L' }
+      ],
+      target: { c: 4.0 }, tol: 0.05,
+      hints: ['先由标况气体求溶质物质的量：n(NH₃) = 22.4 / 22.4 = 1.0 mol。', 'c = n / V(溶液) = 1.0 / 0.25 = 4.0 mol/L。'],
+      diagnose: (v) => `n = 1.0 mol，溶液体积 V = 0.25 L，c = 1.0 / 0.25 = 4.0 mol/L（不是乘以 0.25）。`,
+      successMsg: '喷泉实验精准核算！1.0 mol NH₃ 定容至 0.25 L 得到 4.0 mol/L 氨水。'
+    },
+    {
+      id: 'L4-4', tier: 'L4', mode: 'flask',
+      title: '终极 BOSS：硫酸钠全流程精密配液', titleEn: 'FINAL BOSS: Na₂SO₄ Full Prep',
+      desc: '【终极验收】需配制 250 mL、浓度为 2.0 mol/L 的 Na₂SO₄ 溶液（M = 142 g/mol）。请同时完成三项操作：① 称取准确溶质质量 m；② 校准平视定容（0°）；③ 核算最终 c(Na⁺) 浓度！',
+      descEn: '[FINAL BOSS] Prepare 250 mL of 2.0 mol/L Na₂SO₄ (M = 142 g/mol): ① set exact mass m, ② align eye level to 0° (flat meniscus), ③ compute c(Na⁺).',
+      chips: ['V = 250 mL = 0.25 L', 'c(Na₂SO₄) = 2.0 mol/L', 'M = 142 g/mol', '平视定容 0°'],
+      substance: { formula: 'Na₂SO₄', M: 142, state: 'sol' },
+      flaskCfg: { V_nom: 0.25, c_target: 2.0, bossMode: true },
+      controls: [
+        { key: 'm', label: '① 称取 Na₂SO₄ 质量 m (g)', min: 10, max: 142, step: 1, init: 35, unit: 'g' },
+        { key: 'eye', label: '② 定容视线角度 (°，平视为 0°)', min: -20, max: 20, step: 5, init: 15, unit: '°' },
+        { key: 'cNa', label: '③ 溶液中 c(Na⁺) (mol/L)', min: 0.5, max: 6, step: 0.5, init: 2.0, unit: 'mol/L' }
+      ],
+      target: { m: 71, eye: 0, cNa: 4.0 }, tol: 0.2,
+      hints: ['n(Na₂SO₄) = 2.0 × 0.25 = 0.5 mol ⇒ m = 0.5 × 142 = 71 g。', '定容必须平视（0°）；每 1 mol Na₂SO₄ 含 2 mol Na⁺，故 c(Na⁺) = 2.0 × 2 = 4.0 mol/L！'],
+      diagnose: (v) => {
+        if (Math.abs(v.m - 71) > 0.5) return `质量有误！n = 2.0 × 0.25 = 0.5 mol，m = 0.5 × 142 = 71 g（当前 ${v.m} g）。`;
+        if (Math.abs(v.eye) > 1) return `定容视线未平视！当前 ${v.eye > 0 ? '俯视(偏高)' : '仰视(偏低)'}，请调回 0° 平视凹液面最低处！`;
+        return `钠离子浓度有误！Na₂SO₄ 电离出 2 个 Na⁺，c(Na⁺) = 2 × 2.0 = 4.0 mol/L！`;
+      },
+      successMsg: '🏆 终极 BOSS 完美验收！71 g Na₂SO₄ + 0° 平视定容 + c(Na⁺)=4.0 mol/L，你已彻底打通摩尔枢纽全链路！'
+    }
+  ];
+
+  // ========== SANDBOX CHEMICALS ==========
+  const SANDBOX_CHEMS = [
+    { formula: 'H₂O', name: '水', M: 18, state: 'liq', atoms: 3, electrons: 10 },
+    { formula: 'CO₂', name: '二氧化碳', M: 44, state: 'gas', atoms: 3, electrons: 22 },
+    { formula: 'O₂', name: '氧气', M: 32, state: 'gas', atoms: 2, electrons: 16 },
+    { formula: 'NH₃', name: '氨气', M: 17, state: 'gas', atoms: 4, electrons: 10 },
+    { formula: 'N₂', name: '氮气', M: 28, state: 'gas', atoms: 2, electrons: 14 },
+    { formula: 'NaCl', name: '氯化钠', M: 58.5, state: 'sol', atoms: 2, electrons: 28 },
+    { formula: 'H₂SO₄', name: '硫酸', M: 98, state: 'liq', atoms: 7, electrons: 50 },
+    { formula: 'Na₂SO₄', name: '硫酸钠', M: 142, state: 'sol', atoms: 7, electrons: 70 }
+  ];
+
+  // ========== STATE & STORAGE ==========
+  let state = {
+    lang: 'zh',
+    muted: false,
+    mode: 'campaign', // 'campaign' | 'sandbox'
+    sandboxSub: 'hub', // 'hub' | 'flask'
+    levelIdx: 0,
+    values: {},
+    attempts: 0,
+    hintsUsed: 0,
+    completed: {}, // { levelId: stars }
+    history: [], // recent 5 runs
+    sandbox: { chemIdx: 1, n: 2.0, Vsol: 0.5, flaskV: 0.5, flaskC: 2.0, flaskEye: 0 },
+    animPhase: 0,
+    lastFeedback: null
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d.completed) state.completed = d.completed;
+        if (Array.isArray(d.history)) state.history = d.history.slice(0, 5);
+        if (typeof d.levelIdx === 'number' && d.levelIdx >= 0 && d.levelIdx < LEVELS.length) state.levelIdx = d.levelIdx;
+        if (d.lang === 'zh' || d.lang === 'en') state.lang = d.lang;
+        if (typeof d.muted === 'boolean') state.muted = d.muted;
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        completed: state.completed,
+        history: state.history.slice(0, 5),
+        levelIdx: state.levelIdx,
+        lang: state.lang,
+        muted: state.muted
+      }));
+    } catch (_) {}
+  }
+
+  // ========== WEB AUDIO SYNTH ==========
+  let audioCtx = null;
+  function playTone(freq, dur = 0.12, type = 'sine', gainVal = 0.12) {
+    if (state.muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  function sfxClick() { playTone(520, 0.05, 'triangle', 0.07); }
+  function sfxGood() { playTone(523, 0.1, 'sine', 0.12); setTimeout(() => playTone(659, 0.1, 'sine', 0.12), 90); setTimeout(() => playTone(784, 0.2, 'sine', 0.14), 180); }
+  function sfxBad() { playTone(220, 0.16, 'sawtooth', 0.09); setTimeout(() => playTone(185, 0.2, 'sawtooth', 0.08), 110); }
+
+  // ========== DOM REFS ==========
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('simCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // ========== LEVEL INIT ==========
+  function initLevel(idx, keepFeedback = false) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const lv = LEVELS[state.levelIdx];
+    state.attempts = 0;
+    state.hintsUsed = 0;
+    state.values = {};
+    if (lv.controls) {
+      lv.controls.forEach(c => { state.values[c.key] = c.init; });
+    }
+    if (lv.mode === 'trap') {
+      state.values.pick = null;
+    }
+    if (!keepFeedback) hideFeedback();
+    $('nextBtn').style.display = 'none';
+    renderAll();
+    saveState();
+  }
+
+  function showFeedback(type, msg) {
+    const fb = $('feedbackBox');
+    fb.className = `feedback show ${type}`;
+    fb.textContent = msg;
+    state.lastFeedback = { type, msg };
+  }
+  function hideFeedback() {
+    $('feedbackBox').className = 'feedback';
+    $('feedbackBox').textContent = '';
+    state.lastFeedback = null;
+  }
+
+  // ========== VERIFICATION ENGINE ==========
+  function verifyCurrentLevel() {
+    if (state.mode !== 'campaign') return { ok: false, reason: 'sandbox' };
+    const lv = LEVELS[state.levelIdx];
+    const v = state.values;
+    state.attempts += 1;
+
+    let ok = true;
+    if (lv.mode === 'trap') {
+      ok = v.pick === lv.target.pick;
+    } else if (lv.id === 'L2-5') {
+      ok = (v.eye >= lv.target.eyeMin) && (v.err === lv.target.err);
+    } else {
+      for (const k of Object.keys(lv.target)) {
+        const t = lv.target[k];
+        if (typeof t === 'string') {
+          if (v[k] !== t) ok = false;
+        } else {
+          if (Math.abs((Number(v[k]) || 0) - t) > (lv.tol || 0.05)) ok = false;
+        }
+      }
+    }
+
+    if (ok) {
+      let stars = 3;
+      if (state.attempts > 2 || state.hintsUsed >= 2) stars = 1;
+      else if (state.attempts === 2 || state.hintsUsed === 1) stars = 2;
+      const prev = state.completed[lv.id] || 0;
+      state.completed[lv.id] = Math.max(prev, stars);
+      state.history.unshift({
+        id: lv.id,
+        title: lv.title,
+        stars,
+        attempts: state.attempts,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      state.history = state.history.slice(0, 5);
+      saveState();
+      sfxGood();
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      showFeedback('good', `${starStr} ${lv.successMsg}`);
+      if (state.levelIdx < LEVELS.length - 1) {
+        $('nextBtn').style.display = 'inline-flex';
+      } else {
+        showFeedback('good', `${starStr} ${I18N[state.lang].allClear}`);
+      }
+      renderHeaderStats();
+      renderLevelList();
+      renderCodex();
+      renderHistory();
+      renderMissionHeader();
+      return { ok: true, stars };
+    } else {
+      sfxBad();
+      const msg = lv.diagnose ? lv.diagnose(v) : '参数未满足守恒关系，请检查公式。';
+      showFeedback('bad', `⚠ 诊断：${msg}`);
+      renderMissionHeader();
+      return { ok: false, message: msg };
+    }
+  }
+
+  function showNextHint() {
+    if (state.mode !== 'campaign') return;
+    const lv = LEVELS[state.levelIdx];
+    if (!lv.hints || lv.hints.length === 0) return;
+    const idx = Math.min(state.hintsUsed, lv.hints.length - 1);
+    if (state.hintsUsed < lv.hints.length) state.hintsUsed += 1;
+    sfxClick();
+    showFeedback('info', `💡 提示 ${idx + 1}/${lv.hints.length}：${lv.hints[idx]}`);
+    renderMissionHeader();
+  }
+
+  // ========== UI RENDERERS ==========
+  function renderHeaderStats() {
+    const t = I18N[state.lang];
+    $('backHubBtn').textContent = t.backHub;
+    $('gameTitle').textContent = t.title;
+    $('gameSub').textContent = t.sub;
+    $('modeCampaignBtn').textContent = t.campaign;
+    $('modeSandboxBtn').textContent = t.sandbox;
+    $('lvlListTitle').textContent = t.lvlList;
+    $('ctrlPanelTitle').textContent = state.mode === 'campaign' ? t.ctrlPanel : t.sandboxPanel;
+    $('resetLvlBtn').textContent = t.reset;
+    $('submitBtn').textContent = t.submit;
+    $('hintBtn').textContent = t.hint;
+    $('nextBtn').textContent = t.next;
+    $('muteBtn').textContent = state.muted ? t.soundOff : t.soundOn;
+
+    const totalStars = Object.values(state.completed).reduce((a, b) => a + b, 0);
+    const cleared = Object.keys(state.completed).length;
+    $('starCounter').textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
+    $('clearCounter').textContent = `✓ ${cleared} / ${LEVELS.length}`;
+
+    $('modeCampaignBtn').classList.toggle('active', state.mode === 'campaign');
+    $('modeSandboxBtn').classList.toggle('active', state.mode === 'sandbox');
+    $('campaignActions').style.display = state.mode === 'campaign' ? 'flex' : 'none';
+  }
+
+  function renderLevelList() {
+    const box = $('levelList');
+    box.innerHTML = '';
+    const t = I18N[state.lang];
+    const tiers = ['L1', 'L2', 'L3', 'L4'];
+    tiers.forEach(tier => {
+      const grp = document.createElement('div');
+      grp.className = 'tier-group';
+      const hdr = document.createElement('div');
+      hdr.className = 'tier-hdr';
+      hdr.textContent = t.tierNames[tier];
+      grp.appendChild(hdr);
+
+      LEVELS.forEach((lv, idx) => {
+        if (lv.tier !== tier) return;
+        const btn = document.createElement('button');
+        const stars = state.completed[lv.id] || 0;
+        btn.className = 'lvl-btn' + (state.mode === 'campaign' && idx === state.levelIdx ? ' active' : '') + (stars ? ' done' : '');
+        const label = state.lang === 'zh' ? `${lv.id} ${lv.title}` : `${lv.id} ${lv.titleEn}`;
+        btn.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${label}</span><span class="stars">${stars ? '★'.repeat(stars) : '·'}</span>`;
+        btn.onclick = () => {
+          sfxClick();
+          state.mode = 'campaign';
+          initLevel(idx);
+        };
+        grp.appendChild(btn);
+      });
+      box.appendChild(grp);
+    });
+  }
+
+  function renderMissionHeader() {
+    const t = I18N[state.lang];
+    if (state.mode === 'sandbox') {
+      $('missionTag').textContent = 'SANDBOX · 自由实验';
+      $('attemptInfo').textContent = state.sandboxSub === 'hub' ? '4-Spoke Hub' : 'Volumetric Meniscus';
+      $('missionTitle').textContent = t.sandboxTitle;
+      $('missionDesc').textContent = t.sandboxDesc;
+      $('formulaStrip').innerHTML = `<span class="chip">n = m / M</span><span class="chip">n = V / 22.4 (STP气)</span><span class="chip">c = n / V(液)</span><span class="chip">c = 1000ρw / M</span>`;
+      return;
+    }
+    const lv = LEVELS[state.levelIdx];
+    $('missionTag').textContent = `${lv.id} · ${lv.mode.toUpperCase()}`;
+    $('attemptInfo').textContent = t.attempt(state.attempts, state.hintsUsed);
+    $('missionTitle').textContent = state.lang === 'zh' ? lv.title : lv.titleEn;
+    $('missionDesc').textContent = state.lang === 'zh' ? lv.desc : lv.descEn;
+    $('formulaStrip').innerHTML = (lv.chips || []).map(c => `<span class="chip">${c}</span>`).join('');
+  }
+
+  function renderControls() {
+    const area = $('controlsArea');
+    area.innerHTML = '';
+
+    if (state.mode === 'sandbox') {
+      renderSandboxControls(area);
+      return;
+    }
+
+    const lv = LEVELS[state.levelIdx];
+    if (lv.mode === 'trap') {
+      const grid = document.createElement('div');
+      grid.className = 'opt-grid';
+      lv.options.forEach(opt => {
+        const b = document.createElement('button');
+        b.className = 'opt-card' + (state.values.pick === opt.id ? ' selected' : '');
+        b.innerHTML = `<strong>${opt.label}</strong><span class="sub-t">${opt.sub}</span>`;
+        b.onclick = () => {
+          sfxClick();
+          state.values.pick = opt.id;
+          renderControls();
+        };
+        grid.appendChild(b);
+      });
+      area.appendChild(grid);
+      return;
+    }
+
+    (lv.controls || []).forEach(c => {
+      const grp = document.createElement('div');
+      grp.className = 'ctrl-group';
+      if (c.type === 'select') {
+        grp.innerHTML = `<div class="ctrl-label"><span>${c.label}</span></div>`;
+        const grid = document.createElement('div');
+        grid.className = 'opt-grid';
+        c.options.forEach(opt => {
+          const b = document.createElement('button');
+          b.className = 'opt-card' + (state.values[c.key] === opt.id ? ' selected' : '');
+          b.textContent = opt.label;
+          b.onclick = () => {
+            sfxClick();
+            state.values[c.key] = opt.id;
+            renderControls();
+          };
+          grid.appendChild(b);
+        });
+        grp.appendChild(grid);
+      } else {
+        const val = state.values[c.key];
+        const hdr = document.createElement('div');
+        hdr.className = 'ctrl-label';
+        hdr.innerHTML = `<span>${c.label}</span><span class="ctrl-val" id="val_${c.key}">${val} ${c.unit || ''}</span>`;
+        grp.appendChild(hdr);
+
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.min = c.min; slider.max = c.max; slider.step = c.step; slider.value = val;
+
+        const row = document.createElement('div');
+        row.className = 'num-row';
+        const btnMinus = document.createElement('button');
+        btnMinus.className = 'step-btn'; btnMinus.textContent = `-${c.step}`;
+        const inp = document.createElement('input');
+        inp.type = 'number'; inp.className = 'num-input';
+        inp.min = c.min; inp.max = c.max; inp.step = c.step; inp.value = val;
+        const btnPlus = document.createElement('button');
+        btnPlus.className = 'step-btn'; btnPlus.textContent = `+${c.step}`;
+
+        const syncVal = (nv) => {
+          const clamped = Math.max(c.min, Math.min(c.max, Math.round(nv * 1000) / 1000));
+          state.values[c.key] = clamped;
+          slider.value = clamped;
+          inp.value = clamped;
+          const el = $(`val_${c.key}`);
+          if (el) el.textContent = `${clamped} ${c.unit || ''}`;
+        };
+
+        slider.oninput = (e) => syncVal(parseFloat(e.target.value));
+        inp.oninput = (e) => { const p = parseFloat(e.target.value); if (!isNaN(p)) syncVal(p); };
+        btnMinus.onclick = () => { sfxClick(); syncVal(state.values[c.key] - c.step); };
+        btnPlus.onclick = () => { sfxClick(); syncVal(state.values[c.key] + c.step); };
+
+        row.append(btnMinus, inp, btnPlus);
+        grp.append(slider, row);
+      }
+      area.appendChild(grp);
+    });
+  }
+
+  function renderSandboxControls(area) {
+    const t = I18N[state.lang];
+    const modeRow = document.createElement('div');
+    modeRow.className = 'action-row';
+    const b1 = document.createElement('button');
+    b1.className = 'btn' + (state.sandboxSub === 'hub' ? ' active' : '');
+    b1.textContent = t.modeHub;
+    b1.onclick = () => { sfxClick(); state.sandboxSub = 'hub'; renderAll(); };
+    const b2 = document.createElement('button');
+    b2.className = 'btn' + (state.sandboxSub === 'flask' ? ' active' : '');
+    b2.textContent = t.modeFlask;
+    b2.onclick = () => { sfxClick(); state.sandboxSub = 'flask'; renderAll(); };
+    modeRow.append(b1, b2);
+    area.appendChild(modeRow);
+
+    if (state.sandboxSub === 'hub') {
+      const chem = SANDBOX_CHEMS[state.sandbox.chemIdx];
+      const selGrp = document.createElement('div');
+      selGrp.className = 'ctrl-group';
+      selGrp.innerHTML = `<div class="ctrl-label"><span>选择物质 (M = ${chem.M} g/mol)</span><span class="ctrl-val">${chem.formula}</span></div>`;
+      const grid = document.createElement('div');
+      grid.className = 'opt-grid';
+      SANDBOX_CHEMS.forEach((ch, i) => {
+        const b = document.createElement('button');
+        b.className = 'opt-card' + (i === state.sandbox.chemIdx ? ' selected' : '');
+        b.innerHTML = `<strong>${ch.formula} (${ch.name})</strong><span class="sub-t">M=${ch.M} · ${ch.state === 'gas' ? 'STP气' : ch.state === 'liq' ? '液态' : '固态'}</span>`;
+        b.onclick = () => { sfxClick(); state.sandbox.chemIdx = i; renderControls(); };
+        grid.appendChild(b);
+      });
+      selGrp.appendChild(grid);
+      area.appendChild(selGrp);
+
+      const nGrp = document.createElement('div');
+      nGrp.className = 'ctrl-group';
+      nGrp.innerHTML = `<div class="ctrl-label"><span>核心物质的量 n (mol)</span><span class="ctrl-val" id="sb_n_val">${state.sandbox.n.toFixed(2)} mol</span></div>`;
+      const sl = document.createElement('input');
+      sl.type = 'range'; sl.min = 0.25; sl.max = 5; sl.step = 0.25; sl.value = state.sandbox.n;
+      sl.oninput = (e) => { state.sandbox.n = parseFloat(e.target.value); renderControls(); };
+      nGrp.appendChild(sl);
+      area.appendChild(nGrp);
+
+      const vGrp = document.createElement('div');
+      vGrp.className = 'ctrl-group';
+      vGrp.innerHTML = `<div class="ctrl-label"><span>配液假设体积 V(液) (L)</span><span class="ctrl-val">${state.sandbox.Vsol.toFixed(2)} L</span></div>`;
+      const slV = document.createElement('input');
+      slV.type = 'range'; slV.min = 0.1; slV.max = 2.0; slV.step = 0.1; slV.value = state.sandbox.Vsol;
+      slV.oninput = (e) => { state.sandbox.Vsol = parseFloat(e.target.value); renderControls(); };
+      vGrp.appendChild(slV);
+      area.appendChild(vGrp);
+
+      const n = state.sandbox.n;
+      const m = n * chem.M;
+      const Vstp = chem.state === 'gas' ? `${(n * VM).toFixed(1)} L` : '不适用 (非气体)';
+      const c = n / state.sandbox.Vsol;
+      const rGrid = document.createElement('div');
+      rGrid.className = 'sandbox-grid';
+      rGrid.innerHTML = `
+        <div class="readout-box"><span class="rk">质量 m</span><span class="rv">${m.toFixed(1)} g</span></div>
+        <div class="readout-box"><span class="rk">STP 体积 V</span><span class="rv">${Vstp}</span></div>
+        <div class="readout-box"><span class="rk">原子总数</span><span class="rv">${(n * chem.atoms).toFixed(1)} N_A</span></div>
+        <div class="readout-box"><span class="rk">电子总数 / c</span><span class="rv">${(n * chem.electrons).toFixed(0)} N_A · ${c.toFixed(2)}M</span></div>
+      `;
+      area.appendChild(rGrid);
+    } else {
+      const f = state.sandbox;
+      const g1 = document.createElement('div');
+      g1.className = 'ctrl-group';
+      g1.innerHTML = `<div class="ctrl-label"><span>目标浓度 c₀ (mol/L)</span><span class="ctrl-val">${f.flaskC.toFixed(1)} mol/L</span></div>`;
+      const s1 = document.createElement('input');
+      s1.type = 'range'; s1.min = 0.5; s1.max = 4.0; s1.step = 0.5; s1.value = f.flaskC;
+      s1.oninput = (e) => { f.flaskC = parseFloat(e.target.value); renderControls(); };
+      g1.appendChild(s1);
+
+      const g2 = document.createElement('div');
+      g2.className = 'ctrl-group';
+      g2.innerHTML = `<div class="ctrl-label"><span>视线俯仰角 (+俯视 / 0平视 / -仰视)</span><span class="ctrl-val">${f.flaskEye > 0 ? '+' : ''}${f.flaskEye}°</span></div>`;
+      const s2 = document.createElement('input');
+      s2.type = 'range'; s2.min = -25; s2.max = 25; s2.step = 5; s2.value = f.flaskEye;
+      s2.oninput = (e) => { f.flaskEye = parseFloat(e.target.value); renderControls(); };
+      g2.appendChild(s2);
+
+      const V_act = f.flaskV * (1 - f.flaskEye * 0.004);
+      const c_act = (f.flaskC * f.flaskV) / V_act;
+      const errPct = ((c_act - f.flaskC) / f.flaskC) * 100;
+      const rGrid = document.createElement('div');
+      rGrid.className = 'sandbox-grid';
+      rGrid.innerHTML = `
+        <div class="readout-box"><span class="rk">真实体积 V_act</span><span class="rv">${(V_act * 1000).toFixed(1)} mL</span></div>
+        <div class="readout-box"><span class="rk">真实浓度 c_act</span><span class="rv" style="color:${Math.abs(errPct) < 0.2 ? 'var(--good)' : errPct > 0 ? 'var(--bad)' : 'var(--warn)'}">${c_act.toFixed(3)} M (${errPct >= 0 ? '+' : ''}${errPct.toFixed(1)}%)</span></div>
+      `;
+      area.append(g1, g2, rGrid);
+    }
+  }
+
+  function renderCodex() {
+    const box = $('codexList');
+    box.innerHTML = '';
+    let unlocked = 0;
+    CODEX.forEach(item => {
+      const isOpen = !!state.completed[item.unlockAt];
+      if (isOpen) unlocked++;
+      const el = document.createElement('div');
+      el.className = 'codex-item' + (isOpen ? '' : ' locked');
+      const title = state.lang === 'zh' ? item.title : item.titleEn;
+      el.innerHTML = `
+        <div class="ctitle">${isOpen ? '🔓' : '🔒'} ${title}</div>
+        <div class="cformula">${isOpen ? item.formula : `通关 ${item.unlockAt} 解锁`}</div>
+        <div>${isOpen ? item.desc : '...'}</div>
+      `;
+      box.appendChild(el);
+    });
+    $('codexCount').textContent = unlocked;
+  }
+
+  function renderHistory() {
+    const box = $('historyList');
+    box.innerHTML = '';
+    if (!state.history.length) {
+      box.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:8px">${I18N[state.lang].noHistory}</div>`;
+      return;
+    }
+    state.history.forEach(h => {
+      const el = document.createElement('div');
+      el.className = 'codex-item';
+      el.innerHTML = `<div style="display:flex;justify-content:space-between"><strong>${h.id} ${h.title}</strong><span style="color:var(--warn)">${'★'.repeat(h.stars)}</span></div><div style="font-size:11px;color:var(--muted);margin-top:2px">尝试 ${h.attempts} 次 · ${h.time}</div>`;
+      box.appendChild(el);
+    });
+  }
+
+  function renderAll() {
+    renderHeaderStats();
+    renderLevelList();
+    renderMissionHeader();
+    renderControls();
+    renderCodex();
+    renderHistory();
+  }
+
+  // ========== CANVAS RENDERING ENGINES ==========
+  function drawGridBg(w, h) {
+    ctx.fillStyle = '#070d19';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(56,189,248,0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  }
+
+  function drawRoundedRect(x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+  }
+
+  function drawHubScene(w, h, data) {
+    const cx = w / 2, cy = h / 2;
+    const spokes = [
+      { x: 145, y: 110, title: '质量 m (g)', val: data.mText, sub: `÷ M (${data.M}) ⇄ × M`, col: '#38bdf8' },
+      { x: w - 145, y: 110, title: '微粒数 N (× N_A)', val: data.NText, sub: '÷ N_A ⇄ × N_A', col: '#a78bfa' },
+      { x: 145, y: h - 110, title: 'STP 气体体积 V (L)', val: data.VText, sub: '÷ 22.4 ⇄ × 22.4', col: '#34d399' },
+      { x: w - 145, y: h - 110, title: '溶液浓度 / 离子', val: data.cText, sub: 'c = n / V(液)', col: '#fbbf24' }
+    ];
+
+    // Animated energy spokes
+    spokes.forEach((sp, i) => {
+      ctx.save();
+      ctx.strokeStyle = sp.col;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(sp.x, sp.y); ctx.stroke();
+
+      // Flowing pulse dot
+      const t = (state.animPhase * 0.6 + i * 0.25) % 1;
+      const px = cx + (sp.x - cx) * t;
+      const py = cy + (sp.y - cy) * t;
+      ctx.globalAlpha = 0.95;
+      ctx.fillStyle = sp.col;
+      ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Spoke card
+      drawRoundedRect(sp.x - 110, sp.y - 46, 220, 92, 12, '#101b32', sp.col);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(sp.title, sp.x, sp.y - 22);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 18px monospace';
+      ctx.fillText(sp.val, sp.x, sp.y + 6);
+      ctx.fillStyle = sp.col;
+      ctx.font = '11px monospace';
+      ctx.fillText(sp.sub, sp.x, sp.y + 30);
+    });
+
+    // Central glowing n (mol) reactor
+    const pulse = 54 + Math.sin(state.animPhase * 3) * 3;
+    const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, pulse + 18);
+    grad.addColorStop(0, 'rgba(56,189,248,0.45)');
+    grad.addColorStop(1, 'rgba(56,189,248,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(cx, cy, pulse + 18, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#0f1f3d';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, cy, 56, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '700 12px sans-serif';
+    ctx.fillText(data.formula, cx, cy - 22);
+    ctx.fillStyle = '#fff';
+    ctx.font = '800 22px monospace';
+    ctx.fillText(data.nText, cx, cy + 7);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '11px monospace';
+    ctx.fillText('核心枢纽 n', cx, cy + 28);
+  }
+
+  function drawTrapScene(w, h, lv) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '700 15px sans-serif';
+    ctx.fillText('标准状况恒温恒压舱 (0°C, 101 kPa) · 各取 22.4 L', w / 2, 34);
+
+    const cardW = 160, gap = 22, startX = (w - (4 * cardW + 3 * gap)) / 2;
+    lv.options.forEach((opt, i) => {
+      const x = startX + i * (cardW + gap);
+      const y = 65;
+      const sel = state.values.pick === opt.id;
+      drawRoundedRect(x, y, cardW, 320, 12, sel ? '#16294a' : '#0f192e', sel ? '#38bdf8' : '#273a5e');
+
+      // Chamber box
+      drawRoundedRect(x + 18, y + 48, cardW - 36, 175, 8, '#081020', '#334155');
+      // Draw physical state particles
+      if (opt.state === 'gas') {
+        ctx.fillStyle = '#34d399';
+        for (let p = 0; p < 12; p++) {
+          const px = x + 32 + ((Math.sin(state.animPhase * 2 + p * 1.7) + 1) / 2) * (cardW - 64);
+          const py = y + 64 + ((Math.cos(state.animPhase * 1.8 + p * 2.3) + 1) / 2) * 140;
+          ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (opt.state === 'liq') {
+        ctx.fillStyle = 'rgba(56,189,248,0.45)';
+        ctx.fillRect(x + 20, y + 110, cardW - 40, 111);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.beginPath();
+        for (let wx = 0; wx <= cardW - 40; wx += 8) {
+          const wy = y + 110 + Math.sin(state.animPhase * 3 + wx * 0.15) * 3;
+          if (wx === 0) ctx.moveTo(x + 20 + wx, wy); else ctx.lineTo(x + 20 + wx, wy);
+        }
+        ctx.stroke();
+      } else {
+        // Solid crystal lattice
+        ctx.fillStyle = '#f472b6';
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 5; c++) {
+            ctx.beginPath();
+            ctx.arc(x + 36 + c * 22, y + 130 + r * 18, 5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 15px sans-serif';
+      ctx.fillText(opt.label.split(' ')[0], x + cardW / 2, y + 30);
+      ctx.fillStyle = opt.state === 'gas' ? '#34d399' : '#fbbf24';
+      ctx.font = '600 12px sans-serif';
+      ctx.fillText(opt.state === 'gas' ? '气态 (Gas)' : opt.state === 'liq' ? '液态 (Liquid)' : '固态 (Solid)', x + cardW / 2, y + 252);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px sans-serif';
+      ctx.fillText('22.4 L @ 0°C', x + cardW / 2, y + 276);
+      ctx.fillStyle = sel ? '#38bdf8' : '#64748b';
+      ctx.font = '700 12px monospace';
+      ctx.fillText(sel ? '✓ 已选中' : '点击选择', x + cardW / 2, y + 302);
+    });
+  }
+
+  function drawFlaskScene(w, h, cfg) {
+    // Left: Volumetric Flask with Meniscus & Sight-line
+    const fx = 230, fy = 285;
+    const eyeDeg = cfg.eyeDeg || 0;
+    const fillRatio = Math.max(0.15, Math.min(1.0, cfg.fillRatio ?? 0.85));
+    const markY = 148;
+    // Actual meniscus y shifts based on eyeDeg: positive eyeDeg (looking down) -> meniscus LOWER (larger y) -> V smaller -> c higher!
+    const actualMeniscusY = markY + eyeDeg * 1.15;
+
+    // Flask liquid body
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(fx - 16, 95);
+    ctx.lineTo(fx - 16, 200);
+    ctx.lineTo(fx - 88, 355);
+    ctx.quadraticCurveTo(fx - 94, 375, fx - 70, 375);
+    ctx.lineTo(fx + 70, 375);
+    ctx.quadraticCurveTo(fx + 94, 375, fx + 88, 355);
+    ctx.lineTo(fx + 16, 200);
+    ctx.lineTo(fx + 16, 95);
+    ctx.closePath();
+    ctx.clip();
+
+    const liqTop = cfg.showMeniscus ? actualMeniscusY : (375 - fillRatio * 225);
+    const liqGrad = ctx.createLinearGradient(0, liqTop, 0, 375);
+    liqGrad.addColorStop(0, 'rgba(56,189,248,0.55)');
+    liqGrad.addColorStop(1, 'rgba(37,99,235,0.85)');
+    ctx.fillStyle = liqGrad;
+    ctx.fillRect(fx - 100, liqTop, 200, 380 - liqTop);
+
+    // Concave meniscus curve
+    ctx.strokeStyle = '#bae6fd';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(fx - 16, liqTop - 4);
+    ctx.quadraticCurveTo(fx, liqTop + 5, fx + 16, liqTop - 4);
+    ctx.stroke();
+    ctx.restore();
+
+    // Flask glass outline
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(fx - 16, 95);
+    ctx.lineTo(fx - 16, 200);
+    ctx.lineTo(fx - 88, 355);
+    ctx.quadraticCurveTo(fx - 94, 375, fx - 70, 375);
+    ctx.lineTo(fx + 70, 375);
+    ctx.quadraticCurveTo(fx + 94, 375, fx + 88, 355);
+    ctx.lineTo(fx + 16, 200);
+    ctx.lineTo(fx + 16, 95);
+    ctx.stroke();
+
+    // Graduation mark line
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(fx - 26, markY); ctx.lineTo(fx + 26, markY); ctx.stroke();
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = '700 11px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`刻度线 ${cfg.Vlabel}`, fx - 32, markY + 4);
+
+    // Eye & Sight-line ray when parallax or boss mode
+    if (cfg.showMeniscus) {
+      const eyeX = fx + 150;
+      const eyeY = markY - eyeDeg * 2.6;
+      // Ray from eye through front mark to meniscus
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = Math.abs(eyeDeg) < 1 ? '#34d399' : (eyeDeg > 0 ? '#f87171' : '#fbbf24');
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(eyeX, eyeY); ctx.lineTo(fx, actualMeniscusY); ctx.stroke();
+      ctx.restore();
+
+      // Eye icon
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.ellipse(eyeX, eyeY, 16, 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath(); ctx.arc(eyeX - 3, eyeY, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 12px sans-serif';
+      ctx.textAlign = 'left';
+      const eyeLbl = Math.abs(eyeDeg) < 1 ? '平视 (0° · 准确)' : (eyeDeg > 0 ? `俯视 (+${eyeDeg}° · V偏小)` : `仰视 (${eyeDeg}° · V偏大)`);
+      ctx.fillText(eyeLbl, eyeX + 22, eyeY + 4);
+    }
+
+    // Flask label
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff';
+    ctx.font = '700 15px monospace';
+    ctx.fillText(cfg.formula || 'Solution', fx, 305);
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = '12px monospace';
+    ctx.fillText(cfg.Vlabel || '500 mL', fx, 326);
+
+    // Right info card
+    drawRoundedRect(435, 65, 295, 310, 12, '#101b32', '#273a5e');
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '700 14px sans-serif';
+    ctx.fillText(cfg.cardTitle || '实时配液监测仪', 455, 96);
+
+    (cfg.rows || []).forEach((r, idx) => {
+      const ry = 132 + idx * 46;
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '12px sans-serif';
+      ctx.fillText(r.k, 455, ry);
+      ctx.fillStyle = r.col || '#f8fafc';
+      ctx.font = '700 17px monospace';
+      ctx.fillText(r.v, 455, ry + 22);
+    });
+  }
+
+  function drawMixScene(w, h, lv) {
+    const cfg = lv.mixCfg;
+    const v = state.values;
+    if (cfg.type === 'o2o3') {
+      const mO2 = v.o2Mass;
+      const mO3 = 48 - mO2;
+      const nO2 = mO2 / 32;
+      const nO3 = mO3 / 48;
+      const atomsO2 = nO2 * 2;
+      const atomsO3 = nO3 * 3;
+      const totalAtoms = atomsO2 + atomsO3;
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 15px sans-serif';
+      ctx.fillText('O₂ + O₃ 恒重混合容器 (总质量 = 48 g) · 氧原子数实时条形图', w / 2, 36);
+
+      // Stacked mass bar
+      const bx = 90, bw = 580;
+      const w1 = (mO2 / 48) * bw;
+      drawRoundedRect(bx, 75, bw, 46, 8, '#0f1b33', '#273a5e');
+      if (w1 > 0) { ctx.fillStyle = '#0284c7'; ctx.fillRect(bx, 75, w1, 46); }
+      if (bw - w1 > 0) { ctx.fillStyle = '#7c3aed'; ctx.fillRect(bx + w1, 75, bw - w1, 46); }
+      ctx.fillStyle = '#fff'; ctx.font = '700 13px monospace';
+      if (w1 > 70) ctx.fillText(`O₂: ${mO2} g (${nO2.toFixed(2)} mol)`, bx + w1 / 2, 103);
+      if (bw - w1 > 70) ctx.fillText(`O₃: ${mO3} g (${nO3.toFixed(2)} mol)`, bx + w1 + (bw - w1) / 2, 103);
+
+      // Atom count stacked bar (ALWAYS 3.0 N_A!)
+      ctx.fillStyle = '#94a3b8'; ctx.font = '13px sans-serif';
+      ctx.fillText('实时氧原子总数 N(O) = 2·n(O₂) + 3·n(O₃)', w / 2, 165);
+      const aw = 500, ax = 130;
+      const aw1 = (atomsO2 / 3.0) * aw;
+      drawRoundedRect(ax, 185, aw, 54, 8, '#0f1b33', '#34d399');
+      if (aw1 > 0) { ctx.fillStyle = '#0ea5e9'; ctx.fillRect(ax, 185, aw1, 54); }
+      if (aw - aw1 > 0) { ctx.fillStyle = '#a855f7'; ctx.fillRect(ax + aw1, 185, aw - aw1, 54); }
+      ctx.fillStyle = '#fff'; ctx.font = '800 18px monospace';
+      ctx.fillText(`恒定合计 = ${totalAtoms.toFixed(2)} N_A !`, ax + aw / 2, 218);
+
+      drawRoundedRect(130, 275, 500, 110, 10, '#101b32', '#273a5e');
+      ctx.fillStyle = '#34d399'; ctx.font = '700 15px monospace';
+      ctx.fillText(`n(O from O₂) = ${atomsO2.toFixed(2)} mol   +   n(O from O₃) = ${atomsO3.toFixed(2)} mol`, w / 2, 315);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '13px sans-serif';
+      ctx.fillText('无论怎么拖动 O₂ / O₃ 分配比例，总氧原子数始终锁定在 3.00 N_A！', w / 2, 355);
+    } else if (cfg.type === 'avgM') {
+      const n1 = v.nCO, n2 = v.nCO2, tot = n1 + n2;
+      const avg = tot > 0 ? (n1 * 28 + n2 * 44) / tot : 0;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#38bdf8'; ctx.font = '700 15px sans-serif';
+      ctx.fillText('CO (28) / CO₂ (44) 平均摩尔质量杠杆仪', w / 2, 36);
+
+      // Lever beam
+      const lx = w / 2, ly = 210;
+      const tilt = Math.max(-0.28, Math.min(0.28, (avg - 36) * 0.035));
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(tilt);
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(-220, 0); ctx.lineTo(220, 0); ctx.stroke();
+      // Left pan CO
+      drawRoundedRect(-250, -56, 110, 50, 8, '#0284c7', '#38bdf8');
+      ctx.fillStyle = '#fff'; ctx.font = '700 14px monospace';
+      ctx.fillText(`CO: ${n1} mol`, -195, -26);
+      // Right pan CO2
+      drawRoundedRect(140, -56, 110, 50, 8, '#7c3aed', '#a78bfa');
+      ctx.fillStyle = '#fff';
+      ctx.fillText(`CO₂: ${n2} mol`, 195, -26);
+      ctx.restore();
+
+      // Fulcrum
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx - 22, ly + 42); ctx.lineTo(lx + 22, ly + 42); ctx.closePath(); ctx.fill();
+
+      drawRoundedRect(160, 290, 440, 105, 10, '#101b32', Math.abs(avg - 36) < 0.1 && Math.abs(tot - 4) < 0.1 ? '#34d399' : '#273a5e');
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '700 18px monospace';
+      ctx.fillText(`当前 M̄ = ${avg.toFixed(2)} g/mol  (目标: 36.00)`, w / 2, 332);
+      ctx.fillStyle = Math.abs(tot - 4) < 0.1 ? '#34d399' : '#fbbf24';
+      ctx.font = '13px monospace';
+      ctx.fillText(`总物质的量 n(总) = ${tot.toFixed(1)} mol  (要求: 4.0 mol)`, w / 2, 368);
+    } else if (cfg.type === 'charge') {
+      const pos = cfg.Na * 1 + cfg.Mg * 2; // 1.0
+      const neg = cfg.Cl * 1 + v.cSO4 * 2;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#38bdf8'; ctx.font = '700 15px sans-serif';
+      ctx.fillText('电解质溶液电荷守恒平衡仪 (Σ q₊·c₊ = Σ q₋·c₋)', w / 2, 36);
+
+      const maxH = 220, baseY = 335;
+      // Positive bar
+      const hNa = (cfg.Na / 1.5) * maxH;
+      const hMg = ((cfg.Mg * 2) / 1.5) * maxH;
+      ctx.fillStyle = '#f87171'; ctx.fillRect(190, baseY - hNa, 110, hNa);
+      ctx.fillStyle = '#fb923c'; ctx.fillRect(190, baseY - hNa - hMg, 110, hMg);
+      ctx.fillStyle = '#fff'; ctx.font = '700 12px monospace';
+      ctx.fillText(`Na⁺ (+0.4)`, 245, baseY - hNa / 2 + 4);
+      ctx.fillText(`2·Mg²⁺ (+0.6)`, 245, baseY - hNa - hMg / 2 + 4);
+      ctx.fillStyle = '#fca5a5'; ctx.font = '700 15px monospace';
+      ctx.fillText(`正电荷: ${pos.toFixed(2)}`, 245, baseY + 28);
+
+      // Negative bar
+      const hCl = (cfg.Cl / 1.5) * maxH;
+      const hSO4 = ((v.cSO4 * 2) / 1.5) * maxH;
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(460, baseY - hCl, 110, hCl);
+      ctx.fillStyle = '#a78bfa'; ctx.fillRect(460, baseY - hCl - hSO4, 110, hSO4);
+      ctx.fillStyle = '#fff'; ctx.font = '700 12px monospace';
+      ctx.fillText(`Cl⁻ (-0.2)`, 515, baseY - hCl / 2 + 4);
+      if (hSO4 > 20) ctx.fillText(`2·SO₄²⁻ (-${(v.cSO4 * 2).toFixed(2)})`, 515, baseY - hCl - hSO4 / 2 + 4);
+      ctx.fillStyle = '#93c5fd'; ctx.font = '700 15px monospace';
+      ctx.fillText(`负电荷: ${neg.toFixed(2)}`, 515, baseY + 28);
+
+      // Balance indicator
+      const bal = Math.abs(pos - neg) < 0.02;
+      ctx.fillStyle = bal ? '#34d399' : '#fbbf24';
+      ctx.font = '800 22px monospace';
+      ctx.fillText(bal ? '= 平衡!' : (neg < pos ? '>' : '<'), w / 2, 220);
+    }
+  }
+
+  function renderCanvas() {
+    const w = canvas.width, h = canvas.height;
+    drawGridBg(w, h);
+
+    if (state.mode === 'sandbox') {
+      if (state.sandboxSub === 'hub') {
+        const ch = SANDBOX_CHEMS[state.sandbox.chemIdx];
+        const n = state.sandbox.n;
+        drawHubScene(w, h, {
+          formula: ch.formula, M: ch.M,
+          nText: `${n.toFixed(2)} mol`,
+          mText: `${(n * ch.M).toFixed(1)} g`,
+          NText: `${n.toFixed(2)} N_A`,
+          VText: ch.state === 'gas' ? `${(n * VM).toFixed(1)} L` : '非气体 (N/A)',
+          cText: `${(n / state.sandbox.Vsol).toFixed(2)} mol/L`
+        });
+      } else {
+        const f = state.sandbox;
+        const V_act = f.flaskV * (1 - f.flaskEye * 0.004);
+        const c_act = (f.flaskC * f.flaskV) / V_act;
+        const errPct = ((c_act - f.flaskC) / f.flaskC) * 100;
+        drawFlaskScene(w, h, {
+          formula: 'NaCl', Vlabel: '500 mL', showMeniscus: true, eyeDeg: f.flaskEye,
+          cardTitle: '容量瓶视线误差实时仪',
+          rows: [
+            { k: '目标浓度 c₀', v: `${f.flaskC.toFixed(2)} mol/L`, col: '#38bdf8' },
+            { k: '真实溶液体积 V_act', v: `${(V_act * 1000).toFixed(1)} mL`, col: '#e2e8f0' },
+            { k: '真实配得浓度 c_act', v: `${c_act.toFixed(3)} mol/L`, col: Math.abs(errPct) < 0.2 ? '#34d399' : (errPct > 0 ? '#f87171' : '#fbbf24') },
+            { k: '误差结论', v: Math.abs(errPct) < 0.2 ? '平视准确 (0%)' : (errPct > 0 ? `俯视偏高 (+${errPct.toFixed(1)}%)` : `仰视偏低 (${errPct.toFixed(1)}%)`), col: '#fbbf24' }
+          ]
+        });
+      }
+      return;
+    }
+
+    const lv = LEVELS[state.levelIdx];
+    const v = state.values;
+    if (lv.mode === 'trap') {
+      drawTrapScene(w, h, lv);
+    } else if (lv.mode === 'mix') {
+      drawMixScene(w, h, lv);
+    } else if (lv.mode === 'flask') {
+      const fc = lv.flaskCfg || {};
+      if (lv.id === 'L1-3') {
+        const n = (v.m || 0) / 58.5;
+        const c = n / 0.5;
+        drawFlaskScene(w, h, {
+          formula: 'NaCl', Vlabel: '500 mL', fillRatio: 0.85,
+          cardTitle: '配液称量监测',
+          rows: [
+            { k: '当前称取质量 m', v: `${v.m} g`, col: '#38bdf8' },
+            { k: '对应物质的量 n', v: `${n.toFixed(2)} mol`, col: '#a78bfa' },
+            { k: '配得浓度 c = n / 0.5', v: `${c.toFixed(2)} mol/L (目标 2.00)`, col: Math.abs(c - 2) < 0.05 ? '#34d399' : '#fbbf24' }
+          ]
+        });
+      } else if (lv.id === 'L2-2') {
+        const c2 = (4.0 * 100) / (v.V2 || 100);
+        drawFlaskScene(w, h, {
+          formula: 'HCl', Vlabel: `${v.V2} mL`, fillRatio: Math.min(0.95, (v.V2 || 100) / 1000),
+          cardTitle: '盐酸稀释守恒仪',
+          rows: [
+            { k: '母液溶质 n = c₁V₁', v: '0.40 mol (恒定)', col: '#34d399' },
+            { k: '稀释后总体积 V₂', v: `${v.V2} mL`, col: '#38bdf8' },
+            { k: '当前稀释浓度 c₂', v: `${c2.toFixed(2)} mol/L (目标 0.50)`, col: Math.abs(c2 - 0.5) < 0.02 ? '#34d399' : '#fbbf24' }
+          ]
+        });
+      } else if (lv.id === 'L2-5') {
+        const eye = v.eye || 0;
+        const V_act = 500 * (1 - eye * 0.004);
+        const c_act = (1.0 * 500) / V_act;
+        drawFlaskScene(w, h, {
+          formula: 'NaCl', Vlabel: '500 mL', showMeniscus: true, eyeDeg: eye,
+          cardTitle: '俯视定容光路追踪',
+          rows: [
+            { k: '当前视线角度', v: `${eye > 0 ? '+' : ''}${eye}° (${eye > 0 ? '俯视' : eye < 0 ? '仰视' : '平视'})`, col: '#38bdf8' },
+            { k: '真实定容体积', v: `${V_act.toFixed(1)} mL (标称 500)`, col: '#e2e8f0' },
+            { k: '真实浓度 c = n/V', v: `${c_act.toFixed(3)} mol/L`, col: eye > 0 ? '#f87171' : '#34d399' }
+          ]
+        });
+      } else if (lv.id === 'L3-2') {
+        drawFlaskScene(w, h, {
+          formula: '98% H₂SO₄', Vlabel: '1000 mL', fillRatio: 0.9,
+          cardTitle: '浓试剂瓶标签换算',
+          rows: [
+            { k: '密度 ρ / 质量分数 w', v: '1.84 g/cm³ · 98%', col: '#38bdf8' },
+            { k: '摩尔质量 M', v: '98 g/mol', col: '#a78bfa' },
+            { k: '你提交的浓度 c', v: `${v.c} mol/L`, col: '#fbbf24' }
+          ]
+        });
+      } else if (lv.id === 'L3-3') {
+        const c2 = (18.4 * (v.V1 || 1)) / 500;
+        drawFlaskScene(w, h, {
+          formula: 'H₂SO₄', Vlabel: '500 mL', fillRatio: 0.85,
+          cardTitle: '浓硫酸稀释量取仪',
+          rows: [
+            { k: '量取 18.4M 浓硫酸', v: `${v.V1} mL`, col: '#38bdf8' },
+            { k: '定容目标体积', v: '500 mL', col: '#94a3b8' },
+            { k: '配得稀硫酸浓度', v: `${c2.toFixed(2)} mol/L (目标 1.84)`, col: Math.abs(c2 - 1.84) < 0.05 ? '#34d399' : '#fbbf24' }
+          ]
+        });
+      } else if (lv.id === 'L4-3') {
+        drawFlaskScene(w, h, {
+          formula: 'NH₃·H₂O', Vlabel: '250 mL', fillRatio: 0.85,
+          cardTitle: '氨气喷泉溶解仪',
+          rows: [
+            { k: '通入 STP 氨气', v: '22.4 L → 1.00 mol', col: '#34d399' },
+            { k: '最终溶液总体积', v: '0.25 L (250 mL)', col: '#38bdf8' },
+            { k: '你核算的浓度 c', v: `${v.c} mol/L`, col: '#fbbf24' }
+          ]
+        });
+      } else if (lv.id === 'L4-4') {
+        const n = (v.m || 0) / 142;
+        const eye = v.eye || 0;
+        const V_act = 0.25 * (1 - eye * 0.004);
+        const c_act = n / V_act;
+        drawFlaskScene(w, h, {
+          formula: 'Na₂SO₄', Vlabel: '250 mL', showMeniscus: true, eyeDeg: eye,
+          cardTitle: 'BOSS 全流程精密监测',
+          rows: [
+            { k: '① 称取质量 / n', v: `${v.m} g (${n.toFixed(2)} mol)`, col: Math.abs(v.m - 71) < 0.5 ? '#34d399' : '#fbbf24' },
+            { k: '② 视线 / 实测 c', v: `${eye}° → ${c_act.toFixed(2)} M (目标 2.00)`, col: Math.abs(eye) < 1 && Math.abs(c_act - 2) < 0.05 ? '#34d399' : '#f87171' },
+            { k: '③ 上报 c(Na⁺)', v: `${v.cNa} mol/L`, col: '#a78bfa' }
+          ]
+        });
+      }
+    } else {
+      // hub mode
+      const sub = lv.substance;
+      let nText = '?', mText = '?', NText = '?', VText = 'N/A', cText = 'N/A';
+      if (lv.id === 'L1-1') {
+        nText = `${v.n} mol`; mText = '36 g (已知)'; NText = `${v.N} N_A`; VText = '液态不适用';
+      } else if (lv.id === 'L1-2') {
+        nText = `${v.n} mol`; mText = `${v.m} g`; NText = `${v.n} N_A`; VText = '44.8 L (已知)';
+      } else if (lv.id === 'L1-4') {
+        nText = '1.0 mol'; mText = '98 g'; NText = `H:${v.nH} | 总:${v.nAll} N_A`; VText = '液态不适用';
+      } else if (lv.id === 'L1-5') {
+        nText = '0.5 mol'; mText = `${v.m} g`; NText = `O原子: ${v.nO} N_A`; VText = '11.2 L (已知)';
+      } else if (lv.id === 'L2-3') {
+        nText = '0.5M 溶质'; mText = 'M = 342'; NText = '2Al³⁺ + 3SO₄²⁻'; cText = `Al:${v.cAl} | SO₄:${v.cSO4}`;
+      } else if (lv.id === 'L2-4') {
+        nText = 'D(H₂)=22'; mText = `M = ${v.M} g/mol`; NText = `气体: ${v.gas}`; VText = '同温同压 ρ∝M';
+      } else if (lv.id === 'L3-4') {
+        nText = `${v.n} mol`; mText = '36 g (已知)'; NText = `e⁻: ${v.nE} N_A`; VText = '离子不适用';
+      }
+      drawHubScene(w, h, { formula: sub.formula, M: sub.M, nText, mText, NText, VText, cText });
+    }
+  }
+
+  // Canvas click support for trap level
+  canvas.addEventListener('click', (e) => {
+    if (state.mode !== 'campaign') return;
+    const lv = LEVELS[state.levelIdx];
+    if (lv.mode !== 'trap') return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+    const cardW = 160, gap = 22, startX = (canvas.width - (4 * cardW + 3 * gap)) / 2;
+    if (my >= 65 && my <= 385) {
+      lv.options.forEach((opt, i) => {
+        const x = startX + i * (cardW + gap);
+        if (mx >= x && mx <= x + cardW) {
+          sfxClick();
+          state.values.pick = opt.id;
+          renderControls();
+        }
+      });
+    }
+  });
+
+  // ========== EVENTS & SHORTCUTS ==========
+  $('modeCampaignBtn').onclick = () => { sfxClick(); state.mode = 'campaign'; renderAll(); };
+  $('modeSandboxBtn').onclick = () => { sfxClick(); state.mode = 'sandbox'; hideFeedback(); renderAll(); };
+  $('langBtn').onclick = () => { sfxClick(); state.lang = state.lang === 'zh' ? 'en' : 'zh'; saveState(); renderAll(); };
+  $('muteBtn').onclick = () => { state.muted = !state.muted; saveState(); renderHeaderStats(); };
+  $('resetLvlBtn').onclick = () => {
+    sfxClick();
+    if (state.mode === 'campaign') initLevel(state.levelIdx);
+    else { state.sandbox = { chemIdx: 1, n: 2.0, Vsol: 0.5, flaskV: 0.5, flaskC: 2.0, flaskEye: 0 }; renderAll(); }
+  };
+  $('submitBtn').onclick = () => verifyCurrentLevel();
+  $('hintBtn').onclick = () => showNextHint();
+  $('nextBtn').onclick = () => { sfxClick(); if (state.levelIdx < LEVELS.length - 1) initLevel(state.levelIdx + 1); };
+  $('tabCodexBtn').onclick = () => {
+    sfxClick();
+    $('tabCodexBtn').classList.add('active'); $('tabHistoryBtn').classList.remove('active');
+    $('codexList').style.display = 'flex'; $('historyList').style.display = 'none';
+  };
+  $('tabHistoryBtn').onclick = () => {
+    sfxClick();
+    $('tabHistoryBtn').classList.add('active'); $('tabCodexBtn').classList.remove('active');
+    $('codexList').style.display = 'none'; $('historyList').style.display = 'flex';
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+      if (e.key === 'Enter') verifyCurrentLevel();
+      return;
+    }
+    if (e.key === 'Enter') verifyCurrentLevel();
+    else if (e.key === 'h' || e.key === 'H') showNextHint();
+    else if (e.key === 'r' || e.key === 'R') initLevel(state.levelIdx);
+    else if (e.key === 'ArrowRight' && state.levelIdx < LEVELS.length - 1) initLevel(state.levelIdx + 1);
+    else if (e.key === 'ArrowLeft' && state.levelIdx > 0) initLevel(state.levelIdx - 1);
+  });
+
+  // ========== DETERMINISTIC AGENT API (window.__GA__ v1) ==========
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'c-g10s1-01',
+    getState: () => ({
+      mode: state.mode,
+      levelIdx: state.levelIdx,
+      levelId: LEVELS[state.levelIdx].id,
+      values: { ...state.values },
+      completedCount: Object.keys(state.completed).length,
+      totalLevels: LEVELS.length,
+      totalStars: Object.values(state.completed).reduce((a, b) => a + b, 0),
+      attempts: state.attempts,
+      hintsUsed: state.hintsUsed
+    }),
+    listLevels: () => LEVELS.map((l, i) => ({ idx: i, id: l.id, tier: l.tier, mode: l.mode, title: l.title })),
+    selectLevel: (idx) => { state.mode = 'campaign'; initLevel(idx); return window.__GA__.getState(); },
+    setMode: (m) => { state.mode = m === 'sandbox' ? 'sandbox' : 'campaign'; renderAll(); return window.__GA__.getState(); },
+    setValues: (patch) => { Object.assign(state.values, patch); renderControls(); return window.__GA__.getState(); },
+    submit: () => verifyCurrentLevel(),
+    hint: () => { showNextHint(); return state.lastFeedback; },
+    reset: () => { initLevel(state.levelIdx); return window.__GA__.getState(); }
+  };
+  window.__GA_READY__ = true;
+
+  // ========== ANIMATION LOOP ==========
+  function loop() {
+    state.animPhase += 0.02;
+    renderCanvas();
+    requestAnimationFrame(loop);
+  }
+
+  loadState();
+  initLevel(state.levelIdx);
+  loop();
+})();
+</script>
+</body>
+</html>

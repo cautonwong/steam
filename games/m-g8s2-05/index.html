@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>数据天平与方差工坊 | Data Balance & Variance Studio</title>
+<style>
+  :root {
+    --bg: #080d17;
+    --panel: #0f172a;
+    --panel2: #162238;
+    --panel3: #1d2d4a;
+    --line: #283c60;
+    --text: #eef4ff;
+    --muted: #93a7c6;
+    --cyan: #38bdf8;
+    --violet: #a78bfa;
+    --gold: #fbbf24;
+    --emerald: #34d399;
+    --coral: #fb7185;
+    --orange: #fb923c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 16px; background: rgba(15, 23, 42, 0.94); border-bottom: 1px solid var(--line);
+    flex-wrap: wrap; position: sticky; top: 0; z-index: 20; backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link {
+    color: var(--cyan); text-decoration: none; font-size: 13px; padding: 6px 10px;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--panel2);
+    transition: border-color .15s;
+  }
+  .back-link:hover { border-color: var(--cyan); }
+  .brand h1 { font-size: 17px; letter-spacing: 0.3px; }
+  .brand .sub { font-size: 12px; color: var(--muted); }
+
+  .top-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  button {
+    font: inherit; font-size: 13px; color: var(--text); background: var(--panel2);
+    border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px;
+    cursor: pointer; transition: all .15s; min-height: 36px;
+  }
+  button:hover:not(:disabled) { border-color: var(--cyan); background: var(--panel3); }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+  button.primary { background: var(--cyan); color: #051320; border-color: var(--cyan); font-weight: 700; }
+  button.primary:hover:not(:disabled) { background: #7dd3fc; }
+  button.active { border-color: var(--gold); color: var(--gold); background: rgba(251, 191, 36, 0.12); }
+  button.ok-btn { background: var(--emerald); color: #041d15; border-color: var(--emerald); font-weight: 700; }
+  button.danger { border-color: #7f1d1d; color: #fca5a5; }
+  button.danger:hover:not(:disabled) { border-color: var(--coral); background: rgba(251, 113, 133, 0.14); }
+
+  main {
+    width: 100%; max-width: 1360px; margin: 0 auto; padding: 14px 16px 28px;
+    display: grid; grid-template-columns: 1.48fr 1fr; gap: 14px; flex: 1; align-items: start;
+  }
+  @media (max-width: 1020px) { main { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  }
+
+  .stage-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .stage-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .view-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .view-tabs button { font-size: 12px; padding: 5px 10px; min-height: 32px; }
+
+  .canvas-box { position: relative; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #060b14; }
+  canvas { width: 100%; height: auto; display: block; touch-action: none; cursor: grab; }
+  canvas.dragging { cursor: grabbing; }
+
+  .diag-strip {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.1), rgba(167, 139, 250, 0.08));
+    border: 1px solid var(--line); border-left: 3px solid var(--cyan);
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.55;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .diag-strip.solved {
+    background: rgba(52, 211, 153, 0.12); border-left-color: var(--emerald); color: #d1fae5;
+  }
+  .diag-icon { font-size: 16px; line-height: 1.4; flex-shrink: 0; }
+
+  .ctrl-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ctrl-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .kbd-hint { font-size: 11px; color: var(--muted); }
+
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 520px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+  .metric {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 10px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .metric .k { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+  .metric .v { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .metric .subv { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .level-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .tier-badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .tier-badge.L2 { background: rgba(167, 139, 250, 0.16); color: var(--violet); border-color: rgba(167, 139, 250, 0.35); }
+  .tier-badge.L3 { background: rgba(251, 191, 36, 0.16); color: var(--gold); border-color: rgba(251, 191, 36, 0.35); }
+  .tier-badge.L4 { background: rgba(251, 113, 133, 0.16); color: var(--coral); border-color: rgba(251, 113, 133, 0.35); }
+
+  .story-box { font-size: 13px; color: #dbeafe; line-height: 1.6; margin-bottom: 10px; background: var(--panel2); padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line); }
+
+  .goal-chips { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .goal-chip {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; border-radius: 9px; font-size: 13px;
+    background: var(--panel2); border: 1px solid var(--line);
+  }
+  .goal-chip.ok { border-color: var(--emerald); background: rgba(52, 211, 153, 0.12); color: #d1fae5; }
+  .goal-chip .delta { font-family: ui-monospace, monospace; font-size: 12px; color: var(--gold); }
+  .goal-chip.ok .delta { color: var(--emerald); font-weight: 700; }
+
+  .transform-row {
+    display: none; gap: 6px; flex-wrap: wrap; align-items: center;
+    padding: 8px 10px; border-radius: 9px; background: rgba(251, 191, 36, 0.08);
+    border: 1px dashed rgba(251, 191, 36, 0.45); margin-bottom: 10px;
+  }
+  .transform-row.show { display: flex; }
+  .transform-row span { font-size: 12px; color: var(--gold); font-weight: 600; margin-right: 4px; }
+
+  .hint-box {
+    display: none; margin-top: 8px; padding: 9px 11px; border-radius: 9px;
+    background: rgba(251, 191, 36, 0.1); border-left: 3px solid var(--gold);
+    font-size: 12.5px; line-height: 1.55; color: #fef3c7; white-space: pre-line;
+  }
+  .hint-box.show { display: block; }
+
+  .section-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin: 12px 0 6px; display: flex; justify-content: space-between; align-items: center; }
+
+  .level-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  @media (max-width: 520px) { .level-grid { grid-template-columns: repeat(3, 1fr); } }
+  .lvl-btn { padding: 5px 3px; font-size: 11.5px; text-align: center; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .lvl-btn.cur { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan) inset; background: rgba(56, 189, 248, 0.12); }
+  .lvl-btn.done { border-color: var(--emerald); }
+  .lvl-stars { font-size: 10px; color: var(--gold); line-height: 1; min-height: 11px; }
+
+  .mastery-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  @media (max-width: 520px) { .mastery-list { grid-template-columns: 1fr; } }
+  .mastery-item {
+    font-size: 11.5px; padding: 6px 8px; border-radius: 8px;
+    background: var(--panel2); border: 1px solid var(--line); color: var(--muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .mastery-item.unlocked { border-color: rgba(52, 211, 153, 0.5); color: #d1fae5; background: rgba(52, 211, 153, 0.08); }
+
+  .recent-list { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  .recent-item { display: flex; justify-content: space-between; padding: 5px 8px; border-radius: 6px; background: var(--panel2); }
+
+  .sandbox-pane { display: none; flex-direction: column; gap: 10px; }
+  .sandbox-pane.show { display: flex; }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+  /* Overlays */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(4, 8, 16, 0.84); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    width: 100%; max-width: 540px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 16px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+  .modal h2 { font-size: 20px; margin-bottom: 8px; }
+  .modal p { font-size: 13.5px; color: #cbd5e1; line-height: 1.65; margin-bottom: 12px; }
+  .insight-card {
+    background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.45);
+    border-radius: 10px; padding: 12px; margin: 12px 0; font-size: 13.5px; line-height: 1.6; color: #ecfdf5;
+  }
+  .insight-card strong { color: var(--emerald); display: block; margin-bottom: 4px; }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .pill { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); color: #e2e8f0; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <a class="back-link" href="../../index.html" id="lblBack">← 知识图谱</a>
+    <div>
+      <h1 id="lblTitle">数据天平与方差工坊</h1>
+      <div class="sub" id="lblSub">八年级下 · 数据的分析 · 物理天平 × 几何偏差正方形 × 18关深度战役</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnCampaign" class="active">战役关卡</button>
+    <button id="btnSandbox">自由实验室</button>
+    <button id="btnPause">⏸ 暂停</button>
+    <button id="btnLang">EN / 中文</button>
+    <button id="btnMute">🔊 音效</button>
+    <button id="btnResetSave" class="danger">重置存档</button>
+  </div>
+</header>
+
+<main>
+  <!-- Left Stage: Physics Balance Beam + Geometric Variance Canvas -->
+  <section class="card stage-wrap">
+    <div class="stage-bar">
+      <div class="view-tabs">
+        <button id="tabSquares" class="active">📐 几何偏差正方形 (方差)</button>
+        <button id="tabTorque">⚖ 离均差力矩矢量 (均值)</button>
+        <button id="tabFreq">📊 频数与极差分布 (众数/中位)</button>
+      </div>
+      <div class="kbd-hint" id="lblDragTip">直接拖动青色砝码 · 点击选中后 ←/→ 微调</div>
+    </div>
+
+    <div class="canvas-box">
+      <canvas id="simCanvas" width="880" height="500"></canvas>
+    </div>
+
+    <div class="diag-strip" id="diagStrip">
+      <span class="diag-icon" id="diagIcon">🧭</span>
+      <div id="diagText">拖动天平上的青色可动砝码，观察天平倾角、排序编号与下方偏差正方形面积的实时变化。</div>
+    </div>
+
+    <div class="ctrl-bar">
+      <div class="ctrl-group">
+        <button id="btnNudgeL">← 左移 -1</button>
+        <button id="btnNudgeR">右移 +1 →</button>
+        <button id="btnUndo">↶ 撤销 (Z)</button>
+        <button id="btnRestart">↻ 重开本关 (R)</button>
+      </div>
+      <div class="ctrl-group">
+        <button id="btnHint">💡 思路提示 (0/2)</button>
+        <button id="btnConfirm" class="ok-btn" style="display:none;">✓ 锁定通关</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Panel: Live Stats, Constraints, Level Map, Mastery & Sandbox -->
+  <section class="card">
+    <div class="metrics-grid">
+      <div class="metric">
+        <div class="k"><span data-i18n="mMean">均值 x̄</span><span style="color:var(--cyan);">⚖</span></div>
+        <div class="v" id="valMean" style="color:var(--cyan);">0.00</div>
+        <div class="subv" id="subMean">Σx = 0</div>
+      </div>
+      <div class="metric">
+        <div class="k"><span data-i18n="mMed">中位数 Me</span><span style="color:var(--violet);">┃</span></div>
+        <div class="v" id="valMed" style="color:var(--violet);">0.0</div>
+        <div class="subv" id="subMed">中位序号</div>
+      </div>
+      <div class="metric">
+        <div class="k"><span data-i18n="mMode">众数 Mo</span><span style="color:var(--gold);">👑</span></div>
+        <div class="v" id="valMode" style="color:var(--gold);">-</div>
+        <div class="subv" id="subMode">最高频数</div>
+      </div>
+      <div class="metric">
+        <div class="k"><span data-i18n="mVar">方差 s²</span><span style="color:var(--orange);">■</span></div>
+        <div class="v" id="valVar" style="color:var(--orange);">0.00</div>
+        <div class="subv" id="subVar">Σd² = 0</div>
+      </div>
+      <div class="metric">
+        <div class="k"><span data-i18n="mStd">标准差 s</span><span style="color:var(--emerald);">√</span></div>
+        <div class="v" id="valStd" style="color:var(--emerald);">0.00</div>
+        <div class="subv" id="subStd">极差 R = 0</div>
+      </div>
+      <div class="metric">
+        <div class="k"><span data-i18n="mMoves">步数 / Par</span><span style="color:var(--gold);">★</span></div>
+        <div class="v" id="valMoves">0 / 3</div>
+        <div class="subv" id="subStars">总星 0 / 54</div>
+      </div>
+    </div>
+
+    <!-- Campaign Pane -->
+    <div id="campaignPane">
+      <div class="level-head">
+        <div>
+          <span class="tier-badge" id="tierBadge">L1</span>
+          <strong id="lblLevelTitle" style="margin-left:6px; font-size:15px;">L1-1 杠杆零力矩</strong>
+        </div>
+        <span class="kbd-hint" id="lblLevelCode">1 / 18</span>
+      </div>
+
+      <div class="story-box" id="lblStory"></div>
+
+      <div class="transform-row" id="transformRow">
+        <span id="lblTransTool">变换工具:</span>
+        <button id="btnShiftM1">全体 -1</button>
+        <button id="btnShiftP1">全体 +1</button>
+        <button id="btnScale2">全体 ×2</button>
+        <button id="btnScaleHalf">全体 ÷2</button>
+      </div>
+
+      <div class="goal-chips" id="goalChips"></div>
+      <div class="hint-box" id="hintBox"></div>
+
+      <div class="section-title">
+        <span id="lblMapTitle">18 关深度战役（L1基础 → L4奥赛Boss）</span>
+        <span id="lblClearedCount">0 / 18</span>
+      </div>
+      <div class="level-grid" id="levelGrid"></div>
+
+      <div class="section-title"><span id="lblMasteryTitle">核心规律掌握图谱（亲手验证解锁）</span></div>
+      <div class="mastery-list" id="masteryList"></div>
+
+      <div class="section-title"><span id="lblRecentTitle">最近 5 次结算</span></div>
+      <div class="recent-list" id="recentList"></div>
+    </div>
+
+    <!-- Sandbox Pane -->
+    <div id="sandboxPane" class="sandbox-pane">
+      <div class="story-box" id="lblSandboxDesc">
+        自由实验室：点击数轴任意整数刻度添加新砝码，拖动砝码观察天平力矩、排序中位数与下方几何偏差正方形的联动变化。
+      </div>
+      <div class="ctrl-group">
+        <button id="sbAdd" class="primary">+ 在均值处加砝码</button>
+        <button id="sbDel" class="danger">− 删除选中砝码</button>
+        <button id="sbWeight">切换选中权重 (×1..×5)</button>
+      </div>
+      <div class="ctrl-group">
+        <button id="sbShiftM1">全体 −1</button>
+        <button id="sbShiftP1">全体 +1</button>
+        <button id="sbScale2">全体 ×2</button>
+        <button id="sbScaleHalf">全体 ÷2</button>
+        <button id="sbTrimToggle">截尾均值: 关</button>
+      </div>
+      <div class="section-title"><span id="lblPresetTitle">经典教学实验预设</span></div>
+      <div class="preset-grid">
+        <button data-preset="outlier">💰 极端值劫持工资</button>
+        <button data-preset="sameRange">📏 同极差·异方差</button>
+        <button data-preset="weighted">⚖ 加权成绩单</button>
+        <button data-preset="skewRight">📈 右偏分布 Mo&lt;Me&lt;x̄</button>
+      </div>
+      <div class="story-box" id="sbReadout" style="font-family:ui-monospace,monospace; font-size:12px; white-space:pre-line;"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal">
+    <h2 id="ovStartTitle">⚖ 数据天平与方差工坊</h2>
+    <p id="ovStartDesc">
+      背公式永远学不会《数据的分析》。在这里，每一个数据都是真实放在物理杠杆上的砝码，每一个离均差平方都是下方画布里看得见的真实正方形：
+    </p>
+    <div class="pill-list" id="ovPills">
+      <span class="pill">⚖ 均值 = 天平支点（力矩归零）</span>
+      <span class="pill">┃ 中位数 = 排序最中间（抗极端值）</span>
+      <span class="pill">👑 众数 = 最高堆叠塔</span>
+      <span class="pill">■ 方差 s² = 偏差正方形的平均面积</span>
+      <span class="pill">🔄 平移不变方差 · 缩放面积变 k² 倍</span>
+    </div>
+    <p id="ovStartHow" style="font-size:12.5px; color:var(--muted);">
+      操作方式：直接用鼠标或手指拖动天平上的青色砝码（灰黑色为固定锚点），或选中后按 ←/→ 键微调。18 关逐层递进，每过一关解锁一条核心定理。
+    </p>
+    <div class="modal-actions">
+      <button id="btnStartSandbox">先去自由实验室</button>
+      <button id="btnStartPlay" class="primary">开始第 1 关 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div class="overlay" id="pauseOverlay">
+  <div class="modal">
+    <h2 id="ovPauseTitle">⏸ 实验已暂停</h2>
+    <p id="ovPauseDesc">当前天平状态已保留。你可以继续实验、重开本关，或切换到自由实验室探索任意数据分布。</p>
+    <div class="modal-actions">
+      <button id="btnPauseRestart">↻ 重开本关</button>
+      <button id="btnResume" class="primary">▶ 继续实验</button>
+    </div>
+  </div>
+</div>
+
+<!-- Win / Insight Overlay -->
+<div class="overlay" id="winOverlay">
+  <div class="modal">
+    <h2 id="ovWinTitle">🎉 关卡达成！</h2>
+    <div id="ovWinStars" style="font-size:26px; color:var(--gold); letter-spacing:4px; margin-bottom:6px;">★★★</div>
+    <p id="ovWinSummary"></p>
+    <div class="insight-card">
+      <strong id="ovInsightLabel">🔓 本关亲手验证的规律</strong>
+      <div id="ovInsightText"></div>
+    </div>
+    <div class="modal-actions">
+      <button id="btnWinReplay">↻ 重玩刷三星</button>
+      <button id="btnWinNext" class="primary">下一关 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SAVE_KEY = 'steam_m_g8s2_05_v2';
+  const MIN_X = 0, MAX_X = 20;
+
+  // 8 Core Mastery Theorems unlocked by completing specific levels
+  const THEOREMS = [
+    { id: 't_mean', levels: [0], zh: '均值零力矩：Σ(xᵢ − x̄) = 0', en: 'Zero Torque: Σ(xᵢ − x̄) = 0' },
+    { id: 't_med', levels: [1, 2], zh: '中位数只看排序位置，偶数为双中点均值', en: 'Median depends on rank; even n averages middle two' },
+    { id: 't_outlier', levels: [4], zh: '极端值剧烈拉扯均值，却撼动不了中位数', en: 'Outliers pull Mean hard while Median stays anchored' },
+    { id: 't_weight', levels: [5, 6], zh: '加权均值即杠杆质量，截尾消除极端干扰', en: 'Weights act as lever mass; trimming removes extremes' },
+    { id: 't_var_geo', levels: [7, 8, 9], zh: '方差 s² 是各点偏差正方形的平均面积', en: 'Variance s² is the average area of deviation squares' },
+    { id: 't_shift', levels: [11], zh: '平移律：y=x+c 时均值 +c，方差不变', en: 'Shift Law: y=x+c shifts Mean by +c, keeps s²' },
+    { id: 't_scale', levels: [12], zh: '缩放律：y=kx 时均值 ×k，方差 ×k²', en: 'Scale Law: y=kx scales Mean by k, Variance by k²' },
+    { id: 't_inv', levels: [15, 16, 17], zh: '由统计不变量反推分布与偏态结构', en: 'Reverse-engineer distributions & skew from invariants' }
+  ];
+
+  // 18 Python-verified levels (L1: 5, L2: 6, L3: 4, L4: 3)
+  const LEVELS = [
+    {
+      id: 'L1-1', tier: 'L1', par: 2,
+      title: { zh: '杠杆零力矩', en: 'Zero-Torque Fulcrum' },
+      story: {
+        zh: '4个固定砝码放在 [4, 6, 10, 12]。拖动唯一的青色砝码，让天平在目标支点 x̄ = 8 处完全水平！',
+        en: '4 fixed pucks sit at [4, 6, 10, 12]. Drag the cyan puck so the balance beam levels at fulcrum x̄ = 8!'
+      },
+      fixed: [4, 6, 10, 12], movable: [2], weights: null, trimmed: false, tools: false,
+      fulcrumTarget: 8,
+      goals: [{ type: 'mean', target: 8 }],
+      hints: {
+        zh: [
+          '观察4个固定砝码对支点8的偏移：(-4) + (-2) + (+2) + (+4) = 0，它们自己已经平衡了！',
+          '既然固定砝码总力矩为 0，青色砝码必须放在支点 8 上才能不破坏平衡。'
+        ],
+        en: [
+          'Check the 4 fixed offsets from 8: (-4) + (-2) + (+2) + (+4) = 0 — they already balance!',
+          'Place the movable puck directly on fulcrum 8 so total torque stays 0.'
+        ]
+      },
+      insight: {
+        zh: '算术平均数 x̄ 就是数据的“物理重心”。每个点对 x̄ 的离均差之和恒等于 0：Σ(xᵢ − x̄) = 0。',
+        en: 'The arithmetic mean x̄ is the physical center of mass: signed deviations always cancel, Σ(xᵢ − x̄) = 0.'
+      }
+    },
+    {
+      id: 'L1-2', tier: 'L1', par: 3,
+      title: { zh: '排序定中位', en: 'Rank Anchors the Median' },
+      story: {
+        zh: '5个数据中，3个固定在 [3, 6, 15]。拖动2个青色砝码，使排在正中间（第 #3 位）的中位数 Me = 10。',
+        en: '3 fixed pucks sit at [3, 6, 15]. Drag the 2 cyan pucks so the middle rank (#3 of 5) lands on Median Me = 10.'
+      },
+      fixed: [3, 6, 15], movable: [4, 5], weights: null, trimmed: false, tools: false,
+      fulcrumTarget: null,
+      goals: [{ type: 'med', target: 10 }],
+      hints: {
+        zh: [
+          '中位数是把全部数据从小到大排好后，最中间的那个数。5个数里，排 #3 的就是中位数。',
+          '3 和 6 已经在 10 左边（占了 #1、#2），把两个青色砝码都拖到 ≥10 且至少一个刚好在 10 即可！'
+        ],
+        en: [
+          'Median is the middle rank after sorting. For 5 pucks, rank #3 is the median.',
+          '3 and 6 already occupy #1 and #2. Move both cyan pucks to ≥10 with at least one on 10.'
+        ]
+      },
+      insight: {
+        zh: '中位数只关心“排序后的中间位置”，不在乎两侧数据离得多远（比如把 15 换成 100，中位数照样是 10）。',
+        en: 'Median depends solely on sorted rank order — pushing the outer points farther away never shifts it.'
+      }
+    },
+    {
+      id: 'L1-3', tier: 'L1', par: 3,
+      title: { zh: '偶数中位桥', en: 'Even-Count Median Bridge' },
+      story: {
+        zh: '6个数据（偶数个！）固定 [3, 5, 14, 17]。拖动2个青色砝码，让紫色“中位桥”（#3 与 #4 的中点）精确落在 9.5！',
+        en: '6 pucks (even count!) with fixed [3, 5, 14, 17]. Drag the 2 cyan pucks so the violet median bridge (#3 & #4 midpoint) equals 9.5!'
+      },
+      fixed: [3, 5, 14, 17], movable: [6, 7], weights: null, trimmed: false, tools: false,
+      fulcrumTarget: null,
+      goals: [{ type: 'med', target: 9.5 }],
+      hints: {
+        zh: [
+          '偶数个数据时，中位数 = (#3 + #4) / 2。要得到 9.5，中间两个数之和必须是 19！',
+          '既然 3, 5 在左、14, 17 在右，只需把两个青色砝码放到和为 19 的中间位置（如 9 和 10，或 8 和 11）。'
+        ],
+        en: [
+          'With 6 pucks, Median = (#3 + #4) / 2. To hit 9.5, the middle two must sum to 19!',
+          'Place the two cyan pucks between 5 and 14 summing to 19 (e.g. 9 and 10, or 8 and 11).'
+        ]
+      },
+      insight: {
+        zh: '当样本量为偶数时，中位数是中间两数的平均值——它完全可以不是原始数据集里出现过的整数！',
+        en: 'For even sample sizes, the median bridges the two middle values and need not appear in the dataset itself.'
+      }
+    },
+    {
+      id: 'L1-4', tier: 'L1', par: 3,
+      title: { zh: '众数塔与均值', en: 'Mode Crown & Mean' },
+      story: {
+        zh: '固定 [4, 7, 10]。把2个青色砝码拖到合适刻度，让“最高堆叠塔”成为唯一众数 Mo = 7，且天平平衡在 x̄ = 7。',
+        en: 'Fixed [4, 7, 10]. Position the 2 cyan pucks so the tallest stack is the unique Mode Mo = 7 AND the beam balances at x̄ = 7.'
+      },
+      fixed: [4, 7, 10], movable: [2, 12], weights: null, trimmed: false, tools: false,
+      fulcrumTarget: 7,
+      goals: [{ type: 'unique_mode', target: 7 }, { type: 'mean', target: 7 }],
+      hints: {
+        zh: [
+          '目前 4、7、10 各出现 1 次，且它们的均值刚好是 7。要让 7 成为唯一众数，7 至少要出现 2 次。',
+          '把两个青色砝码都叠在 7 上，7 出现 3 次成为唯一众数，且总和 35/5 = 7！'
+        ],
+        en: [
+          '4, 7, 10 already average to 7. To make 7 the unique mode, stack pucks on 7.',
+          'Stack both cyan pucks on 7: 7 appears 3 times (unique mode) and mean stays 35/5 = 7.'
+        ]
+      },
+      insight: {
+        zh: '众数是“出现次数最多”的数值，不是“数值最大”的那个；若多个值并列最高频数，则没有唯一众数。',
+        en: 'Mode means highest frequency, not largest value; ties mean no unique mode exists.'
+      }
+    },
+    {
+      id: 'L1-5', tier: 'L1', par: 2,
+      title: { zh: '极端值劫持', en: 'The Outlier Hijack' },
+      story: {
+        zh: '4名员工月薪固定为 [5, 6, 6, 7] 千元，老板目前在 20 千元（均值被拉高到 8.8，中位数却是 6！）。请把老板拖到合适位置，使全员均值恰好降到 8，同时观察中位数是否移动。',
+        en: '4 staff earn [5, 6, 6, 7]k while the boss sits at 20k (pulling Mean to 8.8, yet Median stays 6!). Drag the boss so Mean = 8 while watching Median.'
+      },
+      fixed: [5, 6, 6, 7], movable: [20], weights: null, trimmed: false, tools: false,
+      fulcrumTarget: 8,
+      goals: [{ type: 'mean', target: 8 }, { type: 'med', target: 6 }],
+      hints: {
+        zh: [
+          '5人均值 = 8，意味着总工资必须 = 5 × 8 = 40。',
+          '4名员工合计 5+6+6+7 = 24，所以老板需调整到 40 − 24 = 16。整个过程中位数始终钉死在 6！'
+        ],
+        en: [
+          'Mean = 8 across 5 people requires total = 40.',
+          'Staff sum to 24, so move the boss to 40 − 24 = 16. Notice Median never budges from 6!'
+        ]
+      },
+      insight: {
+        zh: '均值对极端值极其敏感（牵一发动全身），而中位数具有强鲁棒性——这就是收入/房价报告更看重中位数的原因！',
+        en: 'Mean is easily hijacked by outliers, whereas Median resists them — explaining why income reports prefer Median.'
+      }
+    },
+    {
+      id: 'L2-1', tier: 'L2', par: 2,
+      title: { zh: '加权杠杆', en: 'Weighted Mass Lever' },
+      story: {
+        zh: '3个砝码质量（权重）不同：位置 4（×1）、位置 10（×2）、青色可动砝码（×3，最重！）。拖动 ×3 重砝码使加权平均数 x̄w = 10。',
+        en: '3 pucks carry different weights: at 4 (×1), at 10 (×2), and movable cyan (×3, heaviest!). Drag the ×3 puck so weighted Mean = 10.'
+      },
+      fixed: [4, 10], movable: [16], weights: [1, 2, 3], trimmed: false, tools: false,
+      fulcrumTarget: 10,
+      goals: [{ type: 'mean', target: 10 }],
+      hints: {
+        zh: [
+          '把权重看作质量！位置 4（×1）对支点 10 的力矩是 1 × (−6) = −6；位置 10（×2）力矩为 0。',
+          '×3 重砝码需要提供 +6 力矩，因此只需放在 10 右边 6 ÷ 3 = 2 格的位置，即 12！'
+        ],
+        en: [
+          'Think of weight as mass! Puck at 4 (×1) applies torque 1×(−6) = −6 around 10; puck at 10 (×2) applies 0.',
+          'The ×3 puck needs +6 torque, so it only needs to sit 6 ÷ 3 = 2 units right of 10 → at 12!'
+        ]
+      },
+      insight: {
+        zh: '加权平均数 x̄w = Σ(wᵢxᵢ) / Σwᵢ：权重大 3 倍的项，每移动 1 格对均值的影响力也是 3 倍！',
+        en: 'Weighted mean x̄w = Σ(wᵢxᵢ)/Σwᵢ: a ×3 weight exerts 3× the lever pull per unit moved.'
+      }
+    },
+    {
+      id: 'L2-2', tier: 'L2', par: 3,
+      title: { zh: '评委截尾均值', en: 'Trimmed Judge Score' },
+      story: {
+        zh: '6位评委打分，系统会自动灰掉最高分和最低分（截尾均值）。拖动2个青色评委分，使截尾均值 = 12 且原始6人中位数 = 12。',
+        en: '6 judges score an event; the highest and lowest scores are auto-trimmed. Adjust the 2 cyan judges so Trimmed Mean = 12 AND full Median = 12.'
+      },
+      fixed: [2, 10, 12, 19], movable: [8, 11], weights: null, trimmed: true, tools: false,
+      fulcrumTarget: 12,
+      goals: [{ type: 't_mean', target: 12 }, { type: 'med', target: 12 }],
+      hints: {
+        zh: [
+          '2 和 19 是当前最低和最高分，只要可动点在 2~19 之间，保留的就是中间 4 个数，总和需 = 4 × 12 = 48。',
+          '中间已有 10 和 12（和为 22），故另两个数之和为 26，且排序后 #3、#4 均值=12。试试放到 12 和 14！'
+        ],
+        en: [
+          '2 and 19 get trimmed if movable pucks stay inside [2,19]. The remaining 4 must sum to 48.',
+          '10 + 12 = 22, so the two cyan pucks need sum = 26 while keeping (#3+#4)/2 = 12 → try 12 and 14!'
+        ]
+      },
+      insight: {
+        zh: '去掉最高分和最低分的“截尾均值”，把均值的精度和中位数的抗极端值能力结合在了一起。',
+        en: 'A trimmed mean blends the precision of the mean with the outlier resistance of the median.'
+      }
+    },
+    {
+      id: 'L2-3', tier: 'L2', par: 3,
+      title: { zh: '零方差坍缩', en: 'Zero-Variance Collapse' },
+      story: {
+        zh: '观察下方画布里的“几何偏差正方形”！固定点在 10，拖动 3 个青色砝码，让所有正方形面积彻底坍缩为 0（x̄ = 10, s² = 0）。',
+        en: 'Watch the geometric deviation squares below! With a fixed puck at 10, drag the 3 cyan pucks to collapse every square to area 0 (x̄ = 10, s² = 0).'
+      },
+      fixed: [10], movable: [4, 7, 16], weights: null, trimmed: false, tools: false,
+      fulcrumTarget: 10,
+      goals: [{ type: 'mean', target: 10 }, { type: 'var', target: 0 }],
+      hints: {
+        zh: [
+          '方差 s² 是每个点到均值距离的平方的平均值。因为平方 ≥ 0，只有每个偏差都为 0 时方差才为 0。',
+          '把 3 个青色砝码全部叠到 10 上，所有正方形消失！'
+        ],
+        en: [
+          'Variance s² averages non-negative squares (xᵢ − x̄)². It hits 0 only when every deviation is 0.',
+          'Stack all 3 cyan pucks onto 10 to collapse every square!'
+        ]
+      },
+      insight: {
+        zh: '方差 s² ≥ 0 恒成立；当且仅当所有数据完全相等时，方差和标准差才等于 0（零波动）。',
+        en: 'Variance is always non-negative, hitting 0 if and only if all observations are identical.'
+      }
+    },
+    {
+      id: 'L2-4', tier: 'L2', par: 2,
+      title: { zh: '同极差·谁更稳？', en: 'Same Range, Lower Variance' },
+      story: {
+        zh: '固定两端 [6, 14] 锁死了极差 R = 8。当前两个青色点也挤在两端（s² = 16，波动极大）。把它们向中心收拢，保持 x̄ = 10、R = 8，但把方差压到 s² ≤ 8！',
+        en: 'Fixed endpoints [6, 14] lock Range R = 8. Currently movable pucks also sit at [6, 14] (s² = 16). Pull them inward to keep x̄ = 10, R = 8 while cutting s² ≤ 8!'
+      },
+      fixed: [6, 14], movable: [6, 14], weights: null, trimmed: false, tools: false,
+      fulcrumTarget: 10,
+      goals: [{ type: 'mean', target: 10 }, { type: 'range', target: 8 }, { type: 'var_le', target: 8 }],
+      hints: {
+        zh: [
+          '极差只看最大值和最小值，完全看不出中间点有多集中；而方差把每个点的偏差正方形都算了进去。',
+          '把两个青色砝码都拉回均值 10，它们的偏差正方形归零，总方差直接腰斩到 8！'
+        ],
+        en: [
+          'Range only sees max and min, ignoring interior clustering — Variance measures every single point.',
+          'Pull both cyan pucks to 10: their deviation squares vanish, halving s² from 16 to 8!'
+        ]
+      },
+      insight: {
+        zh: '极差只依赖两端极值，容易误判稳定性；方差衡量全体数据对均值的综合离散程度，方差越小越稳定。',
+        en: 'Range ignores interior spread; Variance captures every point’s spread around the mean — smaller s² means higher stability.'
+      }
+    },
+    {
+      id: 'L2-5', tier: 'L2', par: 3,
+      title: { zh: '精确面积定制', en: 'Exact Variance Sculpting' },
+      story: {
+        zh: '固定 [6, 14] 已经贡献了两个 4×4 的偏差正方形（面积 16+16 = 32）。请把 2 个青色砝码对称放开，使 x̄ = 10 且精确方差 s² = 10！',
+        en: 'Fixed [6, 14] already contribute two 4×4 squares (area 16+16 = 32). Spread the 2 cyan pucks so x̄ = 10 and exact Variance s² = 10!'
+      },
+      fixed: [6, 14], movable: [10, 10], weights: null, trimmed: false, tools: false,
+      fulcrumTarget: 10,
+      goals: [{ type: 'mean', target: 10 }, { type: 'var', target: 10 }],
+      hints: {
+        zh: [
+          '4个数的平均正方形面积 s² = 10 → 4个正方形总面积 Σd² 必须 = 4 × 10 = 40！',
+          '已有面积 32，还差 8 = 2² + 2²。把两个青色砝码分别拖到 10 的左右 2 格处：8 和 12！'
+        ],
+        en: [
+          'Average area s² = 10 over 4 pucks requires total square area Σd² = 40!',
+          'You already have 32, needing 8 more = 2² + 2². Place cyan pucks at 8 and 12!'
+        ]
+      },
+      insight: {
+        zh: '记住面积反推公式：Σ(xᵢ − x̄)² = n · s²。把方差转成“正方形总面积”，就能秒算每个点的位置！',
+        en: 'Use the area identity Σ(xᵢ − x̄)² = n · s² to turn variance constraints into exact geometric targets.'
+      }
+    },
+    {
+      id: 'L2-6', tier: 'L2', par: 4,
+      title: { zh: '三量同锁·左偏分布', en: 'Triple Lock: Left Skew' },
+      story: {
+        zh: '固定 [5, 12]。拖动 3 个青色砝码，同时满足三项指标：均值 x̄ = 9、中位数 Me = 10、唯一众数 Mo = 10。感受左尾如何把均值拉低到中位数左侧！',
+        en: 'Fixed [5, 12]. Drag 3 cyan pucks to satisfy Mean = 9, Median = 10, and unique Mode = 10 simultaneously — feel a left tail pull Mean below Median!'
+      },
+      fixed: [5, 12], movable: [6, 8, 14], weights: null, trimmed: false, tools: false,
+      fulcrumTarget: 9,
+      goals: [{ type: 'mean', target: 9 }, { type: 'med', target: 10 }, { type: 'unique_mode', target: 10 }],
+      hints: {
+        zh: [
+          '要让 10 成为唯一众数且中位数 = 10，先把两个青色砝码叠在 10 上！',
+          '5个数的总和需 = 5 × 9 = 45。现有 5 + 10 + 10 + 12 = 37，最后一个青色砝码放 45 − 37 = 8！'
+        ],
+        en: [
+          'Stack two cyan pucks on 10 to secure unique Mode = 10 and Median = 10.',
+          '5 pucks need sum = 45. With 5+10+10+12 = 37, place the last puck at 45 − 37 = 8!'
+        ]
+      },
+      insight: {
+        zh: '左偏分布中，少数偏小值形成左长尾，把均值拉到中位数与众数的左侧（x̄ < Me ≤ Mo）。',
+        en: 'In a left-skewed distribution, low-tail values pull the Mean to the left of Median and Mode (x̄ < Me ≤ Mo).'
+      }
+    },
+    {
+      id: 'L3-1', tier: 'L3', par: 6,
+      title: { zh: '平移不变律 (y = x + c)', en: 'Translation Invariance (y = x + c)' },
+      story: {
+        zh: '已解锁“全体平移”工具！当前数据 [4, 6, 8, 10] 的均值 x̄ = 7、方差 s² = 5。点击“全体 +1”把均值推到 13，亲眼看看下方的偏差正方形面积有没有变！',
+        en: 'Transform tools unlocked! [4, 6, 8, 10] has Mean = 7, s² = 5. Use "Shift All +1" to move Mean to 13 and watch the deviation squares!'
+      },
+      fixed: [], movable: [4, 6, 8, 10], weights: null, trimmed: false, tools: true,
+      fulcrumTarget: 13,
+      goals: [{ type: 'mean', target: 13 }, { type: 'var', target: 5 }],
+      hints: {
+        zh: [
+          '直接点 6 次“全体 +1”按钮，把所有砝码整体右移 6 格！',
+          '数据变成 [10, 12, 14, 16]，均值 +6 变成 13，而每个点到均值的相对距离完全没变，方差纹丝不动仍是 5！'
+        ],
+        en: [
+          'Click "Shift All +1" six times to translate the whole dataset right by +6.',
+          'Dataset becomes [10, 12, 14, 16]: Mean increases by +6 to 13 while every square stays congruent (s² = 5)!'
+        ]
+      },
+      insight: {
+        zh: '平移不变律：全部数据加减同一常数 c，均值同步加减 c，但相对间距不变 → 方差 s² 与标准差 s 严格不变！',
+        en: 'Translation Law: adding c to every value shifts Mean by +c, leaving Variance s² and Std Dev s strictly unchanged.'
+      }
+    },
+    {
+      id: 'L3-2', tier: 'L3', par: 2,
+      title: { zh: '缩放平方律 (y = kx)', en: 'Quadratic Scaling Law (y = kx)' },
+      story: {
+        zh: '当前数据 [2, 4, 6, 8] 的均值 x̄ = 5、方差 s² = 5。点击“全体 ×2”让均值翻倍到 10，注意看下方正方形边长翻倍后，面积（方差）暴涨了多少倍！',
+        en: '[2, 4, 6, 8] has Mean = 5, s² = 5. Click "Scale All ×2" to double Mean to 10 — watch what happens to the square areas (Variance)!'
+      },
+      fixed: [], movable: [2, 4, 6, 8], weights: null, trimmed: false, tools: true,
+      fulcrumTarget: 10,
+      goals: [{ type: 'mean', target: 10 }, { type: 'var', target: 20 }],
+      hints: {
+        zh: [
+          '点一下“全体 ×2”，看看 [2, 4, 6, 8] 变成 [4, 8, 12, 16] 时方差的变化。',
+          '每个偏差正方形边长变为 2 倍，面积就变为 2² = 4 倍：5 × 4 = 20！'
+        ],
+        en: [
+          'Click "Scale All ×2" once to transform [2, 4, 6, 8] into [4, 8, 12, 16].',
+          'Doubling every square’s side multiplies its area by 2² = 4: s² jumps from 5 to 20!'
+        ]
+      },
+      insight: {
+        zh: '缩放平方律：数据整体乘 k 时，均值与标准差乘 |k|，而方差作为“面积”会乘 k²！即 D(kx+c) = k²D(x)。',
+        en: 'Scaling Law: multiplying data by k scales Mean and Std Dev by |k|, but scales Variance (area) by k²!'
+      }
+    },
+    {
+      id: 'L3-3', tier: 'L3', par: 3,
+      title: { zh: '极小方差插值定理', en: 'Minimum-Variance Placement' },
+      story: {
+        zh: '固定 [4, 12]。在保持整体均值 x̄ = 8 的前提下，把 2 个青色砝码放在哪儿，才能把方差压到理论最小值 s² = 8？（试试偏离 8 会发生什么）',
+        en: 'Fixed [4, 12]. Keeping Mean = 8, where must the 2 cyan pucks go to reach the theoretical minimum Variance s² = 8?'
+      },
+      fixed: [4, 12], movable: [2, 14], weights: null, trimmed: false, tools: false,
+      fulcrumTarget: 8,
+      goals: [{ type: 'mean', target: 8 }, { type: 'var', target: 8 }],
+      hints: {
+        zh: [
+          '4 和 12 距离均值 8 都是 4，已经贡献了 16 + 16 = 32 的正方形面积（32 / 4 = 8）。',
+          '任何新点只要不放在均值 8 处，就会凭空多出一块正面积！把两个青色砝码都放在 8 即可达到极小值。'
+        ],
+        en: [
+          '4 and 12 already contribute 16 + 16 = 32 in square area (32 / 4 = 8).',
+          'Any puck placed away from Mean = 8 adds positive square area. Place both cyan pucks right on 8!'
+        ]
+      },
+      insight: {
+        zh: '极小平方和原理：使 Σ(xᵢ − c)² 最小的点 c 就是均值 x̄；同理，往均值处新增样本永远让方差最小化。',
+        en: 'Least-Squares Principle: Mean x̄ uniquely minimizes squared deviations; adding points at x̄ minimizes variance.'
+      }
+    },
+    {
+      id: 'L3-4', tier: 'L3', par: 3,
+      title: { zh: '非对称方差配平', en: 'Asymmetric Variance Balance' },
+      story: {
+        zh: '固定 4 个不对称锚点 [6, 6, 6, 14]。放置 2 个青色砝码，使 6 个数据的总均值 x̄ = 10，且精确方差 s² = 16！',
+        en: '4 asymmetric fixed pucks sit at [6, 6, 6, 14]. Place 2 cyan pucks so all 6 achieve Mean = 10 and exact Variance s² = 16!'
+      },
+      fixed: [6, 6, 6, 14], movable: [10, 10], weights: null, trimmed: false, tools: false,
+      fulcrumTarget: 10,
+      goals: [{ type: 'mean', target: 10 }, { type: 'var', target: 16 }],
+      hints: {
+        zh: [
+          '先算力矩配平：固定点 [6,6,6,14] 对 10 的偏差是 [-4,-4,-4,+4]，总和 = −8，所以两青色点偏差和必须 = +8（即两数之和 = 28）。',
+          '再算面积：目标 Σd² = 6×16 = 96；固定点已贡献 16×4 = 64，还需 32 = 4² + 4² → 两青色点都在 14！'
+        ],
+        en: [
+          'Balance torque first: fixed offsets from 10 are [-4,-4,-4,+4] (sum = −8), so the 2 cyan offsets must sum to +8 (values sum to 28).',
+          'Target area Σd² = 96; fixed points give 64, needing 32 = 4² + 4² → place both cyan pucks at 14!'
+        ]
+      },
+      insight: {
+        zh: '面对多约束方差题，先用“力矩归零”定两数之和，再用“正方形面积差”定两数平方和，两步联立必解！',
+        en: 'Combine zero-torque (fixes sum of offsets) with square-area budget (fixes sum of squares) to solve coupled variance puzzles.'
+      }
+    },
+    {
+      id: 'L4-1', tier: 'L4', par: 5,
+      title: { zh: '奥赛·右偏陷阱', en: 'Olympiad: Right-Skew Trap' },
+      story: {
+        zh: '仅 1 个固定锚点在 4。请用 4 个青色砝码构造一个经典右偏分布（Mo < Me < x̄）：唯一众数 Mo = 4、中位数 Me = 6、均值 x̄ = 8、且极差 R ≤ 12！',
+        en: 'Only 1 fixed puck at 4. Build a classic right-skewed distribution (Mo < Me < x̄) with 4 cyan pucks: unique Mode = 4, Median = 6, Mean = 8, Range ≤ 12!'
+      },
+      fixed: [4], movable: [2, 5, 9, 12], weights: null, trimmed: false, tools: false,
+      fulcrumTarget: 8,
+      goals: [
+        { type: 'unique_mode', target: 4 },
+        { type: 'med', target: 6 },
+        { type: 'mean', target: 8 },
+        { type: 'range_le', target: 12 }
+      ],
+      hints: {
+        zh: [
+          '要让 4 为唯一众数且不能拖低极差下限，先放一个青色点在 4（构成 [4, 4]），再放一个在 6 锁定中位数 #3 = 6！',
+          '5数总和需 = 40。已有 4+4+6 = 14，余下两数在 [7, 16] 内且互不相等、和为 26（例如 10 和 16，极差 16−4 = 12）！'
+        ],
+        en: [
+          'Stack a cyan puck on 4 for unique Mode = 4, and put one on 6 to lock rank #3 = 6.',
+          '5 pucks need sum = 40. Remaining two must be distinct in [7, 16] summing to 26 (e.g. 10 and 16 → Range = 12)!'
+        ]
+      },
+      insight: {
+        zh: '右偏分布（如收入、爆款播放量）中，右尾高值把均值拉高，呈现典型的“众数 < 中位数 < 均值”阶梯！',
+        en: 'Right-skewed distributions (like wealth or viral views) stretch a high tail that creates the classic Mo < Me < x̄ ladder.'
+      }
+    },
+    {
+      id: 'L4-2', tier: 'L4', par: 5,
+      title: { zh: '奥赛·方差反演谜题', en: 'Olympiad: Variance Inversion' },
+      story: {
+        zh: '无任何固定锚点！请摆放 4 个自由砝码，同时满足：均值 x̄ = 10、中位数 Me = 10、且精确方差 s² = 10！（提示：把总面积 40 拆成 4 个整数平方和）',
+        en: 'Zero fixed anchors! Place 4 free pucks so Mean = 10, Median = 10, and exact Variance s² = 10! (Hint: split area 40 into 4 integer squares.)'
+      },
+      fixed: [], movable: [4, 8, 12, 16], weights: null, trimmed: false, tools: false,
+      fulcrumTarget: 10,
+      goals: [{ type: 'mean', target: 10 }, { type: 'med', target: 10 }, { type: 'var', target: 10 }],
+      hints: {
+        zh: [
+          '总正方形面积 Σd² = 4 × 10 = 40。如果对称分布 [-a, -b, +b, +a]，则 2(a² + b²) = 40 → a² + b² = 20！',
+          '满足 a² + b² = 20 的整数对是 (4, 2)！所以偏差为 [-4, -2, +2, +4]，对应数据 [6, 8, 12, 14]！'
+        ],
+        en: [
+          'Total square area Σd² = 40. For a symmetric quartet [-a, -b, +b, +a], 2(a² + b²) = 40 → a² + b² = 20!',
+          'The integer solution is a = 4, b = 2 → offsets [-4, -2, +2, +4] → pucks at [6, 8, 12, 14]!'
+        ]
+      },
+      insight: {
+        zh: '方差反演本质是数论里的“平方和分解”：对称分布下 a² + b² = n·s²/2，直接把统计与数论打通！',
+        en: 'Variance inversion bridges statistics and number theory: symmetric solutions reduce to sum-of-squares decomposition.'
+      }
+    },
+    {
+      id: 'L4-3', tier: 'L4', par: 5,
+      title: { zh: '章节 Boss · 统计质检官', en: 'Chapter Boss: Chief Statistician' },
+      story: {
+        zh: '终极验收！固定两端极限件 [4, 16]。请调控 4 个青色可动砝码，一次性满足全部 4 项质检红线：x̄ = 10、Me = 10、唯一众数 Mo = 10、精确方差 s² = 12！',
+        en: 'Final Boss! Fixed extremes [4, 16]. Tune the 4 cyan pucks to pass all 4 strict QC specs simultaneously: Mean = 10, Median = 10, unique Mode = 10, exact s² = 12!'
+      },
+      fixed: [4, 16], movable: [6, 8, 12, 14], weights: null, trimmed: false, tools: false,
+      fulcrumTarget: 10,
+      goals: [
+        { type: 'mean', target: 10 },
+        { type: 'med', target: 10 },
+        { type: 'unique_mode', target: 10 },
+        { type: 'var', target: 12 }
+      ],
+      hints: {
+        zh: [
+          '先算面积账！6个数总目标面积 Σd² = 6 × 12 = 72。而固定两端 [4, 16] 距离 10 都是 6，已经占了 36 + 36 = 72！',
+          '面积额度已经一分不剩了！所以剩余 4 个青色砝码的偏差必须全为 0——全部叠在 10 上，同时锁定 x̄=10、Me=10、Mo=10！'
+        ],
+        en: [
+          'Check the area budget! Target Σd² = 6 × 12 = 72. Fixed [4, 16] sit ±6 away, already consuming 36 + 36 = 72!',
+          'Zero area budget remains! All 4 cyan pucks must stack on 10 — simultaneously locking Mean, Median, and Mode at 10!'
+        ]
+      },
+      insight: {
+        zh: '恭喜通关《数据的分析》全章！你已用“力矩平衡 + 排序锚定 + 偏差正方形面积”把均值、中位数、众数、极差、方差与线性变换彻底融会贯通！',
+        en: 'Mastery Complete! You now command Mean, Median, Mode, Range, Variance, and Linear Transforms through physical torque & square-area intuition.'
+      }
+    }
+  ];
+
+  // I18N dictionary
+  const I18N = {
+    zh: {
+      back: '← 知识图谱', title: '数据天平与方差工坊',
+      sub: '八年级下 · 数据的分析 · 物理天平 × 几何偏差正方形 × 18关深度战役',
+      campaign: '战役关卡', sandbox: '自由实验室', pause: '⏸ 暂停', muteOn: '🔊 音效', muteOff: '🔇 静音', resetSave: '重置存档',
+      tabSq: '📐 几何偏差正方形 (方差)', tabTq: '⚖ 离均差力矩矢量 (均值)', tabFr: '📊 频数与极差分布 (众数/中位)',
+      dragTip: '直接拖动青色砝码 · 点击选中后 ←/→ 微调',
+      nudgeL: '← 左移 -1', nudgeR: '右移 +1 →', undo: '↶ 撤销 (Z)', restart: '↻ 重开本关 (R)',
+      hint: (n) => `💡 思路提示 (${n}/2)`, confirm: '✓ 锁定通关',
+      mMean: '均值 x̄', mMed: '中位数 Me', mMode: '众数 Mo', mVar: '方差 s²', mStd: '标准差 s', mMoves: '步数 / Par',
+      transTool: '变换工具:', mapTitle: '18 关深度战役（L1基础 → L4奥赛Boss）',
+      masteryTitle: '核心规律掌握图谱（亲手验证解锁）', recentTitle: '最近 5 次结算',
+      sbDesc: '自由实验室：点击数轴任意整数刻度添加新砝码，拖动砝码观察天平力矩、排序中位数与下方几何偏差正方形的联动变化。',
+      presetTitle: '经典教学实验预设',
+      noMode: '无唯一众数',
+      goalMean: (t) => `均值 x̄ = ${t}`,
+      goalTMean: (t) => `截尾均值 = ${t}`,
+      goalMed: (t) => `中位数 Me = ${t}`,
+      goalMode: (t) => `唯一众数 Mo = ${t}`,
+      goalVar: (t) => `方差 s² = ${t}`,
+      goalVarLe: (t) => `方差 s² ≤ ${t}`,
+      goalRange: (t) => `极差 R = ${t}`,
+      goalRangeLe: (t) => `极差 R ≤ ${t}`
+    },
+    en: {
+      back: '← Hub', title: 'Data Balance & Variance Studio',
+      sub: 'G8S2 · Data Analysis · Physics Lever × Deviation Squares × 18-Level Campaign',
+      campaign: 'Campaign', sandbox: 'Sandbox Lab', pause: '⏸ Pause', muteOn: '🔊 Audio', muteOff: '🔇 Muted', resetSave: 'Reset Save',
+      tabSq: '📐 Deviation Squares (s²)', tabTq: '⚖ Torque Vectors (x̄)', tabFr: '📊 Frequency & Range',
+      dragTip: 'Drag cyan pucks directly · Select + ←/→ to nudge',
+      nudgeL: '← Left -1', nudgeR: 'Right +1 →', undo: '↶ Undo (Z)', restart: '↻ Restart (R)',
+      hint: (n) => `💡 Hint (${n}/2)`, confirm: '✓ Lock Clear',
+      mMean: 'Mean x̄', mMed: 'Median Me', mMode: 'Mode Mo', mVar: 'Variance s²', mStd: 'Std Dev s', mMoves: 'Moves / Par',
+      transTool: 'Transforms:', mapTitle: '18-Level Campaign (L1 → L4 Boss)',
+      masteryTitle: 'Mastery Theorems (Unlock by Proof)', recentTitle: 'Recent 5 Runs',
+      sbDesc: 'Sandbox Lab: Click any empty tick on the beam to add a puck, drag freely, adjust weights, and test linear transforms.',
+      presetTitle: 'Classic Teaching Presets',
+      noMode: 'No unique',
+      goalMean: (t) => `Mean x̄ = ${t}`,
+      goalTMean: (t) => `Trimmed Mean = ${t}`,
+      goalMed: (t) => `Median Me = ${t}`,
+      goalMode: (t) => `Unique Mode = ${t}`,
+      goalVar: (t) => `Variance s² = ${t}`,
+      goalVarLe: (t) => `Variance s² ≤ ${t}`,
+      goalRange: (t) => `Range R = ${t}`,
+      goalRangeLe: (t) => `Range R ≤ ${t}`
+    }
+  };
+
+  // App State
+  const state = {
+    lang: 'zh',
+    mode: 'campaign', // 'campaign' | 'sandbox'
+    phase: 'start',   // 'start' | 'playing' | 'paused' | 'won'
+    view: 'squares',  // 'squares' | 'torque' | 'freq'
+    muted: false,
+    levelIdx: 0,
+    pucks: [],        // { id, x, w, fixed }
+    selectedId: null,
+    draggingId: null,
+    dragStartX: null,
+    trimmed: false,
+    moves: 0,
+    hintTier: 0,
+    undoStack: [],
+    beamAngle: 0,
+    beamVel: 0,
+    particles: [],
+    winTriggered: false,
+    save: { stars: {}, recent: [] }
+  };
+
+  let nextPuckId = 1;
+  let audioCtx = null;
+
+  // Audio Synth
+  function playTone(freq = 520, dur = 0.08, type = 'sine', vol = 0.08) {
+    if (state.muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  function playChord() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'triangle', 0.09), i * 65));
+  }
+
+  // Persistence
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state.save = {
+          stars: parsed.stars || {},
+          recent: Array.isArray(parsed.recent) ? parsed.recent.slice(0, 5) : []
+        };
+      }
+    } catch (_) {}
+  }
+  function persistSave() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state.save)); } catch (_) {}
+  }
+
+  // Core Statistical Engine
+  function computeStats(pucks, trimmed = false) {
+    if (!pucks.length) {
+      return { n: 0, sumW: 0, sumWX: 0, mean: 0, tMean: 0, med: 0, medIdx: [], modes: [], uniqueMode: null, maxFreq: 0, sumSq: 0, var: 0, std: 0, range: 0, minX: 0, maxX: 0, trimmedIds: new Set(), sorted: [] };
+    }
+    const sumW = pucks.reduce((a, p) => a + p.w, 0);
+    const sumWX = pucks.reduce((a, p) => a + p.x * p.w, 0);
+    const mean = sumWX / sumW;
+
+    const sorted = [...pucks].sort((a, b) => a.x - b.x || a.id - b.id);
+    const m = sorted.length;
+    const minX = sorted[0].x;
+    const maxX = sorted[m - 1].x;
+    const range = maxX - minX;
+
+    let med, medIdx;
+    if (m % 2 === 1) {
+      med = sorted[(m - 1) / 2].x;
+      medIdx = [(m - 1) / 2];
+    } else {
+      med = (sorted[m / 2 - 1].x + sorted[m / 2].x) / 2;
+      medIdx = [m / 2 - 1, m / 2];
+    }
+
+    const trimmedIds = new Set();
+    let tMean = mean;
+    if (trimmed && m >= 3) {
+      trimmedIds.add(sorted[0].id);
+      trimmedIds.add(sorted[m - 1].id);
+      const core = sorted.slice(1, -1);
+      const cw = core.reduce((a, p) => a + p.w, 0);
+      tMean = core.reduce((a, p) => a + p.x * p.w, 0) / cw;
+    }
+
+    const freq = new Map();
+    for (const p of pucks) freq.set(p.x, (freq.get(p.x) || 0) + p.w);
+    let maxFreq = 0;
+    for (const v of freq.values()) if (v > maxFreq) maxFreq = v;
+    const modes = [...freq.entries()].filter(([, v]) => v === maxFreq).map(([k]) => k).sort((a, b) => a - b);
+    const uniqueMode = (modes.length === 1 && maxFreq > 1) ? modes[0] : null;
+
+    const sumSq = pucks.reduce((a, p) => a + p.w * Math.pow(p.x - mean, 2), 0);
+    const variance = sumSq / sumW;
+    const std = Math.sqrt(variance);
+
+    return { n: m, sumW, sumWX, mean, tMean, med, medIdx, modes, uniqueMode, maxFreq, sumSq, var: variance, std, range, minX, maxX, trimmedIds, sorted, freq };
+  }
+
+  function evalGoal(goal, st) {
+    const eps = 1e-6;
+    switch (goal.type) {
+      case 'mean': return { ok: Math.abs(st.mean - goal.target) < eps, cur: st.mean, diff: st.mean - goal.target };
+      case 't_mean': return { ok: Math.abs(st.tMean - goal.target) < eps, cur: st.tMean, diff: st.tMean - goal.target };
+      case 'med': return { ok: Math.abs(st.med - goal.target) < eps, cur: st.med, diff: st.med - goal.target };
+      case 'unique_mode': return { ok: st.uniqueMode === goal.target, cur: st.uniqueMode, diff: 0 };
+      case 'var': return { ok: Math.abs(st.var - goal.target) < eps, cur: st.var, diff: st.var - goal.target };
+      case 'var_le': return { ok: st.var <= goal.target + eps, cur: st.var, diff: st.var - goal.target };
+      case 'range': return { ok: Math.abs(st.range - goal.target) < eps, cur: st.range, diff: st.range - goal.target };
+      case 'range_le': return { ok: st.range <= goal.target + eps, cur: st.range, diff: st.range - goal.target };
+      default: return { ok: false, cur: 0, diff: 0 };
+    }
+  }
+
+  function allGoalsMet(lvl, st) {
+    return lvl.goals.every(g => evalGoal(g, st).ok);
+  }
+
+  // Load Level
+  function loadLevel(idx, keepPhase = false) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const lvl = LEVELS[state.levelIdx];
+    nextPuckId = 1;
+    state.pucks = [];
+    const total = lvl.fixed.length + lvl.movable.length;
+    lvl.fixed.forEach((x, i) => {
+      const w = lvl.weights ? lvl.weights[i] : 1;
+      state.pucks.push({ id: nextPuckId++, x, w, fixed: true });
+    });
+    lvl.movable.forEach((x, i) => {
+      const w = lvl.weights ? lvl.weights[lvl.fixed.length + i] : 1;
+      state.pucks.push({ id: nextPuckId++, x, w, fixed: false });
+    });
+    state.selectedId = state.pucks.find(p => !p.fixed)?.id || null;
+    state.trimmed = !!lvl.trimmed;
+    state.moves = 0;
+    state.hintTier = 0;
+    state.undoStack = [];
+    state.winTriggered = false;
+    if (!keepPhase && state.phase !== 'start') state.phase = 'playing';
+    renderUI();
+  }
+
+  function loadSandboxPreset(preset) {
+    nextPuckId = 1;
+    state.trimmed = false;
+    let pts = [4, 7, 10, 13, 16];
+    let ws = null;
+    if (preset === 'outlier') { pts = [5, 6, 6, 7, 19]; }
+    else if (preset === 'sameRange') { pts = [4, 5, 10, 15, 16]; }
+    else if (preset === 'weighted') { pts = [6, 10, 14]; ws = [1, 2, 3]; }
+    else if (preset === 'skewRight') { pts = [4, 4, 6, 10, 16]; }
+    state.pucks = pts.map((x, i) => ({ id: nextPuckId++, x, w: ws ? ws[i] : 1, fixed: false }));
+    state.selectedId = state.pucks[0]?.id || null;
+    state.undoStack = [];
+    renderUI();
+  }
+
+  function pushUndo() {
+    state.undoStack.push(state.pucks.map(p => ({ ...p })));
+    if (state.undoStack.length > 40) state.undoStack.shift();
+  }
+
+  function movePuck(id, newX, countMove = true) {
+    const p = state.pucks.find(k => k.id === id);
+    if (!p || p.fixed) return false;
+    const clamped = Math.max(MIN_X, Math.min(MAX_X, Math.round(newX)));
+    if (clamped === p.x) return false;
+    if (countMove) {
+      pushUndo();
+      state.moves++;
+    }
+    p.x = clamped;
+    playTone(320 + clamped * 22, 0.045, 'sine', 0.05);
+    checkWinAfterAction();
+    renderUI();
+    return true;
+  }
+
+  function applyTransform(kind) {
+    const movs = state.pucks.filter(p => !p.fixed);
+    if (!movs.length) return false;
+    const candidate = movs.map(p => {
+      if (kind === 'shift+1') return p.x + 1;
+      if (kind === 'shift-1') return p.x - 1;
+      if (kind === 'scale*2') return p.x * 2;
+      if (kind === 'scale/2') return Math.round(p.x / 2);
+      return p.x;
+    });
+    if (candidate.some(v => v < MIN_X || v > MAX_X)) {
+      playTone(180, 0.12, 'sawtooth', 0.06);
+      return false;
+    }
+    pushUndo();
+    movs.forEach((p, i) => { p.x = candidate[i]; });
+    state.moves++;
+    playTone(kind.startsWith('scale') ? 680 : 480, 0.09, 'triangle', 0.07);
+    checkWinAfterAction();
+    renderUI();
+    return true;
+  }
+
+  function undoMove() {
+    if (!state.undoStack.length) return;
+    state.pucks = state.undoStack.pop();
+    if (state.moves > 0) state.moves--;
+    playTone(300, 0.06, 'sine', 0.05);
+    renderUI();
+  }
+
+  function spawnParticles(cx, cy) {
+    for (let i = 0; i < 28; i++) {
+      const ang = (Math.PI * 2 * i) / 28 + Math.random() * 0.2;
+      const spd = 1.6 + Math.random() * 3.2;
+      state.particles.push({
+        x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.2,
+        life: 1, color: ['#34d399', '#38bdf8', '#fbbf24', '#a78bfa'][i % 4]
+      });
+    }
+  }
+
+  function checkWinAfterAction() {
+    if (state.mode !== 'campaign' || state.phase !== 'playing') return;
+    const lvl = LEVELS[state.levelIdx];
+    const st = computeStats(state.pucks, state.trimmed);
+    if (allGoalsMet(lvl, st) && !state.winTriggered) {
+      state.winTriggered = true;
+      triggerLevelWin(lvl, st);
+    }
+  }
+
+  function triggerLevelWin(lvl, st) {
+    const stars = state.moves <= lvl.par ? 3 : (state.moves <= lvl.par + 3 ? 2 : 1);
+    const prev = state.save.stars[lvl.id] || 0;
+    if (stars > prev) state.save.stars[lvl.id] = stars;
+    state.save.recent.unshift({
+      levelId: lvl.id, title: lvl.title.zh, stars, moves: state.moves, par: lvl.par,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+    state.save.recent = state.save.recent.slice(0, 5);
+    persistSave();
+    playChord();
+    spawnParticles(440, 170);
+
+    state.phase = 'won';
+    const zh = state.lang === 'zh';
+    document.getElementById('ovWinTitle').textContent = zh ? `🎉 ${lvl.id} ${lvl.title.zh} · 达成！` : `🎉 ${lvl.id} ${lvl.title.en} · Cleared!`;
+    document.getElementById('ovWinStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    document.getElementById('ovWinSummary').textContent = zh
+      ? `最终数据 [${st.sorted.map(p => p.x).join(', ')}] · 均值 x̄=${st.mean.toFixed(2)} · 中位数=${st.med} · 方差 s²=${st.var.toFixed(2)}（用时 ${state.moves} 步，三星标准 ${lvl.par} 步）`
+      : `Final [${st.sorted.map(p => p.x).join(', ')}] · Mean=${st.mean.toFixed(2)} · Median=${st.med} · s²=${st.var.toFixed(2)} (${state.moves} moves, Par ${lvl.par})`;
+    document.getElementById('ovInsightLabel').textContent = zh ? '🔓 本关亲手验证的核心规律' : '🔓 Core Insight Verified';
+    document.getElementById('ovInsightText').textContent = lvl.insight[state.lang];
+    document.getElementById('btnWinNext').textContent = state.levelIdx < LEVELS.length - 1 ? (zh ? '下一关 →' : 'Next Level →') : (zh ? '进入自由实验室 →' : 'Open Sandbox →');
+    document.getElementById('winOverlay').classList.add('show');
+    renderUI();
+  }
+
+  // Causal Diagnostic Generator (Pedagogical Core!)
+  function buildDiagnostic(st) {
+    const zh = state.lang === 'zh';
+    if (state.mode === 'sandbox') {
+      const sqList = st.sorted.map(p => `${p.x}(d²=${Math.pow(p.x - st.mean, 2).toFixed(1)})`).join(' ');
+      return {
+        solved: false, icon: '🧪',
+        text: zh
+          ? `自由实验室：共 ${st.n} 个砝码（总权重 ${st.sumW}）。离均差平方和 Σd² = ${st.sumSq.toFixed(2)}，平均正方形面积 s² = ${st.var.toFixed(2)}。点击数轴空位可新增砝码！`
+          : `Sandbox: ${st.n} pucks (total weight ${st.sumW}). Sum of squares Σd² = ${st.sumSq.toFixed(2)} → avg square area s² = ${st.var.toFixed(2)}. Click axis to add pucks!`
+      };
+    }
+    const lvl = LEVELS[state.levelIdx];
+    if (allGoalsMet(lvl, st)) {
+      return {
+        solved: true, icon: '✅',
+        text: zh
+          ? `全部统计指标完美吻合！天平已平衡、规律已验证（步数 ${state.moves} / Par ${lvl.par}）。`
+          : `All statistical invariants matched! Beam leveled and concept verified (${state.moves} / Par ${lvl.par}).`
+      };
+    }
+    // Find first unmet goal and explain causally
+    for (const g of lvl.goals) {
+      const ev = evalGoal(g, st);
+      if (ev.ok) continue;
+      if (g.type === 'mean') {
+        const torque = st.pucks.reduce((a, p) => a + p.w * (p.x - g.target), 0);
+        return {
+          solved: false, icon: '⚖',
+          text: zh
+            ? `天平${torque > 0 ? '右倾' : '左倾'}（净力矩 ${torque > 0 ? '+' : ''}${torque.toFixed(0)}）：${torque > 0 ? '右侧偏重，把青色砝码合计左移' : '左侧偏重，把青色砝码合计右移'} ${Math.abs(torque).toFixed(0)} 权重格即可让 x̄ = ${g.target}。`
+            : `Beam tilts ${torque > 0 ? 'right' : 'left'} (net torque ${torque > 0 ? '+' : ''}${torque.toFixed(0)}): shift movable pucks ${torque > 0 ? 'left' : 'right'} by ${Math.abs(torque).toFixed(0)} weighted units to hit x̄ = ${g.target}.`
+        };
+      }
+      if (g.type === 't_mean') {
+        const diff = (st.tMean - g.target) * (st.n - 2);
+        return {
+          solved: false, icon: '✂️',
+          text: zh
+            ? `已自动剔除最低分 ${st.minX} 与最高分 ${st.maxX}。当前中间 ${st.n - 2} 项均值 = ${st.tMean.toFixed(2)}（离目标 ${g.target} 差总和 ${diff > 0 ? '+' : ''}${diff.toFixed(1)}）。`
+            : `Auto-trimmed min ${st.minX} & max ${st.maxX}. Middle ${st.n - 2} average = ${st.tMean.toFixed(2)} (sum off by ${diff > 0 ? '+' : ''}${diff.toFixed(1)}).`
+        };
+      }
+      if (g.type === 'med') {
+        const midVals = st.medIdx.map(i => st.sorted[i].x).join(' & ');
+        return {
+          solved: false, icon: '┃',
+          text: zh
+            ? `当前中位数 = ${st.med}（中间位数据：${midVals}），目标为 ${g.target}。拖动青色砝码跨越中间排序位来${st.med < g.target ? '抬高' : '拉低'}中位线！`
+            : `Current Median = ${st.med} (middle value(s): ${midVals}), target ${g.target}. Drag cyan pucks across middle ranks to ${st.med < g.target ? 'raise' : 'lower'} it!`
+        };
+      }
+      if (g.type === 'unique_mode') {
+        return {
+          solved: false, icon: '👑',
+          text: zh
+            ? `当前最高频数 = ${st.maxFreq}（出现在 [${st.modes.join(', ')}]），尚未形成唯一众数 ${g.target}。把更多青色砝码叠到刻度 ${g.target} 上！`
+            : `Current peak frequency = ${st.maxFreq} at [${st.modes.join(', ')}]. Stack more cyan pucks on ${g.target} to form unique Mode ${g.target}!`
+        };
+      }
+      if (g.type === 'var' || g.type === 'var_le') {
+        const targetSumSq = g.target * st.sumW;
+        const deltaSq = st.sumSq - targetSumSq;
+        return {
+          solved: false, icon: '📐',
+          text: zh
+            ? `下方偏差正方形总面积 Σd² = ${st.sumSq.toFixed(1)}（平均 s² = ${st.var.toFixed(2)}），目标总面积 ${g.type === 'var_le' ? '≤ ' : '= '}${targetSumSq.toFixed(1)}（${deltaSq > 0 ? '偏大，把离均值远的点向中心收拢' : '偏小，把可动点向均值两侧对称拉开'}）！`
+            : `Total square area Σd² = ${st.sumSq.toFixed(1)} (s² = ${st.var.toFixed(2)}), target ${g.type === 'var_le' ? '≤ ' : '= '}${targetSumSq.toFixed(1)} (${deltaSq > 0 ? 'pull outer pucks inward' : 'spread movable pucks outward'}).`
+        };
+      }
+      if (g.type === 'range' || g.type === 'range_le') {
+        return {
+          solved: false, icon: '📏',
+          text: zh
+            ? `当前极差 R = ${st.maxX} − ${st.minX} = ${st.range}，目标 ${g.type === 'range_le' ? '≤ ' : '= '}${g.target}。注意最左端与最右端砝码跨度！`
+            : `Current Range R = ${st.maxX} − ${st.minX} = ${st.range}, target ${g.type === 'range_le' ? '≤ ' : '= '}${g.target}.`
+        };
+      }
+    }
+    return { solved: false, icon: '🧭', text: '' };
+  }
+
+  // Canvas Geometry & Rendering
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 880, H = 500;
+  const AXIS_L = 56, AXIS_R = 824, BEAM_Y = 178;
+  const LOWER_TOP = 266, LOWER_BOT = 472;
+
+  function xToPx(x) { return AXIS_L + ((x - MIN_X) / (MAX_X - MIN_X)) * (AXIS_R - AXIS_L); }
+  function pxToX(px) { return Math.max(MIN_X, Math.min(MAX_X, Math.round(((px - AXIS_L) / (AXIS_R - AXIS_L)) * (MAX_X - MIN_X) + MIN_X))); }
+
+  // Compute screen positions of pucks (handling vertical stacking on same tick)
+  function layoutPucks(st) {
+    const groups = new Map();
+    for (const p of state.pucks) {
+      if (!groups.has(p.x)) groups.set(p.x, []);
+      groups.get(p.x).push(p);
+    }
+    const rankMap = new Map();
+    st.sorted.forEach((p, idx) => rankMap.set(p.id, idx + 1));
+
+    const lvl = state.mode === 'campaign' ? LEVELS[state.levelIdx] : null;
+    const pivotVal = (lvl && lvl.fulcrumTarget !== null) ? lvl.fulcrumTarget : (st.n ? st.mean : 10);
+    const pivotPx = xToPx(pivotVal);
+
+    const out = [];
+    for (const [xv, arr] of groups.entries()) {
+      // Fixed pucks sit at bottom of stack so movable pucks are easy to grab on top
+      arr.sort((a, b) => (b.fixed ? 1 : 0) - (a.fixed ? 1 : 0) || a.id - b.id);
+      const baseX = xToPx(xv);
+      const dyBeam = Math.tan(state.beamAngle) * (baseX - pivotPx);
+      arr.forEach((p, stackIdx) => {
+        const r = 15 + (p.w - 1) * 2.4;
+        const cy = BEAM_Y + dyBeam - 14 - r - stackIdx * (r * 1.95);
+        out.push({ puck: p, cx: baseX, cy, r, rank: rankMap.get(p.id), stackIdx, stackLen: arr.length });
+      });
+    }
+    return { items: out, pivotVal, pivotPx };
+  }
+
+  function drawScene() {
+    const st = computeStats(state.pucks, state.trimmed);
+    const lvl = state.mode === 'campaign' ? LEVELS[state.levelIdx] : null;
+    const pivotVal = (lvl && lvl.fulcrumTarget !== null) ? lvl.fulcrumTarget : (st.n ? st.mean : 10);
+
+    // Spring-damped tilt physics based on real net torque
+    let targetAngle = 0;
+    if (lvl && lvl.fulcrumTarget !== null && st.n > 0) {
+      const torque = st.pucks.reduce((a, p) => a + p.w * (p.x - lvl.fulcrumTarget), 0);
+      targetAngle = Math.max(-0.14, Math.min(0.14, torque * 0.0085));
+    }
+    state.beamVel += (targetAngle - state.beamAngle) * 0.14;
+    state.beamVel *= 0.76;
+    state.beamAngle += state.beamVel;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Background subtle grid
+    ctx.fillStyle = '#060b14';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(40, 60, 96, 0.25)';
+    ctx.lineWidth = 1;
+    for (let x = MIN_X; x <= MAX_X; x++) {
+      const px = xToPx(x);
+      ctx.beginPath(); ctx.moveTo(px, 24); ctx.lineTo(px, H - 16); ctx.stroke();
+    }
+
+    // Divider between upper balance beam & lower proof canvas
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(20, 248); ctx.lineTo(W - 20, 248); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const pivotPx = xToPx(pivotVal);
+
+    // Draw Median Ribbon & Actual Mean Plumb Line across both zones
+    if (st.n > 0) {
+      const meanPx = xToPx(st.mean);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(meanPx, 28); ctx.lineTo(meanPx, LOWER_BOT); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 12px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`x̄=${st.mean.toFixed(2)}`, meanPx, 20);
+
+      const medPx = xToPx(st.med);
+      ctx.strokeStyle = 'rgba(167, 139, 250, 0.65)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(medPx, 36); ctx.lineTo(medPx, 238); ctx.stroke();
+      ctx.fillStyle = '#c4b5fd';
+      ctx.fillText(`Me=${st.med}`, medPx, 236);
+
+      // Even-n median bridge bracket
+      if (st.medIdx.length === 2) {
+        const aPx = xToPx(st.sorted[st.medIdx[0]].x);
+        const bPx = xToPx(st.sorted[st.medIdx[1]].x);
+        if (Math.abs(bPx - aPx) > 4) {
+          ctx.strokeStyle = '#a78bfa';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(aPx, 215); ctx.lineTo(aPx, 223);
+          ctx.lineTo(bPx, 223); ctx.lineTo(bPx, 215);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Draw Fulcrum Triangle
+    const isLevel = Math.abs(state.beamAngle) < 0.004 && lvl && lvl.fulcrumTarget !== null;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pivotPx, BEAM_Y + 8);
+    ctx.lineTo(pivotPx - 18, BEAM_Y + 38);
+    ctx.lineTo(pivotPx + 18, BEAM_Y + 38);
+    ctx.closePath();
+    ctx.fillStyle = isLevel ? '#34d399' : '#fbbf24';
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = isLevel ? '#34d399' : '#fbbf24';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(lvl && lvl.fulcrumTarget !== null ? (isLevel ? `⚖ 平衡 ${pivotVal}` : `目标支点 ${pivotVal}`) : `重心 ${pivotVal.toFixed(1)}`, pivotPx, BEAM_Y + 54);
+    ctx.restore();
+
+    // Draw Tilted Balance Beam
+    ctx.save();
+    ctx.translate(pivotPx, BEAM_Y);
+    ctx.rotate(state.beamAngle);
+    const beamGrad = ctx.createLinearGradient(0, -8, 0, 8);
+    beamGrad.addColorStop(0, '#475569');
+    beamGrad.addColorStop(0.5, '#1e293b');
+    beamGrad.addColorStop(1, '#334155');
+    ctx.fillStyle = beamGrad;
+    ctx.strokeStyle = isLevel ? '#34d399' : '#64748b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(AXIS_L - pivotPx - 14, -7, (AXIS_R - AXIS_L) + 28, 14, 6);
+    ctx.fill(); ctx.stroke();
+
+    // Integer ticks on beam
+    for (let x = MIN_X; x <= MAX_X; x++) {
+      const lx = xToPx(x) - pivotPx;
+      ctx.strokeStyle = x % 5 === 0 ? '#94a3b8' : '#475569';
+      ctx.lineWidth = x % 5 === 0 ? 2 : 1;
+      ctx.beginPath(); ctx.moveTo(lx, -7); ctx.lineTo(lx, x % 5 === 0 ? 7 : 3); ctx.stroke();
+      ctx.fillStyle = x % 5 === 0 ? '#e2e8f0' : '#7c8ea8';
+      ctx.font = x % 5 === 0 ? 'bold 11px ui-monospace, monospace' : '10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(x), lx, 22);
+    }
+    ctx.restore();
+
+    // Draw Pucks
+    const { items } = layoutPucks(st);
+    for (const item of items) {
+      const { puck, cx, cy, r, rank, stackIdx, stackLen } = item;
+      const isTrimmed = st.trimmedIds.has(puck.id);
+      const isSel = state.selectedId === puck.id;
+
+      // Mode crown atop tallest stack(s)
+      if (stackIdx === stackLen - 1 && st.maxFreq > 1 && st.modes.includes(puck.x)) {
+        ctx.font = '15px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(st.uniqueMode === puck.x ? '👑' : '⚖', cx, cy - r - 6);
+      }
+
+      // Selection halo
+      if (isSel) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      // Puck body
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      if (isTrimmed) {
+        ctx.fillStyle = 'rgba(100, 116, 139, 0.35)';
+        ctx.strokeStyle = '#94a3b8';
+      } else if (puck.fixed) {
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#64748b';
+      } else {
+        const g = ctx.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, r);
+        g.addColorStop(0, '#7dd3fc');
+        g.addColorStop(1, '#0284c7');
+        ctx.fillStyle = g;
+        ctx.strokeStyle = '#e0f2fe';
+      }
+      ctx.lineWidth = 2;
+      ctx.fill(); ctx.stroke();
+
+      // Value text
+      ctx.fillStyle = isTrimmed ? '#94a3b8' : (puck.fixed ? '#cbd5e1' : '#04121f');
+      ctx.font = 'bold 13px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(puck.x), cx, cy);
+      ctx.textBaseline = 'alphabetic';
+
+      // Trimmed strike-through
+      if (isTrimmed) {
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx - r * 0.7, cy - r * 0.7); ctx.lineTo(cx + r * 0.7, cy + r * 0.7); ctx.stroke();
+      }
+
+      // Weight badge if w > 1
+      if (puck.w > 1) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 10px ui-monospace, monospace';
+        ctx.fillText(`×${puck.w}`, cx + r - 2, cy - r + 4);
+      }
+
+      // Live sorted rank badge (#1..#n)
+      ctx.fillStyle = st.medIdx.includes(rank - 1) ? '#c4b5fd' : '#64748b';
+      ctx.font = '9px ui-monospace, monospace';
+      ctx.fillText(`#${rank}`, cx - r + 1, cy - r + 3);
+    }
+
+    // Lower Zone Visualization
+    if (state.view === 'squares') drawDeviationSquares(st, lvl);
+    else if (state.view === 'torque') drawTorqueVectors(st);
+    else drawFrequencyChart(st);
+
+    // Celebration particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.08; pt.life -= 0.02;
+      if (pt.life <= 0) { state.particles.splice(i, 1); continue; }
+      ctx.globalAlpha = pt.life;
+      ctx.fillStyle = pt.color;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawDeviationSquares(st, lvl) {
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(state.lang === 'zh'
+      ? `📐 几何偏差正方形：每个点画边长 |xᵢ − x̄| 的正方形 → 平均面积 = 方差 s² = ${st.var.toFixed(2)}（总面积 Σd² = ${st.sumSq.toFixed(1)}）`
+      : `📐 Geometric Deviation Squares: side = |xᵢ − x̄| → avg area = Variance s² = ${st.var.toFixed(2)} (Σd² = ${st.sumSq.toFixed(1)})`, 24, 268);
+
+    if (!st.n) return;
+    const meanPx = xToPx(st.mean);
+    const pxPerUnit = (AXIS_R - AXIS_L) / (MAX_X - MIN_X);
+    const maxSqSidePx = 148;
+    const baseY = 286;
+
+    // Draw each puck's geometric square anchored to the mean line
+    st.sorted.forEach((p, idx) => {
+      const d = p.x - st.mean;
+      const side = Math.min(maxSqSidePx, Math.abs(d) * pxPerUnit);
+      if (side < 1.5) return;
+      const sx = d >= 0 ? meanPx : meanPx - side;
+      const sy = baseY + (idx % 3) * 14;
+      const color = p.fixed ? 'rgba(148, 163, 184, 0.22)' : 'rgba(251, 146, 60, 0.24)';
+      const stroke = p.fixed ? '#94a3b8' : '#fb923c';
+      ctx.fillStyle = color;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1.6;
+      ctx.fillRect(sx, sy, side, Math.min(side, LOWER_BOT - sy - 10));
+      ctx.strokeRect(sx, sy, side, Math.min(side, LOWER_BOT - sy - 10));
+
+      if (side >= 26) {
+        ctx.fillStyle = '#ffedd5';
+        ctx.font = 'bold 11px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        const area = Math.pow(d, 2);
+        ctx.fillText(`d²=${Number.isInteger(area) ? area : area.toFixed(1)}`, sx + side / 2, sy + Math.min(side, LOWER_BOT - sy - 10) / 2 + 4);
+      }
+    });
+
+    // Bottom Variance Gauge Bar
+    const barX = 28, barY = 466, barW = W - 56, barH = 14;
+    const maxScaleVar = Math.max(25, st.var * 1.25);
+    ctx.fillStyle = '#162238';
+    ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, 6); ctx.fill();
+    const fillW = Math.min(barW, (st.var / maxScaleVar) * barW);
+    ctx.fillStyle = '#fb923c';
+    ctx.beginPath(); ctx.roundRect(barX, barY, fillW, barH, 6); ctx.fill();
+
+    // Target variance marker if applicable
+    if (lvl) {
+      const vg = lvl.goals.find(g => g.type === 'var' || g.type === 'var_le');
+      if (vg) {
+        const tx = barX + Math.min(barW, (vg.target / maxScaleVar) * barW);
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(tx, barY - 5); ctx.lineTo(tx, barY + barH + 5); ctx.stroke();
+        ctx.fillStyle = '#34d399';
+        ctx.font = 'bold 11px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`目标 s²=${vg.target}`, tx, barY - 8);
+      }
+    }
+  }
+
+  function drawTorqueVectors(st) {
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(state.lang === 'zh'
+      ? `⚖ 离均差力矩矢量：每个点到均值 x̄=${st.mean.toFixed(2)} 的带符号偏移，左力矩之和恒等于右力矩之和！`
+      : `⚖ Deviation Torque Vectors around Mean x̄=${st.mean.toFixed(2)}: Left pull always equals Right pull!`, 24, 268);
+
+    if (!st.n) return;
+    const meanPx = xToPx(st.mean);
+    const rowH = Math.min(28, 170 / st.n);
+    st.sorted.forEach((p, idx) => {
+      const y = 290 + idx * rowH;
+      const px = xToPx(p.x);
+      const d = p.x - st.mean;
+      ctx.strokeStyle = Math.abs(d) < 1e-6 ? '#64748b' : (d > 0 ? '#34d399' : '#fb7185');
+      ctx.lineWidth = 3 + (p.w - 1) * 1.5;
+      ctx.beginPath(); ctx.moveTo(meanPx, y); ctx.lineTo(px, y); ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath(); ctx.arc(px, y, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.textAlign = d >= 0 ? 'left' : 'right';
+      const torque = p.w * d;
+      ctx.fillText(`${torque >= 0 ? '+' : ''}${torque.toFixed(1)}`, px + (d >= 0 ? 8 : -8), y + 4);
+    });
+  }
+
+  function drawFrequencyChart(st) {
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(state.lang === 'zh'
+      ? `📊 频数分布与极差跨度：极差 R = ${st.maxX} − ${st.minX} = ${st.range} · 最高频数 = ${st.maxFreq}`
+      : `📊 Frequency & Range Span: Range R = ${st.maxX} − ${st.minX} = ${st.range} · Peak Freq = ${st.maxFreq}`, 24, 268);
+
+    if (!st.n) return;
+    const baseY = 445, maxBarH = 140;
+    const maxF = Math.max(3, st.maxFreq);
+    for (let x = MIN_X; x <= MAX_X; x++) {
+      const f = st.freq.get(x) || 0;
+      if (!f) continue;
+      const px = xToPx(x);
+      const bh = (f / maxF) * maxBarH;
+      const isMode = st.modes.includes(x) && st.maxFreq > 1;
+      ctx.fillStyle = isMode ? 'rgba(251, 191, 36, 0.72)' : 'rgba(56, 189, 248, 0.45)';
+      ctx.strokeStyle = isMode ? '#fbbf24' : '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(px - 12, baseY - bh, 24, bh);
+      ctx.strokeRect(px - 12, baseY - bh, 24, bh);
+      ctx.fillStyle = '#eef4ff';
+      ctx.font = 'bold 11px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`×${f}`, px, baseY - bh - 5);
+    }
+
+    // Range bracket
+    const minPx = xToPx(st.minX), maxPx = xToPx(st.maxX);
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(minPx, 456); ctx.lineTo(minPx, 466);
+    ctx.lineTo(maxPx, 466); ctx.lineTo(maxPx, 456);
+    ctx.stroke();
+    ctx.fillStyle = '#34d399';
+    ctx.font = 'bold 11px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`R = ${st.range}`, (minPx + maxPx) / 2, 480);
+  }
+
+  // Pointer Drag Interaction
+  function getCanvasCoords(evt) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (evt.clientX - rect.left) * (W / rect.width),
+      y: (evt.clientY - rect.top) * (H / rect.height)
+    };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.phase === 'start' || state.phase === 'paused') return;
+    const pt = getCanvasCoords(e);
+    const st = computeStats(state.pucks, state.trimmed);
+    const { items } = layoutPucks(st);
+    // Hit test pucks (top of stack first)
+    let hit = null;
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      const dist = Math.hypot(pt.x - it.cx, pt.y - it.cy);
+      if (dist <= it.r + 8) { hit = it.puck; break; }
+    }
+    if (hit) {
+      state.selectedId = hit.id;
+      if (!hit.fixed) {
+        state.draggingId = hit.id;
+        state.dragStartX = hit.x;
+        canvas.classList.add('dragging');
+        canvas.setPointerCapture(e.pointerId);
+      } else {
+        playTone(170, 0.06, 'sawtooth', 0.04);
+      }
+      renderUI();
+      return;
+    }
+    // In sandbox mode, clicking near beam adds a new puck at that tick
+    if (state.mode === 'sandbox' && pt.y > 70 && pt.y < 235 && state.pucks.length < 14) {
+      const xVal = pxToX(pt.x);
+      pushUndo();
+      const np = { id: nextPuckId++, x: xVal, w: 1, fixed: false };
+      state.pucks.push(np);
+      state.selectedId = np.id;
+      playTone(540, 0.07, 'triangle', 0.06);
+      renderUI();
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (state.draggingId === null) return;
+    const pt = getCanvasCoords(e);
+    const nx = pxToX(pt.x);
+    const p = state.pucks.find(k => k.id === state.draggingId);
+    if (p && p.x !== nx) {
+      if (state.dragStartX === p.x) pushUndo();
+      p.x = nx;
+      playTone(300 + nx * 24, 0.035, 'sine', 0.04);
+      renderUI();
+    }
+  });
+
+  function endDrag() {
+    if (state.draggingId === null) return;
+    const p = state.pucks.find(k => k.id === state.draggingId);
+    if (p && p.x !== state.dragStartX) {
+      state.moves++;
+      checkWinAfterAction();
+    }
+    state.draggingId = null;
+    state.dragStartX = null;
+    canvas.classList.remove('dragging');
+    renderUI();
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  // UI Rendering
+  function renderUI() {
+    const t = I18N[state.lang];
+    const st = computeStats(state.pucks, state.trimmed);
+
+    // Header & static labels
+    document.getElementById('lblBack').textContent = t.back;
+    document.getElementById('lblTitle').textContent = t.title;
+    document.getElementById('lblSub').textContent = t.sub;
+    document.getElementById('btnCampaign').textContent = t.campaign;
+    document.getElementById('btnSandbox').textContent = t.sandbox;
+    document.getElementById('btnPause').textContent = t.pause;
+    document.getElementById('btnMute').textContent = state.muted ? t.muteOff : t.muteOn;
+    document.getElementById('btnResetSave').textContent = t.resetSave;
+    document.getElementById('tabSquares').textContent = t.tabSq;
+    document.getElementById('tabTorque').textContent = t.tabTq;
+    document.getElementById('tabFreq').textContent = t.tabFr;
+    document.getElementById('lblDragTip').textContent = t.dragTip;
+    document.getElementById('btnNudgeL').textContent = t.nudgeL;
+    document.getElementById('btnNudgeR').textContent = t.nudgeR;
+    document.getElementById('btnUndo').textContent = t.undo;
+    document.getElementById('btnRestart').textContent = t.restart;
+    document.getElementById('btnHint').textContent = t.hint(state.hintTier);
+    document.getElementById('btnConfirm').textContent = t.confirm;
+    document.getElementById('lblTransTool').textContent = t.transTool;
+    document.getElementById('lblMapTitle').textContent = t.mapTitle;
+    document.getElementById('lblMasteryTitle').textContent = t.masteryTitle;
+    document.getElementById('lblRecentTitle').textContent = t.recentTitle;
+    document.getElementById('lblSandboxDesc').textContent = t.sbDesc;
+    document.getElementById('lblPresetTitle').textContent = t.presetTitle;
+    document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (t[k]) el.textContent = t[k]; });
+
+    // Metrics
+    document.getElementById('valMean').textContent = st.n ? (state.trimmed ? st.tMean.toFixed(2) : st.mean.toFixed(2)) : '-';
+    document.getElementById('subMean').textContent = state.trimmed ? `全均值 ${st.mean.toFixed(2)}` : `Σwx = ${st.sumWX}`;
+    document.getElementById('valMed').textContent = st.n ? (Number.isInteger(st.med) ? String(st.med) : st.med.toFixed(1)) : '-';
+    document.getElementById('subMed').textContent = st.n ? `#${st.medIdx.map(i => i + 1).join(' & #')}` : '-';
+    document.getElementById('valMode').textContent = st.uniqueMode !== null ? String(st.uniqueMode) : t.noMode;
+    document.getElementById('subMode').textContent = st.n ? `频数 ×${st.maxFreq}` : '-';
+    document.getElementById('valVar').textContent = st.n ? st.var.toFixed(2) : '-';
+    document.getElementById('subVar').textContent = `Σd² = ${st.sumSq.toFixed(1)}`;
+    document.getElementById('valStd').textContent = st.n ? st.std.toFixed(2) : '-';
+    document.getElementById('subStd').textContent = `R = ${st.range}`;
+
+    const totalStars = Object.values(state.save.stars).reduce((a, b) => a + b, 0);
+    const clearedCnt = Object.keys(state.save.stars).length;
+
+    // Mode panes
+    document.getElementById('btnCampaign').classList.toggle('active', state.mode === 'campaign');
+    document.getElementById('btnSandbox').classList.toggle('active', state.mode === 'sandbox');
+    document.getElementById('campaignPane').style.display = state.mode === 'campaign' ? 'block' : 'none';
+    document.getElementById('sandboxPane').classList.toggle('show', state.mode === 'sandbox');
+    document.getElementById('tabSquares').classList.toggle('active', state.view === 'squares');
+    document.getElementById('tabTorque').classList.toggle('active', state.view === 'torque');
+    document.getElementById('tabFreq').classList.toggle('active', state.view === 'freq');
+
+    // Diagnostic strip
+    const diag = buildDiagnostic(st);
+    const dStrip = document.getElementById('diagStrip');
+    dStrip.classList.toggle('solved', diag.solved);
+    document.getElementById('diagIcon').textContent = diag.icon;
+    document.getElementById('diagText').textContent = diag.text;
+
+    if (state.mode === 'campaign') {
+      const lvl = LEVELS[state.levelIdx];
+      document.getElementById('valMoves').textContent = `${state.moves} / ${lvl.par}`;
+      document.getElementById('subStars').textContent = `${totalStars} / ${LEVELS.length * 3} ★`;
+
+      const tb = document.getElementById('tierBadge');
+      tb.textContent = lvl.tier;
+      tb.className = `tier-badge ${lvl.tier}`;
+      document.getElementById('lblLevelTitle').textContent = `${lvl.id} ${lvl.title[state.lang]}`;
+      document.getElementById('lblLevelCode').textContent = `${state.levelIdx + 1} / ${LEVELS.length}`;
+      document.getElementById('lblStory').textContent = lvl.story[state.lang];
+      document.getElementById('transformRow').classList.toggle('show', !!lvl.tools);
+
+      // Goal chips
+      const gWrap = document.getElementById('goalChips');
+      gWrap.innerHTML = '';
+      for (const g of lvl.goals) {
+        const ev = evalGoal(g, st);
+        const div = document.createElement('div');
+        div.className = `goal-chip ${ev.ok ? 'ok' : ''}`;
+        let label = '';
+        if (g.type === 'mean') label = t.goalMean(g.target);
+        else if (g.type === 't_mean') label = t.goalTMean(g.target);
+        else if (g.type === 'med') label = t.goalMed(g.target);
+        else if (g.type === 'unique_mode') label = t.goalMode(g.target);
+        else if (g.type === 'var') label = t.goalVar(g.target);
+        else if (g.type === 'var_le') label = t.goalVarLe(g.target);
+        else if (g.type === 'range') label = t.goalRange(g.target);
+        else if (g.type === 'range_le') label = t.goalRangeLe(g.target);
+        const curStr = g.type === 'unique_mode' ? (st.uniqueMode ?? '-') : (typeof ev.cur === 'number' ? Number(ev.cur.toFixed(2)) : ev.cur);
+        div.innerHTML = `<span>${ev.ok ? '✅' : '🎯'} ${label}</span><span class="delta">${ev.ok ? 'OK' : `当前 ${curStr}`}</span>`;
+        gWrap.appendChild(div);
+      }
+
+      // Hint box
+      const hb = document.getElementById('hintBox');
+      if (state.hintTier > 0) {
+        hb.classList.add('show');
+        hb.textContent = lvl.hints[state.lang].slice(0, state.hintTier).map((h, i) => `提示 ${i + 1}: ${h}`).join('\n');
+      } else {
+        hb.classList.remove('show');
+      }
+
+      // Level grid
+      document.getElementById('lblClearedCount').textContent = `${clearedCnt} / ${LEVELS.length}`;
+      const lg = document.getElementById('levelGrid');
+      lg.innerHTML = '';
+      LEVELS.forEach((L, i) => {
+        const s = state.save.stars[L.id] || 0;
+        const b = document.createElement('button');
+        b.className = `lvl-btn ${i === state.levelIdx ? 'cur' : ''} ${s > 0 ? 'done' : ''}`;
+        b.innerHTML = `<span>${L.id}</span><span class="lvl-stars">${s ? '★'.repeat(s) : L.tier}</span>`;
+        b.onclick = () => { document.getElementById('winOverlay').classList.remove('show'); loadLevel(i); };
+        lg.appendChild(b);
+      });
+
+      // Mastery tracker
+      const ml = document.getElementById('masteryList');
+      ml.innerHTML = '';
+      THEOREMS.forEach(th => {
+        const unlocked = th.levels.some(li => (state.save.stars[LEVELS[li].id] || 0) > 0);
+        const div = document.createElement('div');
+        div.className = `mastery-item ${unlocked ? 'unlocked' : ''}`;
+        div.textContent = `${unlocked ? '🔓' : '🔒'} ${th[state.lang]}`;
+        ml.appendChild(div);
+      });
+
+      // Recent runs
+      const rl = document.getElementById('recentList');
+      rl.innerHTML = state.save.recent.length ? '' : `<div class="recent-item"><span>${state.lang === 'zh' ? '暂无通关记录' : 'No runs yet'}</span></div>`;
+      state.save.recent.forEach(r => {
+        const d = document.createElement('div');
+        d.className = 'recent-item';
+        d.innerHTML = `<span>${r.levelId} ${r.title} (${r.moves}/${r.par})</span><span style="color:var(--gold);">${'★'.repeat(r.stars)} · ${r.time}</span>`;
+        rl.appendChild(d);
+      });
+    } else {
+      document.getElementById('valMoves').textContent = `${st.n} 砝码`;
+      document.getElementById('subStars').textContent = `总权重 ${st.sumW}`;
+      document.getElementById('sbTrimToggle').textContent = `截尾均值: ${state.trimmed ? '开' : '关'}`;
+      document.getElementById('sbReadout').textContent =
+        `数据（排序）: [${st.sorted.map(p => p.w > 1 ? `${p.x}(×${p.w})` : p.x).join(', ')}]\n` +
+        `均值 x̄ = ${st.sumWX}/${st.sumW} = ${st.mean.toFixed(4)}\n` +
+        `离均差平方和 Σw(x−x̄)² = ${st.sumSq.toFixed(2)}\n` +
+        `方差 s² = ${st.var.toFixed(4)}  |  标准差 s = ${st.std.toFixed(4)}`;
+    }
+  }
+
+  // Event Bindings
+  document.getElementById('btnStartPlay').onclick = () => {
+    document.getElementById('startOverlay').classList.remove('show');
+    state.mode = 'campaign'; state.phase = 'playing';
+    playTone(580, 0.1, 'triangle', 0.08);
+    renderUI();
+  };
+  document.getElementById('btnStartSandbox').onclick = () => {
+    document.getElementById('startOverlay').classList.remove('show');
+    state.mode = 'sandbox'; state.phase = 'playing';
+    loadSandboxPreset('outlier');
+  };
+  document.getElementById('btnCampaign').onclick = () => {
+    state.mode = 'campaign'; state.phase = 'playing';
+    document.getElementById('startOverlay').classList.remove('show');
+    loadLevel(state.levelIdx);
+  };
+  document.getElementById('btnSandbox').onclick = () => {
+    state.mode = 'sandbox'; state.phase = 'playing';
+    document.getElementById('startOverlay').classList.remove('show');
+    loadSandboxPreset('outlier');
+  };
+  document.getElementById('btnPause').onclick = () => {
+    if (state.phase === 'playing') { state.phase = 'paused'; document.getElementById('pauseOverlay').classList.add('show'); }
+    else if (state.phase === 'paused') { state.phase = 'playing'; document.getElementById('pauseOverlay').classList.remove('show'); }
+  };
+  document.getElementById('btnResume').onclick = () => {
+    state.phase = 'playing'; document.getElementById('pauseOverlay').classList.remove('show');
+  };
+  document.getElementById('btnPauseRestart').onclick = () => {
+    document.getElementById('pauseOverlay').classList.remove('show');
+    state.phase = 'playing'; loadLevel(state.levelIdx);
+  };
+  document.getElementById('btnWinReplay').onclick = () => {
+    document.getElementById('winOverlay').classList.remove('show');
+    state.phase = 'playing'; loadLevel(state.levelIdx);
+  };
+  document.getElementById('btnWinNext').onclick = () => {
+    document.getElementById('winOverlay').classList.remove('show');
+    if (state.levelIdx < LEVELS.length - 1) { state.phase = 'playing'; loadLevel(state.levelIdx + 1); }
+    else { state.mode = 'sandbox'; state.phase = 'playing'; loadSandboxPreset('skewRight'); }
+  };
+  document.getElementById('btnLang').onclick = () => { state.lang = state.lang === 'zh' ? 'en' : 'zh'; renderUI(); };
+  document.getElementById('btnMute').onclick = () => { state.muted = !state.muted; renderUI(); };
+  document.getElementById('btnResetSave').onclick = () => {
+    state.save = { stars: {}, recent: [] }; persistSave(); renderUI();
+  };
+
+  document.getElementById('tabSquares').onclick = () => { state.view = 'squares'; renderUI(); };
+  document.getElementById('tabTorque').onclick = () => { state.view = 'torque'; renderUI(); };
+  document.getElementById('tabFreq').onclick = () => { state.view = 'freq'; renderUI(); };
+
+  document.getElementById('btnNudgeL').onclick = () => {
+    const p = state.pucks.find(k => k.id === state.selectedId);
+    if (p) movePuck(p.id, p.x - 1);
+  };
+  document.getElementById('btnNudgeR').onclick = () => {
+    const p = state.pucks.find(k => k.id === state.selectedId);
+    if (p) movePuck(p.id, p.x + 1);
+  };
+  document.getElementById('btnUndo').onclick = undoMove;
+  document.getElementById('btnRestart').onclick = () => {
+    if (state.mode === 'campaign') loadLevel(state.levelIdx);
+    else loadSandboxPreset('outlier');
+  };
+  document.getElementById('btnHint').onclick = () => {
+    if (state.mode !== 'campaign') return;
+    if (state.hintTier < 2) { state.hintTier++; playTone(660, 0.08); renderUI(); }
+  };
+
+  // Transform Buttons (Campaign L3 & Sandbox)
+  document.getElementById('btnShiftM1').onclick = () => applyTransform('shift-1');
+  document.getElementById('btnShiftP1').onclick = () => applyTransform('shift+1');
+  document.getElementById('btnScale2').onclick = () => applyTransform('scale*2');
+  document.getElementById('btnScaleHalf').onclick = () => applyTransform('scale/2');
+  document.getElementById('sbShiftM1').onclick = () => applyTransform('shift-1');
+  document.getElementById('sbShiftP1').onclick = () => applyTransform('shift+1');
+  document.getElementById('sbScale2').onclick = () => applyTransform('scale*2');
+  document.getElementById('sbScaleHalf').onclick = () => applyTransform('scale/2');
+
+  // Sandbox Controls
+  document.getElementById('sbAdd').onclick = () => {
+    if (state.pucks.length >= 14) return;
+    const st = computeStats(state.pucks);
+    const x = st.n ? Math.round(st.mean) : 10;
+    pushUndo();
+    const np = { id: nextPuckId++, x, w: 1, fixed: false };
+    state.pucks.push(np); state.selectedId = np.id;
+    playTone(540, 0.07); renderUI();
+  };
+  document.getElementById('sbDel').onclick = () => {
+    if (state.pucks.length <= 2) return;
+    const idx = state.pucks.findIndex(p => p.id === state.selectedId);
+    if (idx < 0) return;
+    pushUndo();
+    state.pucks.splice(idx, 1);
+    state.selectedId = state.pucks[0]?.id || null;
+    playTone(260, 0.07); renderUI();
+  };
+  document.getElementById('sbWeight').onclick = () => {
+    const p = state.pucks.find(k => k.id === state.selectedId);
+    if (!p) return;
+    pushUndo();
+    p.w = (p.w % 5) + 1;
+    playTone(400 + p.w * 60, 0.07); renderUI();
+  };
+  document.getElementById('sbTrimToggle').onclick = () => {
+    state.trimmed = !state.trimmed; renderUI();
+  };
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.onclick = () => loadSandboxPreset(btn.dataset.preset);
+  });
+
+  // Keyboard Parity
+  window.addEventListener('keydown', (e) => {
+    if (state.phase === 'start' && (e.key === 'Enter' || e.key === ' ')) {
+      document.getElementById('btnStartPlay').click(); return;
+    }
+    if (e.key === 'm' || e.key === 'M') { state.muted = !state.muted; renderUI(); return; }
+    if (e.key === ' ') { e.preventDefault(); document.getElementById('btnPause').click(); return; }
+    if (state.phase !== 'playing') return;
+    const sel = state.pucks.find(p => p.id === state.selectedId);
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { if (sel) movePuck(sel.id, sel.x - 1); }
+    else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { if (sel) movePuck(sel.id, sel.x + 1); }
+    else if (e.key === 'Tab') {
+      e.preventDefault();
+      const movs = state.pucks.filter(p => !p.fixed);
+      if (movs.length) {
+        const ci = movs.findIndex(p => p.id === state.selectedId);
+        state.selectedId = movs[(ci + 1) % movs.length].id;
+        renderUI();
+      }
+    }
+    else if (e.key === 'z' || e.key === 'Z') undoMove();
+    else if (e.key === 'r' || e.key === 'R') document.getElementById('btnRestart').click();
+    else if (e.key === 'h' || e.key === 'H') document.getElementById('btnHint').click();
+  });
+
+  // Deterministic window.__GA__ v1 Contract
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'm-g8s2-05',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    reset(seed = 0) {
+      const idx = Math.abs(Math.floor(seed)) % LEVELS.length;
+      state.mode = 'campaign'; state.phase = 'playing';
+      document.getElementById('startOverlay').classList.remove('show');
+      document.getElementById('winOverlay').classList.remove('show');
+      loadLevel(idx, true);
+      return this.state();
+    },
+    state() {
+      const st = computeStats(state.pucks, state.trimmed);
+      const lvl = LEVELS[state.levelIdx];
+      return {
+        mode: state.mode, phase: state.phase, levelIndex: state.levelIdx, levelId: lvl.id,
+        pucks: state.pucks.map(p => ({ id: p.id, x: p.x, w: p.w, fixed: p.fixed })),
+        mean: Number(st.mean.toFixed(4)), trimmedMean: Number(st.tMean.toFixed(4)),
+        median: st.med, uniqueMode: st.uniqueMode, variance: Number(st.var.toFixed(4)),
+        range: st.range, moves: state.moves, par: lvl.par
+      };
+    },
+    status() {
+      const st = computeStats(state.pucks, state.trimmed);
+      if (state.mode === 'campaign' && allGoalsMet(LEVELS[state.levelIdx], st)) return 'won';
+      return state.phase === 'paused' ? 'paused' : 'playing';
+    },
+    phase() { return state.phase; },
+    legalActions() {
+      const acts = [];
+      state.pucks.filter(p => !p.fixed).forEach(p => {
+        if (p.x > MIN_X) acts.push({ type: 'move', id: p.id, x: p.x - 1 });
+        if (p.x < MAX_X) acts.push({ type: 'move', id: p.id, x: p.x + 1 });
+      });
+      if (LEVELS[state.levelIdx].tools) {
+        acts.push({ type: 'transform', kind: 'shift+1' }, { type: 'transform', kind: 'shift-1' }, { type: 'transform', kind: 'scale*2' });
+      }
+      return acts;
+    },
+    step(action) {
+      if (!action) return this.state();
+      if (action.type === 'move') movePuck(action.id, action.x, true);
+      else if (action.type === 'transform') applyTransform(action.kind);
+      else if (action.type === 'loadLevel') loadLevel(action.index, true);
+      return this.state();
+    },
+    progress() {
+      return { cleared: Object.keys(state.save.stars).length, total: LEVELS.length, stars: Object.values(state.save.stars).reduce((a, b) => a + b, 0) };
+    },
+    snapshot() { return JSON.parse(JSON.stringify({ levelIdx: state.levelIdx, pucks: state.pucks, moves: state.moves, mode: state.mode, phase: state.phase })); },
+    restore(snap) {
+      if (!snap) return;
+      state.levelIdx = snap.levelIdx ?? 0;
+      state.pucks = snap.pucks || [];
+      state.moves = snap.moves || 0;
+      state.mode = snap.mode || 'campaign';
+      state.phase = snap.phase || 'playing';
+      renderUI();
+    },
+    actionTags(action) { return action ? [action.type] : []; }
+  };
+  window.__GA_READY__ = true;
+
+  // Animation loop
+  function tick() {
+    drawScene();
+    requestAnimationFrame(tick);
+  }
+
+  loadSave();
+  loadLevel(0, true);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

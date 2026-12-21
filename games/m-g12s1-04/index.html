@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>绝对值函数、三角不等式与柯西优化工坊 | Absolute Value & Cauchy-Schwarz Lab</title>
+<style>
+:root {
+  --bg: #080b14;
+  --panel: #101728;
+  --panel2: #17223a;
+  --border: #26395f;
+  --accent: #38bdf8;
+  --accent2: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --purple: #c084fc;
+  --text: #e6eefb;
+  --muted: #8ea5c7;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(circle at 20% 10%, #152142 0%, var(--bg) 68%);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+}
+.app { display: grid; grid-template-rows: 52px 1fr; height: 100vh; width: 100vw; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; background: rgba(8, 12, 22, 0.94);
+  border-bottom: 1px solid var(--border); gap: 8px; z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.back-link {
+  text-decoration: none; color: var(--accent);
+  background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.back-link:hover { background: rgba(56, 189, 248, 0.24); }
+.title-wrap h1 { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title-wrap .sub { font-size: 11px; color: var(--muted); }
+.top-controls { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.btn {
+  background: var(--panel2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 10px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); color: #fff; }
+.btn.active { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: linear-gradient(135deg, #0284c7, #0d9488); border-color: #38bdf8; color: #fff; }
+.btn.primary:hover { filter: brightness(1.12); }
+.btn.warn { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.5); color: var(--warn); }
+.btn.danger { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.5); color: var(--danger); }
+
+.main {
+  display: grid; grid-template-columns: 330px 1fr 330px;
+  gap: 10px; padding: 10px; overflow: hidden; min-height: 0;
+}
+@media (max-width: 1120px) { .main { grid-template-columns: 280px 1fr 280px; } }
+@media (max-width: 900px) {
+  html, body { overflow: auto; }
+  .app { height: auto; min-height: 100vh; }
+  .main { grid-template-columns: 1fr; overflow: visible; }
+}
+.card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; display: flex; flex-direction: column;
+  min-height: 0; overflow: hidden;
+}
+.card-head {
+  padding: 10px 12px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(23, 34, 58, 0.65); font-weight: 700; font-size: 13px;
+}
+.card-body {
+  padding: 10px 12px; overflow-y: auto; flex: 1;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+}
+.pill.l1 { background: rgba(52, 211, 153, 0.15); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.4); }
+.pill.l2 { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+.pill.l3 { background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); }
+.pill.l4 { background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.4); }
+.pill.sb { background: rgba(192, 132, 252, 0.18); color: #d8b4fe; border: 1px solid rgba(192, 132, 252, 0.45); }
+
+.mission-box {
+  background: rgba(8, 12, 22, 0.78); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px; line-height: 1.55;
+}
+.mission-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.mission-desc { font-size: 12.5px; color: #c7d9f0; }
+.formula-strip {
+  margin-top: 8px; padding: 6px 8px; border-radius: 7px;
+  background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px; color: #7dd3fc;
+}
+
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.stat-box {
+  background: rgba(8, 12, 22, 0.75); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 6px; text-align: center;
+}
+.stat-box .k { font-size: 10.5px; color: var(--muted); }
+.stat-box .v { font-size: 15px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+
+.hint-box {
+  background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #fde68a;
+  line-height: 1.5; display: none;
+}
+.hint-box.show { display: block; }
+.feedback-box {
+  background: rgba(8, 12, 22, 0.8); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #a7c4e5;
+  min-height: 52px; line-height: 1.5;
+}
+.feedback-box.ok { border-color: rgba(52, 211, 153, 0.6); color: #a7f3d0; }
+.feedback-box.warn { border-color: rgba(248, 113, 113, 0.6); color: #fecaca; }
+
+.center-col { display: grid; grid-template-rows: 1.25fr 0.95fr; gap: 10px; min-height: 0; }
+@media (max-width: 900px) { .center-col { grid-template-rows: 340px 250px; } }
+.canvas-card {
+  position: relative; background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+}
+.canvas-wrap { position: relative; flex: 1; min-height: 0; }
+canvas { width: 100%; height: 100%; display: block; }
+.hud-badges {
+  position: absolute; top: 8px; left: 10px; right: 10px;
+  display: flex; justify-content: space-between; align-items: center;
+  pointer-events: none; gap: 6px; flex-wrap: wrap;
+}
+.hud-chip {
+  background: rgba(8, 12, 22, 0.84); border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 8px; padding: 4px 8px; font-size: 11.5px; font-weight: 700; color: var(--text);
+}
+
+.ctrl-box {
+  background: rgba(8, 12, 22, 0.78); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.ctrl-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; }
+.val-readout { font-size: 18px; font-weight: 800; color: var(--warn); font-family: ui-monospace, monospace; }
+input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.num-row { display: flex; gap: 6px; align-items: center; }
+.num-input {
+  flex: 1; background: var(--panel2); border: 1px solid var(--border);
+  color: #fff; border-radius: 7px; padding: 6px 9px; font-size: 14px; font-weight: 700;
+  font-family: ui-monospace, monospace;
+}
+.num-input:focus { outline: none; border-color: var(--accent); }
+.fine-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+/* Modals */
+.overlay {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(4, 8, 18, 0.86); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.overlay.show { display: flex; }
+.modal {
+  width: min(780px, 96vw); max-height: 88vh;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.modal-head {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(23, 34, 58, 0.72);
+}
+.modal-head h2 { font-size: 17px; }
+.modal-body { padding: 16px 18px; overflow-y: auto; line-height: 1.6; }
+.level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
+.lvl-card {
+  background: rgba(8, 12, 22, 0.82); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px; cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+.lvl-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.lvl-card.current { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+.lvl-card .lid { font-size: 11px; font-weight: 800; display: flex; justify-content: space-between; }
+.lvl-card .lname { font-size: 12.5px; font-weight: 700; margin-top: 4px; color: #fff; }
+.lvl-card .stars { font-size: 13px; color: var(--warn); margin-top: 4px; }
+.codex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.codex-item { background: rgba(8, 12, 22, 0.78); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.codex-item h4 { color: var(--accent); font-size: 13px; margin-bottom: 4px; }
+.codex-item p { font-size: 12px; color: #c7d9f0; }
+.runs-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+.runs-table th, .runs-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.runs-table th { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <a class="back-link" href="../../index.html" id="backLink">← 返回图谱</a>
+      <div class="title-wrap">
+        <h1 id="gameTitle">绝对值函数、三角不等式与柯西优化工坊</h1>
+        <div class="sub" id="gameSub">高二选修 m-g12s1-04 · 折线极值、加权中位数与柯西相切双画布引擎 · 18 关 + 自由沙盒</div>
+      </div>
+    </div>
+    <div class="top-controls">
+      <button class="btn active" id="btnCampaign">战役模式</button>
+      <button class="btn" id="btnSandbox">自由沙盒</button>
+      <button class="btn" id="btnLevels">选关 (18)</button>
+      <button class="btn" id="btnCodex">不等式图鉴</button>
+      <button class="btn" id="btnPause">暂停</button>
+      <button class="btn" id="btnMute">🔊 音效</button>
+      <button class="btn" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Left Panel -->
+    <section class="card">
+      <div class="card-head">
+        <span id="leftHead">当前极值任务</span>
+        <span class="pill l1" id="tierPill">L1 · 1/18</span>
+      </div>
+      <div class="card-body">
+        <div class="mission-box">
+          <div class="mission-title" id="missionTitle">L1-1 双绝对值之和最小值</div>
+          <div class="mission-desc" id="missionDesc"></div>
+          <div class="formula-strip" id="formulaStrip">|x-a| + |x-b| ≥ |a-b|</div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="k" id="lblTries">校准次数 / Par</div>
+            <div class="v" id="valTries">0 / 1</div>
+          </div>
+          <div class="stat-box">
+            <div class="k" id="lblProbe">探针读数 f(x)</div>
+            <div class="v" id="valProbe">4.00</div>
+          </div>
+          <div class="stat-box">
+            <div class="k" id="lblStars">累计星级</div>
+            <div class="v" id="valStars">0 / 54</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn warn" id="btnHint">💡 提示 (0/2)</button>
+          <button class="btn primary" id="btnVerify">✓ 锁定极值校验</button>
+        </div>
+        <div class="hint-box" id="hintBox"></div>
+        <div class="feedback-box" id="feedbackBox"></div>
+      </div>
+    </section>
+
+    <!-- Center Dual Canvases -->
+    <section class="center-col">
+      <div class="canvas-card">
+        <div class="hud-badges">
+          <span class="hud-chip" id="hudTop">函数折线 / 柯西相切几何视图</span>
+          <span class="hud-chip" id="hudEq">等号成立监测：实时追踪</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="mainCanvas"></canvas></div>
+      </div>
+      <div class="canvas-card">
+        <div class="hud-badges">
+          <span class="hud-chip" id="hudBot">分段斜率 f'(x) / 柯西差值 Δ ≥ 0 实时分析</span>
+          <span class="hud-chip" id="hudSlope">斜率变化：负 → 0 → 正</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="auxCanvas"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Right Control Deck -->
+    <section class="card">
+      <div class="card-head">
+        <span id="rightHead">极值与探针控制台</span>
+        <span style="font-size:11px;color:var(--muted)">←/→ 微调 · Enter 校验</span>
+      </div>
+      <div class="card-body">
+        <!-- Campaign Target Calibration -->
+        <div class="ctrl-box" id="campaignCtrl">
+          <div class="ctrl-head">
+            <span id="ctrlLabel">标定目标极值</span>
+            <span class="val-readout" id="valReadout">5.00</span>
+          </div>
+          <input type="range" id="valSlider" min="0" max="20" step="0.05" value="5">
+          <div class="num-row">
+            <input type="number" class="num-input" id="valInput" step="0.05" value="5">
+          </div>
+          <div class="fine-row">
+            <button class="btn" id="btnSubBig">-1</button>
+            <button class="btn" id="btnSubSm">-0.25</button>
+            <button class="btn" id="btnAddSm">+0.25</button>
+            <button class="btn" id="btnAddBig">+1</button>
+          </div>
+        </div>
+
+        <!-- Interactive Probe x / Angle Slider -->
+        <div class="ctrl-box" id="probeCtrl">
+          <div class="ctrl-head">
+            <span id="probeLbl">实时探针自变量 x / 参数 φ</span>
+            <span class="val-readout" style="color:var(--accent2);font-size:15px;" id="probeVal">x = 3.0</span>
+          </div>
+          <input type="range" id="probeSlider" min="-4" max="10" step="0.1" value="3">
+          <div style="font-size:11.5px;color:var(--muted);" id="probeDesc">拖动探针沿折线或约束圆滑动，直观寻找斜率变号点与相切等号条件。</div>
+        </div>
+
+        <!-- Sandbox Controls -->
+        <div class="ctrl-box" id="sandboxCtrl" style="display:none;">
+          <div class="action-row">
+            <button class="btn active" id="btnSbAbs">绝对值折线</button>
+            <button class="btn" id="btnSbCauchy">二维柯西相切</button>
+          </div>
+          <div class="ctrl-head"><span id="sbP1L">节点 a₁ / 系数 a</span><span id="sbP1V">1</span></div>
+          <input type="range" id="sbP1" min="-4" max="6" step="1" value="1">
+          <div class="ctrl-head"><span id="sbP2L">节点 a₂ / 系数 b</span><span id="sbP2V">5</span></div>
+          <input type="range" id="sbP2" min="-2" max="8" step="1" value="5">
+          <div class="ctrl-head"><span id="sbP3L">权重 w₁ / 半径 R</span><span id="sbP3V">2</span></div>
+          <input type="range" id="sbP3" min="1" max="6" step="1" value="2">
+          <div class="formula-strip" id="sbTheory">理论极值：f_min = 4.00</div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn primary" id="btnVerify2">✓ 提交校验</button>
+          <button class="btn danger" id="btnReset">↺ 重置本关 (R)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-head">
+      <h2>绝对值函数、三角不等式与柯西优化工坊</h2>
+      <span class="pill l2">m-g12s1-04</span>
+    </div>
+    <div class="modal-body">
+      <p style="color:#cce0f5;margin-bottom:12px;">
+        欢迎来到高中选修 4-5 不等式优化工坊！本游戏通过实时分段折线图像、导数斜率阶跃、约束圆相切几何与柯西差值 $\Delta \ge 0$ 曲线，让你直观掌控三角不等式、加权中位数选址、权方和分式、三元均值不等式与三维柯西极值的 18 个递进关卡。
+      </p>
+      <div class="codex-grid" style="margin-bottom:14px;">
+        <div class="codex-item">
+          <h4>探针滑动 + 等号条件可视化</h4>
+          <p>拖动探针 x 观察绝对值折线平底槽与斜率跨零点；拖动角 φ 观察柯西差值 Δ 归零瞬间的几何相切！</p>
+        </div>
+        <div class="codex-item">
+          <h4>18 关 L1–L4 + 双模式自由沙盒</h4>
+          <p>涵盖三角不等式、含参有解临界、权方和、三元均值、三维柯西及双阶联算 BOSS，支持自动存档。</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn primary" id="btnStartPlay" style="flex:1;padding:10px 14px;font-size:14px;">▶ 开始优化战役</button>
+        <button class="btn" id="btnStartSandbox" style="padding:10px 14px;font-size:14px;">📈 进入自由沙盒</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Level Modal -->
+<div class="overlay" id="levelModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>选择关卡（18 关 L1–L4）</h2>
+      <div style="display:flex;gap:8px;">
+        <button class="btn danger" id="btnClearSave">清空存档</button>
+        <button class="btn" id="btnCloseLevels">关闭</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="level-grid" id="levelGrid"></div>
+      <div style="margin-top:16px;">
+        <h3 style="font-size:13px;color:var(--accent);margin-bottom:6px;">最近 5 次结算记录</h3>
+        <table class="runs-table">
+          <thead><tr><th>关卡</th><th>校准次数</th><th>星级</th><th>时间</th></tr></thead>
+          <tbody id="runsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Modal -->
+<div class="overlay" id="codexModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>不等式选讲与绝对值核心图鉴（8 条定理）</h2>
+      <button class="btn" id="btnCloseCodex">关闭</button>
+    </div>
+    <div class="modal-body"><div class="codex-grid" id="codexGrid"></div></div>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="overlay" id="pauseModal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <h2>工坊已暂停</h2>
+      <button class="btn" id="btnResume">继续</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+      <p style="color:var(--muted);">当前标定进度已保留，随时可恢复探索。</p>
+      <button class="btn primary" id="btnResume2">▶ 恢复探索</button>
+      <button class="btn" id="btnPauseReset">↺ 重置本关</button>
+      <button class="btn" id="btnPauseLevels">☰ 返回选关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="overlay" id="resultModal">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-head">
+      <h2 id="resTitle">极值锁定通过！</h2>
+      <button class="btn" id="btnCloseRes">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div id="resStars" style="font-size:28px;color:var(--warn);text-align:center;margin-bottom:6px;">★★★</div>
+      <p id="resSummary" style="color:#d2e6fa;margin-bottom:10px;"></p>
+      <div id="resNote" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.35);border-radius:8px;padding:9px 11px;font-size:12.5px;color:#a7f3d0;margin-bottom:14px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn" id="btnResRetry">↺ 重玩本关</button>
+        <button class="btn primary" id="btnResNext">下一关 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================
+// 1. 18 PYTHON-VERIFIED INEQUALITY & ABSOLUTE VALUE LEVELS
+// ============================================================
+const LEVELS = [
+  { id:'L1-1', tier:'L1', par:1, kind:'abs',
+    titleZh:'双绝对值之和最小值', titleEn:'Min of Two Abs Terms',
+    descZh:'求函数 f(x) = |x - 1| + |x - 5| 在 R 上的最小值。可拖动下方探针 x 观察平底槽！',
+    descEn:'Find the global minimum of f(x) = |x - 1| + |x - 5| on R.',
+    formula:'|x-1| + |x-5| ≥ |(x-1)-(x-5)| = 4', terms:[[1,1],[1,5]],
+    min:0, max:12, step:0.5, init:6, target:4.0, tol:0.05,
+    hintsZh:['几何意义：数轴上点 x 到 1 与 5 的距离之和，落在 [1, 5] 之间时距离和恒定最小。','f_min = |5 - 1| = 4。'],
+    hintsEn:['Sum of distances to 1 and 5 is minimized on [1, 5].','f_min = 5 - 1 = 4.'],
+    noteZh:'平底锅定理：|x-a|+|x-b| 的最小值恒为 |a-b|，在闭区间 [a, b] 上处处取到。',
+    noteEn:'|x-a|+|x-b| attains its flat minimum |a-b| across the entire interval [a, b].' },
+  { id:'L1-2', tier:'L1', par:1, kind:'abs',
+    titleZh:'绝对值不等式解集长度', titleEn:'Inequality Interval Length',
+    descZh:'解不等式 |2x - 4| ≤ 6，求实数 x 解集区间的总长度。',
+    descEn:'Solve |2x - 4| ≤ 6 and calibrate the length of the solution interval.',
+    formula:'-6 ≤ 2x - 4 ≤ 6 ⇒ x ∈ [-1, 5]', terms:[[2,2]], thresh:6,
+    min:0, max:12, step:0.5, init:4, target:6.0, tol:0.05,
+    hintsZh:['由 -6 ≤ 2x - 4 ≤ 6 得 -2 ≤ 2x ≤ 10，即 -1 ≤ x ≤ 5。','区间长度 = 5 - (-1) = 6。'],
+    hintsEn:['-6 ≤ 2x - 4 ≤ 6 gives -1 ≤ x ≤ 5.','Interval length = 5 - (-1) = 6.'],
+    noteZh:'|ax+b| ≤ c (c>0) 等价于 -c ≤ ax+b ≤ c，区间长度恒为 2c/|a|。',
+    noteEn:'|ax+b| ≤ c has solution interval length 2c/|a|.' },
+  { id:'L1-3', tier:'L1', par:1, kind:'abs',
+    titleZh:'三点绝对值之和最小值', titleEn:'Three-Point Median Minimum',
+    descZh:'求 f(x) = |x - 1| + |x - 3| + |x - 7| 的最小值。提示：拖动探针观察中位数处斜率变号！',
+    descEn:'Find the minimum of f(x) = |x - 1| + |x - 3| + |x - 7|.',
+    formula:'奇点取中位：x = 3 时 f(3) = 2 + 0 + 4', terms:[[1,1],[1,3],[1,7]],
+    min:0, max:14, step:0.5, init:9, target:6.0, tol:0.05,
+    hintsZh:['奇数个等权绝对值之和在中位数 x = 3 处取得唯一最小值。','f(3) = |3-1| + 0 + |3-7| = 2 + 4 = 6。'],
+    hintsEn:['Minimized uniquely at the median x = 3.','f(3) = 2 + 0 + 4 = 6.'],
+    noteZh:'奇数个绝对值相加，在中间零点处斜率由 -1 跳变为 +1，取得唯一尖底极小值。',
+    noteEn:'Odd-count abs sums hit a sharp global minimum at the median kink.' },
+  { id:'L1-4', tier:'L1', par:1, kind:'abs_diff',
+    titleZh:'绝对值之差的最大值', titleEn:'Max of Abs Difference',
+    descZh:'求函数 f(x) = |x - 2| - |x - 8| 在 R 上的最大值。',
+    descEn:'Find the global maximum of f(x) = |x - 2| - |x - 8| on R.',
+    formula:'|x-2| - |x-8| ≤ |(x-2)-(x-8)| = 6', terms:[[1,2],[-1,8]],
+    min:0, max:12, step:0.5, init:4, target:6.0, tol:0.05,
+    hintsZh:['三角不等式：|a| - |b| ≤ |a - b|；当 x ≥ 8 时 (x-2)-(x-8) 恒等于 6。','最大值为 6（值域 [-6, 6]）。'],
+    hintsEn:['Triangle inequality: |a|-|b| ≤ |a-b|. For x ≥ 8, f(x) ≡ 6.','Maximum is 6.'],
+    noteZh:'两绝对值之差呈 Z 字形有界折线，值域对称分布在 [-|a-b|, |a-b|]。',
+    noteEn:'Difference of two abs terms forms a bounded ramp on [-|a-b|, |a-b|].' },
+  { id:'L1-5', tier:'L1', par:1, kind:'abs',
+    titleZh:'恒成立参数上限 k', titleEn:'Universal Bound Threshold k',
+    descZh:'若不等式 |x + 2| + |x - 4| ≥ k 对一切实数 x 恒成立，求实数 k 的最大值。',
+    descEn:'If |x + 2| + |x - 4| ≥ k holds for all real x, find the maximum value of k.',
+    formula:'恒成立 ⇔ k ≤ f_min = |4 - (-2)|', terms:[[1,-2],[1,4]],
+    min:0, max:12, step:0.5, init:4, target:6.0, tol:0.05,
+    hintsZh:['f(x) ≥ k 恒成立等价于 k ≤ f(x)_min。','|x+2|+|x-4| 的最小值为 4 - (-2) = 6，故 k_max = 6。'],
+    hintsEn:['Universal bound means k ≤ f_min.','f_min = 4 - (-2) = 6.'],
+    noteZh:'恒成立问题核心转化：f(x) ≥ k 恒成立 ⇔ k ≤ f_min。',
+    noteEn:'Universal inequality f(x) ≥ k ∀x reduces directly to k ≤ f_min.' },
+  { id:'L2-1', tier:'L2', par:1, kind:'abs',
+    titleZh:'加权绝对值最小值', titleEn:'Weighted Abs Minimum',
+    descZh:'求 f(x) = 2|x - 1| + |x - 5| 的最小值。观察左侧权重为 2 时最优点是否还在中点？',
+    descEn:'Find the minimum of f(x) = 2|x - 1| + |x - 5|.',
+    formula:'权重 (2@1, 1@5) 总权 3 ⇒ 加权中位数 x=1', terms:[[2,1],[1,5]],
+    min:0, max:12, step:0.5, init:6, target:4.0, tol:0.05,
+    hintsZh:['把 2|x-1| 看作两个 |x-1|，三个零点为 1, 1, 5，中位数为 x = 1！','f(1) = 0 + |1 - 5| = 4。'],
+    hintsEn:['Treat 2|x-1| as two copies at 1: median of {1, 1, 5} is x = 1!','f(1) = 4.'],
+    noteZh:'加权绝对值之和的极小值在“累计权重过半的加权中位数”处取得。',
+    noteEn:'Weighted L1 sums are minimized at the weighted median.' },
+  { id:'L2-2', tier:'L2', par:1, kind:'abs',
+    titleZh:'四点中位区间最小值', titleEn:'Four-Point Median Interval',
+    descZh:'求 f(x) = |x - 1| + |x - 2| + |x - 6| + |x - 9| 的最小值。',
+    descEn:'Find the minimum of f(x) = |x-1| + |x-2| + |x-6| + |x-9|.',
+    formula:'偶点取中间段 [2, 6]：(9-1) + (6-2)', terms:[[1,1],[1,2],[1,6],[1,9]],
+    min:4, max:20, step:0.5, init:10, target:12.0, tol:0.05,
+    hintsZh:['首尾配对：(|x-1|+|x-9|) ≥ 8，(|x-2|+|x-6|) ≥ 4，在 [2, 6] 上同时取等！','最小值 = 8 + 4 = 12。'],
+    hintsEn:['Pair outer & inner: (9-1) + (6-2) = 8 + 4, both achieved on [2, 6].','Min = 12.'],
+    noteZh:'偶数个等权绝对值在最中间两个零点的闭区间上取得平底最小值。',
+    noteEn:'Even-count abs sums achieve their flat minimum between the two central kinks.' },
+  { id:'L2-3', tier:'L2', par:1, kind:'abs',
+    titleZh:'带系数绝对值化简极值', titleEn:'Scaled Linear Abs Minimum',
+    descZh:'求 f(x) = |2x - 2| + |x - 5| 的最小值。',
+    descEn:'Find the minimum of f(x) = |2x - 2| + |x - 5|.',
+    formula:'|2x-2| = 2|x-1| ⇒ 化归加权中位数 x=1', terms:[[2,1],[1,5]],
+    min:0, max:12, step:0.5, init:7, target:4.0, tol:0.05,
+    hintsZh:['先提公因子：|2x - 2| = 2|x - 1|，零点权重为 2@1 与 1@5。','在 x = 1 处斜率由 -3 变为 +1，f(1) = 4。'],
+    hintsEn:['Factor out 2: |2x-2| = 2|x-1|. Weighted median is x = 1.','f(1) = 4.'],
+    noteZh:'遇 |kx - b| 先提取 |k| 化为 |k|·|x - b/k|，再直接用加权中位数秒杀！',
+    noteEn:'Factor |kx-b| = |k||x - b/k| to reduce to a weighted median problem.' },
+  { id:'L2-4', tier:'L2', par:1, kind:'cauchy',
+    titleZh:'二维柯西最大值：圆上线性目标', titleEn:'2D Cauchy Max on Circle',
+    descZh:'已知实数 x, y 满足 x² + y² = 25，利用二维柯西不等式求 3x + 4y 的最大值。',
+    descEn:'Given x² + y² = 25, use Cauchy-Schwarz to maximize 3x + 4y.',
+    formula:'(3²+4²)(x²+y²) ≥ (3x+4y)² ⇒ 25×25 ≥ M²', cauchy:{ a:3, b:4, R:5, mode:'max_lin' },
+    min:5, max:35, step:0.5, init:18, target:25.0, tol:0.1,
+    hintsZh:['二维柯西：(3² + 4²)(x² + y²) ≥ (3x + 4y)²，即 25 × 25 ≥ (3x+4y)²。','最大值为 25（当 x=3, y=4 时直线与圆相切取等）。'],
+    hintsEn:['(3²+4²)(x²+y²) = 625 ≥ (3x+4y)².','Max = 25 at (x, y) = (3, 4).'],
+    noteZh:'柯西不等式的几何本质：向量点积 u·v ≤ |u||v|，共线（直线与圆相切）时取等号！',
+    noteEn:'Geometrically, Cauchy-Schwarz is u·v ≤ |u||v|, with equality at tangency.' },
+  { id:'L2-5', tier:'L2', par:1, kind:'cauchy',
+    titleZh:'二维柯西最小值：直线到原点距离平方', titleEn:'2D Cauchy Min: x² + y²',
+    descZh:'已知 3x + 4y = 10，求 x² + y² 的最小值。',
+    descEn:'Given 3x + 4y = 10, find the minimum of x² + y².',
+    formula:'(3²+4²)(x²+y²) ≥ (3x+4y)² = 100', cauchy:{ a:3, b:4, C:10, mode:'min_sq' },
+    min:1, max:12, step:0.2, init:7, target:4.0, tol:0.05,
+    hintsZh:['由柯西不等式：25(x² + y²) ≥ 10² = 100。','x² + y² ≥ 100 / 25 = 4（几何意义：原点到直线距离 d=2 的平方）。'],
+    hintsEn:['25(x²+y²) ≥ 10² = 100.','Min = 4 (square of origin-to-line distance d = 2).'],
+    noteZh:'点到直线距离公式本身就是二维柯西不等式的直接推论！',
+    noteEn:'The point-to-line distance formula is a direct corollary of 2D Cauchy-Schwarz.' },
+  { id:'L3-1', tier:'L3', par:1, kind:'abs',
+    titleZh:'含参有解临界：|x-a|+|x+3| ≤ 5', titleEn:'Existence Threshold for Parameter a',
+    descZh:'若关于 x 的不等式 |x - a| + |x + 3| ≤ 5 存在实数解，求实数 a 的最大值。',
+    descEn:'If |x - a| + |x + 3| ≤ 5 has at least one real solution x, find max(a).',
+    formula:'有解 ⇔ f_min = |a + 3| ≤ 5 ⇒ a ∈ [-8, 2]', terms:[[1,-3],[1,2]], thresh:5,
+    min:-5, max:8, step:0.5, init:5, target:2.0, tol:0.05,
+    hintsZh:['存在解等价于左侧最小值 ≤ 5，即 |a - (-3)| = |a + 3| ≤ 5。','-5 ≤ a + 3 ≤ 5 ⇒ -8 ≤ a ≤ 2，故 a 最大值为 2。'],
+    hintsEn:['Existence requires f_min = |a + 3| ≤ 5.','a ∈ [-8, 2], so a_max = 2.'],
+    noteZh:'区分两类量词：f(x)≤k 恒成立看 f_max≤k，f(x)≤k 有解看 f_min≤k！',
+    noteEn:'Quantifier check: existence of f(x) ≤ k requires f_min ≤ k.' },
+  { id:'L3-2', tier:'L3', par:1, kind:'cauchy',
+    titleZh:'权方和 / 柯西分式：1/x + 4/y', titleEn:'Titu Lemma: Min of 1/x + 4/y',
+    descZh:'已知正数 x, y 满足 x + y = 4，求 1/x + 4/y 的最小值。',
+    descEn:'For positive x, y with x + y = 4, minimize 1/x + 4/y.',
+    formula:'(x+y)(1/x + 4/y) ≥ (1 + 2)² = 9', cauchy:{ a:1, b:2, C:4, mode:'titu' },
+    min:0.5, max:6, step:0.05, init:3.5, target:2.25, tol:0.03,
+    hintsZh:['柯西分式形式（权方和）：1²/x + 2²/y ≥ (1+2)² / (x+y) = 9/4。','9/4 = 2.25（当 x = 4/3, y = 8/3 时取等）。'],
+    hintsEn:['Titu lemma: 1²/x + 2²/y ≥ (1+2)²/(x+y) = 9/4.','9/4 = 2.25.'],
+    noteZh:'权方和不等式 a²/x + b²/y ≥ (a+b)²/(x+y) 是柯西不等式在分式最值中的最强变形！',
+    noteEn:'Titu lemma (Cauchy in Engel form) solves fraction minima in one line.' },
+  { id:'L3-3', tier:'L3', par:1, kind:'cauchy',
+    titleZh:'三元均值不等式：xyz = 27', titleEn:'3-Term AM-GM: xyz = 27',
+    descZh:'已知正实数 x, y, z 满足 xyz = 27，求 x + y + z 的最小值。',
+    descEn:'For positive x, y, z with xyz = 27, find min(x + y + z).',
+    formula:'x + y + z ≥ 3 · ∛(xyz) = 3 × 3 = 9', cauchy:{ a:1, b:1, C:9, mode:'amgm3' },
+    min:3, max:18, step:0.5, init:12, target:9.0, tol:0.05,
+    hintsZh:['三元均值不等式（正数）：(x+y+z)/3 ≥ ∛(xyz)。','x+y+z ≥ 3·∛27 = 9（当 x=y=z=3 时取等）。'],
+    hintsEn:['AM-GM for 3 positives: x+y+z ≥ 3·∛(xyz).','3 × 3 = 9 at x=y=z=3.'],
+    noteZh:'三元均值同样遵循“一正、二定、三相等”，等号当且仅当三元完全相等时成立。',
+    noteEn:'3-term AM-GM requires positivity, constant product/sum, and equality x=y=z.' },
+  { id:'L3-4', tier:'L3', par:1, kind:'cauchy',
+    titleZh:'三维柯西最大值：x+2y+3z', titleEn:'3D Cauchy Max: x + 2y + 3z',
+    descZh:'已知实数 x, y, z 满足 x² + y² + z² = 14，利用三维柯西不等式求 x + 2y + 3z 的最大值。',
+    descEn:'Given x² + y² + z² = 14, maximize x + 2y + 3z via 3D Cauchy-Schwarz.',
+    formula:'(1²+2²+3²)(x²+y²+z²) ≥ (x+2y+3z)²', cauchy:{ a:1, b:2, R:Math.sqrt(14), mode:'cauchy3' },
+    min:4, max:24, step:0.5, init:10, target:14.0, tol:0.1,
+    hintsZh:['系数平方和 1² + 2² + 3² = 14，恰好与 x² + y² + z² = 14 相等！','(x+2y+3z)² ≤ 14 × 14 ⇒ 最大值 = 14（x=1, y=2, z=3）。'],
+    hintsEn:['1² + 2² + 3² = 14, so (x+2y+3z)² ≤ 14 × 14.','Max = 14 at (1, 2, 3).'],
+    noteZh:'三维柯西 (a²+b²+c²)(x²+y²+z²) ≥ (ax+by+cz)²，等号条件为 x/a = y/b = z/c。',
+    noteEn:'3D Cauchy-Schwarz attains equality iff x/a = y/b = z/c.' },
+  { id:'L4-1', tier:'L4', par:1, kind:'abs',
+    titleZh:'加权五点物流选址极值', titleEn:'Weighted 4-Hub Logistics Min',
+    descZh:'沿公路有 4 座仓库：0(权1)、2(权2)、5(权3)、8(权1)。求总运费 f(x) = |x| + 2|x-2| + 3|x-5| + |x-8| 的最小值！',
+    descEn:'Minimize total weighted cost f(x) = |x| + 2|x-2| + 3|x-5| + |x-8|.',
+    formula:'总权 1+2+3+1=7 ⇒ 第 4 权落在 x = 5', terms:[[1,0],[2,2],[3,5],[1,8]],
+    min:8, max:24, step:0.5, init:18, target:14.0, tol:0.05,
+    hintsZh:['总权重为 7，累计权重：x=0 达 1，x=2 达 3，x=5 达 6（跨过 3.5！）⇒ 最优址为 x = 5！','f(5) = 5 + 2×3 + 0 + 3 = 14。'],
+    hintsEn:['Total weight = 7; cumulative weight crosses 3.5 at x = 5!','f(5) = 5 + 6 + 0 + 3 = 14.'],
+    noteZh:'一维物流选址最优解恒为加权中位数——本质是斜率由负变正的零交叉点！',
+    noteEn:'1D Weber logistics problem is solved exactly by the weighted median.' },
+  { id:'L4-2', tier:'L4', par:1, kind:'cauchy',
+    titleZh:'柯西分式配凑：x+2y=3 求 1/x+2/y', titleEn:'Cauchy Pairing: x+2y=3 → min(1/x+2/y)',
+    descZh:'已知正数 x, y 满足 x + 2y = 3，利用柯西不等式“1的代换”求 1/x + 2/y 的最小值。',
+    descEn:'For positive x, y with x + 2y = 3, find min(1/x + 2/y).',
+    formula:'(x + 2y)(1/x + 2/y) ≥ (1 + 2)² = 9', cauchy:{ a:1, b:2, C:3, mode:'titu' },
+    min:1, max:8, step:0.1, init:5, target:3.0, tol:0.05,
+    hintsZh:['将 (x + 2y)(1/x + 2/y) 视为 [(√x)² + (√2y)²][(1/√x)² + (√2/√y)²] ≥ (1 + 2)² = 9！','故 1/x + 2/y ≥ 9 / 3 = 3（当 x = 1, y = 1 时取等）。'],
+    hintsEn:['(x + 2y)(1/x + 2/y) ≥ (1 + 2)² = 9.','Min = 9 / 3 = 3 (at x=1, y=1).'],
+    noteZh:'配凑 (x+2y)(1/x+2/y) 的展开式 1 + 2y/x + 2x/y + 4 ≥ 5 + 4 = 9，柯西与均值异曲同工！',
+    noteEn:'Cauchy pairing and AM-GM both yield the exact bound 9/3 = 3.' },
+  { id:'L4-3', tier:'L4', par:1, kind:'cauchy',
+    titleZh:'三维柯西最小值：x+2y+2z=9', titleEn:'3D Cauchy Min: x² + y² + z²',
+    descZh:'已知实数 x, y, z 满足 x + 2y + 2z = 9，求 x² + y² + z² 的最小值。',
+    descEn:'Given x + 2y + 2z = 9, find min(x² + y² + z²).',
+    formula:'(1²+2²+2²)(x²+y²+z²) ≥ 9² = 81', cauchy:{ a:1, b:2, C:9, mode:'cauchy3_min' },
+    min:2, max:20, step:0.5, init:14, target:9.0, tol:0.05,
+    hintsZh:['系数平方和 1² + 2² + 2² = 9，故 9(x² + y² + z²) ≥ 81。','x² + y² + z² ≥ 9（当 x=1, y=2, z=2 时取等）。'],
+    hintsEn:['(1+4+4)(x²+y²+z²) ≥ 81 ⇒ x²+y²+z² ≥ 9.','Min = 9 at (1, 2, 2).'],
+    noteZh:'空间原点到平面 x+2y+2z=9 的距离为 d = 9/3 = 3，其平方即最小值 9。',
+    noteEn:'Geometrically, this is the squared distance from the origin to plane x+2y+2z=9.' },
+  { id:'L4-4', tier:'L4', par:1, kind:'abs',
+    titleZh:'章节 BOSS：绝对值 + 三维柯西双阶联算', titleEn:'CHAPTER BOSS: Abs + 3D Cauchy Chain',
+    descZh:'终极压轴！① 先求 f(x) = |x| + 2|x-2| + 2|x-6| + |x-8| 的最小值 m；② 再在 u² + v² + w² = m 的球面约束下，求 2u + 3v + 6w 的最大值 M！请标定最终答案 M！',
+    descEn:'BOSS! Step 1: find m = min(|x|+2|x-2|+2|x-6|+|x-8|). Step 2: given u²+v²+w² = m, maximize M = 2u + 3v + 6w!',
+    formula:'m = f_min = 16; M = √((2²+3²+6²)·m) = 7×4', terms:[[1,0],[2,2],[2,6],[1,8]],
+    min:10, max:40, step:0.5, init:20, target:28.0, tol:0.1,
+    hintsZh:['第一步：对称加权绝对值在 [2, 6] 处处取最小，取 x=4 得 m = 4 + 4 + 4 + 4 = 16！','第二步：三维柯西 (2²+3²+6²)(u²+v²+w²) = 49 × 16 = 784 ⇒ M = √784 = 28！'],
+    hintsEn:['Step 1: symmetric trough on [2, 6] gives m = f(4) = 16.','Step 2: √((4+9+36)×16) = √(49×16) = 7×4 = 28!'],
+    noteZh:'恭喜通关不等式选讲 BOSS！先用绝对值几何定下界 m=16，再用三维柯西定上界 M=28，双剑合璧！',
+    noteEn:'BOSS Mastered! Absolute-value geometry gives m=16, and 3D Cauchy-Schwarz locks M=28.' }
+];
+
+const CODEX = [
+  { tZh:'1. 绝对值三角不等式', tEn:'1. Triangle Inequality', dZh:'||a| - |b|| ≤ |a ± b| ≤ |a| + |b|。左侧取等条件 ab ≥ 0（减）或 ab ≤ 0（加）；右侧取等条件 ab ≥ 0（加）。', dEn:'||a|-|b|| ≤ |a±b| ≤ |a|+|b|.' },
+  { tZh:'2. 奇中点、偶中段口诀', tEn:'2. Median Rule for L1 Sums', dZh:'等权绝对值之和 ∑|x - aᵢ|：奇数项在唯一中位数处取最小；偶数项在最中间两零点的闭区间上处处取最小。', dEn:'Odd count minimizes at the median; even count minimizes across the central interval.' },
+  { tZh:'3. 加权中位数选址', tEn:'3. Weighted Median', dZh:'∑wᵢ|x - aᵢ| 在累计权重首次超过总权一半的节点处取得最小值，此处左导数 ≤ 0 且右导数 ≥ 0。', dEn:'Weighted L1 sums minimize where cumulative weight crosses half total weight.' },
+  { tZh:'4. 恒成立与有解转化', tEn:'4. Quantifier Reduction', dZh:'f(x) ≥ k 恒成立 ⇔ k ≤ f_min；f(x) ≤ k 有解 ⇔ k ≥ f_min；f(x) ≤ k 恒成立 ⇔ k ≥ f_max。', dEn:'Universal f≥k ⇔ k≤f_min; existential f≤k ⇔ k≥f_min.' },
+  { tZh:'5. 二维柯西不等式', tEn:'5. 2D Cauchy-Schwarz', dZh:'(a² + b²)(x² + y²) ≥ (ax + by)²，当且仅当 ay = bx（即向量共线/相切）时取等号。', dEn:'(a²+b²)(x²+y²) ≥ (ax+by)², equality iff ay = bx.' },
+  { tZh:'6. 三维及一般柯西', tEn:'6. n-D Cauchy-Schwarz', dZh:'(∑aᵢ²)(∑xᵢ²) ≥ (∑aᵢxᵢ)²，等号成立当且仅当 x₁/a₁ = x₂/a₂ = … = xₙ/aₙ。', dEn:'(∑aᵢ²)(∑xᵢ²) ≥ (∑aᵢxᵢ)², equality iff xᵢ/aᵢ are all equal.' },
+  { tZh:'7. 权方和（柯西分式）', tEn:'7. Titu Lemma (Engel Form)', dZh:'对正数 xᵢ：∑(aᵢ²/xᵢ) ≥ (∑aᵢ)² / (∑xᵢ)，求解分式和最小值最快捷的利器。', dEn:'For xᵢ>0, ∑(aᵢ²/xᵢ) ≥ (∑aᵢ)²/(∑xᵢ).' },
+  { tZh:'8. 三元均值不等式', tEn:'8. 3-Term AM-GM', dZh:'对正数 a, b, c：a + b + c ≥ 3∛(abc)，当且仅当 a = b = c 时取等号（一正二定三相等）。', dEn:'For positive a,b,c: a+b+c ≥ 3∛(abc), equality iff a=b=c.' }
+];
+
+// ============================================================
+// 2. STATE, SAVE & AUDIO
+// ============================================================
+const SAVE_KEY = 'ga_m_g12s1_04_v1';
+let lang = 'zh-CN';
+let muted = false;
+let mode = 'campaign';
+let paused = false;
+let levelIdx = 0;
+let currentVal = 6;
+let probeX = 3.0;
+let tries = 0;
+let hintCount = 0;
+let sbType = 'abs'; // 'abs' | 'cauchy'
+let sbP1 = 1, sbP2 = 5, sbP3 = 2;
+
+let saveData = { stars: {}, bestTries: {}, recentRuns: [], lastLevel: 0 };
+try {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) saveData = Object.assign(saveData, JSON.parse(raw));
+} catch (_) {}
+function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (_) {} }
+
+let audioCtx = null;
+function playSfx(kind) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.connect(g); g.connect(audioCtx.destination);
+    if (kind === 'tick') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(580, t);
+      g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+      osc.start(t); osc.stop(t + 0.04);
+    } else if (kind === 'warn') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(200, t); osc.frequency.linearRampToValueAtTime(150, t + 0.16);
+      g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.start(t); osc.stop(t + 0.18);
+    } else if (kind === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const o = audioCtx.createOscillator(), gn = audioCtx.createGain();
+        o.type = 'triangle'; o.connect(gn); gn.connect(audioCtx.destination);
+        o.frequency.setValueAtTime(f, t + i * 0.08);
+        gn.gain.setValueAtTime(0.11, t + i * 0.08);
+        gn.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.22);
+        o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.24);
+      });
+    }
+  } catch (_) {}
+}
+
+function evalAbsTerms(terms, x) {
+  return terms.reduce((s, [w, a]) => s + w * Math.abs(x - a), 0);
+}
+function evalAbsSlope(terms, x) {
+  return terms.reduce((s, [w, a]) => s + (x > a ? w : (x < a ? -w : 0)), 0);
+}
+
+// ============================================================
+// 3. UI & GAME LOGIC
+// ============================================================
+const $ = id => document.getElementById(id);
+
+function loadLevel(idx) {
+  mode = 'campaign';
+  levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const lv = LEVELS[levelIdx];
+  currentVal = lv.init;
+  probeX = lv.kind === 'cauchy' ? 0.6 : 3.0;
+  tries = 0;
+  hintCount = 0;
+  $('hintBox').classList.remove('show');
+  $('hintBox').textContent = '';
+  $('feedbackBox').className = 'feedback-box';
+  $('feedbackBox').textContent = lang === 'zh-CN'
+    ? '可先滑动探针观察折线平底槽或柯西相切点，再标定精确极值并点击校验。'
+    : 'Slide the probe to inspect the trough or tangency point, then lock your exact bound.';
+  renderUI();
+}
+
+function enterSandbox() {
+  mode = 'sandbox';
+  $('feedbackBox').className = 'feedback-box ok';
+  $('feedbackBox').textContent = lang === 'zh-CN'
+    ? '自由沙盒已启用：可切换“绝对值折线”与“二维柯西相切”实时调节参数并验证理论极值！'
+    : 'Sandbox active: switch between Abs Piecewise and 2D Cauchy Tangency to explore live extrema!';
+  renderUI();
+}
+
+function setCalibValue(v) {
+  const lv = LEVELS[levelIdx];
+  const cl = Math.max(lv.min, Math.min(lv.max, Number(v)));
+  if (Number.isNaN(cl)) return;
+  currentVal = Number(cl.toFixed(2));
+  renderUI();
+}
+
+function verifyCampaign() {
+  if (mode !== 'campaign' || paused) return false;
+  const lv = LEVELS[levelIdx];
+  tries++;
+  const err = Math.abs(currentVal - lv.target);
+  const fb = $('feedbackBox');
+  if (err <= lv.tol) {
+    const stars = tries <= lv.par ? 3 : (tries <= lv.par + 2 ? 2 : 1);
+    if (!saveData.stars[lv.id] || stars > saveData.stars[lv.id]) saveData.stars[lv.id] = stars;
+    if (!saveData.bestTries[lv.id] || tries < saveData.bestTries[lv.id]) saveData.bestTries[lv.id] = tries;
+    saveData.lastLevel = Math.min(LEVELS.length - 1, levelIdx + 1);
+    saveData.recentRuns.unshift({
+      id: lv.id, title: lv.titleZh, tries, stars,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+    saveData.recentRuns = saveData.recentRuns.slice(0, 5);
+    persistSave();
+    playSfx('win');
+    fb.className = 'feedback-box ok';
+    fb.textContent = lang === 'zh-CN' ? `✓ 极值锁定精确！你的答案 ${currentVal}（理论值 ${lv.target}）。` : `✓ Exact bound locked: ${currentVal}!`;
+
+    $('resTitle').textContent = lang === 'zh-CN' ? `${lv.id} 极值锁定成功！` : `${lv.id} Locked!`;
+    $('resStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    $('resSummary').textContent = lang === 'zh-CN'
+      ? `本次校准 ${tries} 次（Par ${lv.par} 次），获得 ${stars} 星评价！`
+      : `Completed in ${tries} tries (Par ${lv.par}) — ${stars} stars!`;
+    $('resNote').textContent = lang === 'zh-CN' ? lv.noteZh : lv.noteEn;
+    $('btnResNext').style.display = levelIdx < LEVELS.length - 1 ? 'inline-block' : 'none';
+    $('resultModal').classList.add('show');
+    renderUI();
+    return true;
+  } else {
+    playSfx('warn');
+    fb.className = 'feedback-box warn';
+    fb.textContent = lang === 'zh-CN'
+      ? `✗ 未命中：当前 ${currentVal} ${currentVal < lv.target ? '偏小' : '偏大'}，请拖动探针核对折线最低/最高点或柯西等号条件。`
+      : `✗ Missed: ${currentVal} is too ${currentVal < lv.target ? 'low' : 'high'}.`;
+    renderUI();
+    return false;
+  }
+}
+
+function showHint() {
+  if (mode !== 'campaign') return;
+  const lv = LEVELS[levelIdx];
+  const hints = lang === 'zh-CN' ? lv.hintsZh : lv.hintsEn;
+  if (hintCount < hints.length) hintCount++;
+  const box = $('hintBox');
+  box.innerHTML = hints.slice(0, hintCount).map((h, i) => `<div><strong>${lang === 'zh-CN' ? '提示' : 'Hint'} ${i+1}:</strong> ${h}</div>`).join('');
+  box.classList.add('show');
+  renderUI();
+}
+
+function renderUI() {
+  const isZh = lang === 'zh-CN';
+  $('backLink').textContent = isZh ? '← 返回图谱' : '← Hub';
+  $('gameTitle').textContent = isZh ? '绝对值函数、三角不等式与柯西优化工坊' : 'Absolute Value & Cauchy-Schwarz Lab';
+  $('btnCampaign').textContent = isZh ? '战役模式' : 'Campaign';
+  $('btnSandbox').textContent = isZh ? '自由沙盒' : 'Sandbox';
+  $('btnLevels').textContent = isZh ? '选关 (18)' : 'Levels (18)';
+  $('btnCodex').textContent = isZh ? '不等式图鉴' : 'Codex';
+  $('btnPause').textContent = isZh ? '暂停' : 'Pause';
+  $('btnMute').textContent = muted ? (isZh ? '🔇 静音' : '🔇 Muted') : (isZh ? '🔊 音效' : '🔊 SFX');
+  $('btnLang').textContent = isZh ? 'EN' : '中文';
+
+  $('btnCampaign').classList.toggle('active', mode === 'campaign');
+  $('btnSandbox').classList.toggle('active', mode === 'sandbox');
+  $('campaignCtrl').style.display = mode === 'campaign' ? 'flex' : 'none';
+  $('sandboxCtrl').style.display = mode === 'sandbox' ? 'flex' : 'none';
+  $('btnVerify').style.display = mode === 'campaign' ? 'inline-block' : 'none';
+  $('btnVerify2').style.display = mode === 'campaign' ? 'inline-block' : 'none';
+  $('btnHint').style.display = mode === 'campaign' ? 'inline-block' : 'none';
+
+  const totalStars = Object.values(saveData.stars).reduce((a, b) => a + b, 0);
+  $('valStars').textContent = `${totalStars} / ${LEVELS.length * 3}`;
+
+  const activeKind = mode === 'campaign' ? LEVELS[levelIdx].kind : (sbType === 'abs' ? 'abs' : 'cauchy');
+  const pSlider = $('probeSlider');
+  if (activeKind === 'cauchy') {
+    pSlider.min = 0; pSlider.max = 6.28; pSlider.step = 0.02; pSlider.value = probeX;
+    $('probeVal').textContent = `φ = ${(probeX * 180 / Math.PI).toFixed(0)}°`;
+  } else {
+    pSlider.min = -4; pSlider.max = 10; pSlider.step = 0.1; pSlider.value = probeX;
+    $('probeVal').textContent = `x = ${probeX.toFixed(1)}`;
+  }
+
+  if (mode === 'campaign') {
+    const lv = LEVELS[levelIdx];
+    $('leftHead').textContent = isZh ? '当前极值任务' : 'Active Mission';
+    const pill = $('tierPill');
+    pill.textContent = `${lv.tier} · ${levelIdx + 1}/${LEVELS.length}`;
+    pill.className = 'pill ' + lv.tier.toLowerCase();
+    $('missionTitle').textContent = `${lv.id} ${isZh ? lv.titleZh : lv.titleEn}`;
+    $('missionDesc').textContent = isZh ? lv.descZh : lv.descEn;
+    $('formulaStrip').textContent = lv.formula;
+    $('valTries').textContent = `${tries} / ${lv.par}`;
+    $('btnHint').textContent = isZh ? `💡 提示 (${hintCount}/2)` : `💡 Hint (${hintCount}/2)`;
+    $('valReadout').textContent = String(currentVal);
+    $('valSlider').min = lv.min; $('valSlider').max = lv.max; $('valSlider').step = lv.step; $('valSlider').value = currentVal;
+    $('valInput').step = lv.step; $('valInput').value = currentVal;
+
+    const big = lv.max <= 10 ? 1 : 2;
+    const sm = lv.step <= 0.1 ? 0.25 : 0.5;
+    $('btnSubBig').textContent = `-${big}`; $('btnSubSm').textContent = `-${sm}`;
+    $('btnAddSm').textContent = `+${sm}`; $('btnAddBig').textContent = `+${big}`;
+    $('btnSubBig').onclick = () => { playSfx('tick'); setCalibValue(currentVal - big); };
+    $('btnSubSm').onclick = () => { playSfx('tick'); setCalibValue(currentVal - sm); };
+    $('btnAddSm').onclick = () => { playSfx('tick'); setCalibValue(currentVal + sm); };
+    $('btnAddBig').onclick = () => { playSfx('tick'); setCalibValue(currentVal + big); };
+
+    if (lv.terms) {
+      const fx = evalAbsTerms(lv.terms, probeX);
+      const slp = evalAbsSlope(lv.terms, probeX);
+      $('valProbe').textContent = fx.toFixed(2);
+      $('hudSlope').textContent = `f'(${probeX.toFixed(1)}) = ${slp}`;
+    } else {
+      const a = lv.cauchy.a, b = lv.cauchy.b, R = lv.cauchy.R || 5;
+      const dot = a * R * Math.cos(probeX) + b * R * Math.sin(probeX);
+      $('valProbe').textContent = dot.toFixed(2);
+      const gap = (a*a + b*b)*R*R - dot*dot;
+      $('hudSlope').textContent = `柯西差值 Δ = ${gap.toFixed(2)}`;
+    }
+  } else {
+    $('leftHead').textContent = isZh ? '自由不等式沙盒' : 'Free Inequality Sandbox';
+    const pill = $('tierPill');
+    pill.textContent = isZh ? '沙盒模式' : 'SANDBOX';
+    pill.className = 'pill sb';
+    $('btnSbAbs').classList.toggle('active', sbType === 'abs');
+    $('btnSbCauchy').classList.toggle('active', sbType === 'cauchy');
+    $('sbP1V').textContent = String(sbP1); $('sbP2V').textContent = String(sbP2); $('sbP3V').textContent = String(sbP3);
+    if (sbType === 'abs') {
+      const terms = [[sbP3, sbP1], [1, sbP2]];
+      const fx = evalAbsTerms(terms, probeX);
+      const fmin = Math.min(evalAbsTerms(terms, sbP1), evalAbsTerms(terms, sbP2));
+      $('missionTitle').textContent = `f(x) = ${sbP3}|x - ${sbP1}| + |x - ${sbP2}|`;
+      $('missionDesc').textContent = isZh ? '自由调节零点 a₁, a₂ 与权重 w₁，实时观察加权中位数与折线斜率跳变。' : 'Vary kinks a₁, a₂ and weight w₁ to explore weighted medians.';
+      $('formulaStrip').textContent = `f_min = ${fmin.toFixed(2)} (at x=${sbP3>=1?sbP1:sbP2})`;
+      $('sbTheory').textContent = `理论最小值 f_min = ${fmin.toFixed(2)}`;
+      $('valProbe').textContent = fx.toFixed(2);
+    } else {
+      const a = Math.max(1, Math.abs(sbP1)), b = Math.max(1, Math.abs(sbP2)), R = sbP3;
+      const maxV = Math.sqrt((a*a + b*b) * R * R);
+      const dot = a * R * Math.cos(probeX) + b * R * Math.sin(probeX);
+      $('missionTitle').textContent = `x² + y² = ${R*R}, 目标 ${a}x + ${b}y`;
+      $('missionDesc').textContent = isZh ? '调节系数 (a, b) 与圆半径 R，拖动角 φ 观察直线与圆相切瞬间 Δ=0！' : 'Adjust (a, b, R) and sweep φ to see exact Cauchy tangency (Δ=0)!';
+      $('formulaStrip').textContent = `max = √(${a*a+b*b})·${R} = ${maxV.toFixed(2)}`;
+      $('sbTheory').textContent = `柯西最大值 = ${maxV.toFixed(2)}`;
+      $('valProbe').textContent = dot.toFixed(2);
+    }
+    $('valTries').textContent = '∞';
+  }
+
+  drawMain();
+  drawAux();
+}
+
+function renderLevelModal() {
+  const isZh = lang === 'zh-CN';
+  const gridEl = $('levelGrid');
+  gridEl.innerHTML = '';
+  LEVELS.forEach((lv, i) => {
+    const st = saveData.stars[lv.id] || 0;
+    const div = document.createElement('div');
+    div.className = 'lvl-card' + (mode === 'campaign' && i === levelIdx ? ' current' : '');
+    div.innerHTML = `
+      <div class="lid"><span>${lv.id}</span><span class="pill ${lv.tier.toLowerCase()}">${lv.tier}</span></div>
+      <div class="lname">${isZh ? lv.titleZh : lv.titleEn}</div>
+      <div class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+    `;
+    div.onclick = () => { loadLevel(i); $('levelModal').classList.remove('show'); };
+    gridEl.appendChild(div);
+  });
+  const tbody = $('runsBody');
+  tbody.innerHTML = '';
+  if (saveData.recentRuns.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);text-align:center;">${isZh ? '暂无通关记录' : 'No runs yet'}</td></tr>`;
+  } else {
+    for (const r of saveData.recentRuns) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.id} ${r.title}</td><td>${r.tries}</td><td style="color:var(--warn)">${'★'.repeat(r.stars)}</td><td>${r.time}</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+}
+
+function renderCodexModal() {
+  const isZh = lang === 'zh-CN';
+  $('codexGrid').innerHTML = CODEX.map(c => `
+    <div class="codex-item"><h4>${isZh ? c.tZh : c.tEn}</h4><p>${isZh ? c.dZh : c.dEn}</p></div>
+  `).join('');
+}
+
+// ============================================================
+// 4. DUAL-CANVAS RENDERERS
+// ============================================================
+function resizeCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+    canvas.width = Math.max(100, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(100, Math.floor(rect.height * dpr));
+  }
+  return { w: rect.width, h: rect.height, dpr };
+}
+
+function getActiveTerms() {
+  if (mode === 'campaign') return LEVELS[levelIdx].terms || null;
+  return sbType === 'abs' ? [[sbP3, sbP1], [1, sbP2]] : null;
+}
+
+function drawMain() {
+  const canvas = $('mainCanvas');
+  if (!canvas) return;
+  const { w, h, dpr } = resizeCanvas(canvas);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const terms = getActiveTerms();
+  const padL = 44, padR = 24, padT = 38, padB = 30;
+  const cw = w - padL - padR, ch = h - padT - padB;
+
+  if (terms) {
+    // Draw piecewise-linear absolute value graph
+    const xMin = -4, xMax = 10;
+    let yMin = 1e9, yMax = -1e9;
+    for (let x = xMin; x <= xMax; x += 0.25) {
+      const y = evalAbsTerms(terms, x);
+      if (y < yMin) yMin = y;
+      if (y > yMax) yMax = y;
+    }
+    yMin = Math.min(0, Math.floor(yMin - 2));
+    yMax = Math.ceil(yMax + 2);
+
+    const toX = x => padL + ((x - xMin) / (xMax - xMin)) * cw;
+    const toY = y => padT + ch - ((y - yMin) / (yMax - yMin)) * ch;
+
+    // Grid & axes
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)'; ctx.lineWidth = 1;
+    for (let gx = xMin; gx <= xMax; gx += 2) {
+      ctx.beginPath(); ctx.moveTo(toX(gx), padT); ctx.lineTo(toX(gx), padT + ch); ctx.stroke();
+      ctx.fillStyle = '#8ea5c7'; ctx.font = '10px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(String(gx), toX(gx), padT + ch + 14);
+    }
+    const y0 = toY(0);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+    ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(padL + cw, y0); ctx.stroke();
+
+    // Calibrated threshold horizontal line (y = currentVal) in campaign
+    if (mode === 'campaign' && LEVELS[levelIdx].id !== 'L1-2' && LEVELS[levelIdx].id !== 'L3-1' && LEVELS[levelIdx].id !== 'L4-4') {
+      const yc = toY(currentVal);
+      if (yc >= padT && yc <= padT + ch) {
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(padL, yc); ctx.lineTo(padL + cw, yc); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#d8b4fe'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
+        ctx.fillText(`y = ${currentVal}`, padL + 6, yc - 5);
+      }
+    }
+
+    // Plot curve f(x)
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= 140; i++) {
+      const x = xMin + (i / 140) * (xMax - xMin);
+      const y = evalAbsTerms(terms, x);
+      if (i === 0) ctx.moveTo(toX(x), toY(y)); else ctx.lineTo(toX(x), toY(y));
+    }
+    ctx.stroke();
+
+    // Kink vertices
+    for (const [, a] of terms) {
+      const y = evalAbsTerms(terms, a);
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(toX(a), toY(y), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 10.5px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`(${a}, ${y.toFixed(0)})`, toX(a), toY(y) - 9);
+    }
+
+    // Interactive probe point
+    const py = evalAbsTerms(terms, probeX);
+    ctx.fillStyle = '#34d399';
+    ctx.beginPath(); ctx.arc(toX(probeX), toY(py), 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(toX(probeX), y0); ctx.lineTo(toX(probeX), toY(py)); ctx.stroke();
+  } else {
+    // Draw 2D Cauchy-Schwarz Circle & Tangent Line Geometry
+    const a = mode === 'campaign' ? LEVELS[levelIdx].cauchy.a : Math.max(1, Math.abs(sbP1));
+    const b = mode === 'campaign' ? LEVELS[levelIdx].cauchy.b : Math.max(1, Math.abs(sbP2));
+    const R = mode === 'campaign' ? (LEVELS[levelIdx].cauchy.R || 5) : sbP3;
+    const cx = w * 0.5, cy = h * 0.54;
+    const radPx = Math.min(w * 0.3, h * 0.34);
+
+    // Axes
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(cx - radPx * 1.5, cy); ctx.lineTo(cx + radPx * 1.5, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - radPx * 1.3); ctx.lineTo(cx, cy + radPx * 1.3); ctx.stroke();
+
+    // Constraint circle
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(cx, cy, radPx, 0, Math.PI * 2); ctx.stroke();
+
+    // Direction vector (a, b) normalized
+    const norm = Math.hypot(a, b);
+    const ux = a / norm, uy = b / norm;
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + ux * radPx * 1.2, cy - uy * radPx * 1.2); ctx.stroke();
+    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px monospace';
+    ctx.fillText(`v=(${a},${b})`, cx + ux * radPx * 1.24, cy - uy * radPx * 1.24);
+
+    // Probe point on circle at angle probeX
+    const px = cx + Math.cos(probeX) * radPx;
+    const py = cy - Math.sin(probeX) * radPx;
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+    ctx.fillStyle = '#34d399';
+    ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+
+    // Objective contour line perpendicular to (a, b) passing through probe point
+    const tx = -uy, ty = ux;
+    ctx.strokeStyle = 'rgba(192, 132, 252, 0.85)'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(px - tx * radPx * 1.2, py + ty * radPx * 1.2);
+    ctx.lineTo(px + tx * radPx * 1.2, py - ty * radPx * 1.2);
+    ctx.stroke();
+
+    // Optimal tangent point
+    const ox = cx + ux * radPx, oy = cy - uy * radPx;
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(ox, oy, 7, 0, Math.PI * 2); ctx.stroke();
+  }
+}
+
+function drawAux() {
+  const canvas = $('auxCanvas');
+  if (!canvas) return;
+  const { w, h, dpr } = resizeCanvas(canvas);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 44, padR = 24, padT = 36, padB = 26;
+  const cw = w - padL - padR, ch = h - padT - padB;
+  const terms = getActiveTerms();
+
+  if (terms) {
+    // Plot piecewise-constant derivative f'(x)
+    const xMin = -4, xMax = 10;
+    const wSum = terms.reduce((s, [wt]) => s + Math.abs(wt), 0);
+    const yMin = -wSum - 1, yMax = wSum + 1;
+    const toX = x => padL + ((x - xMin) / (xMax - xMin)) * cw;
+    const toY = y => padT + ch - ((y - yMin) / (yMax - yMin)) * ch;
+
+    const y0 = toY(0);
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+    ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(padL + cw, y0); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#34d399'; ctx.font = '10px monospace'; ctx.fillText("f'(x)=0", padL - 38, y0 + 3);
+
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 140; i++) {
+      const x = xMin + (i / 140) * (xMax - xMin);
+      const sl = evalAbsSlope(terms, x);
+      if (i === 0) ctx.moveTo(toX(x), toY(sl)); else ctx.lineTo(toX(x), toY(sl));
+    }
+    ctx.stroke();
+
+    // Probe cursor
+    const psl = evalAbsSlope(terms, probeX);
+    ctx.fillStyle = '#34d399';
+    ctx.beginPath(); ctx.arc(toX(probeX), toY(psl), 5, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // Plot Cauchy Equality Gap Δ(φ) = (a²+b²)R² - (aRcosφ + bRsinφ)² ≥ 0
+    const a = mode === 'campaign' ? LEVELS[levelIdx].cauchy.a : Math.max(1, Math.abs(sbP1));
+    const b = mode === 'campaign' ? LEVELS[levelIdx].cauchy.b : Math.max(1, Math.abs(sbP2));
+    const R = mode === 'campaign' ? (LEVELS[levelIdx].cauchy.R || 5) : sbP3;
+    const maxGap = (a * a + b * b) * R * R;
+    const toX = ph => padL + (ph / (Math.PI * 2)) * cw;
+    const toY = v => padT + ch - (v / maxGap) * ch;
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.beginPath(); ctx.moveTo(padL, padT + ch); ctx.lineTo(padL + cw, padT + ch); ctx.stroke();
+
+    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const ph = (i / 120) * Math.PI * 2;
+      const dot = a * R * Math.cos(ph) + b * R * Math.sin(ph);
+      const gap = Math.max(0, maxGap - dot * dot);
+      if (i === 0) ctx.moveTo(toX(ph), toY(gap)); else ctx.lineTo(toX(ph), toY(gap));
+    }
+    ctx.stroke();
+
+    const curDot = a * R * Math.cos(probeX) + b * R * Math.sin(probeX);
+    const curGap = Math.max(0, maxGap - curDot * curDot);
+    ctx.fillStyle = '#34d399';
+    ctx.beginPath(); ctx.arc(toX(probeX), toY(curGap), 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#9ec5e6'; ctx.font = '10px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('φ ∈ [0°, 360°] — Δ(φ) = 0 时柯西不等式取等号', padL + cw / 2, padT + ch + 16);
+  }
+}
+
+// ============================================================
+// 5. EVENTS & DETERMINISTIC AGENT API
+// ============================================================
+$('btnStartPlay').onclick = () => { $('startOverlay').classList.remove('show'); loadLevel(saveData.lastLevel || 0); };
+$('btnStartSandbox').onclick = () => { $('startOverlay').classList.remove('show'); enterSandbox(); };
+$('btnCampaign').onclick = () => loadLevel(levelIdx);
+$('btnSandbox').onclick = () => enterSandbox();
+$('btnSbAbs').onclick = () => { sbType = 'abs'; renderUI(); };
+$('btnSbCauchy').onclick = () => { sbType = 'cauchy'; renderUI(); };
+$('btnLevels').onclick = () => { renderLevelModal(); $('levelModal').classList.add('show'); };
+$('btnCloseLevels').onclick = () => $('levelModal').classList.remove('show');
+$('btnCodex').onclick = () => { renderCodexModal(); $('codexModal').classList.add('show'); };
+$('btnCloseCodex').onclick = () => $('codexModal').classList.remove('show');
+$('btnPause').onclick = () => { paused = true; $('pauseModal').classList.add('show'); };
+$('btnResume').onclick = $('btnResume2').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); };
+$('btnPauseReset').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); mode === 'campaign' ? loadLevel(levelIdx) : enterSandbox(); };
+$('btnPauseLevels').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); renderLevelModal(); $('levelModal').classList.add('show'); };
+$('btnMute').onclick = () => { muted = !muted; renderUI(); };
+$('btnLang').onclick = () => { lang = lang === 'zh-CN' ? 'en' : 'zh-CN'; renderUI(); };
+$('btnHint').onclick = () => showHint();
+$('btnVerify').onclick = $('btnVerify2').onclick = () => verifyCampaign();
+$('btnReset').onclick = () => mode === 'campaign' ? loadLevel(levelIdx) : enterSandbox();
+$('btnCloseRes').onclick = () => $('resultModal').classList.remove('show');
+$('btnResRetry').onclick = () => { $('resultModal').classList.remove('show'); loadLevel(levelIdx); };
+$('btnResNext').onclick = () => { $('resultModal').classList.remove('show'); loadLevel(levelIdx + 1); };
+$('btnClearSave').onclick = () => {
+  saveData = { stars: {}, bestTries: {}, recentRuns: [], lastLevel: 0 };
+  persistSave(); renderLevelModal(); renderUI();
+};
+
+$('valSlider').oninput = e => setCalibValue(e.target.value);
+$('valInput').onchange = e => setCalibValue(e.target.value);
+$('probeSlider').oninput = e => { probeX = Number(e.target.value); renderUI(); };
+$('sbP1').oninput = e => { sbP1 = Number(e.target.value); renderUI(); };
+$('sbP2').oninput = e => { sbP2 = Number(e.target.value); renderUI(); };
+$('sbP3').oninput = e => { sbP3 = Number(e.target.value); renderUI(); };
+
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') {
+    if (e.key === 'Enter' && mode === 'campaign') verifyCampaign();
+    return;
+  }
+  const k = e.key.toLowerCase();
+  if (k === 'r') mode === 'campaign' ? loadLevel(levelIdx) : enterSandbox();
+  else if (k === 'h') showHint();
+  else if (k === 'p') { paused = !paused; $('pauseModal').classList.toggle('show', paused); }
+  else if (k === 'enter' && mode === 'campaign') verifyCampaign();
+  else if (e.key === 'ArrowLeft' && mode === 'campaign') setCalibValue(currentVal - LEVELS[levelIdx].step);
+  else if (e.key === 'ArrowRight' && mode === 'campaign') setCalibValue(currentVal + LEVELS[levelIdx].step);
+});
+window.addEventListener('resize', () => { drawMain(); drawAux(); });
+
+window.__GA__ = {
+  version: '1.0',
+  gameId: 'm-g12s1-04',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  getState() {
+    const lv = LEVELS[levelIdx];
+    return {
+      mode, levelIndex: levelIdx, levelId: lv.id,
+      value: currentVal, target: lv.target, probeX, tries, par: lv.par,
+      passed: mode === 'campaign' ? Math.abs(currentVal - lv.target) <= lv.tol : false
+    };
+  },
+  loadLevel(idx) { $('startOverlay').classList.remove('show'); loadLevel(idx); return this.getState(); },
+  setMode(m) { $('startOverlay').classList.remove('show'); if (m === 'sandbox') enterSandbox(); else loadLevel(levelIdx); return this.getState(); },
+  reset() { mode === 'campaign' ? loadLevel(levelIdx) : enterSandbox(); return this.getState(); },
+  step(action) {
+    if (!action) return this.getState();
+    if (action.type === 'set') setCalibValue(action.value);
+    else if (action.type === 'probe') { probeX = action.x; renderUI(); }
+    else if (action.type === 'verify') verifyCampaign();
+    return this.getState();
+  }
+};
+window.__GA_READY__ = true;
+
+loadLevel(saveData.lastLevel || 0);
+})();
+</script>
+</body>
+</html>

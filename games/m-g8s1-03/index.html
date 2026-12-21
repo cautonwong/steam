@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>镜像反射与将军饮马工坊 · Mirror Reflection & General's Horse Lab</title>
+<style>
+:root{
+  --bg:#09101f;--panel:#111b31;--panel2:#172542;--border:#273d66;
+  --text:#e8f0fe;--muted:#8fa6cc;--accent:#38bdf8;--accent2:#a78bfa;
+  --good:#34d399;--warn:#fbbf24;--bad:#f87171;--cyan:#22d3ee;--pink:#f472b6;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 20% 0%,#152548 0%,var(--bg) 55%);color:var(--text);font-family:var(--font);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;outline:none;transition:all .15s ease}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:rgba(10,18,34,.94);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-badge{background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;font-weight:800;font-size:12px;padding:4px 8px;border-radius:6px;letter-spacing:.5px}
+.brand h1{font-size:16px;font-weight:700;letter-spacing:.3px}
+.brand .sub{font-size:11px;color:var(--muted)}
+.top-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:6px 11px;border-radius:8px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;min-height:34px}
+.btn:hover{border-color:var(--accent);background:#1f3359}
+.btn.primary{background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#38bdf8;color:#fff}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.good{background:linear-gradient(135deg,#059669,#10b981);border-color:#34d399;color:#fff}
+.btn.warn{background:rgba(251,191,36,.15);border-color:var(--warn);color:var(--warn)}
+.btn.bad{background:rgba(248,113,113,.15);border-color:var(--bad);color:var(--bad)}
+.btn.active{background:rgba(56,189,248,.2);border-color:var(--accent);color:var(--accent)}
+.stat-pill{background:var(--panel);border:1px solid var(--border);padding:5px 10px;border-radius:999px;font-size:12px;font-family:var(--mono);display:inline-flex;align-items:center;gap:6px}
+main{flex:1;display:grid;grid-template-columns:255px 1fr 335px;gap:12px;padding:12px 16px;max-width:1560px;width:100%;margin:0 auto}
+@media(max-width:1180px){main{grid-template-columns:1fr;}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.card-title{font-size:13px;font-weight:700;color:var(--accent);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(39,61,102,.7);padding-bottom:6px}
+.tier-group{display:flex;flex-direction:column;gap:5px}
+.tier-hdr{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:4px;display:flex;justify-content:space-between}
+.lvl-list{display:grid;grid-template-columns:1fr;gap:4px;max-height:calc(100vh - 210px);overflow-y:auto;padding-right:3px}
+.lvl-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:8px;background:var(--panel2);border:1px solid transparent;color:var(--text);font-size:12px;text-align:left;min-height:36px}
+.lvl-btn:hover{border-color:var(--accent)}
+.lvl-btn.active{background:rgba(56,189,248,.16);border-color:var(--accent)}
+.lvl-btn.done{border-left:3px solid var(--good)}
+.lvl-btn .stars{font-size:11px;color:var(--warn);white-space:nowrap}
+.canvas-wrap{position:relative;background:#060c18;border:1px solid var(--border);border-radius:12px;overflow:hidden;min-height:430px;display:flex;flex-direction:column}
+#simCanvas{width:100%;height:450px;display:block;touch-action:none}
+.overlay-mask{position:absolute;inset:0;background:rgba(6,12,24,.88);backdrop-filter:blur(5px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;z-index:10}
+.overlay-mask.hidden{display:none}
+.overlay-mask h2{font-size:22px;color:#fff}
+.overlay-mask p{max-width:520px;font-size:13.5px;line-height:1.6;color:#cbd5e1}
+.canvas-hud{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:rgba(10,18,34,.9);border-top:1px solid var(--border);font-size:12px;font-family:var(--mono)}
+.mission-box{background:rgba(23,37,66,.88);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:11px 13px;display:flex;flex-direction:column;gap:6px}
+.mission-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mission-tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(56,189,248,.18);color:var(--accent)}
+.mission-title{font-size:15px;font-weight:700}
+.mission-desc{font-size:13px;line-height:1.55;color:#d6e3fa}
+.formula-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.chip{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:6px;background:#0c1528;border:1px solid var(--border);color:var(--cyan)}
+.controls-area{display:flex;flex-direction:column;gap:10px}
+.ctrl-group{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.ctrl-label{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:#cfe0fc}
+.ctrl-val{font-family:var(--mono);color:var(--accent);font-size:13px;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;height:22px}
+.num-row{display:flex;align-items:center;gap:6px}
+.num-input{flex:1;background:#0a1222;border:1px solid var(--border);color:var(--text);padding:7px 9px;border-radius:7px;font-family:var(--mono);font-size:14px;font-weight:700;min-height:38px}
+.num-input:focus{border-color:var(--accent);outline:none}
+.step-btn{background:#0f1c36;border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:7px;font-family:var(--mono);font-size:12px;font-weight:700;min-height:38px}
+.step-btn:hover{border-color:var(--accent)}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.opt-card{background:#0e182d;border:1px solid var(--border);border-radius:8px;padding:9px;color:var(--text);font-size:12px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:42px}
+.opt-card:hover{border-color:var(--accent)}
+.opt-card.selected{background:rgba(56,189,248,.18);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.action-row{display:flex;gap:8px;flex-wrap:wrap}
+.action-row .btn{flex:1;justify-content:center;padding:9px 12px;font-size:13px;min-height:42px}
+.feedback{border-radius:9px;padding:10px 12px;font-size:12.5px;line-height:1.5;display:none}
+.feedback.show{display:block}
+.feedback.good{background:rgba(16,185,129,.14);border:1px solid var(--good);color:#bbf7d0}
+.feedback.bad{background:rgba(248,113,113,.14);border:1px solid var(--bad);color:#fecaca}
+.feedback.info{background:rgba(251,191,36,.12);border:1px solid var(--warn);color:#fde68a}
+.tabs{display:flex;gap:4px;background:#0c1528;padding:4px;border-radius:9px;border:1px solid var(--border)}
+.tab-btn{flex:1;padding:6px 8px;border-radius:6px;background:transparent;color:var(--muted);font-size:12px;font-weight:600}
+.tab-btn.active{background:var(--panel2);color:var(--accent)}
+.codex-list,.history-list{display:flex;flex-direction:column;gap:7px;max-height:220px;overflow-y:auto}
+.codex-item{background:#0e182d;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px}
+.codex-item.locked{opacity:.48}
+.codex-item .ctitle{font-weight:700;color:var(--accent2);margin-bottom:3px}
+.codex-item .cformula{font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:3px}
+.kbd-bar{font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;border-top:1px solid rgba(39,61,102,.6)}
+kbd{background:#0a1222;border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-family:var(--mono);font-size:10px;color:var(--text)}
+.sandbox-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.readout-box{background:#0a1222;border:1px solid var(--border);border-radius:8px;padding:8px;font-family:var(--mono);font-size:12px;display:flex;flex-direction:column;gap:3px}
+.readout-box .rk{font-size:10px;color:var(--muted)}
+.readout-box .rv{font-size:14px;font-weight:700;color:var(--good)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <a class="btn" href="../../index.html" id="backHubBtn">← 返回知识图谱</a>
+    <span class="brand-badge">MATH · G8S1-03</span>
+    <div>
+      <h1 id="gameTitle">镜像反射与将军饮马工坊</h1>
+      <div class="sub" id="gameSub">轴对称 · 垂直平分线 · 等腰三角形与最短反射路径</div>
+    </div>
+  </div>
+  <div class="top-controls">
+    <span class="stat-pill" id="starCounter">★ 0 / 54</span>
+    <span class="stat-pill" id="clearCounter">✓ 0 / 18</span>
+    <button class="btn active" id="modeCampaignBtn">🎯 闯关模式 (18关)</button>
+    <button class="btn" id="modeSandboxBtn">🪞 自由沙盒</button>
+    <button class="btn" id="pauseBtn">⏸ 暂停</button>
+    <button class="btn" id="langBtn">EN / 中文</button>
+    <button class="btn" id="muteBtn">🔊 音效</button>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: LEVEL SELECTOR -->
+  <section class="card" id="leftPanel">
+    <div class="card-title">
+      <span id="lvlListTitle">拓扑关卡目录 (L1–L4)</span>
+      <button class="btn bad" id="clearSaveBtn" style="padding:2px 7px;font-size:10px;min-height:24px">清空存档</button>
+    </div>
+    <div class="lvl-list" id="levelList"></div>
+  </section>
+
+  <!-- CENTER: LIVE CANVAS + MISSION -->
+  <section class="card" style="gap:10px">
+    <div class="mission-box" id="missionBox">
+      <div class="mission-head">
+        <span class="mission-tag" id="missionTag">L1-1 · MIRROR</span>
+        <span style="font-size:11px;color:var(--muted);font-family:var(--mono)" id="attemptInfo">尝试: 0 | 提示: 0/2</span>
+      </div>
+      <div class="mission-title" id="missionTitle">加载中...</div>
+      <div class="mission-desc" id="missionDesc"></div>
+      <div class="formula-strip" id="formulaStrip"></div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="simCanvas" width="760" height="450"></canvas>
+      <div class="overlay-mask" id="startOverlay">
+        <h2 id="ovTitle">🪞 镜像反射与将军饮马工坊</h2>
+        <p id="ovDesc">操控真实坐标镜像反射、垂直平分线等距、等腰分类陷阱、手拉手等边旋转，以及经典将军饮马/双壁反射/造桥选址最短径，攻克 18 道递进几何战役！</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+          <button class="btn primary" id="startPlayBtn" style="padding:10px 22px;font-size:14px">▶ 启动镜像工坊</button>
+          <button class="btn" id="startSandboxBtn" style="padding:10px 18px;font-size:14px">🪞 进入自由沙盒</button>
+        </div>
+      </div>
+      <div class="canvas-hud">
+        <span id="hudLeft">轴对称: 垂足平分 | 将军饮马: 镜像拉直成线段</span>
+        <span id="hudRight">等腰三线合一 · 30°对边 = ½斜边</span>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedbackBox"></div>
+  </section>
+
+  <!-- RIGHT: CONTROLS + CODEX/HISTORY -->
+  <section class="card">
+    <div class="card-title">
+      <span id="ctrlPanelTitle">对称测绘台</span>
+      <button class="btn" id="resetLvlBtn" style="padding:3px 8px;font-size:11px;min-height:28px">↺ 重置</button>
+    </div>
+
+    <div class="controls-area" id="controlsArea"></div>
+
+    <div class="action-row" id="campaignActions">
+      <button class="btn primary" id="submitBtn">⚡ 校验镜像 (Enter)</button>
+      <button class="btn warn" id="hintBtn">💡 提示 (H)</button>
+      <button class="btn good" id="nextBtn" style="display:none">下一关 →</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabCodexBtn">📘 定理图鉴 (<span id="codexCount">0</span>/8)</button>
+      <button class="tab-btn" id="tabHistoryBtn">🕒 最近 5 次</button>
+    </div>
+
+    <div class="codex-list" id="codexList"></div>
+    <div class="history-list" id="historyList" style="display:none"></div>
+
+    <div class="kbd-bar">
+      <span><kbd>Enter</kbd> 提交</span>
+      <span><kbd>H</kbd> 提示</span>
+      <span><kbd>R</kbd> 重置</span>
+      <span><kbd>P</kbd> 暂停</span>
+      <span><kbd>←</kbd><kbd>→</kbd> 切关</span>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'steam_game_m_g8s1_03_v1';
+
+  // ========== BILINGUAL DICTIONARY ==========
+  const I18N = {
+    zh: {
+      backHub: '← 返回知识图谱',
+      title: '镜像反射与将军饮马工坊',
+      sub: '轴对称 · 垂直平分线 · 等腰三角形与最短反射路径',
+      campaign: '🎯 闯关模式 (18关)',
+      sandbox: '🪞 自由沙盒',
+      pause: '⏸ 暂停',
+      resume: '▶ 继续',
+      clearSave: '清空存档',
+      lvlList: '拓扑关卡目录 (L1–L4)',
+      ctrlPanel: '对称测绘台',
+      sandboxPanel: '自由镜像实验室',
+      reset: '↺ 重置',
+      submit: '⚡ 校验镜像 (Enter)',
+      hint: '💡 提示 (H)',
+      next: '下一关 →',
+      soundOn: '🔊 音效',
+      soundOff: '🔇 静音',
+      attempt: (a, h) => `尝试: ${a} | 提示: ${h}/2`,
+      noHistory: '暂无通关记录，完成任意关卡后自动保存最近 5 次结算。',
+      sandboxTitle: '双模自由对称实验室：将军饮马实时反射仪 & 任意轴镜像映射器',
+      sandboxDesc: '自由拖动河岸饮水点 P 观察 PA+PB 何时与镜像直线 AB′ 重合达到全局最短，或自由切换对称轴观察点坐标映射规律！',
+      modeHorse: '🐎 将军饮马反射仪',
+      modeMirror: '🪞 任意轴坐标镜像',
+      allClear: '🎉 恭喜！你已通关全部 18 个轴对称与等腰三角形关卡！',
+      pausedTitle: '⏸ 工坊已暂停',
+      pausedDesc: '当前进度已自动保存，点击继续按钮或按 P 键恢复几何仿真。',
+      tierNames: { L1: 'L1 基础直觉 (5关)', L2: 'L2 进阶与陷阱 (5关)', L3: 'L3 强基最优解 (4关)', L4: 'L4 奥赛与 BOSS (4关)' }
+    },
+    en: {
+      backHub: '← Back to Graph',
+      title: 'Mirror Reflection & General\'s Horse Lab',
+      sub: 'Axial Symmetry · Perpendicular Bisector · Isosceles & Geodesics',
+      campaign: '🎯 Campaign (18)',
+      sandbox: '🪞 Sandbox',
+      pause: '⏸ Pause',
+      resume: '▶ Resume',
+      clearSave: 'Clear Save',
+      lvlList: 'Levels (L1–L4)',
+      ctrlPanel: 'Symmetry Console',
+      sandboxPanel: 'Symmetry Sandbox',
+      reset: '↺ Reset',
+      submit: '⚡ Verify (Enter)',
+      hint: '💡 Hint (H)',
+      next: 'Next Level →',
+      soundOn: '🔊 Audio',
+      soundOff: '🔇 Muted',
+      attempt: (a, h) => `Tries: ${a} | Hints: ${h}/2`,
+      noHistory: 'No runs yet. Clear any level to log your recent 5 runs.',
+      sandboxTitle: 'Dual-Mode Sandbox: General\'s Horse Reflector & Coordinate Mirror',
+      sandboxDesc: 'Slide river point P to compare PA+PB against the mirrored straight line AB′, or switch mirror axes to inspect exact coordinate reflection rules.',
+      modeHorse: '🐎 General\'s Horse Lab',
+      modeMirror: '🪞 Coordinate Mirror',
+      allClear: '🎉 All 18 Axial Symmetry & Isosceles Triangle levels cleared!',
+      pausedTitle: '⏸ Paused',
+      pausedDesc: 'Progress is auto-saved. Click Resume or press P to continue.',
+      tierNames: { L1: 'L1 Basics (5)', L2: 'L2 Traps & Horse (5)', L3: 'L3 Optimization (4)', L4: 'L4 Olympiad & BOSS (4)' }
+    }
+  };
+
+  // ========== 8 UNLOCKABLE THEOREM CODEX ==========
+  const CODEX = [
+    { id: 's1', unlockAt: 'L1-1', title: '坐标轴镜像规律', titleEn: 'Axis Reflection Rules', formula: 'x轴:(x,−y) | y轴:(−x,y) | y=x:(y,x)', desc: '关于 x 轴对称横不变纵相反；关于 y 轴对称纵不变横相反；关于 y=x 对称横纵互换。' },
+    { id: 's2', unlockAt: 'L1-3', title: '垂直平分线等距定理', titleEn: 'Perpendicular Bisector', formula: 'P ∈ l(AB)  ⇔  PA = PB', desc: '线段垂直平分线上任意一点到线段两端点的距离相等，常用于把折线周长转化为直线段！' },
+    { id: 's3', unlockAt: 'L1-5', title: '30° 直角三角形半斜边律', titleEn: '30-60-90 Triangle Law', formula: '∠A = 30°, ∠C = 90°  ⇒  BC = ½ AB', desc: '在直角三角形中，30° 锐角所对的直角边严格等于斜边的一半（源于等边三角形沿高对折）。' },
+    { id: 's4', unlockAt: 'L2-1', title: '任意直线对称中点公式', titleEn: 'Reflection Across x = k', formula: '(x + x′) / 2 = k  ⇒  x′ = 2k − x', desc: '对称轴垂直平分对应点连线，故原像与镜像的中点必落在对称轴上。' },
+    { id: 's5', unlockAt: 'L2-2', title: '等腰双陷阱（三边与钝锐角）', titleEn: 'Isosceles Dual Traps', formula: '两边和 > 第三边  |  钝角只能作顶角', desc: '等腰求边必检三角形三边不等式；等腰求角必分顶角/底角讨论，钝角或直角只能当顶角！' },
+    { id: 's6', unlockAt: 'L2-5', title: '将军饮马（单河镜像拉直）', titleEn: 'General\'s Horse Principle', formula: 'min(PA + PB) = AB′ (B′ 为 B 关于河的镜像)', desc: '同侧两点到直线动点距离之和最小：作其中一点关于直线的对称点，连线交点即为最优饮水点。' },
+    { id: 's7', unlockAt: 'L4-2', title: '造桥选址（平移消河宽）', titleEn: 'Bridge Translation Law', formula: 'A 沿桥方向平移河宽至 A′，连 A′B 定桥位', desc: '当路径含固定长度与方向的桥段时，先将起点沿桥矢量平移，把问题化归为两点间直线段最短！' },
+    { id: 's8', unlockAt: 'L4-3', title: '手拉手等边旋转全等', titleEn: 'Hand-in-Hand Equilateral', formula: '△ACE ≅ △DCB ⇒ AE = BD 且夹角恒 60°', desc: '共顶点双等边三角形旋转时，拉手连线始终等长且锐夹角恒等于旋转基角 60°！' }
+  ];
+
+  // ========== 18 PYTHON-VERIFIED LEVELS ==========
+  const LEVELS = [
+    // --- L1: Basics (5) ---
+    {
+      id: 'L1-1', tier: 'L1', mode: 'mirror',
+      title: '关于 x 轴镜像反射', titleEn: 'Reflect Across x-Axis',
+      desc: '将源点 A(3, 4) 关于水平镜面（x 轴）进行轴对称反射，标出镜像点 A′(x′, y′) 的坐标。',
+      descEn: 'Reflect A(3, 4) across the x-axis. Set the image coordinates A′(x′, y′).',
+      chips: ['源点 A(3, 4)', '对称轴: x 轴 (y = 0)'],
+      cfg: { axis: 'x', ax: 3, ay: 4 },
+      controls: [
+        { key: 'x', label: '镜像横坐标 x′', min: -6, max: 6, step: 1, init: -3, unit: '' },
+        { key: 'y', label: '镜像纵坐标 y′', min: -6, max: 6, step: 1, init: 4, unit: '' }
+      ],
+      target: { x: 3, y: -4 }, tol: 0.05,
+      hints: ['关于 x 轴对称：横坐标不变，纵坐标变为相反数。', 'A(3, 4) → A′(3, −4)。'],
+      diagnose: (v) => `关于 x 轴对称时，垂线竖直向下，x′ 保持 3 不变，y′ 变为 −4！`,
+      successMsg: '水平镜像精准！A(3, 4) 关于 x 轴对称点为 A′(3, −4)。'
+    },
+    {
+      id: 'L1-2', tier: 'L1', mode: 'mirror',
+      title: '关于 y 轴镜像反射', titleEn: 'Reflect Across y-Axis',
+      desc: '将源点 B(−5, 2) 关于竖直镜面（y 轴）反射，锁定镜像点 B′(x′, y′) 的坐标。',
+      descEn: 'Reflect B(−5, 2) across the y-axis. Set B′(x′, y′).',
+      chips: ['源点 B(−5, 2)', '对称轴: y 轴 (x = 0)'],
+      cfg: { axis: 'y', ax: -5, ay: 2 },
+      controls: [
+        { key: 'x', label: '镜像横坐标 x′', min: -6, max: 6, step: 1, init: -5, unit: '' },
+        { key: 'y', label: '镜像纵坐标 y′', min: -6, max: 6, step: 1, init: -2, unit: '' }
+      ],
+      target: { x: 5, y: 2 }, tol: 0.05,
+      hints: ['关于 y 轴对称：纵坐标不变，横坐标取相反数。', 'B(−5, 2) → B′(5, 2)。'],
+      diagnose: (v) => `关于 y 轴对称时，横坐标 −5 变 +5，纵坐标 2 保持不变！`,
+      successMsg: '竖直镜像锁定！B(−5, 2) → B′(5, 2)。'
+    },
+    {
+      id: 'L1-3', tier: 'L1', mode: 'bisector',
+      title: '垂直平分线等距定位', titleEn: 'Perpendicular Bisector Law',
+      desc: '点 P 位于线段 AB 的垂直平分线上。已知 PA = 7 cm，底边 AB = 6 cm。利用垂直平分线性质求 PB 与 △PAB 的周长 C。',
+      descEn: 'P lies on the perpendicular bisector of AB. Given PA = 7, AB = 6, find PB and perimeter of △PAB.',
+      chips: ['P 在 AB 垂直平分线上 ⇒ PA = PB', 'AB = 6 cm'],
+      cfg: { kind: 'pb', PA: 7, AB: 6 },
+      controls: [
+        { key: 'PB', label: '线段 PB 长度 (cm)', min: 2, max: 12, step: 0.5, init: 5, unit: 'cm' },
+        { key: 'C', label: '△PAB 周长 C (cm)', min: 10, max: 28, step: 1, init: 16, unit: 'cm' }
+      ],
+      target: { PB: 7, C: 20 }, tol: 0.05,
+      hints: ['垂直平分线上任意一点到两端点距离相等：PB = PA = 7 cm。', '周长 C = 7 + 7 + 6 = 20 cm。'],
+      diagnose: (v) => Math.abs(v.PB - 7) > 0.05 ? `垂直平分线保证 PB = PA = 7 cm！` : `周长 = PA + PB + AB = 7 + 7 + 6 = 20 cm。`,
+      successMsg: '等距定理验证通过！PB = 7 cm，周长 20 cm。'
+    },
+    {
+      id: 'L1-4', tier: 'L1', mode: 'bisector',
+      title: '等腰三角形顶角与底角', titleEn: 'Isosceles Base Angle',
+      desc: '等腰三角形屋顶支架的顶角 α = 40°，利用“等边对等角”算出每个底角 β 的度数。',
+      descEn: 'An isosceles triangle has apex angle α = 40°. Find each base angle β (°).',
+      chips: ['顶角 α = 40°', 'α + 2β = 180°'],
+      cfg: { kind: 'iso_ang', apex: 40 },
+      controls: [
+        { key: 'beta', label: '底角度数 β (°)', min: 20, max: 85, step: 1, init: 50, unit: '°' }
+      ],
+      target: { beta: 70 }, tol: 0.5,
+      hints: ['三角形内角和 180°，两底角相等。', 'β = (180° − 40°) / 2 = 70°。'],
+      diagnose: (v) => `当前两底角加顶角 = ${40 + 2*v.beta}°（需等于 180°），故 β = 70°。`,
+      successMsg: '屋顶支架校准！顶角 40° 对应双底角 70°。'
+    },
+    {
+      id: 'L1-5', tier: 'L1', mode: 'bisector',
+      title: '30° 直角三角形半斜边律', titleEn: '30-60-90 Half Hypotenuse',
+      desc: '在 Rt△ABC 中，∠C = 90°，∠A = 30°，斜边 AB = 12 cm。请利用等边三角形沿高对折的性质，求出 30° 角所对直角边 BC 的长度。',
+      descEn: 'In Rt△ABC with ∠C=90°, ∠A=30°, hypotenuse AB=12 cm, find BC.',
+      chips: ['∠A = 30°, ∠C = 90°', 'BC = ½ AB'],
+      cfg: { kind: 'rt30', hyp: 12 },
+      controls: [
+        { key: 'bc', label: '30° 对边 BC (cm)', min: 2, max: 12, step: 0.5, init: 8, unit: 'cm' }
+      ],
+      target: { bc: 6 }, tol: 0.05,
+      hints: ['把两个这样的直角三角形拼在一起就是一个边长 12 cm 的等边三角形！', '所以 30° 所对直角边 BC = 12 ÷ 2 = 6 cm。'],
+      diagnose: (v) => `30° 所对直角边严格等于斜边的一半：12 / 2 = 6 cm。`,
+      successMsg: '半斜边律掌握！BC = 6 cm。'
+    },
+
+    // --- L2: Traps & General's Horse (5) ---
+    {
+      id: 'L2-1', tier: 'L2', mode: 'mirror',
+      title: '关于任意竖直线 x = 4 对称', titleEn: 'Reflect Across x = 4',
+      desc: '镜面移到了直线 x = 4 处！求源点 A(1, 3) 关于直线 x = 4 的镜像点 A′(x′, y′) 坐标。',
+      descEn: 'Reflect A(1, 3) across the vertical line x = 4. Find A′(x′, y′).',
+      chips: ['源点 A(1, 3)', '对称轴 x = 4', '(x + x′)/2 = 4'],
+      cfg: { axis: 'xk', k: 4, ax: 1, ay: 3 },
+      controls: [
+        { key: 'x', label: '镜像横坐标 x′', min: 0, max: 10, step: 1, init: 5, unit: '' },
+        { key: 'y', label: '镜像纵坐标 y′', min: -4, max: 6, step: 1, init: 3, unit: '' }
+      ],
+      target: { x: 7, y: 3 }, tol: 0.05,
+      hints: ['点 A(1, 3) 距离直线 x = 4 的水平距离为 4 − 1 = 3。', '向右再走 3 格：x′ = 4 + 3 = 7（或用 2k − x = 8 − 1 = 7），纵坐标不变仍为 3！'],
+      diagnose: (v) => `中点横坐标需等于 4：(1 + x′)/2 = 4 ⇒ x′ = 7，y′ = 3！`,
+      successMsg: '任意竖直镜面映射成功！A(1, 3) → A′(7, 3)。'
+    },
+    {
+      id: 'L2-2', tier: 'L2', mode: 'fold',
+      title: '等腰边长三边关系陷阱', titleEn: 'Isosceles Inequality Trap',
+      desc: '【经典必考坑】已知一个等腰三角形的两边长分别为 4 和 9。请分别检验 (4,4,9) 与 (9,9,4) 能否闭合，选出唯一合法的构型并算出周长 C！',
+      descEn: 'An isosceles triangle has sides 4 and 9. Test triangle inequality to pick the ONLY valid case and compute perimeter C.',
+      chips: ['两边为 4 与 9', '检验：短边之和 > 最长边'],
+      cfg: { kind: 'sides49' },
+      controls: [
+        { key: 'case', type: 'select', label: '选择能闭合的三边组合', options: [
+          { id: '449', label: '腰=4, 底=9 (4, 4, 9)' },
+          { id: '994', label: '腰=9, 底=4 (9, 9, 4)' }
+        ], init: '449' },
+        { key: 'C', label: '唯一合法周长 C', min: 14, max: 26, step: 1, init: 17, unit: '' }
+      ],
+      target: { case: '994', C: 22 }, tol: 0.1,
+      hints: ['检验 4 + 4 = 8 < 9：两条短腰根本够不着，无法闭合！', '只有腰 = 9、底 = 4 满足 9 + 4 > 9，周长 = 9 + 9 + 4 = 22！'],
+      diagnose: (v) => v.case !== '994' ? '看画布！(4, 4, 9) 两腰之和 8 小于底边 9，三角形断开了！' : '腰 9 + 腰 9 + 底 4 = 22。',
+      successMsg: '成功避坑！等腰边长分类必检三边不等式，唯一周长 22。'
+    },
+    {
+      id: 'L2-3', tier: 'L2', mode: 'fold',
+      title: '等腰内角双解分类讨论', titleEn: 'Isosceles Two-Case Angles',
+      desc: '等腰三角形中已知有一个内角为 70°（未指明是顶角还是底角）。由于 70° 是锐角，两种情况均成立！请同时求出顶角的较大可能值 α_max 与较小可能值 α_min。',
+      descEn: 'An isosceles triangle has one 70° angle (apex or base). Find both possible apex angles α_max and α_min.',
+      chips: ['情形1: 70° 作顶角', '情形2: 70° 作底角'],
+      cfg: { kind: 'ang70' },
+      controls: [
+        { key: 'amax', label: '较大顶角 α_max (°)', min: 20, max: 110, step: 5, init: 80, unit: '°' },
+        { key: 'amin', label: '较小顶角 α_min (°)', min: 20, max: 110, step: 5, init: 55, unit: '°' }
+      ],
+      target: { amax: 70, amin: 40 }, tol: 0.5,
+      hints: ['若 70° 就是顶角，则 α = 70°（底角 55°）。', '若 70° 是底角，则顶角 α = 180° − 2×70° = 40°！'],
+      diagnose: (v) => `两种合法顶角分别是 70°（70°作顶角）和 40°（70°作底角：180°−140°=40°）。`,
+      successMsg: '分类讨论无遗漏！顶角可为 70° 或 40°（若换成 100° 则仅唯一解）。'
+    },
+    {
+      id: 'L2-4', tier: 'L2', mode: 'bisector',
+      title: '垂直平分线截周长神奇转化', titleEn: 'Bisector Perimeter Transfer',
+      desc: '等腰 △ABC 中腰长 AB = AC = 10，底边 BC = 6。作腰 AB 的垂直平分线交 AC 于点 D，连结 BD。无需知道 D 的具体位置，秒算 △DBC 的周长！',
+      descEn: 'In △ABC (AB=AC=10, BC=6), the perpendicular bisector of AB cuts AC at D. Find the perimeter of △DBC.',
+      chips: ['DA = DB', 'C(△DBC) = DB + DC + BC = AC + BC'],
+      cfg: { kind: 'pbtri', AC: 10, BC: 6 },
+      controls: [
+        { key: 'P', label: '△DBC 的周长', min: 10, max: 24, step: 1, init: 14, unit: '' }
+      ],
+      target: { P: 16 }, tol: 0.1,
+      hints: ['D 在 AB 的垂直平分线上 ⇒ DB = DA！', '所以 DB + DC = DA + DC = AC = 10，加上 BC = 6 得周长 16！'],
+      diagnose: (v) => `把折线段 DB 替换为等长的 DA，则 DB + DC = AC = 10，周长 = 10 + 6 = 16！`,
+      successMsg: '经典等量代换通关！C(△DBC) = AC + BC = 16。'
+    },
+    {
+      id: 'L2-5', tier: 'L2', mode: 'horse',
+      title: '经典将军饮马（单河最短饮水）', titleEn: 'Classic General\'s Horse',
+      desc: '军营 A(0, 3) 与马厩 B(8, 3) 位于河流（x 轴）同侧。拖动河边饮水点 P(x, 0)，观察折线 PA + PB 何时与镜像直线 AB′ 重合，锁定最优 x 与最短总路程 d_min！',
+      descEn: 'Camp A(0, 3) and stable B(8, 3) lie on the same side of the river (x-axis). Slide P(x, 0) to minimize PA + PB and report optimal x and d_min.',
+      chips: ['B′(8, −3)', 'PA + PB ≥ AB′ = √(8² + 6²)'],
+      cfg: { kind: 'single', Ax: 0, Ay: 3, Bx: 8, By: 3 },
+      controls: [
+        { key: 'x', label: '最优饮水点横坐标 x', min: 0, max: 8, step: 0.5, init: 2, unit: '' },
+        { key: 'dmin', label: '最短总路程 d_min', min: 8, max: 14, step: 0.5, init: 12, unit: '' }
+      ],
+      target: { x: 4, dmin: 10 }, tol: 0.1,
+      hints: ['作 B(8, 3) 关于 x 轴的镜像 B′(8, −3)，连结 AB′ 与 x 轴交于中点 x = 4。', '最短总路程 AB′ = √((8−0)² + (3−(−3))²) = √(64 + 36) = 10！'],
+      diagnose: (v) => `当前 PA + PB = ${(Math.hypot(v.x,3)+Math.hypot(8-v.x,3)).toFixed(2)}，最优在 x = 4，d_min = 10。`,
+      successMsg: '将军饮马首战告捷！x = 4 时入射角等于反射角，最短路程 10！'
+    },
+
+    // --- L3: Optimization (4) ---
+    {
+      id: 'L3-1', tier: 'L3', mode: 'horse',
+      title: '不对称将军饮马（相似比定位）', titleEn: 'Asymmetric General\'s Horse',
+      desc: '军营 A(0, 2) 与粮仓 B(9, 4) 距河高度不同！作镜像 B′(9, −4) 连直线 AB′，求出最优饮水点横坐标 x 及最短路径平方 d²！',
+      descEn: 'A(0, 2) and B(9, 4) at different heights from x-axis. Find optimal reflection point x and minimum squared distance d².',
+      chips: ['x / (9 − x) = 2 / 4', 'd² = 9² + (2 + 4)²'],
+      cfg: { kind: 'single', Ax: 0, Ay: 2, Bx: 9, By: 4 },
+      controls: [
+        { key: 'x', label: '最优饮水点横坐标 x', min: 0, max: 9, step: 0.5, init: 4.5, unit: '' },
+        { key: 'd2', label: '最短路径平方 d²', min: 90, max: 140, step: 1, init: 100, unit: '' }
+      ],
+      target: { x: 3, d2: 117 }, tol: 0.2,
+      hints: ['由相似直角三角形：x / (9 − x) = 2 / 4 = 1 / 2 ⇒ 2x = 9 − x ⇒ x = 3！', 'd² = 9² + (2 + 4)² = 81 + 36 = 117。'],
+      diagnose: (v) => Math.abs(v.x - 3) > 0.1 ? `不是中点 4.5！靠近河岸的 A 应分得更短水平距：x / (9−x) = 2/4 ⇒ x = 3。` : `d² = 9² + 6² = 81 + 36 = 117。`,
+      successMsg: '相似比精准定位！x = 3，最短路径平方 d² = 117（d ≈ 10.82）。'
+    },
+    {
+      id: 'L3-2', tier: 'L3', mode: 'mirror',
+      title: '关于角平分线 y = x 镜像对称', titleEn: 'Reflect Across y = x',
+      desc: '斜向镜面沿一、三象限角平分线 y = x 摆放。求点 A(2, 6) 关于直线 y = x 的镜像点 A′(x′, y′) 坐标以及线段 AA′ 长度的平方！',
+      descEn: 'Reflect A(2, 6) across the diagonal line y = x. Find A′(x′, y′) and squared distance AA′².',
+      chips: ['关于 y = x 对称 ⇒ 横纵互换', 'A(2, 6) → A′(?, ?)'],
+      cfg: { axis: 'yx', ax: 2, ay: 6 },
+      controls: [
+        { key: 'x', label: '镜像横坐标 x′', min: 0, max: 8, step: 1, init: 4, unit: '' },
+        { key: 'y', label: '镜像纵坐标 y′', min: 0, max: 8, step: 1, init: 4, unit: '' },
+        { key: 'd2', label: 'AA′ 距离平方', min: 8, max: 48, step: 2, init: 16, unit: '' }
+      ],
+      target: { x: 6, y: 2, d2: 32 }, tol: 0.2,
+      hints: ['关于 y = x 对称只需把横纵坐标直接互换：A(2, 6) → A′(6, 2)！', 'AA′² = (6 − 2)² + (2 − 6)² = 16 + 16 = 32。'],
+      diagnose: (v) => (v.x !== 6 || v.y !== 2) ? `关于 y = x 反射，坐标互换得 A′(6, 2)！` : `AA′² = 4² + (−4)² = 32。`,
+      successMsg: '斜向镜面完全掌握！A′(6, 2)，AA′² = 32。'
+    },
+    {
+      id: 'L3-3', tier: 'L3', mode: 'bisector',
+      title: '等边三角形与 30° 连锁传导', titleEn: 'Equilateral 30° Chain',
+      desc: '等边 △ABC 边长 8 cm，D 为 AB 中点（BD = 4 cm），过 D 作 DE ⊥ BC 于 E。利用 ∠B = 60° ⇒ ∠BDE = 30°，求出 BE 与剩余底段 EC 的长度！',
+      descEn: 'Equilateral △ABC (side 8), D midpoint of AB, DE ⊥ BC at E. Find BE and EC.',
+      chips: ['BD = 4 cm, ∠B = 60°', 'BE = ½ BD', 'EC = 8 − BE'],
+      cfg: { kind: 'eq_chain', side: 8 },
+      controls: [
+        { key: 'BE', label: '短段 BE (cm)', min: 1, max: 6, step: 0.5, init: 4, unit: 'cm' },
+        { key: 'EC', label: '长段 EC (cm)', min: 2, max: 7, step: 0.5, init: 4, unit: 'cm' }
+      ],
+      target: { BE: 2, EC: 6 }, tol: 0.05,
+      hints: ['在 Rt△BDE 中，∠BDE = 30°，故 BE = ½ BD = ½ × 4 = 2 cm。', '于是 EC = BC − BE = 8 − 2 = 6 cm。'],
+      diagnose: (v) => `Rt△BDE 中斜边 BD = 4，30° 对边 BE = 2 cm，故 EC = 8 − 2 = 6 cm！`,
+      successMsg: '30° 传导链贯通！BE = 2 cm，EC = 6 cm。'
+    },
+    {
+      id: 'L3-4', tier: 'L3', mode: 'fold',
+      title: '36°-72°-72° 黄金等腰三角形', titleEn: 'Golden 36-72-72 Triangle',
+      desc: '等腰 △ABC（AB = AC）的顶角 ∠A = 36°。作底角 ∠B 的平分线 BD 交腰 AC 于 D。请算出 ∠BDC 的度数，并统计图中（含大三角形）共有多少个等腰三角形！',
+      descEn: 'Isosceles △ABC (AB=AC) has apex ∠A=36°. Angle bisector BD meets AC at D. Find ∠BDC and total count of isosceles triangles.',
+      chips: ['∠A = 36°, ∠B = ∠C = 72°', 'BD 平分 ∠B ⇒ ∠ABD = ∠DBC = 36°'],
+      cfg: { kind: 'golden36' },
+      controls: [
+        { key: 'ang', label: '∠BDC 的度数 (°)', min: 36, max: 108, step: 6, init: 60, unit: '°' },
+        { key: 'cnt', label: '图中等腰三角形总数', min: 1, max: 5, step: 1, init: 2, unit: '个' }
+      ],
+      target: { ang: 72, cnt: 3 }, tol: 0.5,
+      hints: ['∠DBC = 36°，∠C = 72°，所以 ∠BDC = 180° − 36° − 72° = 72°（等于 ∠C）！', '△ABC (36-72-72)、△ABD (36-36-108)、△BCD (36-72-72) 全是等腰三角形，共 3 个！'],
+      diagnose: (v) => Math.abs(v.ang - 72) > 0.5 ? `由外角定理：∠BDC = ∠A + ∠ABD = 36° + 36° = 72°！` : `共有 △ABC、△ABD、△BCD 共 3 个等腰三角形！`,
+      successMsg: '黄金自相似三角形解锁！∠BDC = 72°，3 个等腰三角形完美嵌套！'
+    },
+
+    // --- L4: Olympiad & Final BOSS (4) ---
+    {
+      id: 'L4-1', tier: 'L4', mode: 'horse',
+      title: '双壁折射（x 轴 + y 轴双镜像）', titleEn: 'Two-Wall Double Reflection',
+      desc: '台球从 A(4, 1) 出发，先撞击下壁（x 轴上点 P），再撞击左壁（y 轴上点 Q），最后精准入袋 B(2, 7)。分别作双重镜像 A′(4, −1) 与 B′(−2, 7)，求折线 A→P→Q→B 的最短总长度 d_min！',
+      descEn: 'Path A(4,1) → P(x-axis) → Q(y-axis) → B(2,7). Using double reflections A′(4,−1) and B′(−2,7), find minimum total path length d_min.',
+      chips: ['A′(4, −1), B′(−2, 7)', 'Δx = 6, Δy = 8', 'd_min = A′B′'],
+      cfg: { kind: 'double', Ax: 4, Ay: 1, Bx: 2, By: 7 },
+      controls: [
+        { key: 'dmin', label: '双反射最短总路径 d_min', min: 6, max: 16, step: 0.5, init: 12, unit: '' }
+      ],
+      target: { dmin: 10 }, tol: 0.1,
+      hints: ['A(4,1) 关于 x 轴对称得 A′(4,−1)；B(2,7) 关于 y 轴对称得 B′(−2,7)。', 'A′B′ = √((4 − (−2))² + (−1 − 7)²) = √(6² + 8²) = 10！'],
+      diagnose: (v) => `双重镜像拉直为 A′(4,−1) 到 B′(−2,7) 的直线段：√(6² + 8²) = 10！`,
+      successMsg: '双壁台球反射精通！两次镜像直接拉出 6-8-10 直线段！'
+    },
+    {
+      id: 'L4-2', tier: 'L4', mode: 'horse',
+      title: '造桥选址（平行河岸平移化归）', titleEn: 'Optimal Bridge Placement',
+      desc: '平行河流占据 y ∈ [0, 2]（河宽固定 2 km，桥必须竖直跨越）。北岸军营 A(0, 5)，南岸粮仓 B(8, −3)。将 A 沿桥方向下移 2 km 至 A′(0, 3) 连 A′B 定桥位！求最优桥横坐标 x_P 与含桥最短总路程 L_min！',
+      descEn: 'River spans y ∈ [0, 2] (width 2). Camp A(0,5) to depot B(8,−3) via a vertical bridge. Translate A → A′(0,3) to find bridge x_P and total shortest path L_min.',
+      chips: ['A(0,5) 下移 2 → A′(0,3)', 'A′B = √(8² + 6²) = 10', '总路程 = A′B + 桥宽 2'],
+      cfg: { kind: 'bridge', Ax: 0, Ay: 5, Bx: 8, By: -3, rw: 2 },
+      controls: [
+        { key: 'xp', label: '最优造桥横坐标 x_P', min: 0, max: 8, step: 0.5, init: 2, unit: '' },
+        { key: 'Lmin', label: '含桥最短总路程 L_min (km)', min: 8, max: 16, step: 0.5, init: 10, unit: 'km' }
+      ],
+      target: { xp: 4, Lmin: 12 }, tol: 0.1,
+      hints: ['A′(0, 3) 与 B(8, −3) 连线恰好经过 y = 0 的中点 x_P = 4！', '别忘了加上桥本身的长度 2 km！总路程 = A′B + 2 = 10 + 2 = 12 km！'],
+      diagnose: (v) => Math.abs(v.xp - 4) > 0.1 ? `A′(0,3) 到 B(8,−3) 纵坐标关于 y=0 对称，所以交点恰好在 x_P = 4！` : `别漏加桥宽 2 km！10 + 2 = 12 km！`,
+      successMsg: '造桥选址完美化归！桥位 x_P = 4，含桥最短总路程 12 km！'
+    },
+    {
+      id: 'L4-3', tier: 'L4', mode: 'fold',
+      title: '手拉手等边旋转全等模型', titleEn: 'Hand-in-Hand Equilaterals',
+      desc: '两个共顶点 C 的等边三角形 △ACD 与 △BCE 绕点 C 自由旋转（拖动旋转角 θ 实时观察！）。无论旋转到任意角度，始终有 △ACE ≅ △DCB。若测得 BD = 11 cm，求 AE 长度及两线锐夹角 φ！',
+      descEn: 'Two equilateral triangles △ACD and △BCE share vertex C. Drag rotation θ to verify △ACE ≅ △DCB. Given BD = 11 cm, find AE and acute intersection angle φ.',
+      chips: ['CA=CD, CE=CB, ∠ACE=∠DCB', 'SAS 全等不变量'],
+      cfg: { kind: 'hand', BD: 11 },
+      controls: [
+        { key: 'theta', label: '自由拖动旋转角 θ (°)', min: 15, max: 110, step: 5, init: 45, unit: '°' },
+        { key: 'AE', label: '对应拉手线段 AE (cm)', min: 6, max: 16, step: 1, init: 9, unit: 'cm' },
+        { key: 'phi', label: 'AE 与 BD 锐夹角 φ (°)', min: 30, max: 90, step: 5, init: 45, unit: '°' }
+      ],
+      target: { AE: 11, phi: 60 }, tol: 0.5,
+      hints: ['拖动 θ 滑块观察画布：AE 与 BD 长度始终严格相等，故 AE = 11 cm！', '利用“8字形”三角形外角倒角，AE 与 BD 锐夹角恒等于等边内角 60°！'],
+      diagnose: (v) => Math.abs(v.AE - 11) > 0.5 ? `由 △ACE ≅ △DCB 得 AE = BD = 11 cm！` : `旋转角 60° 决定了对应连线 AE 与 BD 的锐夹角恒为 60°！`,
+      successMsg: '手拉手旋转全等不变量解锁！AE = 11 cm，夹角恒 60°！'
+    },
+    {
+      id: 'L4-4', tier: 'L4', mode: 'horse',
+      title: '终极 BOSS：30° 镜面角内激光闭合周长', titleEn: 'FINAL BOSS: 30° Corner Laser Loop',
+      desc: '【章节终极验收】在 ∠XOY = 30° 的双镜面角内有一点 P，满足 OP = 6 m。激光从 P 经 OX 上 M 点、OY 上 N 点反射回 P 形成闭合 △PMN。分别作对称点 P₁, P₂，求：① 镜像夹角 ∠P₁OP₂；② △PMN 最小周长 C_min！',
+      descEn: '[FINAL BOSS] Inside ∠XOY=30° with OP=6 m, reflect P across OX and OY to P₁, P₂. Find ① ∠P₁OP₂ and ② minimum perimeter C_min of △PMN.',
+      chips: ['OP₁ = OP₂ = OP = 6 m', '∠P₁OP₂ = 2·∠XOY', '△OP₁P₂ 竟是等边三角形！'],
+      cfg: { kind: 'boss30', ang: 30, OP: 6 },
+      controls: [
+        { key: 'ang2', label: '① 镜像夹角 ∠P₁OP₂ (°)', min: 30, max: 120, step: 5, init: 90, unit: '°' },
+        { key: 'cmin', label: '② △PMN 最小周长 C_min (m)', min: 3, max: 12, step: 0.5, init: 9, unit: 'm' }
+      ],
+      target: { ang2: 60, cmin: 6 }, tol: 0.1,
+      hints: ['对称使角加倍：∠P₁OP₂ = 2 × 30° = 60°！', '因为 OP₁ = OP₂ = 6 m 且夹角为 60°，所以 △OP₁P₂ 是等边三角形 ⇒ 最小周长 P₁P₂ = 6 m！'],
+      diagnose: (v) => Math.abs(v.ang2 - 60) > 0.5 ? `P 关于两射线分别对称，总夹角 ∠P₁OP₂ = 2 × 30° = 60°！` : `等腰且顶角 60° 即为等边三角形，故 P₁P₂ = OP = 6 m！`,
+      successMsg: '🏆 终极 BOSS 完美通关！双镜像加倍角化出等边 △OP₁P₂，秒解闭合周长 C_min = 6 m！'
+    }
+  ];
+
+  // ========== STATE & STORAGE ==========
+  let state = {
+    lang: 'zh',
+    muted: false,
+    phase: 'start',
+    mode: 'campaign',
+    sandboxSub: 'horse', // 'horse' | 'mirror'
+    levelIdx: 0,
+    values: {},
+    attempts: 0,
+    hintsUsed: 0,
+    completed: {},
+    history: [],
+    sandbox: { Ay: 3, Bx: 8, By: 5, Px: 3, mAxis: 'x', mx: 3, my: 4, mk: 2 },
+    animPhase: 0,
+    lastFeedback: null
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d.completed) state.completed = d.completed;
+        if (Array.isArray(d.history)) state.history = d.history.slice(0, 5);
+        if (typeof d.levelIdx === 'number' && d.levelIdx >= 0 && d.levelIdx < LEVELS.length) state.levelIdx = d.levelIdx;
+        if (d.lang === 'zh' || d.lang === 'en') state.lang = d.lang;
+        if (typeof d.muted === 'boolean') state.muted = d.muted;
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        completed: state.completed,
+        history: state.history.slice(0, 5),
+        levelIdx: state.levelIdx,
+        lang: state.lang,
+        muted: state.muted
+      }));
+    } catch (_) {}
+  }
+
+  // ========== WEB AUDIO SYNTH ==========
+  let audioCtx = null;
+  function playTone(freq, dur = 0.12, type = 'sine', gainVal = 0.11) {
+    if (state.muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  function sfxClick() { playTone(540, 0.05, 'triangle', 0.07); }
+  function sfxGood() { playTone(523, 0.1, 'sine', 0.12); setTimeout(() => playTone(659, 0.1, 'sine', 0.12), 90); setTimeout(() => playTone(784, 0.2, 'sine', 0.14), 180); }
+  function sfxBad() { playTone(220, 0.16, 'sawtooth', 0.09); setTimeout(() => playTone(185, 0.2, 'sawtooth', 0.08), 110); }
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('simCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // ========== LEVEL INIT ==========
+  function initLevel(idx, keepFeedback = false) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const lv = LEVELS[state.levelIdx];
+    state.attempts = 0;
+    state.hintsUsed = 0;
+    state.values = {};
+    (lv.controls || []).forEach(c => { state.values[c.key] = c.init; });
+    if (!keepFeedback) hideFeedback();
+    $('nextBtn').style.display = 'none';
+    renderAll();
+    saveState();
+  }
+
+  function showFeedback(type, msg) {
+    const fb = $('feedbackBox');
+    fb.className = `feedback show ${type}`;
+    fb.textContent = msg;
+    state.lastFeedback = { type, msg };
+  }
+  function hideFeedback() {
+    $('feedbackBox').className = 'feedback';
+    $('feedbackBox').textContent = '';
+    state.lastFeedback = null;
+  }
+
+  function updateOverlay() {
+    const ov = $('startOverlay');
+    const t = I18N[state.lang];
+    if (state.phase === 'playing') {
+      ov.classList.add('hidden');
+    } else if (state.phase === 'paused') {
+      ov.classList.remove('hidden');
+      $('ovTitle').textContent = t.pausedTitle;
+      $('ovDesc').textContent = t.pausedDesc;
+      $('startPlayBtn').textContent = t.resume;
+      $('startSandboxBtn').style.display = 'none';
+    } else {
+      ov.classList.remove('hidden');
+      $('startSandboxBtn').style.display = 'inline-flex';
+    }
+  }
+
+  // ========== VERIFICATION ENGINE ==========
+  function verifyCurrentLevel() {
+    if (state.mode !== 'campaign') return { ok: false, reason: 'sandbox' };
+    if (state.phase !== 'playing') { state.phase = 'playing'; updateOverlay(); }
+    const lv = LEVELS[state.levelIdx];
+    const v = state.values;
+    state.attempts += 1;
+
+    let ok = true;
+    for (const k of Object.keys(lv.target)) {
+      const t = lv.target[k];
+      if (typeof t === 'string') {
+        if (v[k] !== t) ok = false;
+      } else {
+        if (Math.abs((Number(v[k]) || 0) - t) > (lv.tol || 0.05)) ok = false;
+      }
+    }
+
+    if (ok) {
+      let stars = 3;
+      if (state.attempts > 2 || state.hintsUsed >= 2) stars = 1;
+      else if (state.attempts === 2 || state.hintsUsed === 1) stars = 2;
+      const prev = state.completed[lv.id] || 0;
+      state.completed[lv.id] = Math.max(prev, stars);
+      state.history.unshift({
+        id: lv.id,
+        title: lv.title,
+        stars,
+        attempts: state.attempts,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      state.history = state.history.slice(0, 5);
+      saveState();
+      sfxGood();
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      showFeedback('good', `${starStr} ${lv.successMsg}`);
+      if (state.levelIdx < LEVELS.length - 1) {
+        $('nextBtn').style.display = 'inline-flex';
+      } else {
+        showFeedback('good', `${starStr} ${I18N[state.lang].allClear}`);
+      }
+      renderHeaderStats();
+      renderLevelList();
+      renderCodex();
+      renderHistory();
+      renderMissionHeader();
+      return { ok: true, stars };
+    } else {
+      sfxBad();
+      const msg = lv.diagnose ? lv.diagnose(v) : '几何对称关系未满足，请检查镜像坐标或最短路径。';
+      showFeedback('bad', `⚠ 诊断：${msg}`);
+      renderMissionHeader();
+      return { ok: false, message: msg };
+    }
+  }
+
+  function showNextHint() {
+    if (state.mode !== 'campaign') return;
+    const lv = LEVELS[state.levelIdx];
+    if (!lv.hints || !lv.hints.length) return;
+    const idx = Math.min(state.hintsUsed, lv.hints.length - 1);
+    if (state.hintsUsed < lv.hints.length) state.hintsUsed += 1;
+    sfxClick();
+    showFeedback('info', `💡 提示 ${idx + 1}/${lv.hints.length}：${lv.hints[idx]}`);
+    renderMissionHeader();
+  }
+
+  // ========== UI RENDERERS ==========
+  function renderHeaderStats() {
+    const t = I18N[state.lang];
+    $('backHubBtn').textContent = t.backHub;
+    $('gameTitle').textContent = t.title;
+    $('gameSub').textContent = t.sub;
+    $('modeCampaignBtn').textContent = t.campaign;
+    $('modeSandboxBtn').textContent = t.sandbox;
+    $('pauseBtn').textContent = state.phase === 'paused' ? t.resume : t.pause;
+    $('clearSaveBtn').textContent = t.clearSave;
+    $('lvlListTitle').textContent = t.lvlList;
+    $('ctrlPanelTitle').textContent = state.mode === 'campaign' ? t.ctrlPanel : t.sandboxPanel;
+    $('resetLvlBtn').textContent = t.reset;
+    $('submitBtn').textContent = t.submit;
+    $('hintBtn').textContent = t.hint;
+    $('nextBtn').textContent = t.next;
+    $('muteBtn').textContent = state.muted ? t.soundOff : t.soundOn;
+
+    const totalStars = Object.values(state.completed).reduce((a, b) => a + b, 0);
+    const cleared = Object.keys(state.completed).length;
+    $('starCounter').textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
+    $('clearCounter').textContent = `✓ ${cleared} / ${LEVELS.length}`;
+
+    $('modeCampaignBtn').classList.toggle('active', state.mode === 'campaign');
+    $('modeSandboxBtn').classList.toggle('active', state.mode === 'sandbox');
+    $('campaignActions').style.display = state.mode === 'campaign' ? 'flex' : 'none';
+    updateOverlay();
+  }
+
+  function renderLevelList() {
+    const box = $('levelList');
+    box.innerHTML = '';
+    const t = I18N[state.lang];
+    ['L1', 'L2', 'L3', 'L4'].forEach(tier => {
+      const grp = document.createElement('div');
+      grp.className = 'tier-group';
+      const hdr = document.createElement('div');
+      hdr.className = 'tier-hdr';
+      hdr.textContent = t.tierNames[tier];
+      grp.appendChild(hdr);
+
+      LEVELS.forEach((lv, idx) => {
+        if (lv.tier !== tier) return;
+        const btn = document.createElement('button');
+        const stars = state.completed[lv.id] || 0;
+        btn.className = 'lvl-btn' + (state.mode === 'campaign' && idx === state.levelIdx ? ' active' : '') + (stars ? ' done' : '');
+        const label = state.lang === 'zh' ? `${lv.id} ${lv.title}` : `${lv.id} ${lv.titleEn}`;
+        btn.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${label}</span><span class="stars">${stars ? '★'.repeat(stars) : '·'}</span>`;
+        btn.onclick = () => {
+          sfxClick();
+          state.mode = 'campaign';
+          state.phase = 'playing';
+          initLevel(idx);
+        };
+        grp.appendChild(btn);
+      });
+      box.appendChild(grp);
+    });
+  }
+
+  function renderMissionHeader() {
+    const t = I18N[state.lang];
+    if (state.mode === 'sandbox') {
+      $('missionTag').textContent = 'SANDBOX · 自由实验';
+      $('attemptInfo').textContent = state.sandboxSub === 'horse' ? 'General\'s Horse' : 'Coordinate Mirror';
+      $('missionTitle').textContent = t.sandboxTitle;
+      $('missionDesc').textContent = t.sandboxDesc;
+      $('formulaStrip').innerHTML = `<span class="chip">min(PA+PB) = AB′</span><span class="chip">x′ = 2k − x</span><span class="chip">y = x ⇒ (y, x)</span>`;
+      return;
+    }
+    const lv = LEVELS[state.levelIdx];
+    $('missionTag').textContent = `${lv.id} · ${lv.mode.toUpperCase()}`;
+    $('attemptInfo').textContent = t.attempt(state.attempts, state.hintsUsed);
+    $('missionTitle').textContent = state.lang === 'zh' ? lv.title : lv.titleEn;
+    $('missionDesc').textContent = state.lang === 'zh' ? lv.desc : lv.descEn;
+    $('formulaStrip').innerHTML = (lv.chips || []).map(c => `<span class="chip">${c}</span>`).join('');
+  }
+
+  function renderControls() {
+    const area = $('controlsArea');
+    area.innerHTML = '';
+    if (state.mode === 'sandbox') {
+      renderSandboxControls(area);
+      return;
+    }
+    const lv = LEVELS[state.levelIdx];
+    (lv.controls || []).forEach(c => {
+      const grp = document.createElement('div');
+      grp.className = 'ctrl-group';
+      if (c.type === 'select') {
+        grp.innerHTML = `<div class="ctrl-label"><span>${c.label}</span></div>`;
+        const grid = document.createElement('div');
+        grid.className = 'opt-grid';
+        c.options.forEach(opt => {
+          const b = document.createElement('button');
+          b.className = 'opt-card' + (state.values[c.key] === opt.id ? ' selected' : '');
+          b.textContent = opt.label;
+          b.onclick = () => { sfxClick(); state.values[c.key] = opt.id; renderControls(); };
+          grid.appendChild(b);
+        });
+        grp.appendChild(grid);
+      } else {
+        const val = state.values[c.key];
+        const hdr = document.createElement('div');
+        hdr.className = 'ctrl-label';
+        hdr.innerHTML = `<span>${c.label}</span><span class="ctrl-val" id="val_${c.key}">${val} ${c.unit || ''}</span>`;
+        grp.appendChild(hdr);
+
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.min = c.min; slider.max = c.max; slider.step = c.step; slider.value = val;
+
+        const row = document.createElement('div');
+        row.className = 'num-row';
+        const btnMinus = document.createElement('button');
+        btnMinus.className = 'step-btn'; btnMinus.textContent = `-${c.step}`;
+        const inp = document.createElement('input');
+        inp.type = 'number'; inp.className = 'num-input';
+        inp.min = c.min; inp.max = c.max; inp.step = c.step; inp.value = val;
+        const btnPlus = document.createElement('button');
+        btnPlus.className = 'step-btn'; btnPlus.textContent = `+${c.step}`;
+
+        const syncVal = (nv) => {
+          const clamped = Math.max(c.min, Math.min(c.max, Math.round(nv * 1000) / 1000));
+          state.values[c.key] = clamped;
+          slider.value = clamped;
+          inp.value = clamped;
+          const el = $(`val_${c.key}`);
+          if (el) el.textContent = `${clamped} ${c.unit || ''}`;
+        };
+        slider.oninput = (e) => syncVal(parseFloat(e.target.value));
+        inp.oninput = (e) => { const p = parseFloat(e.target.value); if (!isNaN(p)) syncVal(p); };
+        btnMinus.onclick = () => { sfxClick(); syncVal(state.values[c.key] - c.step); };
+        btnPlus.onclick = () => { sfxClick(); syncVal(state.values[c.key] + c.step); };
+
+        row.append(btnMinus, inp, btnPlus);
+        grp.append(slider, row);
+      }
+      area.appendChild(grp);
+    });
+  }
+
+  function renderSandboxControls(area) {
+    const t = I18N[state.lang];
+    const modeRow = document.createElement('div');
+    modeRow.className = 'action-row';
+    const b1 = document.createElement('button');
+    b1.className = 'btn' + (state.sandboxSub === 'horse' ? ' active' : '');
+    b1.textContent = t.modeHorse;
+    b1.onclick = () => { sfxClick(); state.sandboxSub = 'horse'; renderAll(); };
+    const b2 = document.createElement('button');
+    b2.className = 'btn' + (state.sandboxSub === 'mirror' ? ' active' : '');
+    b2.textContent = t.modeMirror;
+    b2.onclick = () => { sfxClick(); state.sandboxSub = 'mirror'; renderAll(); };
+    modeRow.append(b1, b2);
+    area.appendChild(modeRow);
+
+    const sb = state.sandbox;
+    if (state.sandboxSub === 'horse') {
+      [['Ay', 'A 点距河高 y_A', 1, 6, 0.5], ['By', 'B 点距河高 y_B', 1, 6, 0.5], ['Px', '饮水点 P 横坐标 x_P', 0, 8, 0.25]].forEach(([k, lbl, mn, mx, st]) => {
+        const g = document.createElement('div');
+        g.className = 'ctrl-group';
+        g.innerHTML = `<div class="ctrl-label"><span>${lbl}</span><span class="ctrl-val">${sb[k]}</span></div>`;
+        const sl = document.createElement('input');
+        sl.type = 'range'; sl.min = mn; sl.max = mx; sl.step = st; sl.value = sb[k];
+        sl.oninput = (e) => { sb[k] = parseFloat(e.target.value); renderControls(); };
+        g.appendChild(sl);
+        area.appendChild(g);
+      });
+      const curD = Math.hypot(sb.Px, sb.Ay) + Math.hypot(8 - sb.Px, sb.By);
+      const optD = Math.hypot(8, sb.Ay + sb.By);
+      const optX = (8 * sb.Ay) / (sb.Ay + sb.By);
+      const rGrid = document.createElement('div');
+      rGrid.className = 'sandbox-grid';
+      rGrid.innerHTML = `
+        <div class="readout-box"><span class="rk">当前 PA + PB</span><span class="rv" style="color:${Math.abs(curD-optD)<0.05?'var(--good)':'var(--warn)'}">${curD.toFixed(3)}</span></div>
+        <div class="readout-box"><span class="rk">理论最短 (x*=${optX.toFixed(2)})</span><span class="rv" style="color:var(--cyan)">${optD.toFixed(3)}</span></div>
+      `;
+      area.appendChild(rGrid);
+    } else {
+      const selG = document.createElement('div');
+      selG.className = 'ctrl-group';
+      selG.innerHTML = `<div class="ctrl-label"><span>选择对称轴</span></div>`;
+      const grid = document.createElement('div');
+      grid.className = 'opt-grid';
+      [['x', 'x 轴'], ['y', 'y 轴'], ['xk', 'x = 2'], ['yx', 'y = x']].forEach(([id, lb]) => {
+        const b = document.createElement('button');
+        b.className = 'opt-card' + (sb.mAxis === id ? ' selected' : '');
+        b.textContent = lb;
+        b.onclick = () => { sfxClick(); sb.mAxis = id; renderControls(); };
+        grid.appendChild(b);
+      });
+      selG.appendChild(grid);
+      area.appendChild(selG);
+
+      [['mx', '源点横坐标 x', -5, 5, 1], ['my', '源点纵坐标 y', -5, 5, 1]].forEach(([k, lbl, mn, mx, st]) => {
+        const g = document.createElement('div');
+        g.className = 'ctrl-group';
+        g.innerHTML = `<div class="ctrl-label"><span>${lbl}</span><span class="ctrl-val">${sb[k]}</span></div>`;
+        const sl = document.createElement('input');
+        sl.type = 'range'; sl.min = mn; sl.max = mx; sl.step = st; sl.value = sb[k];
+        sl.oninput = (e) => { sb[k] = parseFloat(e.target.value); renderControls(); };
+        g.appendChild(sl);
+        area.appendChild(g);
+      });
+      const rx = sb.mAxis === 'x' ? sb.mx : sb.mAxis === 'y' ? -sb.mx : sb.mAxis === 'xk' ? 4 - sb.mx : sb.my;
+      const ry = sb.mAxis === 'x' ? -sb.my : sb.mAxis === 'y' ? sb.my : sb.mAxis === 'xk' ? sb.my : sb.mx;
+      const rGrid = document.createElement('div');
+      rGrid.className = 'sandbox-grid';
+      rGrid.innerHTML = `
+        <div class="readout-box"><span class="rk">源点 A</span><span class="rv">(${sb.mx}, ${sb.my})</span></div>
+        <div class="readout-box"><span class="rk">镜像点 A′</span><span class="rv" style="color:var(--cyan)">(${rx}, ${ry})</span></div>
+      `;
+      area.appendChild(rGrid);
+    }
+  }
+
+  function renderCodex() {
+    const box = $('codexList');
+    box.innerHTML = '';
+    let unlocked = 0;
+    CODEX.forEach(item => {
+      const isOpen = !!state.completed[item.unlockAt];
+      if (isOpen) unlocked++;
+      const el = document.createElement('div');
+      el.className = 'codex-item' + (isOpen ? '' : ' locked');
+      const title = state.lang === 'zh' ? item.title : item.titleEn;
+      el.innerHTML = `
+        <div class="ctitle">${isOpen ? '🔓' : '🔒'} ${title}</div>
+        <div class="cformula">${isOpen ? item.formula : `通关 ${item.unlockAt} 解锁`}</div>
+        <div>${isOpen ? item.desc : '...'}</div>
+      `;
+      box.appendChild(el);
+    });
+    $('codexCount').textContent = unlocked;
+  }
+
+  function renderHistory() {
+    const box = $('historyList');
+    box.innerHTML = '';
+    if (!state.history.length) {
+      box.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:8px">${I18N[state.lang].noHistory}</div>`;
+      return;
+    }
+    state.history.forEach(h => {
+      const el = document.createElement('div');
+      el.className = 'codex-item';
+      el.innerHTML = `<div style="display:flex;justify-content:space-between"><strong>${h.id} ${h.title}</strong><span style="color:var(--warn)">${'★'.repeat(h.stars)}</span></div><div style="font-size:11px;color:var(--muted);margin-top:2px">尝试 ${h.attempts} 次 · ${h.time}</div>`;
+      box.appendChild(el);
+    });
+  }
+
+  function renderAll() {
+    renderHeaderStats();
+    renderLevelList();
+    renderMissionHeader();
+    renderControls();
+    renderCodex();
+    renderHistory();
+  }
+
+  // ========== CANVAS RENDERING ENGINES ==========
+  function drawGridBg(w, h) {
+    ctx.fillStyle = '#060c18';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(56,189,248,0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  }
+
+  function drawRoundedRect(x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+  }
+
+  function drawMirrorScene(w, h, axis, ax, ay, ux, uy, k = 4) {
+    const ox = 260, oy = 235, sc = 28;
+    // Axes
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(30, oy); ctx.lineTo(490, oy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ox, 20); ctx.lineTo(ox, h - 20); ctx.stroke();
+
+    // Mirror line highlighted
+    ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    if (axis === 'x') { ctx.moveTo(30, oy); ctx.lineTo(490, oy); }
+    else if (axis === 'y') { ctx.moveTo(ox, 20); ctx.lineTo(ox, h - 20); }
+    else if (axis === 'xk') { const kx = ox + k * sc; ctx.moveTo(kx, 20); ctx.lineTo(kx, h - 20); }
+    else if (axis === 'yx') { ctx.moveTo(ox - 7 * sc, oy + 7 * sc); ctx.lineTo(ox + 7 * sc, oy - 7 * sc); }
+    ctx.stroke();
+
+    const pA = [ox + ax * sc, oy - ay * sc];
+    const pU = [ox + ux * sc, oy - uy * sc];
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pA[0], pA[1]); ctx.lineTo(pU[0], pU[1]); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(pA[0], pA[1], 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(pU[0], pU[1], 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '700 12px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`A(${ax},${ay})`, pA[0], pA[1] - 12);
+    ctx.fillText(`A'(${ux},${uy})`, pU[0], pU[1] + 20);
+
+    drawRoundedRect(515, 70, 220, 280, 12, '#101b32', '#273d66');
+    ctx.textAlign = 'left'; ctx.fillStyle = '#22d3ee'; ctx.font = '700 14px sans-serif';
+    ctx.fillText('镜像反射坐标监测', 535, 105);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '13px monospace';
+    ctx.fillText(`源点 A: (${ax}, ${ay})`, 535, 150);
+    ctx.fillText(`当前 A': (${ux}, ${uy})`, 535, 190);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText(`中点: (${((ax+ux)/2).toFixed(1)}, ${((ay+uy)/2).toFixed(1)})`, 535, 230);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '12px monospace';
+    ctx.fillText(`对称轴: ${axis==='x'?'y = 0':axis==='y'?'x = 0':axis==='xk'?`x = ${k}`:'y = x'}`, 535, 280);
+  }
+
+  function drawBisectorScene(w, h, lv) {
+    const cfg = lv.cfg;
+    const v = state.values;
+    if (cfg.kind === 'pb') {
+      const cx = 240, by = 330, half = 90, py = 120;
+      ctx.setLineDash([6, 4]); ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, 65); ctx.lineTo(cx, 370); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(cx - half, by); ctx.lineTo(cx + half, by); ctx.lineTo(cx, py); ctx.closePath();
+      ctx.fillStyle = 'rgba(56,189,248,0.18)'; ctx.fill();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '700 13px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('PA = 7', cx - 65, 225); ctx.fillText(`PB = ${v.PB}`, cx + 65, 225); ctx.fillText('AB = 6', cx, by + 22);
+      drawRoundedRect(465, 110, 265, 210, 12, '#101b32', '#273d66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#22d3ee'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('垂直平分线等距仪', 485, 148);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '14px monospace';
+      ctx.fillText(`PA = 7 cm, AB = 6 cm`, 485, 190);
+      ctx.fillText(`你设定的 PB = ${v.PB} cm`, 485, 228);
+      ctx.fillText(`你设定的周长 = ${v.C} cm`, 485, 266);
+    } else if (cfg.kind === 'iso_ang') {
+      const cx = 240, by = 330, half = 95, ty = 110;
+      ctx.beginPath(); ctx.moveTo(cx - half, by); ctx.lineTo(cx + half, by); ctx.lineTo(cx, ty); ctx.closePath();
+      ctx.fillStyle = 'rgba(167,139,250,0.2)'; ctx.fill();
+      ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '700 14px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('顶角 40°', cx, ty - 12);
+      ctx.fillText(`β = ${v.beta}°`, cx - half + 15, by + 24);
+      ctx.fillText(`β = ${v.beta}°`, cx + half - 15, by + 24);
+      drawRoundedRect(465, 120, 265, 180, 12, '#101b32', '#273d66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#a78bfa'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('等腰内角和校验', 485, 160);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '14px monospace';
+      ctx.fillText(`40° + 2×${v.beta}° = ${40 + 2*v.beta}°`, 485, 215);
+    } else if (cfg.kind === 'rt30') {
+      const ox = 120, oy = 320, wL = 260, hL = 150;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + wL, oy); ctx.lineTo(ox + wL, oy - hL); ctx.closePath();
+      ctx.fillStyle = 'rgba(52,211,153,0.2)'; ctx.fill();
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.strokeRect(ox + wL - 14, oy - 14, 14, 14);
+      ctx.fillStyle = '#fff'; ctx.font = '700 13px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('30°', ox + 38, oy - 10);
+      ctx.fillText('斜边 AB = 12', ox + wL / 2 - 20, oy - hL / 2 - 14);
+      ctx.fillStyle = '#fbbf24'; ctx.fillText(`BC = ${v.bc}`, ox + wL + 34, oy - hL / 2);
+      drawRoundedRect(465, 120, 265, 180, 12, '#101b32', '#273d66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#34d399'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('30° 半斜边定律', 485, 160);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '14px monospace';
+      ctx.fillText('BC = ½ × AB = ½ × 12', 485, 215);
+    } else if (cfg.kind === 'pbtri') {
+      const cx = 240, by = 340, half = 80, ty = 95;
+      const A = [cx, ty], B = [cx - half, by], C = [cx + half, by];
+      const D = [cx + 42, ty + 130];
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.closePath();
+      ctx.fillStyle = 'rgba(56,189,248,0.12)'; ctx.fill();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(B[0], B[1]); ctx.lineTo(D[0], D[1]); ctx.lineTo(C[0], C[1]); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '700 13px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('A', A[0], A[1] - 10); ctx.fillText('B', B[0] - 14, B[1] + 6); ctx.fillText('C', C[0] + 14, C[1] + 6); ctx.fillText('D', D[0] + 14, D[1]);
+      ctx.fillText('BC = 6', cx, by + 22);
+      drawRoundedRect(465, 110, 265, 200, 12, '#101b32', '#273d66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#34d399'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('周长转化：DA = DB', 485, 148);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '13px monospace';
+      ctx.fillText('C(△DBC) = DB + DC + BC', 485, 190);
+      ctx.fillText('        = DA + DC + BC', 485, 218);
+      ctx.fillText(`        = AC(10) + BC(6)`, 485, 246);
+    } else if (cfg.kind === 'eq_chain') {
+      const cx = 240, by = 335, s = 210, hEq = s * Math.sqrt(3) / 2;
+      const B = [cx - s/2, by], C = [cx + s/2, by], A = [cx, by - hEq];
+      const D = [(A[0]+B[0])/2, (A[1]+B[1])/2];
+      const E = [D[0], by];
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.closePath();
+      ctx.fillStyle = 'rgba(56,189,248,0.14)'; ctx.fill();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(D[0], D[1]); ctx.lineTo(E[0], E[1]); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '700 12px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('A', A[0], A[1]-10); ctx.fillText('B (60°)', B[0]-18, by+18); ctx.fillText('C', C[0]+12, by+18);
+      ctx.fillText('D (中点)', D[0]-30, D[1]); ctx.fillText('E', E[0], by+18);
+      drawRoundedRect(465, 110, 265, 200, 12, '#101b32', '#273d66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#fbbf24'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('等边 30° 连锁传导', 485, 148);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '13px monospace';
+      ctx.fillText(`边长 = 8, BD = 4`, 485, 190);
+      ctx.fillText(`当前 BE = ${v.BE}, EC = ${v.EC}`, 485, 230);
+    }
+  }
+
+  function drawHorseScene(w, h, cfg, v) {
+    if (cfg.kind === 'single') {
+      const ox = 90, ry = 245, sc = 42;
+      // River x-axis
+      ctx.fillStyle = 'rgba(56,189,248,0.18)'; ctx.fillRect(40, ry - 5, 470, 10);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(40, ry); ctx.lineTo(510, ry); ctx.stroke();
+
+      const A = [ox + cfg.Ax * sc, ry - cfg.Ay * sc];
+      const B = [ox + cfg.Bx * sc, ry - cfg.By * sc];
+      const Bp = [ox + cfg.Bx * sc, ry + cfg.By * sc];
+      const P = [ox + v.x * sc, ry];
+
+      // Mirror straight line A -> B'
+      ctx.setLineDash([6, 4]); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(Bp[0], Bp[1]); ctx.stroke();
+      ctx.setLineDash([]);
+      // Actual path A -> P -> B
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(P[0], P[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+
+      [[A, `A(${cfg.Ax},${cfg.Ay})`, '#38bdf8'], [B, `B(${cfg.Bx},${cfg.By})`, '#38bdf8'], [Bp, `B'(${cfg.Bx},-${cfg.By})`, '#34d399'], [P, `P(${v.x},0)`, '#fbbf24']].forEach(([pt, lb, col]) => {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(pt[0], pt[1], 6, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 11px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(lb, pt[0], pt[1] - 11);
+      });
+
+      const curD = Math.hypot(v.x - cfg.Ax, cfg.Ay) + Math.hypot(cfg.Bx - v.x, cfg.By);
+      const optD = Math.hypot(cfg.Bx - cfg.Ax, cfg.Ay + cfg.By);
+      drawRoundedRect(525, 80, 215, 270, 12, '#101b32', '#273d66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#38bdf8'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('将军饮马实时测距', 542, 115);
+      ctx.fillStyle = '#fbbf24'; ctx.font = '700 15px monospace';
+      ctx.fillText(`PA+PB = ${curD.toFixed(2)}`, 542, 165);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(`AB' = ${optD.toFixed(2)}`, 542, 205);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px monospace';
+      ctx.fillText(`AB'² = ${(optD*optD).toFixed(0)}`, 542, 245);
+    } else if (cfg.kind === 'double') {
+      const ox = 230, oy = 310, sc = 34;
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(80, oy); ctx.lineTo(440, oy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox, 40); ctx.lineTo(ox, 390); ctx.stroke();
+      const A = [ox + 4*sc, oy - 1*sc], Ap = [ox + 4*sc, oy + 1*sc];
+      const B = [ox + 2*sc, oy - 7*sc], Bp = [ox - 2*sc, oy - 7*sc];
+      ctx.setLineDash([6,4]); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(Ap[0], Ap[1]); ctx.lineTo(Bp[0], Bp[1]); ctx.stroke();
+      ctx.setLineDash([]);
+      [[A,'A(4,1)','#38bdf8'],[Ap,"A'(4,-1)",'#34d399'],[B,'B(2,7)','#38bdf8'],[Bp,"B'(-2,7)",'#34d399']].forEach(([pt,lb,col]) => {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(pt[0], pt[1], 6, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 11px monospace'; ctx.textAlign = 'center'; ctx.fillText(lb, pt[0], pt[1]-10);
+      });
+      drawRoundedRect(475, 100, 255, 220, 12, '#101b32', '#273d66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#34d399'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('双壁台球镜像拉直', 495, 140);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '13px monospace';
+      ctx.fillText("A'(4,−1) 到 B'(−2,7)", 495, 185);
+      ctx.fillText('Δx = 6, Δy = 8', 495, 220);
+      ctx.fillStyle = '#fbbf24'; ctx.font = '700 16px monospace';
+      ctx.fillText(`你提交 d = ${v.dmin}`, 495, 270);
+    } else if (cfg.kind === 'bridge') {
+      const ox = 95, ry = 250, sc = 42;
+      // River strip y in [0, 2]
+      ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.fillRect(50, ry - 2*sc, 420, 2*sc);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(50, ry); ctx.lineTo(470, ry); ctx.moveTo(50, ry - 2*sc); ctx.lineTo(470, ry - 2*sc); ctx.stroke();
+
+      const A = [ox, ry - 5*sc], Ap = [ox, ry - 3*sc], B = [ox + 8*sc, ry + 3*sc];
+      const P1 = [ox + v.xp*sc, ry - 2*sc], P2 = [ox + v.xp*sc, ry];
+      ctx.setLineDash([5,4]); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(Ap[0], Ap[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(P1[0], P1[1]); ctx.lineTo(P2[0], P2[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+
+      [[A,'A(0,5)','#38bdf8'],[Ap,"A'(0,3)",'#34d399'],[B,'B(8,-3)','#38bdf8']].forEach(([pt,lb,col]) => {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(pt[0], pt[1], 6, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 11px monospace'; ctx.textAlign = 'center'; ctx.fillText(lb, pt[0]+24, pt[1]-8);
+      });
+      const curL = Math.hypot(v.xp, 3) + 2 + Math.hypot(8 - v.xp, 3);
+      drawRoundedRect(500, 95, 235, 240, 12, '#101b32', '#273d66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#38bdf8'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('造桥平移测距仪', 518, 132);
+      ctx.fillStyle = '#fbbf24'; ctx.font = '700 15px monospace';
+      ctx.fillText(`当前总路 = ${curL.toFixed(2)} km`, 518, 180);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText('最优总路 = 12.00 km', 518, 220);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px monospace';
+      ctx.fillText('(含桥宽 2 km)', 518, 260);
+    } else if (cfg.kind === 'boss30') {
+      const ox = 130, oy = 315, R = 210;
+      const rad = (deg) => (deg * Math.PI) / 180;
+      // Rays OX (0 deg) and OY (30 deg)
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + 280, oy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + 280 * Math.cos(rad(30)), oy - 280 * Math.sin(rad(30))); ctx.stroke();
+
+      // P at 15 deg, P1 at -15 deg, P2 at +45 deg
+      const P = [ox + R * Math.cos(rad(15)), oy - R * Math.sin(rad(15))];
+      const P1 = [ox + R * Math.cos(rad(-15)), oy - R * Math.sin(rad(-15))];
+      const P2 = [ox + R * Math.cos(rad(45)), oy - R * Math.sin(rad(45))];
+
+      // Equilateral triangle O P1 P2
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(P1[0], P1[1]); ctx.lineTo(P2[0], P2[1]); ctx.closePath();
+      ctx.fillStyle = 'rgba(52,211,153,0.16)'; ctx.fill();
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5; ctx.stroke();
+
+      [[P,'P (OP=6)','#fbbf24'],[P1,'P₁','#34d399'],[P2,'P₂','#34d399']].forEach(([pt,lb,col]) => {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(pt[0], pt[1], 6, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 12px monospace'; ctx.textAlign = 'center'; ctx.fillText(lb, pt[0]+18, pt[1]-8);
+      });
+      drawRoundedRect(465, 95, 265, 240, 12, '#101b32', '#273d66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#34d399'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('BOSS: 30° 镜面角双反射', 485, 132);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '13px monospace';
+      ctx.fillText('OP₁ = OP₂ = OP = 6 m', 485, 175);
+      ctx.fillText(`你提交 ∠P₁OP₂ = ${v.ang2}°`, 485, 215);
+      ctx.fillStyle = '#fbbf24'; ctx.font = '700 15px monospace';
+      ctx.fillText(`你提交最小周长 = ${v.cmin} m`, 485, 260);
+    }
+  }
+
+  function drawFoldScene(w, h, lv) {
+    const cfg = lv.cfg;
+    const v = state.values;
+    if (cfg.kind === 'sides49') {
+      const is994 = v.case === '994';
+      ctx.textAlign = 'center'; ctx.fillStyle = '#38bdf8'; ctx.font = '700 15px sans-serif';
+      ctx.fillText(is994 ? '组合 (9, 9, 4) · 满足 9 + 4 > 9 ✓ 完美闭合' : '组合 (4, 4, 9) · 4 + 4 = 8 < 9 ✗ 无法闭合！', w / 2, 48);
+      const cx = w / 2, by = 330;
+      if (is994) {
+        ctx.beginPath(); ctx.moveTo(cx - 70, by); ctx.lineTo(cx + 70, by); ctx.lineTo(cx, by - 220); ctx.closePath();
+        ctx.fillStyle = 'rgba(52,211,153,0.22)'; ctx.fill();
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '700 15px monospace';
+        ctx.fillText('腰 = 9', cx - 65, by - 110); ctx.fillText('腰 = 9', cx + 65, by - 110); ctx.fillText('底 = 4', cx, by + 26);
+      } else {
+        // Base 9 (270px) and two arms of 4 (120px each) failing to meet!
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(cx - 135, by); ctx.lineTo(cx + 135, by); ctx.stroke();
+        ctx.strokeStyle = '#f87171'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(cx - 135, by); ctx.lineTo(cx - 25, by - 45); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + 135, by); ctx.lineTo(cx + 25, by - 45); ctx.stroke();
+        ctx.fillStyle = '#f87171'; ctx.font = '700 15px monospace';
+        ctx.fillText('缺口！4 + 4 < 9', cx, by - 70);
+      }
+    } else if (cfg.kind === 'ang70') {
+      ctx.textAlign = 'center'; ctx.fillStyle = '#38bdf8'; ctx.font = '700 15px sans-serif';
+      ctx.fillText('70° 为锐角：两种等腰形态同时成立！', w / 2, 42);
+      // Left: 70-55-55
+      ctx.beginPath(); ctx.moveTo(120, 320); ctx.lineTo(290, 320); ctx.lineTo(205, 120); ctx.closePath();
+      ctx.fillStyle = 'rgba(56,189,248,0.2)'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '700 13px monospace';
+      ctx.fillText('情形 1：顶角 70°', 205, 102); ctx.fillText('底角 55° / 55°', 205, 345);
+      // Right: 40-70-70
+      ctx.beginPath(); ctx.moveTo(460, 320); ctx.lineTo(590, 320); ctx.lineTo(525, 100); ctx.closePath();
+      ctx.fillStyle = 'rgba(167,139,250,0.2)'; ctx.fill(); ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.fillText('情形 2：顶角 40°', 525, 84); ctx.fillText('底角 70° / 70°', 525, 345);
+    } else if (cfg.kind === 'golden36') {
+      const cx = 240, by = 345, half = 75, ty = 95;
+      const A = [cx, ty], B = [cx - half, by], C = [cx + half, by];
+      const D = [cx + 46, ty + 154];
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.closePath();
+      ctx.fillStyle = 'rgba(251,191,36,0.16)'; ctx.fill(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(B[0], B[1]); ctx.lineTo(D[0], D[1]); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '700 13px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('A (36°)', A[0], A[1]-12); ctx.fillText('B (36°+36°)', B[0]-28, by+18); ctx.fillText('C (72°)', C[0]+22, by+18); ctx.fillText('D', D[0]+14, D[1]);
+      drawRoundedRect(455, 110, 275, 210, 12, '#101b32', '#273d66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#fbbf24'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('黄金 36°-72°-72° 分裂', 475, 148);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '13px monospace';
+      ctx.fillText(`你提交 ∠BDC = ${v.ang}°`, 475, 195);
+      ctx.fillText(`你统计等腰总数 = ${v.cnt} 个`, 475, 235);
+    } else if (cfg.kind === 'hand') {
+      const cx = 270, cy = 265, r1 = 125, r2 = 82;
+      const rad = (d) => d * Math.PI / 180;
+      const th = v.theta || 45;
+      // Equilateral 1: C, A(180 deg), D(120 deg)
+      const A = [cx - r1, cy];
+      const D = [cx + r1 * Math.cos(rad(120)), cy - r1 * Math.sin(rad(120))];
+      // Equilateral 2 rotated by th: B(th), E(th+60)
+      const B = [cx + r2 * Math.cos(rad(th)), cy - r2 * Math.sin(rad(th))];
+      const E = [cx + r2 * Math.cos(rad(th + 60)), cy - r2 * Math.sin(rad(th + 60))];
+
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(A[0], A[1]); ctx.lineTo(D[0], D[1]); ctx.closePath();
+      ctx.fillStyle = 'rgba(56,189,248,0.2)'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(B[0], B[1]); ctx.lineTo(E[0], E[1]); ctx.closePath();
+      ctx.fillStyle = 'rgba(167,139,250,0.22)'; ctx.fill(); ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2; ctx.stroke();
+
+      // Hand-in-hand segments AE and BD
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(E[0], E[1]); ctx.stroke();
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(B[0], B[1]); ctx.lineTo(D[0], D[1]); ctx.stroke();
+
+      const lenAE = Math.hypot(A[0]-E[0], A[1]-E[1]);
+      const lenBD = Math.hypot(B[0]-D[0], B[1]-D[1]);
+      drawRoundedRect(465, 95, 265, 240, 12, '#101b32', '#273d66');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#34d399'; ctx.font = '700 14px sans-serif';
+      ctx.fillText('手拉手旋转全等监测', 485, 132);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '13px monospace';
+      ctx.fillText(`当前旋转角 θ = ${th}°`, 485, 172);
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(`像素长度比 AE/BD = ${(lenAE/lenBD).toFixed(3)}`, 485, 212);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText(`恒定夹角 = 60.0°`, 485, 252);
+    }
+  }
+
+  function renderCanvas() {
+    const w = canvas.width, h = canvas.height;
+    drawGridBg(w, h);
+
+    if (state.mode === 'sandbox') {
+      const sb = state.sandbox;
+      if (state.sandboxSub === 'horse') {
+        drawHorseScene(w, h, { kind: 'single', Ax: 0, Ay: sb.Ay, Bx: 8, By: sb.By }, { x: sb.Px });
+      } else {
+        const rx = sb.mAxis === 'x' ? sb.mx : sb.mAxis === 'y' ? -sb.mx : sb.mAxis === 'xk' ? 4 - sb.mx : sb.my;
+        const ry = sb.mAxis === 'x' ? -sb.my : sb.mAxis === 'y' ? sb.my : sb.mAxis === 'xk' ? sb.my : sb.mx;
+        drawMirrorScene(w, h, sb.mAxis, sb.mx, sb.my, rx, ry, 2);
+      }
+      return;
+    }
+
+    const lv = LEVELS[state.levelIdx];
+    const v = state.values;
+    if (lv.mode === 'mirror') drawMirrorScene(w, h, lv.cfg.axis, lv.cfg.ax, lv.cfg.ay, v.x, v.y, lv.cfg.k || 4);
+    else if (lv.mode === 'bisector') drawBisectorScene(w, h, lv);
+    else if (lv.mode === 'horse') drawHorseScene(w, h, lv.cfg, v);
+    else if (lv.mode === 'fold') drawFoldScene(w, h, lv);
+  }
+
+  // ========== EVENTS & SHORTCUTS ==========
+  $('startPlayBtn').onclick = () => { sfxClick(); state.phase = 'playing'; renderHeaderStats(); };
+  $('startSandboxBtn').onclick = () => { sfxClick(); state.mode = 'sandbox'; state.phase = 'playing'; renderAll(); };
+  $('pauseBtn').onclick = () => { sfxClick(); state.phase = state.phase === 'paused' ? 'playing' : 'paused'; renderHeaderStats(); };
+  $('modeCampaignBtn').onclick = () => { sfxClick(); state.mode = 'campaign'; state.phase = 'playing'; renderAll(); };
+  $('modeSandboxBtn').onclick = () => { sfxClick(); state.mode = 'sandbox'; state.phase = 'playing'; hideFeedback(); renderAll(); };
+  $('langBtn').onclick = () => { sfxClick(); state.lang = state.lang === 'zh' ? 'en' : 'zh'; saveState(); renderAll(); };
+  $('muteBtn').onclick = () => { state.muted = !state.muted; saveState(); renderHeaderStats(); };
+  $('clearSaveBtn').onclick = () => {
+    sfxClick();
+    state.completed = {}; state.history = [];
+    localStorage.removeItem(STORAGE_KEY);
+    initLevel(0);
+  };
+  $('resetLvlBtn').onclick = () => {
+    sfxClick();
+    if (state.mode === 'campaign') initLevel(state.levelIdx);
+    else { state.sandbox = { Ay: 3, Bx: 8, By: 5, Px: 3, mAxis: 'x', mx: 3, my: 4, mk: 2 }; renderAll(); }
+  };
+  $('submitBtn').onclick = () => verifyCurrentLevel();
+  $('hintBtn').onclick = () => showNextHint();
+  $('nextBtn').onclick = () => { sfxClick(); if (state.levelIdx < LEVELS.length - 1) initLevel(state.levelIdx + 1); };
+  $('tabCodexBtn').onclick = () => {
+    sfxClick();
+    $('tabCodexBtn').classList.add('active'); $('tabHistoryBtn').classList.remove('active');
+    $('codexList').style.display = 'flex'; $('historyList').style.display = 'none';
+  };
+  $('tabHistoryBtn').onclick = () => {
+    sfxClick();
+    $('tabHistoryBtn').classList.add('active'); $('tabCodexBtn').classList.remove('active');
+    $('codexList').style.display = 'none'; $('historyList').style.display = 'flex';
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+      if (e.key === 'Enter') verifyCurrentLevel();
+      return;
+    }
+    if (e.key === 'Enter') verifyCurrentLevel();
+    else if (e.key === 'h' || e.key === 'H') showNextHint();
+    else if (e.key === 'r' || e.key === 'R') initLevel(state.levelIdx);
+    else if (e.key === 'p' || e.key === 'P') { state.phase = state.phase === 'paused' ? 'playing' : 'paused'; renderHeaderStats(); }
+    else if (e.key === 'ArrowRight' && state.levelIdx < LEVELS.length - 1) initLevel(state.levelIdx + 1);
+    else if (e.key === 'ArrowLeft' && state.levelIdx > 0) initLevel(state.levelIdx - 1);
+  });
+
+  // ========== DETERMINISTIC AGENT API (window.__GA__ v1) ==========
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'm-g8s1-03',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    reset: (seed = 0) => {
+      state.mode = 'campaign';
+      state.phase = 'playing';
+      initLevel(typeof seed === 'number' && seed >= 0 && seed < LEVELS.length ? seed : 0);
+      return window.__GA__.state();
+    },
+    state: () => ({
+      phase: state.phase,
+      mode: state.mode,
+      levelIdx: state.levelIdx,
+      levelId: LEVELS[state.levelIdx].id,
+      values: { ...state.values },
+      completedCount: Object.keys(state.completed).length,
+      totalLevels: LEVELS.length,
+      totalStars: Object.values(state.completed).reduce((a, b) => a + b, 0),
+      attempts: state.attempts,
+      hintsUsed: state.hintsUsed
+    }),
+    status: () => (Object.keys(state.completed).length === LEVELS.length ? 'won' : state.phase),
+    phase: () => state.phase,
+    progress: () => Object.keys(state.completed).length / LEVELS.length,
+    legalActions: () => ['setValues', 'submit', 'hint', 'selectLevel', 'setMode', 'reset'],
+    actionTags: (action) => [action && action.type ? action.type : 'unknown'],
+    step: (action) => {
+      if (!action || typeof action !== 'object') return window.__GA__.state();
+      if (action.type === 'selectLevel') { state.mode = 'campaign'; state.phase = 'playing'; initLevel(action.idx || 0); }
+      else if (action.type === 'setValues') { Object.assign(state.values, action.patch || {}); renderControls(); }
+      else if (action.type === 'submit') { return verifyCurrentLevel(); }
+      else if (action.type === 'hint') { showNextHint(); }
+      else if (action.type === 'setMode') { state.mode = action.mode === 'sandbox' ? 'sandbox' : 'campaign'; renderAll(); }
+      else if (action.type === 'reset') { initLevel(state.levelIdx); }
+      return window.__GA__.state();
+    },
+    snapshot: () => JSON.parse(JSON.stringify({
+      mode: state.mode, phase: state.phase, levelIdx: state.levelIdx,
+      values: state.values, completed: state.completed, attempts: state.attempts, hintsUsed: state.hintsUsed
+    })),
+    restore: (snap) => {
+      if (!snap) return;
+      state.mode = snap.mode || 'campaign';
+      state.phase = snap.phase || 'playing';
+      state.levelIdx = snap.levelIdx || 0;
+      state.values = { ...(snap.values || {}) };
+      state.completed = { ...(snap.completed || {}) };
+      state.attempts = snap.attempts || 0;
+      state.hintsUsed = snap.hintsUsed || 0;
+      renderAll();
+    }
+  };
+  window.__GA_READY__ = true;
+
+  function loop() {
+    if (state.phase === 'playing') state.animPhase += 0.02;
+    renderCanvas();
+    requestAnimationFrame(loop);
+  }
+
+  loadState();
+  initLevel(state.levelIdx);
+  loop();
+})();
+</script>
+</body>
+</html>

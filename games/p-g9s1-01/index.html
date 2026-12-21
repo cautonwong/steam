@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>热平衡熔炉：比热容与热机效率工坊 | Calorimetry Forge</title>
+<style>
+  :root {
+    --bg: #120b0a;
+    --panel: #1b1210;
+    --card: #251916;
+    --hover: #34231e;
+    --border: #4a3129;
+    --text: #fff3ec;
+    --muted: #c2a499;
+    --orange: #f97316;
+    --orange-dim: rgba(249, 115, 22, 0.18);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251, 191, 36, 0.16);
+    --cyan: #38bdf8;
+    --cyan-dim: rgba(56, 189, 248, 0.16);
+    --emerald: #34d399;
+    --emerald-dim: rgba(52, 211, 153, 0.16);
+    --crimson: #fb7185;
+    --crimson-dim: rgba(251, 113, 133, 0.18);
+    --radius: 14px;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh; color: var(--text); font-family: var(--sans);
+    background: radial-gradient(circle at 20% 10%, #2d1712 0%, var(--bg) 56%);
+  }
+  button, input, select { font-family: inherit; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 16px; background: rgba(18,11,10,0.92); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 30; backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px;
+    border-radius: 9px; border: 1px solid var(--border); background: var(--card);
+    color: var(--orange); text-decoration: none; font-size: 13px; font-weight: 600;
+  }
+  .back-link:hover { background: var(--hover); }
+  .title-wrap h1 { margin: 0; font-size: 16px; }
+  .title-wrap p { margin: 0; font-size: 11px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: all 0.14s ease; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover:not(:disabled) { background: var(--hover); border-color: var(--orange); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-orange { background: linear-gradient(135deg, #ea580c, #f97316); border-color: #fb923c; color: #1a0902; }
+  .btn-emerald { background: linear-gradient(135deg, #059669, #34d399); border-color: #6ee7b7; color: #031912; }
+  .btn-cyan { background: var(--cyan-dim); border-color: var(--cyan); color: #bae6fd; }
+  .btn-crimson { background: var(--crimson-dim); border-color: var(--crimson); color: #fecdd3; }
+  .btn-active { background: var(--orange-dim); border-color: var(--orange); color: var(--orange); }
+
+  .shell { max-width: 1320px; margin: 0 auto; padding: 14px 16px 32px; display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 14px; }
+  @media (max-width: 980px) { .shell { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; box-shadow: 0 12px 34px rgba(0,0,0,0.36);
+  }
+  .panel-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .panel-title { font-size: 13.5px; font-weight: 700; color: var(--orange); display: flex; align-items: center; gap: 6px; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+  }
+  .badge-L1 { color: #6ee7b7; border-color: #059669; background: rgba(16,185,129,0.14); }
+  .badge-L2 { color: #7dd3fc; border-color: #0284c7; background: rgba(14,165,233,0.14); }
+  .badge-L3 { color: #fde68a; border-color: #d97706; background: rgba(245,158,11,0.14); }
+  .badge-L4 { color: #fca5a5; border-color: #dc2626; background: rgba(239,68,68,0.16); }
+
+  .hero {
+    max-width: 840px; margin: 34px auto; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.48);
+  }
+  .hero h2 { margin: 8px 0 10px; font-size: 28px; background: linear-gradient(90deg, #fb923c, #fbbf24, #38bdf8); -webkit-background-clip: text; color: transparent; }
+  .hero p { color: var(--muted); line-height: 1.65; max-width: 660px; margin: 0 auto 20px; font-size: 14.5px; }
+  .hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0 24px; text-align: left; }
+  @media (max-width: 640px) { .hero-grid { grid-template-columns: 1fr; } }
+  .hero-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .hero-card strong { color: var(--orange); font-size: 13px; display: block; margin-bottom: 4px; }
+  .hero-card span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .metric { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+  .metric .k { font-size: 10.5px; color: var(--muted); }
+  .metric .v { font-family: var(--mono); font-size: 15px; font-weight: 800; margin-top: 2px; }
+
+  .chamber {
+    background: linear-gradient(180deg, #160e0d, #221512);
+    border: 1px solid #6b3f31; border-radius: 12px; padding: 14px; margin-bottom: 12px;
+  }
+  .chamber-story { font-size: 12.5px; color: var(--amber); margin-bottom: 8px; line-height: 1.55; }
+  .chamber-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; margin-top: 8px; }
+  .stat-box {
+    background: #140c0b; border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
+  }
+  .stat-box .lbl { font-size: 11px; color: var(--muted); }
+  .stat-box .val { font-family: var(--mono); font-size: 15px; font-weight: 800; margin-top: 2px; color: #fff; }
+  .stat-box.hot { border-color: var(--orange); }
+  .stat-box.cold { border-color: var(--cyan); }
+  .stat-box.target { border-color: var(--emerald); }
+
+  .workbench {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 10px;
+  }
+  .workbench h4 { margin: 0 0 10px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .slider-row { display: grid; grid-template-columns: 118px 1fr 78px; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12.5px; }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--orange); }
+  .slider-val { font-family: var(--mono); text-align: right; color: var(--amber); font-weight: 800; }
+
+  .mat-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+  .mat-chip {
+    border: 1px solid var(--border); background: #140c0b; color: var(--text);
+    padding: 7px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .mat-chip:hover { border-color: var(--orange); background: var(--hover); }
+  .mat-chip.selected { border-color: var(--emerald); background: var(--emerald-dim); color: #a7f3d0; }
+
+  .feedback {
+    border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.55; margin-top: 8px;
+    border: 1px solid var(--border); background: #150e0c;
+  }
+  .feedback.err { border-color: var(--crimson); background: var(--crimson-dim); color: #ffe4e6; }
+  .feedback.ok { border-color: var(--emerald); background: var(--emerald-dim); color: #d1fae5; }
+  .feedback.hint { border-color: var(--amber); background: var(--amber-dim); color: #fef3c7; }
+
+  .chart-wrap { background: #0e0908; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 305px; touch-action: none; }
+  .chart-legend {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 7px 10px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--border); background: #140d0c;
+  }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+
+  select {
+    background: #140c0b; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 8px; font-size: 12.5px;
+  }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(8,4,3,0.82); z-index: 60;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    max-width: 720px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 20px;
+  }
+  .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-top: 12px; }
+  .lvl-tile {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px;
+    text-align: center; cursor: pointer;
+  }
+  .lvl-tile:hover { border-color: var(--orange); background: var(--hover); }
+  .lvl-tile.current { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+  .lvl-tile.cleared { border-color: var(--emerald); }
+  .lvl-tile .id { font-family: var(--mono); font-size: 12.5px; font-weight: 800; }
+  .lvl-tile .nm { font-size: 11px; color: var(--muted); margin: 3px 0; }
+  .lvl-tile .st { color: var(--amber); font-size: 12px; }
+
+  .theorem-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .theorem-item.locked { opacity: 0.45; }
+  .theorem-item strong { color: var(--orange); font-size: 13px; }
+  .theorem-item p { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .history-list { font-size: 11.5px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .history-row { display: flex; justify-content: space-between; background: var(--card); padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="back-link" href="../../index.html" data-i18n="back">← 返回图谱</a>
+    <div class="title-wrap">
+      <h1 data-i18n="appTitle">热平衡熔炉：比热容与热机效率工坊</h1>
+      <p data-i18n="appSub">初三上·物理 p-g9s1-01 · Q=cmΔt × 绝热混合曲线 × 沸点截断 × 热机桑基能流</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn" onclick="openLevels()">📋 <span data-i18n="levelsBtn">选关</span></button>
+    <button class="btn" id="btnSandbox" onclick="toggleSandbox()">🧪 <span data-i18n="sandboxBtn">自由实验室</span></button>
+    <button class="btn" onclick="openTheorems()">📘 <span data-i18n="thmBtn">定理库</span></button>
+    <button class="btn" onclick="useHint()">💡 <span data-i18n="hintBtn">提示</span></button>
+    <button class="btn" onclick="togglePause()">⏸</button>
+    <button class="btn" id="btnLang" onclick="toggleLang()">EN</button>
+    <button class="btn" id="btnMute" onclick="toggleMute()">🔊</button>
+  </div>
+</header>
+
+<section id="startView" class="hero">
+  <div class="badge badge-L2">G9S1 · PHYSICS · NODE #30 · 18 LEVELS</div>
+  <h2 data-i18n="heroTitle">掌控比热容与热平衡，驯服热机能量流</h2>
+  <p data-i18n="heroDesc">
+    为什么同样吸热 42 kJ，油升温 20℃ 而水只升 10℃？为什么 80℃ 的水继续加热不能突破 100℃？亲手操作电加热台、绝热量热混合槽与柴油/汽油热机，在实时 T-τ 曲线和桑基能流图里把热力学第一定律刻进直觉！
+  </p>
+  <div class="hero-grid">
+    <div class="hero-card">
+      <strong data-i18n="f1t">① 实时热平衡曲线</strong>
+      <span data-i18n="f1d">冷热两腔混合时直观对比「天真中点 (t₁+t₂)/2」与「真实热容加权平衡温度 T_eq」。</span>
+    </div>
+    <div class="hero-card">
+      <strong data-i18n="f2t">② 100℃ 沸点截断机制</strong>
+      <span data-i18n="f2d">1 标准大气压下液态水无法突破 100℃，超额热量全部浪费在汽化上，精准计算零浪费热输入。</span>
+    </div>
+    <div class="hero-card">
+      <strong data-i18n="f3t">③ 热机桑基能流图</strong>
+      <span data-i18n="f3d">可视化 Q_放=mq 如何分流为有用功 W、废气散热与冷却水吸热，涵盖四冲程功率与双参数 Boss。</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+    <button class="btn btn-orange" style="padding:11px 24px;font-size:15px;" onclick="startGame()" data-i18n="startPlay">▶ 开始热力战役（18 关）</button>
+    <button class="btn btn-cyan" style="padding:11px 20px;font-size:14px;" onclick="startSandbox()" data-i18n="openSandbox">🧪 进入自由混合实验室</button>
+  </div>
+</section>
+
+<main id="gameView" class="shell hidden">
+  <section class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">
+        <span id="lvlBadge" class="badge badge-L1">L1</span>
+        <span id="lvlTitle">L1-1</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span id="parBadge" class="badge">Par: 2</span>
+        <button class="btn" onclick="resetLevel()">↻ <span data-i18n="retry">重玩</span></button>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="k" data-i18n="mMoves">调试次数</div><div class="v" id="mMoves">0</div></div>
+      <div class="metric"><div class="k" data-i18n="mErr">偏差/警告</div><div class="v" id="mErr">0</div></div>
+      <div class="metric"><div class="k" data-i18n="mStars">本关星级</div><div class="v" id="mStars">☆☆☆</div></div>
+      <div class="metric"><div class="k" data-i18n="mProg">战役进度</div><div class="v" id="mProg">0/18</div></div>
+    </div>
+
+    <div class="chamber">
+      <div class="chamber-story" id="lvlStory"></div>
+      <div class="chamber-grid" id="statGrid"></div>
+    </div>
+
+    <div class="workbench" id="controlBench">
+      <h4 id="ctrlTitle">调节实验参数并启动实测：</h4>
+      <div id="ctrlBody"></div>
+      <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-orange" id="btnRun" onclick="runExperiment()">🔥 启动实验校验</button>
+      </div>
+    </div>
+
+    <div id="feedbackBox" class="feedback hidden"></div>
+  </section>
+
+  <aside class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">📈 <span id="vizTitle">实时热力学可视化图表</span></div>
+      <span id="vizBadge" class="badge" style="font-family:var(--mono);">—</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="vizCanvas" width="560" height="310"></canvas>
+      <div class="chart-legend" id="vizLegend">
+        <span><i class="dot" style="background:var(--orange);"></i>高温/吸热输入</span>
+        <span><i class="dot" style="background:var(--cyan);"></i>低温/水体曲线</span>
+        <span><i class="dot" style="background:var(--emerald);"></i>目标值/平衡线</span>
+      </div>
+    </div>
+
+    <div class="panel-hdr" style="margin-top:14px;margin-bottom:6px;">
+      <div class="panel-title">🧾 <span data-i18n="histTitle">最近 5 次结算记录</span></div>
+      <button class="btn btn-crimson" style="padding:3px 8px;font-size:11px;" onclick="clearSave()" data-i18n="clearSave">清空存档</button>
+    </div>
+    <div id="historyBox" class="history-list"></div>
+  </aside>
+</main>
+
+<!-- Sandbox -->
+<main id="sandboxView" class="shell hidden">
+  <section class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">🧪 <span data-i18n="sbTitle">自由实验室：双腔绝热量热混合槽</span></div>
+      <button class="btn" onclick="toggleSandbox()" data-i18n="backCampaign">← 返回战役</button>
+    </div>
+    <div class="workbench">
+      <h4><span>冷腔（物质 1）与热腔（物质 2）自由配比：</span></h4>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <div>
+          <div style="font-size:11.5px;color:var(--cyan);margin-bottom:4px;">物质 1（冷腔）</div>
+          <select id="sbM1" onchange="renderSandbox()" style="width:100%;"></select>
+        </div>
+        <div>
+          <div style="font-size:11.5px;color:var(--orange);margin-bottom:4px;">物质 2（热腔）</div>
+          <select id="sbM2" onchange="renderSandbox()" style="width:100%;"></select>
+        </div>
+      </div>
+      <div class="slider-row"><span>冷腔质量 m₁</span><input type="range" id="sbMass1" min="0.5" max="10" step="0.5" value="2" oninput="renderSandbox()"><span class="slider-val" id="sbMass1v">2.0 kg</span></div>
+      <div class="slider-row"><span>冷腔初温 t₁</span><input type="range" id="sbT1" min="0" max="50" step="5" value="20" oninput="renderSandbox()"><span class="slider-val" id="sbT1v">20 ℃</span></div>
+      <div class="slider-row"><span>热腔质量 m₂</span><input type="range" id="sbMass2" min="0.5" max="10" step="0.5" value="2" oninput="renderSandbox()"><span class="slider-val" id="sbMass2v">2.0 kg</span></div>
+      <div class="slider-row"><span>热腔初温 t₂</span><input type="range" id="sbT2" min="50" max="200" step="5" value="100" oninput="renderSandbox()"><span class="slider-val" id="sbT2v">100 ℃</span></div>
+      <div class="slider-row"><span>热传递效率 η</span><input type="range" id="sbEta" min="50" max="100" step="5" value="100" oninput="renderSandbox()"><span class="slider-val" id="sbEtav">100%</span></div>
+    </div>
+    <div id="sbReport" class="feedback ok" style="font-family:var(--mono);"></div>
+  </section>
+  <aside class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">📈 沙盒实时平衡收敛曲线 T(τ)</div>
+      <span id="sbEqBadge" class="badge" style="font-family:var(--mono);">T_eq = —</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="sbCanvas" width="560" height="330"></canvas>
+      <div class="chart-legend">
+        <span><i class="dot" style="background:var(--orange);"></i>热腔 T₂(τ)</span>
+        <span><i class="dot" style="background:var(--cyan);"></i>冷腔 T₁(τ)</span>
+        <span><i class="dot" style="background:var(--emerald);"></i>真实平衡 T_eq</span>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- Modals -->
+<div class="modal-bg" id="levelsModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="panel-hdr">
+      <div class="panel-title">📋 18 关递进战役总览（L1→L4）</div>
+      <button class="btn" onclick="closeModals()">✕</button>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="theoremsModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="panel-hdr">
+      <div class="panel-title">📘 内能、比热容与热机核心定律图鉴</div>
+      <button class="btn" onclick="closeModals()">✕</button>
+    </div>
+    <div id="theoremList"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="pauseModal" onclick="if(event.target===this)togglePause()">
+  <div class="modal" style="max-width:380px;text-align:center;">
+    <h3 style="margin-top:0;">⏸ 实验已暂停</h3>
+    <p style="color:var(--muted);font-size:13px;">进度与星级已自动保存到本地。</p>
+    <div style="display:flex;gap:8px;justify-content:center;">
+      <button class="btn btn-orange" onclick="togglePause()">继续</button>
+      <button class="btn" onclick="togglePause();openLevels();">选关</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="winModal">
+  <div class="modal" style="max-width:460px;text-align:center;">
+    <div id="winStars" style="font-size:34px;color:var(--amber);letter-spacing:6px;">★★★</div>
+    <h3 id="winTitle" style="margin:8px 0;">实验达标！</h3>
+    <p id="winDesc" style="color:var(--muted);font-size:13px;line-height:1.6;"></p>
+    <div id="winTheorem" class="feedback ok hidden" style="text-align:left;margin-bottom:14px;"></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn" onclick="closeModals();resetLevel();">重玩本关</button>
+      <button class="btn btn-emerald" id="btnNextLvl" onclick="nextLevel()">下一关 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAVE_KEY = 'steam_ga_p_g9s1_01_v1';
+
+const MATERIALS = [
+  { id: 'water', name: '水', c: 4200 },
+  { id: 'alcohol', name: '酒精', c: 2400 },
+  { id: 'oil', name: '煤油', c: 2100 },
+  { id: 'sand', name: '干泥土/沙', c: 920 },
+  { id: 'aluminum', name: '铝', c: 880 },
+  { id: 'iron', name: '铁', c: 460 },
+  { id: 'copper', name: '铜', c: 390 }
+];
+const MAT_MAP = Object.fromEntries(MATERIALS.map(m => [m.id, m]));
+
+const I18N = {
+  zh: {
+    back: '← 返回图谱',
+    appTitle: '热平衡熔炉：比热容与热机效率工坊',
+    appSub: '初三上·物理 p-g9s1-01 · Q=cmΔt × 绝热混合曲线 × 沸点截断 × 热机桑基能流',
+    levelsBtn: '选关', sandboxBtn: '自由实验室', thmBtn: '定理库', hintBtn: '提示',
+    heroTitle: '掌控比热容与热平衡，驯服热机能量流',
+    heroDesc: '为什么同样吸热 42 kJ，油升温 20℃ 而水只升 10℃？为什么 80℃ 的水继续加热不能突破 100℃？亲手操作电加热台、绝热量热混合槽与柴油/汽油热机，在实时 T-τ 曲线和桑基能流图里把热力学第一定律刻进直觉！',
+    f1t: '① 实时热平衡曲线', f1d: '冷热两腔混合时直观对比「天真中点 (t₁+t₂)/2」与「真实热容加权平衡温度 T_eq」。',
+    f2t: '② 100℃ 沸点截断机制', f2d: '1 标准大气压下液态水无法突破 100℃，超额热量全部浪费在汽化上，精准计算零浪费热输入。',
+    f3t: '③ 热机桑基能流图', f3d: '可视化 Q_放=mq 如何分流为有用功 W、废气散热与冷却水吸热，涵盖四冲程功率与双参数 Boss。',
+    startPlay: '▶ 开始热力战役（18 关）', openSandbox: '🧪 进入自由混合实验室',
+    retry: '重玩', mMoves: '调试次数', mErr: '偏差/警告', mStars: '本关星级', mProg: '战役进度',
+    histTitle: '最近 5 次结算记录', clearSave: '清空存档',
+    sbTitle: '自由实验室：双腔绝热量热混合槽', backCampaign: '← 返回战役'
+  },
+  en: {
+    back: '← Graph Hub',
+    appTitle: 'Calorimetry Forge: Specific Heat & Heat Engine Lab',
+    appSub: 'G9S1 Physics p-g9s1-01 · Q=cmΔt × Mixing Curves × Boiling Cap × Sankey',
+    levelsBtn: 'Levels', sandboxBtn: 'Sandbox', thmBtn: 'Laws', hintBtn: 'Hint',
+    heroTitle: 'Master Specific Heat, Thermal Equilibrium & Engines',
+    heroDesc: 'Why does oil heat twice as fast as water? Why can liquid water never exceed 100°C at 1 atm? Operate live heaters, adiabatic mixing tanks, and heat engines with real-time curves and Sankey energy flow diagrams!',
+    f1t: '① Live Mixing Curves', f1d: 'Contrast the naive midpoint (t₁+t₂)/2 with the true heat-capacity weighted T_eq.',
+    f2t: '② 100°C Boiling Cap', f2d: 'Under 1 atm, water caps at 100°C—compute exact zero-waste thermal input.',
+    f3t: '③ Sankey Energy Flow', f3d: 'See Q=mq split into useful work, exhaust heat, and cooling water up to the dual-parameter Boss.',
+    startPlay: '▶ Start Campaign (18 Levels)', openSandbox: '🧪 Open Mixing Sandbox',
+    retry: 'Retry', mMoves: 'Runs', mErr: 'Misses', mStars: 'Stars', mProg: 'Progress',
+    histTitle: 'Last 5 Runs', clearSave: 'Reset Save',
+    sbTitle: 'Sandbox: Dual-Chamber Adiabatic Calorimeter', backCampaign: '← Campaign'
+  }
+};
+
+const THEOREMS = [
+  { id:'T1', unlockAt:0, title:'比热容定义式 Q = cmΔt', body:'比热容 c 是物质固有属性，与质量 m、吸热 Q 无关。水的 c=4200 J/(kg·℃) 极大，是天然的优质冷却剂与储热介质。' },
+  { id:'T2', unlockAt:3, title:'标准大气压沸点截断', body:'1 标准大气压下，液态水升温至 100℃ 即沸腾，继续吸热温度保持 100℃ 不变（Δt 必须截断，绝不能算成 120℃）。' },
+  { id:'T3', unlockAt:5, title:'绝热热平衡方程 Q_吸 = Q_放', body:'绝热混合时 c₁m₁(t−t₁) = c₂m₂(t₂−t)，平衡温度 t 按热容 C=cm 加权，永远偏向热容更大的一方！' },
+  { id:'T4', unlockAt:8, title:'异种物质混合陷阱', body:'质量相同的水和铁混合，平衡温度绝不是 (t₁+t₂)/2！因为 c_水/c_铁 ≈ 9.13，水的温度几乎只动一点点。' },
+  { id:'T5', unlockAt:10, title:'燃料热值与锅炉效率', body:'Q_放 = m·q（或 V·q），实际被水吸收的有效热量 Q_吸 = η·Q_放，锅炉效率 η 恒小于 100%。' },
+  { id:'T6', unlockAt:12, title:'非绝热混合（计入散热损失）', body:'若热物体放出热量仅有 η 被冷物体吸收，则 c₁m₁(t−t₁) = η·c₂m₂(t₂−t)，需要更多热流体才能达到同温。' },
+  { id:'T7', unlockAt:13, title:'四冲程内燃机做功频率', body:'曲轴每转 2 圈完成 1 个工作循环（4 冲程），对外做功 1 次！故每秒做功次数 = (rpm / 60) / 2。' },
+  { id:'T8', unlockAt:17, title:'热机能流守恒定律', body:'总燃料热 Q_放 = W_有用 + Q_废气 + Q_冷却 + Q_摩擦。废热回收与冷却系统设计共同决定工业热力学效率。' }
+];
+
+// All 18 levels mathematically verified in Python
+const LEVELS = [
+  // L1 (5)
+  {
+    id:'L1-1', tier:'L1', kind:'heat', title:'电热炉初调', par:2,
+    story:'将 2 kg、初温 20℃ 的水（c=4200 J/(kg·℃)）加热至恰好 70℃，需要输入多少千焦热量 Q？',
+    stats:[{l:'物质/比热容',v:'水 4200 J/(kg·℃)',c:'cold'},{l:'质量 / 初温',v:'2 kg / 20℃',c:''},{l:'目标终温',v:'70 ℃',c:'target'}],
+    controls:[{ key:'Q', label:'输入热量 Q', min:100, max:600, step:20, init:200, unit:'kJ', target:420 }],
+    evalFn: v => {
+      const t = 20 + (v.Q * 1000) / (4200 * 2);
+      return { ok: v.Q === 420, actual: t, target: 70, unit:'℃', msg: `当前终温 = ${t.toFixed(1)}℃（目标 70.0℃）` };
+    },
+    hints:['代入 Q = c·m·Δt = 4200 × 2 × (70−20)。','4200 × 100 = 420,000 J = 420 kJ。']
+  },
+  {
+    id:'L1-2', tier:'L1', kind:'heat', title:'油水同热竞速', par:2,
+    story:'1 kg 煤油（c=2100）与 1 kg 水（c=4200）初温均为 20℃，同时吸收 42 kJ 热量。请调出煤油的终温（对比水仅升至 30℃）！',
+    stats:[{l:'煤油 c / 水 c',v:'2100 vs 4200',c:'hot'},{l:'质量 / 吸热',v:'各 1 kg / 42 kJ',c:''},{l:'水终温参考',v:'30 ℃ (Δt=10℃)',c:'cold'}],
+    controls:[{ key:'T', label:'煤油终温 T', min:20, max:60, step:2, init:30, unit:'℃', target:40 }],
+    evalFn: v => ({ ok: v.T === 40, actual: v.T, target: 40, unit:'℃', msg: `Δt_油 = 42000/(2100×1) = 20℃，故终温 40℃（你设了 ${v.T}℃）` }),
+    hints:['比热容减半，相同质量吸收相同热量时 Δt 翻倍！','水升 10℃ 到 30℃，煤油升 20℃ 到 40℃。']
+  },
+  {
+    id:'L1-3', tier:'L1', kind:'heat', title:'定热配水质量', par:2,
+    story:'电热壶固定释放 252 kJ 热量（全部被水吸收），要让 20℃ 的水恰好升到 50℃，应加入多少 kg 水？',
+    stats:[{l:'固定吸热 Q',v:'252 kJ',c:'hot'},{l:'初温 → 终温',v:'20℃ → 50℃',c:'target'},{l:'水的 c',v:'4200 J/(kg·℃)',c:'cold'}],
+    controls:[{ key:'m', label:'加水质量 m', min:0.5, max:5, step:0.5, init:1, unit:'kg', target:2 }],
+    evalFn: v => {
+      const t = 20 + 252000 / (4200 * v.m);
+      return { ok: Math.abs(v.m - 2) < 1e-6, actual: Math.min(100, t), target: 50, unit:'℃', msg: `m=${v.m}kg 时终温=${t.toFixed(1)}℃（目标 50℃）` };
+    },
+    hints:['由 m = Q / (c·Δt) 计算，Δt = 30℃。','252000 / (4200 × 30) = 252000 / 126000 = 2 kg。']
+  },
+  {
+    id:'L1-4', tier:'L1', kind:'heat', title:'100℃ 沸点截断', par:2,
+    story:'1 标准大气压下，1 kg 80℃ 的水若输入 168 kJ 会超额沸腾！请设定恰好升到 100℃ 且零浪费的最小热量 Q！',
+    stats:[{l:'水质量 / 初温',v:'1 kg / 80℃',c:'cold'},{l:'大气压沸点上限',v:'100 ℃（不可突破）',c:'hot'},{l:'目标状态',v:'恰好 100℃ 零浪费',c:'target'}],
+    controls:[{ key:'Q', label:'输入热量 Q', min:42, max:168, step:14, init:168, unit:'kJ', target:84 }],
+    evalFn: v => {
+      const raw = 80 + (v.Q * 1000) / 4200;
+      const capped = Math.min(100, raw);
+      const waste = Math.max(0, v.Q - 84);
+      return { ok: v.Q === 84, actual: capped, target: 100, unit:'℃',
+        msg: waste > 0 ? `水温卡在 100℃！多投入了 ${waste} kJ 全部变成水蒸气浪费了！` : `当前终温 ${capped.toFixed(1)}℃（目标恰好 100℃）` };
+    },
+    hints:['水最多只能再升 Δt = 100 − 80 = 20℃！','Q_min = 4200 × 1 × 20 = 84,000 J = 84 kJ。']
+  },
+  {
+    id:'L1-5', tier:'L1', kind:'mat', title:'比热容金属鉴定', par:2,
+    story:'实验室测得一块 2 kg 未知金属块吸收 46 kJ 热量后温度升高 50℃。算出它的比热容并指认材料！',
+    stats:[{l:'金属质量 m',v:'2 kg',c:''},{l:'吸热 Q / 升温 Δt',v:'46 kJ / +50℃',c:'hot'},{l:'判定公式',v:'c = Q / (m·Δt)',c:'target'}],
+    targetMat: 'iron',
+    hints:['c = 46000 / (2 × 50) = 460 J/(kg·℃)。','查表：铁的比热容正好是 460 J/(kg·℃)！']
+  },
+
+  // L2 (5)
+  {
+    id:'L2-1', tier:'L2', kind:'mix', title:'等质同液混合', par:2,
+    story:'冷腔有 2 kg 20℃ 的水，需混入多少 kg 80℃ 热水才能在绝热槽中恰好平衡到 50℃？',
+    m1:{mat:'water',m:2,t:20}, m2:{mat:'water',t:80}, eta:1.0, targetT:50,
+    controls:[{ key:'m2', label:'热水质量 m₂', min:0.5, max:5, step:0.5, init:1, unit:'kg', target:2 }],
+    hints:['两腔都是水且 50℃ 正好在 20℃ 与 80℃ 正中间。','c₁=c₂、Δt₁=Δt₂=30℃ ⇒ m₂ = m₁ = 2 kg。']
+  },
+  {
+    id:'L2-2', tier:'L2', kind:'mix', title:'不等质配温', par:2,
+    story:'冷腔有 3 kg 20℃ 的水，混入 80℃ 热水使最终平衡温度恰好为 35℃，需多少 kg 热水？',
+    m1:{mat:'water',m:3,t:20}, m2:{mat:'water',t:80}, eta:1.0, targetT:35,
+    controls:[{ key:'m2', label:'热水质量 m₂', min:0.5, max:4, step:0.5, init:2, unit:'kg', target:1 }],
+    hints:['冷水升 15℃，热水降 45℃（温差比 1:3）。','m₂ / m₁ = 15 / 45 = 1/3 ⇒ m₂ = 1 kg。']
+  },
+  {
+    id:'L2-3', tier:'L2', kind:'mix', title:'油水混合控温', par:2,
+    story:'冷腔 1 kg 水（c=4200, 20℃）与热腔 2 kg 煤油（c=2100）绝热混合，要平衡在 40℃，热煤油初温 t₂ 需为多少？',
+    m1:{mat:'water',m:1,t:20}, m2:{mat:'oil',m:2}, eta:1.0, targetT:40,
+    controls:[{ key:'t2', label:'煤油初温 t₂', min:45, max:100, step:5, init:80, unit:'℃', target:60 }],
+    hints:['比较热容：C_水 = 4200×1 = 4200，C_油 = 2100×2 = 4200，热容相等！','热容相等则平衡温在中点：40 = (20+t₂)/2 ⇒ t₂ = 60℃。']
+  },
+  {
+    id:'L2-4', tier:'L2', kind:'mix', title:'水与酒精热容比', par:2,
+    story:'冷腔 2 kg 水（c=4200, 20℃）混入 80℃ 热酒精（c=2400），要达到 60℃ 平衡，需多少 kg 热酒精？',
+    m1:{mat:'water',m:2,t:20}, m2:{mat:'alcohol',t:80}, eta:1.0, targetT:60,
+    controls:[{ key:'m2', label:'热酒精质量 m₂', min:1, max:10, step:1, init:3, unit:'kg', target:7 }],
+    hints:['Q_吸 = 4200 × 2 × 40 = 336,000 J；酒精降 20℃。','m₂ = 336000 / (2400 × 20) = 336000 / 48000 = 7 kg。']
+  },
+  {
+    id:'L2-5', tier:'L2', kind:'mix', title:'热铁淬入沙槽', par:2,
+    story:'1 kg 20℃ 干沙（c=920）与 1 kg 高温铁块（c=460）绝热混合至 50℃。注意 c_沙 = 2·c_铁！铁块初温是多少？',
+    m1:{mat:'sand',m:1,t:20}, m2:{mat:'iron',m:1}, eta:1.0, targetT:50,
+    controls:[{ key:'t2', label:'铁块初温 t₂', min:60, max:150, step:10, init:80, unit:'℃', target:110 }],
+    hints:['沙子热容是铁块的 2 倍，所以铁块降温幅度是沙子升温幅度的 2 倍！','沙升 30℃ ⇒ 铁降 60℃ ⇒ t₂ = 50 + 60 = 110℃。']
+  },
+
+  // L3 (4)
+  {
+    id:'L3-1', tier:'L3', kind:'engine', title:'酒精炉热效率', par:2,
+    story:'用效率 η=40% 的酒精炉（q=3.0×10⁷ J/kg）把 2 kg 水升温 50℃（Q_吸=420 kJ），需要燃烧多少克酒精？',
+    stats:[{l:'有效吸热 Q_吸',v:'420 kJ',c:'cold'},{l:'热值 q / 效率 η',v:'30,000 kJ/kg / 40%',c:'hot'},{l:'目标燃料量',v:'精准供热',c:'target'}],
+    controls:[{ key:'mg', label:'酒精质量 m', min:15, max:60, step:5, init:20, unit:'g', target:35 }],
+    sankeyFn: v => {
+      const qrel = (v.mg / 1000) * 30000; // kJ
+      const quse = qrel * 0.40;
+      return { total: qrel, useful: quse, loss: qrel - quse, unit:'kJ', ok: v.mg === 35, targetUse: 420,
+        msg: `燃烧放热 ${qrel.toFixed(0)} kJ → 水吸热 ${quse.toFixed(0)} kJ（目标 420 kJ）` };
+    },
+    hints:['Q_放 = Q_吸 / η = 420 / 0.4 = 1050 kJ。','m = 1050 / 30000 = 0.035 kg = 35 g。']
+  },
+  {
+    id:'L3-2', tier:'L3', kind:'mix', title:'20% 散热混合', par:2,
+    story:'现实绝非完美绝热！热水放出热量仅有 η=80% 被 2 kg 20℃ 冷水吸收。加入 90℃ 热水要平衡到 40℃，需多少 kg？',
+    m1:{mat:'water',m:2,t:20}, m2:{mat:'water',t:90}, eta:0.8, targetT:40,
+    controls:[{ key:'m2', label:'热水质量 m₂', min:0.5, max:3, step:0.5, init:2, unit:'kg', target:1 }],
+    hints:['列方程：c·2·(40−20) = 0.8 · c · m₂ · (90−40)。','40 = 0.8 × 50 × m₂ = 40 m₂ ⇒ m₂ = 1 kg！']
+  },
+  {
+    id:'L3-3', tier:'L3', kind:'engine', title:'汽油车热机效率', par:2,
+    story:'汽车消耗 2 kg 汽油（q=4.6×10⁷ J/kg，Q_放=92 MJ），以 2300 N 牵引力匀速行驶 12 km（W=27.6 MJ）。设定其真实效率 η！',
+    stats:[{l:'燃料总放热 Q_放',v:'92.0 MJ',c:'hot'},{l:'有用机械功 W',v:'2300N×12km = 27.6 MJ',c:'target'},{l:'热机效率',v:'η = W / Q_放',c:''}],
+    controls:[{ key:'eta', label:'热机效率 η', min:15, max:50, step:5, init:20, unit:'%', target:30 }],
+    sankeyFn: v => {
+      const w = 92 * (v.eta / 100);
+      return { total: 92, useful: w, loss: 92 - w, unit:'MJ', ok: v.eta === 30, targetUse: 27.6,
+        msg: `按 η=${v.eta}% 产出有用功 ${w.toFixed(1)} MJ（实际 W = 27.6 MJ）` };
+    },
+    hints:['η = W / Q_放 = 27.6 / 92。','27.6 ÷ 92 = 0.30 = 30%！']
+  },
+  {
+    id:'L3-4', tier:'L3', kind:'engine', title:'四冲程功率换算', par:2,
+    story:'某四冲程内燃机转速 2400 rpm，每次做功冲程对外做功 600 J。算出它的输出功率 P（牢记每 2 转才做功 1 次）！',
+    stats:[{l:'飞轮转速',v:'2400 r/min = 40 r/s',c:'hot'},{l:'单次做功 W₀',v:'600 J',c:''},{l:'四冲程规律',v:'2 转 = 1 循环 = 1 次做功',c:'target'}],
+    controls:[{ key:'P', label:'输出功率 P', min:6, max:30, step:2, init:24, unit:'kW', target:12 }],
+    sankeyFn: v => {
+      return { total: 40, useful: v.P, loss: Math.max(0, 40 - v.P), unit:'kW', ok: v.P === 12, targetUse: 12,
+        msg: v.P === 24 ? `⚠ 经典误区！每秒 40 转只做功 20 次（不是 40 次），别多乘了 2！` : `你设定的功率 = ${v.P} kW（正确值：20次/s × 600J = 12 kW）` };
+    },
+    hints:['2400 r/min = 40 r/s，每 2 转做功 1 次 ⇒ 每秒做功 20 次！','P = 20 × 600 J/s = 12,000 W = 12 kW。']
+  },
+
+  // L4 (4)
+  {
+    id:'L4-1', tier:'L4', kind:'engine', title:'零沸腾浪费配气', par:2,
+    story:'用效率 50% 的燃气灶（q=4.2×10⁷ J/kg）将 5 kg 20℃ 的水恰好烧开到 100℃（零多余汽化浪费），需燃气多少克？',
+    stats:[{l:'水吸热 Q_需',v:'4200×5×80 = 1.68 MJ',c:'cold'},{l:'燃气 q / 效率 η',v:'42 MJ/kg / 50%',c:'hot'},{l:'约束',v:'恰好 100℃ 零浪费',c:'target'}],
+    controls:[{ key:'mg', label:'燃气质量 m', min:40, max:120, step:10, init:100, unit:'g', target:80 }],
+    sankeyFn: v => {
+      const qrel = (v.mg / 1000) * 42; // MJ
+      const qabs = qrel * 0.5;
+      return { total: qrel, useful: qabs, loss: qrel - qabs, unit:'MJ', ok: v.mg === 80, targetUse: 1.68,
+        msg: `水获热 ${qabs.toFixed(2)} MJ（目标 1.68 MJ${qabs>1.68?'，超出部分沸腾浪费！':''}）` };
+    },
+    hints:['Q_放 = 1.68 MJ / 0.5 = 3.36 MJ。','m = 3.36 / 42 = 0.08 kg = 80 g。']
+  },
+  {
+    id:'L4-2', tier:'L4', kind:'mix', title:'奥赛两段接力混合', par:2,
+    story:'先将 2 kg 20℃ 水与 2 kg 60℃ 水混合得 4 kg 40℃ 温水；再混入多少 kg 100℃ 沸水，才能使总水温升到 60℃？',
+    m1:{mat:'water',m:4,t:40}, m2:{mat:'water',t:100}, eta:1.0, targetT:60,
+    controls:[{ key:'m2', label:'沸水质量 m₃', min:0.5, max:5, step:0.5, init:1, unit:'kg', target:2 }],
+    hints:['第一段已合并为 4 kg 40℃ 温水。','4 × (60−40) = m₃ × (100−60) ⇒ 80 = 40 m₃ ⇒ m₃ = 2 kg！']
+  },
+  {
+    id:'L4-3', tier:'L4', kind:'engine', title:'火电厂提效改造', par:2,
+    story:'火电厂每周期烧 10 kg 煤（q=30 MJ/kg，Q_放=300 MJ），需稳定输出 120 MJ 电能。把系统总效率 η 调至达标值！',
+    stats:[{l:'燃煤总放热',v:'300 MJ',c:'hot'},{l:'目标电能输出',v:'120 MJ',c:'target'},{l:'改进方向',v:'减少废气与散热损失',c:''}],
+    controls:[{ key:'eta', label:'电厂总效率 η', min:20, max:55, step:5, init:25, unit:'%', target:40 }],
+    sankeyFn: v => {
+      const w = 300 * (v.eta / 100);
+      return { total: 300, useful: w, loss: 300 - w, unit:'MJ', ok: v.eta === 40, targetUse: 120,
+        msg: `当前输出电能 ${w.toFixed(0)} MJ（目标 120 MJ）` };
+    },
+    hints:['η = W_电 / Q_放 = 120 / 300。','120 ÷ 300 = 0.40 = 40%。']
+  },
+  {
+    id:'L4-4', tier:'L4', kind:'engine', title:'章节Boss：柴油机与冷却双平衡', par:3,
+    story:'终极双控 Boss！1 kg 柴油（q=42 MJ/kg）驱动货车产出有用功 12.6 MJ；余热的 50% 被冷却水吸收并使其升温 35℃。同时校准热机效率 η 与所需冷却水质量 M！',
+    stats:[{l:'柴油总热 Q_放',v:'42.0 MJ',c:'hot'},{l:'有用功 W / 余热冷却比',v:'12.6 MJ / 50% 余热',c:''},{l:'冷却水升温 Δt',v:'35 ℃ (c=4200)',c:'cold'}],
+    controls:[
+      { key:'eta', label:'柴油机效率 η', min:20, max:45, step:5, init:25, unit:'%', target:30 },
+      { key:'M', label:'冷却水质量 M', min:50, max:150, step:10, init:70, unit:'kg', target:100 }
+    ],
+    sankeyFn: v => {
+      const w = 42 * (v.eta / 100);
+      const qcool = 0.5 * (42 - w); // MJ
+      const dtWater = (qcool * 1e6) / (4200 * v.M);
+      const ok = v.eta === 30 && v.M === 100;
+      return { total: 42, useful: w, cool: qcool, loss: 42 - w - qcool, unit:'MJ', ok, targetUse: 12.6,
+        msg: `有用功=${w.toFixed(1)} MJ(目标12.6)，冷却水升温=${dtWater.toFixed(1)}℃(目标35.0℃)` };
+    },
+    hints:['① η = 12.6 / 42 = 30%，故余热 = 42 − 12.6 = 29.4 MJ。','② 冷却水吸热 50%×29.4 = 14.7 MJ ⇒ M = 14.7×10⁶ / (4200×35) = 100 kg！']
+  }
+];
+
+let state = {
+  lang:'zh', muted:false, mode:'start', levelIdx:0,
+  moves:0, errors:0, hintsUsed:0, paused:false,
+  vals:{}, pickedMat:null, progress:{}
+};
+let historyRuns = [];
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d.progress) state.progress = d.progress;
+      if (Array.isArray(d.history)) historyRuns = d.history.slice(0, 5);
+      if (d.lang) state.lang = d.lang;
+      if (typeof d.muted === 'boolean') state.muted = d.muted;
+    }
+  } catch (e) {}
+}
+function persistSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      progress: state.progress, history: historyRuns.slice(0, 5), lang: state.lang, muted: state.muted
+    }));
+  } catch (e) {}
+}
+function clearSave() {
+  state.progress = {}; historyRuns = []; persistSave(); renderHistory(); updateHUD(); beep(300, 0.08, 'sawtooth');
+}
+
+let audioCtx = null;
+function beep(f=520, d=0.09, t='sine', v=0.06) {
+  if (state.muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = t; o.frequency.value = f;
+    g.gain.setValueAtTime(v, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + d);
+  } catch (e) {}
+}
+function fanfare() {
+  beep(523, 0.1, 'triangle');
+  setTimeout(() => beep(659, 0.1, 'triangle'), 90);
+  setTimeout(() => beep(784, 0.2, 'triangle'), 180);
+}
+
+function applyI18n() {
+  const dict = I18N[state.lang] || I18N.zh;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (dict[k]) el.textContent = dict[k];
+  });
+  document.getElementById('btnLang').textContent = state.lang === 'zh' ? 'EN' : '中文';
+  document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊';
+}
+function toggleLang() { state.lang = state.lang === 'zh' ? 'en' : 'zh'; applyI18n(); persistSave(); }
+function toggleMute() { state.muted = !state.muted; applyI18n(); persistSave(); }
+
+function showView(m) {
+  state.mode = m;
+  document.getElementById('startView').classList.toggle('hidden', m !== 'start');
+  document.getElementById('gameView').classList.toggle('hidden', m !== 'game');
+  document.getElementById('sandboxView').classList.toggle('hidden', m !== 'sandbox');
+  document.getElementById('btnSandbox').classList.toggle('btn-active', m === 'sandbox');
+  if (m === 'sandbox') renderSandbox();
+  if (m === 'game') drawViz();
+}
+function startGame() { showView('game'); loadLevel(state.levelIdx); beep(580, 0.08, 'triangle'); }
+function startSandbox() { showView('sandbox'); beep(460, 0.08, 'triangle'); }
+function toggleSandbox() { showView(state.mode === 'sandbox' ? 'game' : 'sandbox'); }
+function togglePause() {
+  if (state.mode !== 'game') return;
+  state.paused = !state.paused;
+  document.getElementById('pauseModal').classList.toggle('open', state.paused);
+}
+function closeModals() {
+  ['levelsModal','theoremsModal','pauseModal','winModal'].forEach(id => document.getElementById(id).classList.remove('open'));
+  state.paused = false;
+}
+
+function mixEq(c1, m1, t1, c2, m2, t2, eta=1.0) {
+  return (c1*m1*t1 + eta*c2*m2*t2) / (c1*m1 + eta*c2*m2);
+}
+
+function loadLevel(idx) {
+  state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const L = LEVELS[state.levelIdx];
+  state.moves = 0; state.errors = 0; state.hintsUsed = 0;
+  state.vals = {}; state.pickedMat = null;
+  setFeedback('', '');
+
+  document.getElementById('lvlBadge').textContent = L.tier;
+  document.getElementById('lvlBadge').className = 'badge badge-' + L.tier;
+  document.getElementById('lvlTitle').textContent = `${L.id} · ${L.title}`;
+  document.getElementById('parBadge').textContent = `Par: ${L.par}`;
+  document.getElementById('lvlStory').textContent = L.story;
+
+  // Stat cards
+  const sg = document.getElementById('statGrid');
+  let stats = L.stats || [];
+  if (L.kind === 'mix') {
+    const mat1 = MAT_MAP[L.m1.mat], mat2 = MAT_MAP[L.m2.mat];
+    stats = [
+      { l: `冷腔：${mat1.name} (c=${mat1.c})`, v: `${L.m1.m} kg / ${L.m1.t}℃`, c: 'cold' },
+      { l: `热腔：${mat2.name} (c=${mat2.c})`, v: `${L.m2.m ? L.m2.m+' kg' : '待调 m₂'} / ${L.m2.t ? L.m2.t+'℃' : '待调 t₂'}`, c: 'hot' },
+      { l: `目标平衡温${L.eta<1?` (η=${L.eta*100}%)`:''}`, v: `${L.targetT} ℃`, c: 'target' }
+    ];
+  }
+  sg.innerHTML = stats.map(s => `<div class="stat-box ${s.c}"><div class="lbl">${s.l}</div><div class="val">${s.v}</div></div>`).join('');
+
+  // Controls
+  const cb = document.getElementById('ctrlBody');
+  cb.innerHTML = '';
+  if (L.kind === 'mat') {
+    document.getElementById('ctrlTitle').textContent = '根据 c = Q/(m·Δt) 查表指认未知金属材料：';
+    const mg = document.createElement('div');
+    mg.className = 'mat-grid';
+    MATERIALS.filter(m => m.c <= 1000).forEach(m => {
+      const b = document.createElement('button');
+      b.className = 'mat-chip';
+      b.textContent = `${m.name} (c=${m.c})`;
+      b.onclick = () => {
+        state.pickedMat = m.id;
+        mg.querySelectorAll('.mat-chip').forEach(x => x.classList.remove('selected'));
+        b.classList.add('selected');
+        beep(480, 0.05); drawViz();
+      };
+      mg.appendChild(b);
+    });
+    cb.appendChild(mg);
+    document.getElementById('btnRun').textContent = '🔬 确认材料鉴定';
+  } else {
+    document.getElementById('ctrlTitle').textContent =
+      L.kind === 'mix' ? '调节混合参数后点击「绝热混合」查看平衡曲线：' :
+      L.kind === 'engine' ? '调节燃料/热机参数后点击「点火运转」查看桑基能流：' :
+      '调节热工参数后点击「通电加热」验证终温：';
+    L.controls.forEach(ctrl => {
+      state.vals[ctrl.key] = ctrl.init;
+      const row = document.createElement('div');
+      row.className = 'slider-row';
+      row.innerHTML = `<span>${ctrl.label}</span>
+        <input type="range" min="${ctrl.min}" max="${ctrl.max}" step="${ctrl.step}" value="${ctrl.init}" id="ctl_${ctrl.key}">
+        <span class="slider-val" id="val_${ctrl.key}">${ctrl.init} ${ctrl.unit}</span>`;
+      cb.appendChild(row);
+      const inp = row.querySelector('input');
+      inp.oninput = () => {
+        state.vals[ctrl.key] = parseFloat(inp.value);
+        document.getElementById('val_' + ctrl.key).textContent = `${state.vals[ctrl.key]} ${ctrl.unit}`;
+        drawViz();
+      };
+    });
+    document.getElementById('btnRun').textContent =
+      L.kind === 'mix' ? '⚡ 绝热混合校验' :
+      L.kind === 'engine' ? '⚙ 点火运转校验' : '🔥 通电加热校验';
+  }
+
+  updateHUD();
+  renderHistory();
+  drawViz();
+}
+
+function resetLevel() { loadLevel(state.levelIdx); }
+function nextLevel() { closeModals(); loadLevel((state.levelIdx + 1) % LEVELS.length); }
+
+function runExperiment() {
+  const L = LEVELS[state.levelIdx];
+  state.moves++;
+  if (L.kind === 'mat') {
+    if (!state.pickedMat) { setFeedback('hint', '请先点击选择一种材料！'); return; }
+    if (state.pickedMat === L.targetMat) {
+      winLevel(`c = 46000/(2×50) = 460 J/(kg·℃) → 铁！`);
+    } else {
+      state.errors++; beep(180, 0.16, 'sawtooth');
+      setFeedback('err', `不对！${MAT_MAP[state.pickedMat].name} 的比热容是 ${MAT_MAP[state.pickedMat].c}，而实测 c = 46000/(2×50) = 460。`);
+    }
+  } else if (L.kind === 'heat') {
+    const res = L.evalFn(state.vals);
+    if (res.ok) winLevel(res.msg);
+    else {
+      state.errors++; beep(180, 0.16, 'sawtooth');
+      setFeedback('err', `尚未达标：${res.msg}`);
+    }
+  } else if (L.kind === 'mix') {
+    const c1 = MAT_MAP[L.m1.mat].c, c2 = MAT_MAP[L.m2.mat].c;
+    const m2 = L.m2.m || state.vals.m2;
+    const t2 = L.m2.t || state.vals.t2;
+    const teq = mixEq(c1, L.m1.m, L.m1.t, c2, m2, t2, L.eta);
+    if (Math.abs(teq - L.targetT) < 0.05) {
+      winLevel(`精准达成热平衡 T_eq = ${teq.toFixed(1)}℃！`);
+    } else {
+      state.errors++; beep(180, 0.16, 'sawtooth');
+      setFeedback('err', `当前混合平衡温度 T_eq = ${teq.toFixed(2)}℃（目标 ${L.targetT}℃，请按 Q_吸=Q_放 调整参数）。`);
+    }
+  } else if (L.kind === 'engine') {
+    const res = L.sankeyFn(state.vals);
+    if (res.ok) winLevel(res.msg);
+    else {
+      state.errors++; beep(180, 0.16, 'sawtooth');
+      setFeedback('err', `尚未达标：${res.msg}`);
+    }
+  }
+  updateHUD();
+  drawViz();
+}
+
+function winLevel(summary) {
+  const L = LEVELS[state.levelIdx];
+  const stars = (state.errors === 0 && state.moves <= L.par) ? 3 : (state.errors <= 1 ? 2 : 1);
+  const prev = state.progress[L.id] || 0;
+  if (stars > prev) state.progress[L.id] = stars;
+  historyRuns.unshift({
+    id: L.id, title: L.title, stars, moves: state.moves, errors: state.errors,
+    at: new Date().toLocaleTimeString()
+  });
+  historyRuns = historyRuns.slice(0, 5);
+  persistSave();
+  fanfare();
+  updateHUD();
+  renderHistory();
+
+  document.getElementById('winStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  document.getElementById('winTitle').textContent = `${L.id} ${L.title} · 实验达标！`;
+  document.getElementById('winDesc').textContent = `调试 ${state.moves} 次（Par ${L.par}），偏差 ${state.errors} 次。结果：${summary}`;
+  const unlocked = THEOREMS.find(t => t.unlockAt === state.levelIdx);
+  const wt = document.getElementById('winTheorem');
+  if (unlocked) {
+    wt.classList.remove('hidden');
+    wt.innerHTML = `📘 解锁物理定律【${unlocked.title}】：${unlocked.body}`;
+  } else wt.classList.add('hidden');
+  document.getElementById('btnNextLvl').textContent = state.levelIdx === LEVELS.length - 1 ? '重回第 1 关' : '下一关 →';
+  document.getElementById('winModal').classList.add('open');
+}
+
+function useHint() {
+  const L = LEVELS[state.levelIdx];
+  const h = L.hints[Math.min(state.hintsUsed, L.hints.length - 1)];
+  state.hintsUsed++;
+  setFeedback('hint', `💡 提示 ${Math.min(state.hintsUsed, 2)}/2：${h}`);
+  beep(500, 0.06);
+}
+function setFeedback(kind, txt) {
+  const b = document.getElementById('feedbackBox');
+  if (!txt) { b.classList.add('hidden'); return; }
+  b.className = 'feedback ' + kind; b.textContent = txt;
+}
+function updateHUD() {
+  const L = LEVELS[state.levelIdx];
+  document.getElementById('mMoves').textContent = state.moves;
+  document.getElementById('mErr').textContent = state.errors;
+  const s = state.progress[L.id] || 0;
+  document.getElementById('mStars').textContent = '★'.repeat(s) + '☆'.repeat(3 - s);
+  document.getElementById('mProg').textContent = `${Object.keys(state.progress).length}/${LEVELS.length}`;
+}
+function renderHistory() {
+  const box = document.getElementById('historyBox');
+  if (!historyRuns.length) {
+    box.innerHTML = `<div class="history-row"><span>暂无结算记录</span><span>—</span></div>`;
+    return;
+  }
+  box.innerHTML = historyRuns.map(r =>
+    `<div class="history-row"><span>${r.id} ${r.title} (${r.at})</span><span style="color:var(--amber);">${'★'.repeat(r.stars)} · ${r.moves}次</span></div>`
+  ).join('');
+}
+
+function openLevels() {
+  const g = document.getElementById('levelGrid'); g.innerHTML = '';
+  LEVELS.forEach((L, i) => {
+    const st = state.progress[L.id] || 0;
+    const t = document.createElement('div');
+    t.className = 'lvl-tile' + (i === state.levelIdx ? ' current' : '') + (st ? ' cleared' : '');
+    t.innerHTML = `<div class="id">${L.id}</div><div class="nm">${L.title}</div><div class="st">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>`;
+    t.onclick = () => { closeModals(); showView('game'); loadLevel(i); };
+    g.appendChild(t);
+  });
+  document.getElementById('levelsModal').classList.add('open');
+}
+function openTheorems() {
+  const done = Object.keys(state.progress).length;
+  document.getElementById('theoremList').innerHTML = THEOREMS.map(t => {
+    const ok = done >= t.unlockAt || t.unlockAt === 0;
+    return `<div class="theorem-item ${ok?'':'locked'}"><strong>${ok?'✅':'🔒'} ${t.title}</strong><p>${ok?t.body:`通关第 ${t.unlockAt} 关后解锁`}</p></div>`;
+  }).join('');
+  document.getElementById('theoremsModal').classList.add('open');
+}
+
+// --- Canvas Drawing ---
+function drawMixChart(canvasId, t1, t2, teq, targetT) {
+  const c = document.getElementById(canvasId); if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0e0908'; ctx.fillRect(0, 0, W, H);
+
+  const padL = 48, padR = 24, padT = 26, padB = 34;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const tMin = Math.min(0, t1 - 10), tMax = Math.max(100, t2 + 15);
+  const toY = t => padT + ph - ((t - tMin) / (tMax - tMin)) * ph;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(249,115,22,0.1)'; ctx.lineWidth = 1;
+  for (let t = 0; t <= tMax; t += 20) {
+    const y = toY(t);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = '#a88a7f'; ctx.font = '11px monospace'; ctx.textAlign = 'right';
+    ctx.fillText(t + '℃', padL - 6, y + 4);
+  }
+
+  // Naive midpoint line
+  const mid = (t1 + t2) / 2;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(padL, toY(mid)); ctx.lineTo(W - padR, toY(mid)); ctx.stroke();
+  ctx.fillStyle = '#a88a7f'; ctx.font = '10px monospace'; ctx.textAlign = 'left';
+  ctx.fillText(`中点 ${mid.toFixed(1)}℃`, padL + 6, toY(mid) - 4);
+  ctx.restore();
+
+  // Target line if present
+  if (targetT !== null) {
+    ctx.save();
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.8; ctx.setLineDash([7, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, toY(targetT)); ctx.lineTo(W - padR, toY(targetT)); ctx.stroke();
+    ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'right';
+    ctx.fillText(`目标 ${targetT}℃`, W - padR - 4, toY(targetT) - 5);
+    ctx.restore();
+  }
+
+  // Exponential convergence curves
+  function plotCurve(t0, color) {
+    ctx.strokeStyle = color; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const f = i / 80;
+      const tv = teq + (t0 - teq) * Math.exp(-4.5 * f);
+      const x = padL + f * pw, y = toY(tv);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  plotCurve(t2, '#f97316');
+  plotCurve(t1, '#38bdf8');
+
+  // T_eq badge
+  ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'right';
+  ctx.fillText(`平衡 T_eq = ${teq.toFixed(1)}℃`, W - padR - 4, toY(teq) + 16);
+}
+
+function drawSankey(canvasId, data) {
+  const c = document.getElementById(canvasId); if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0e0908'; ctx.fillRect(0, 0, W, H);
+
+  const tot = Math.max(0.01, data.total);
+  const useFrac = Math.max(0.05, Math.min(0.95, data.useful / tot));
+  const coolFrac = data.cool ? Math.max(0.05, data.cool / tot) : 0;
+  const lossFrac = Math.max(0.05, 1 - useFrac - coolFrac);
+
+  const x0 = 30, w0 = 110, y0 = 60, hTot = 180;
+  // Input block
+  ctx.fillStyle = '#f97316';
+  ctx.fillRect(x0, y0, w0, hTot);
+  ctx.fillStyle = '#1a0902'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
+  ctx.fillText('燃料总放热', x0 + w0/2, y0 + hTot/2 - 8);
+  ctx.fillText(`${data.total.toFixed(1)} ${data.unit}`, x0 + w0/2, y0 + hTot/2 + 12);
+
+  // Flows
+  const x1 = W - 180, w1 = 150;
+  const flows = [
+    { name: '有用功/有效吸热', val: data.useful, frac: useFrac, color: '#34d399', y: 40 },
+  ];
+  if (data.cool) flows.push({ name: '冷却水吸热', val: data.cool, frac: coolFrac, color: '#38bdf8', y: 130 });
+  flows.push({ name: '废气/散热损失', val: data.loss, frac: lossFrac, color: '#fb7185', y: data.cool ? 215 : 175 });
+
+  let srcY = y0;
+  flows.forEach(fl => {
+    const sh = fl.frac * hTot;
+    ctx.fillStyle = fl.color + '55';
+    ctx.beginPath();
+    ctx.moveTo(x0 + w0, srcY);
+    ctx.bezierCurveTo(x0 + w0 + 90, srcY, x1 - 90, fl.y, x1, fl.y);
+    ctx.lineTo(x1, fl.y + Math.max(36, sh));
+    ctx.bezierCurveTo(x1 - 90, fl.y + Math.max(36, sh), x0 + w0 + 90, srcY + sh, x0 + w0, srcY + sh);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = fl.color;
+    ctx.fillRect(x1, fl.y, w1, Math.max(36, sh));
+    ctx.fillStyle = '#071014'; ctx.font = 'bold 11.5px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(fl.name, x1 + w1/2, fl.y + 15);
+    ctx.fillText(`${fl.val.toFixed(1)} ${data.unit} (${(fl.frac*100).toFixed(0)}%)`, x1 + w1/2, fl.y + 31);
+    srcY += sh;
+  });
+}
+
+function drawHeatChart(canvasId, L) {
+  const c = document.getElementById(canvasId); if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0e0908'; ctx.fillRect(0, 0, W, H);
+
+  const res = L.kind === 'heat' ? L.evalFn(state.vals) : { actual: state.pickedMat ? MAT_MAP[state.pickedMat].c : 0, target: 460, unit: 'J/(kg·℃)' };
+  const maxVal = L.kind === 'mat' ? 1000 : 120;
+  const barW = 90, baseY = H - 45, maxH = H - 90;
+
+  // Boiling cap line for heat
+  if (L.kind === 'heat') {
+    const y100 = baseY - (100 / maxVal) * maxH;
+    ctx.save(); ctx.strokeStyle = '#fb7185'; ctx.setLineDash([6,4]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(40, y100); ctx.lineTo(W - 40, y100); ctx.stroke();
+    ctx.fillStyle = '#fda4af'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'right';
+    ctx.fillText('100℃ 沸点上限', W - 44, y100 - 5);
+    ctx.restore();
+  }
+
+  const bars = [
+    { label: '当前实测值', val: res.actual, color: '#f97316', x: W * 0.30 },
+    { label: '目标达标值', val: res.target, color: '#34d399', x: W * 0.65 }
+  ];
+  bars.forEach(b => {
+    const bh = Math.max(8, Math.min(1, b.val / maxVal) * maxH);
+    ctx.fillStyle = b.color;
+    ctx.fillRect(b.x - barW/2, baseY - bh, barW, bh);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`${b.val.toFixed(1)} ${res.unit}`, b.x, baseY - bh - 10);
+    ctx.fillStyle = '#c2a499'; ctx.font = '12px sans-serif';
+    ctx.fillText(b.label, b.x, baseY + 20);
+  });
+}
+
+function drawViz() {
+  const L = LEVELS[state.levelIdx];
+  if (L.kind === 'mix') {
+    const c1 = MAT_MAP[L.m1.mat].c, c2 = MAT_MAP[L.m2.mat].c;
+    const m2 = L.m2.m || state.vals.m2, t2 = L.m2.t || state.vals.t2;
+    const teq = mixEq(c1, L.m1.m, L.m1.t, c2, m2, t2, L.eta);
+    document.getElementById('vizTitle').textContent = '绝热/非绝热混合温度收敛曲线 T(τ)';
+    document.getElementById('vizBadge').textContent = `T_eq = ${teq.toFixed(1)}℃`;
+    drawMixChart('vizCanvas', L.m1.t, t2, teq, L.targetT);
+  } else if (L.kind === 'engine') {
+    const d = L.sankeyFn(state.vals);
+    document.getElementById('vizTitle').textContent = '热机能量分流桑基图（Sankey）';
+    document.getElementById('vizBadge').textContent = `有效 ${d.useful.toFixed(1)} ${d.unit}`;
+    drawSankey('vizCanvas', d);
+  } else {
+    document.getElementById('vizTitle').textContent = L.kind === 'mat' ? '未知金属比热容对照图' : '加热升温与 100℃ 沸点对照图';
+    document.getElementById('vizBadge').textContent = L.id;
+    drawHeatChart('vizCanvas', L);
+  }
+}
+
+// --- Sandbox ---
+function initSandboxSelects() {
+  const s1 = document.getElementById('sbM1'), s2 = document.getElementById('sbM2');
+  const opts = MATERIALS.map(m => `<option value="${m.id}">${m.name} (c=${m.c})</option>`).join('');
+  s1.innerHTML = opts; s2.innerHTML = opts;
+  s1.value = 'water'; s2.value = 'iron';
+}
+function renderSandbox() {
+  const mat1 = MAT_MAP[document.getElementById('sbM1').value] || MATERIALS[0];
+  const mat2 = MAT_MAP[document.getElementById('sbM2').value] || MATERIALS[5];
+  const m1 = +sbMass1.value, t1 = +sbT1.value, m2 = +sbMass2.value, t2 = +sbT2.value, eta = +sbEta.value / 100;
+  sbMass1v.textContent = m1.toFixed(1) + ' kg'; sbT1v.textContent = t1 + ' ℃';
+  sbMass2v.textContent = m2.toFixed(1) + ' kg'; sbT2v.textContent = t2 + ' ℃';
+  sbEtav.textContent = Math.round(eta * 100) + '%';
+
+  const teq = mixEq(mat1.c, m1, t1, mat2.c, m2, t2, eta);
+  const qAbs = mat1.c * m1 * (teq - t1) / 1000;
+  const qRel = mat2.c * m2 * (t2 - teq) / 1000;
+  const C1 = mat1.c * m1, C2 = mat2.c * m2;
+  document.getElementById('sbEqBadge').textContent = `T_eq = ${teq.toFixed(2)}℃`;
+  document.getElementById('sbReport').textContent =
+    `平衡终温 T_eq = ${teq.toFixed(2)}℃（对比天真中点 ${((t1+t2)/2).toFixed(1)}℃）｜ 热容比 C₁:C₂ = ${(C1/C2).toFixed(2)}:1 ｜ 冷腔吸热 ${qAbs.toFixed(1)} kJ，热腔放热 ${qRel.toFixed(1)} kJ`;
+  drawMixChart('sbCanvas', t1, t2, teq, null);
+}
+
+// Keyboard
+window.addEventListener('keydown', e => {
+  if (state.mode !== 'game') return;
+  if (e.key === 'h' || e.key === 'H') useHint();
+  else if (e.key === 'r' || e.key === 'R') resetLevel();
+  else if (e.key === 'p' || e.key === 'P') togglePause();
+});
+
+// Deterministic GA contract v1
+window.__GA__ = {
+  version: '1.0',
+  id: 'p-g9s1-01',
+  title: '热平衡熔炉：比热容与热机效率工坊',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  getState: () => ({
+    mode: state.mode, levelIdx: state.levelIdx, levelId: LEVELS[state.levelIdx].id,
+    moves: state.moves, errors: state.errors, cleared: Object.keys(state.progress).length
+  }),
+  loadLevel: i => { showView('game'); loadLevel(i); },
+  setMode: m => showView(m),
+  reset: () => resetLevel()
+};
+window.__GA_READY__ = true;
+
+loadSave();
+initSandboxSelects();
+applyI18n();
+renderHistory();
+updateHUD();
+</script>
+</body>
+</html>

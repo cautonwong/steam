@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>根号锻造炉：完全平方提取与有理化工坊 | Radical Forge</title>
+<style>
+  :root {
+    --bg: #0c0e18;
+    --panel: #131829;
+    --card: #1a2238;
+    --hover: #243050;
+    --border: #2e3d63;
+    --text: #eef2ff;
+    --muted: #9aa7c7;
+    --gold: #f59e0b;
+    --gold-dim: rgba(245, 158, 11, 0.16);
+    --cyan: #38bdf8;
+    --cyan-dim: rgba(56, 189, 248, 0.16);
+    --emerald: #34d399;
+    --emerald-dim: rgba(52, 211, 153, 0.16);
+    --crimson: #fb7185;
+    --crimson-dim: rgba(251, 113, 133, 0.18);
+    --violet: #a78bfa;
+    --radius: 14px;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh; color: var(--text); font-family: var(--sans);
+    background: radial-gradient(circle at 18% 10%, #1d1b3a 0%, var(--bg) 56%);
+  }
+  button, input { font-family: inherit; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 16px; background: rgba(12,14,24,0.92); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 30; backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px;
+    border-radius: 9px; border: 1px solid var(--border); background: var(--card);
+    color: var(--gold); text-decoration: none; font-size: 13px; font-weight: 600;
+  }
+  .back-link:hover { background: var(--hover); }
+  .title-wrap h1 { margin: 0; font-size: 16px; }
+  .title-wrap p { margin: 0; font-size: 11px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: all 0.14s ease; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover:not(:disabled) { background: var(--hover); border-color: var(--gold); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-gold { background: linear-gradient(135deg, #d97706, #f59e0b); border-color: #fbbf24; color: #160c02; }
+  .btn-emerald { background: linear-gradient(135deg, #059669, #34d399); border-color: #6ee7b7; color: #031912; }
+  .btn-cyan { background: var(--cyan-dim); border-color: var(--cyan); color: #bae6fd; }
+  .btn-crimson { background: var(--crimson-dim); border-color: var(--crimson); color: #fecdd3; }
+  .btn-active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+
+  .shell { max-width: 1320px; margin: 0 auto; padding: 14px 16px 32px; display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 14px; }
+  @media (max-width: 980px) { .shell { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; box-shadow: 0 12px 34px rgba(0,0,0,0.34);
+  }
+  .panel-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .panel-title { font-size: 13.5px; font-weight: 700; color: var(--gold); display: flex; align-items: center; gap: 6px; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+  }
+  .badge-L1 { color: #6ee7b7; border-color: #059669; background: rgba(16,185,129,0.14); }
+  .badge-L2 { color: #7dd3fc; border-color: #0284c7; background: rgba(14,165,233,0.14); }
+  .badge-L3 { color: #fde68a; border-color: #d97706; background: rgba(245,158,11,0.14); }
+  .badge-L4 { color: #fca5a5; border-color: #dc2626; background: rgba(239,68,68,0.16); }
+
+  .hero {
+    max-width: 840px; margin: 34px auto; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  }
+  .hero h2 { margin: 8px 0 10px; font-size: 28px; background: linear-gradient(90deg, #fbbf24, #38bdf8, #34d399); -webkit-background-clip: text; color: transparent; }
+  .hero p { color: var(--muted); line-height: 1.65; max-width: 660px; margin: 0 auto 20px; font-size: 14.5px; }
+  .hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0 24px; text-align: left; }
+  @media (max-width: 640px) { .hero-grid { grid-template-columns: 1fr; } }
+  .hero-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .hero-card strong { color: var(--gold); font-size: 13px; display: block; margin-bottom: 4px; }
+  .hero-card span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .metric { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+  .metric .k { font-size: 10.5px; color: var(--muted); }
+  .metric .v { font-family: var(--mono); font-size: 15px; font-weight: 800; margin-top: 2px; }
+
+  .anvil {
+    background: linear-gradient(180deg, #101528, #161f38);
+    border: 1px solid #3f4f7f; border-radius: 12px; padding: 15px; text-align: center; margin-bottom: 12px;
+  }
+  .anvil-story { font-size: 12.5px; color: var(--cyan); margin-bottom: 8px; line-height: 1.5; }
+  .anvil-expr {
+    font-family: var(--mono); font-size: clamp(21px, 3vw, 30px); font-weight: 800;
+    color: #fff; margin: 6px 0; letter-spacing: 0.5px;
+  }
+  .anvil-sub { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.15; }
+  .frac .num { border-bottom: 2px solid #cbd5e1; padding: 0 6px 2px; }
+  .frac .den { padding: 2px 6px 0; color: var(--gold); }
+
+  .workbench {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 10px;
+  }
+  .workbench h4 { margin: 0 0 9px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .hammer-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+  .hammer {
+    border: 1px solid var(--border); background: #101629; color: var(--text);
+    padding: 8px 12px; border-radius: 10px; font-family: var(--mono); font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.13s;
+  }
+  .hammer:hover { border-color: var(--gold); background: var(--hover); transform: translateY(-1px); }
+  .hammer.trap { border-style: dashed; color: #fda4af; }
+
+  .term-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .term-card {
+    background: #101629; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center;
+  }
+  .term-card.done { border-color: var(--emerald); background: rgba(52,211,153,0.08); }
+  .term-card .val { font-family: var(--mono); font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+  .term-card .mini-btns { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
+  .term-card .mini-btns .btn { padding: 4px 7px; font-size: 11px; }
+
+  .stepper {
+    display: inline-flex; align-items: center; gap: 8px; background: #101629;
+    border: 1px solid var(--border); border-radius: 10px; padding: 5px 9px;
+  }
+  .stepper .num-val { font-family: var(--mono); font-size: 17px; font-weight: 800; min-width: 32px; text-align: center; color: var(--gold); }
+
+  .conj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 580px) { .conj-grid { grid-template-columns: 1fr; } }
+  .conj-opt {
+    text-align: left; background: #101629; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 11px; color: var(--text); cursor: pointer; transition: all 0.13s;
+  }
+  .conj-opt:hover { border-color: var(--gold); background: var(--hover); }
+  .conj-opt .code { font-family: var(--mono); font-size: 14px; font-weight: 800; color: var(--cyan); display: block; margin-bottom: 2px; }
+  .conj-opt .desc { font-size: 11.5px; color: var(--muted); }
+  .conj-opt.right { border-color: var(--emerald); background: var(--emerald-dim); }
+  .conj-opt.wrong { border-color: var(--crimson); background: var(--crimson-dim); }
+
+  .tele-chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 12px; font-family: var(--mono); font-size: 13px; }
+  .tele-pill {
+    padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); background: #101629;
+    transition: all 0.2s;
+  }
+  .tele-pill.split { border-color: var(--cyan); color: #bae6fd; }
+  .tele-pill.cancel { opacity: 0.38; text-decoration: line-through; border-color: var(--crimson); }
+  .tele-pill.survive { border-color: var(--emerald); background: var(--emerald-dim); color: #a7f3d0; font-weight: 800; }
+
+  .feedback {
+    border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.55; margin-top: 8px;
+    border: 1px solid var(--border); background: #101629;
+  }
+  .feedback.err { border-color: var(--crimson); background: var(--crimson-dim); color: #ffe4e6; }
+  .feedback.ok { border-color: var(--emerald); background: var(--emerald-dim); color: #d1fae5; }
+  .feedback.hint { border-color: var(--gold); background: var(--gold-dim); color: #fef3c7; }
+
+  .chart-wrap { background: #090d1a; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 300px; touch-action: none; }
+  .chart-legend {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 7px 10px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--border); background: #0d1222;
+  }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+
+  .slider-row { display: grid; grid-template-columns: 90px 1fr 52px; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12.5px; }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--gold); }
+  .slider-val { font-family: var(--mono); text-align: right; color: var(--gold); font-weight: 700; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(5,7,14,0.8); z-index: 60;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    max-width: 720px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 20px;
+  }
+  .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-top: 12px; }
+  .lvl-tile {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px;
+    text-align: center; cursor: pointer;
+  }
+  .lvl-tile:hover { border-color: var(--gold); background: var(--hover); }
+  .lvl-tile.current { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+  .lvl-tile.cleared { border-color: var(--emerald); }
+  .lvl-tile .id { font-family: var(--mono); font-size: 12.5px; font-weight: 800; }
+  .lvl-tile .nm { font-size: 11px; color: var(--muted); margin: 3px 0; }
+  .lvl-tile .st { color: var(--gold); font-size: 12px; }
+
+  .theorem-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .theorem-item.locked { opacity: 0.45; }
+  .theorem-item strong { color: var(--gold); font-size: 13px; }
+  .theorem-item p { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .history-list { font-size: 11.5px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .history-row { display: flex; justify-content: space-between; background: var(--card); padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="back-link" href="../../index.html" data-i18n="back">← 返回图谱</a>
+    <div class="title-wrap">
+      <h1 data-i18n="appTitle">根号锻造炉：完全平方提取与有理化工坊</h1>
+      <p data-i18n="appSub">初二下·数学 m-g8s2-01 · 平方因子网格 × 同类根式合并 × 共轭有理化 × 二重根式</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn" onclick="openLevels()">📋 <span data-i18n="levelsBtn">选关</span></button>
+    <button class="btn" id="btnSandbox" onclick="toggleSandbox()">🧪 <span data-i18n="sandboxBtn">自由实验室</span></button>
+    <button class="btn" onclick="openTheorems()">📘 <span data-i18n="thmBtn">定理库</span></button>
+    <button class="btn" onclick="useHint()">💡 <span data-i18n="hintBtn">提示</span></button>
+    <button class="btn" onclick="togglePause()">⏸</button>
+    <button class="btn" id="btnLang" onclick="toggleLang()">EN</button>
+    <button class="btn" id="btnMute" onclick="toggleMute()">🔊</button>
+  </div>
+</header>
+
+<section id="startView" class="hero">
+  <div class="badge badge-L2">G8S2 · MATH · NODE #29 · 18 LEVELS</div>
+  <h2 data-i18n="heroTitle">看懂正方形面积，锻造最简二次根式</h2>
+  <p data-i18n="heroDesc">
+    为什么 √12 等于 2√3，而 √9 + √16 绝不等于 √25？走进根号锻造炉：用完全平方铁锤敲出成对质因子、在面积网格里直视 k×k 边长放大、用共轭平方差粉碎无理分母，一直打通奥赛二重根式与裂项相消 Boss！
+  </p>
+  <div class="hero-grid">
+    <div class="hero-card">
+      <strong data-i18n="f1t">① k×k 面积网格直觉</strong>
+      <span data-i18n="f1d">每敲出一个完全平方因子 k²，右侧面积正方形实时分割为 k×k 个小正方形，直观证明 √(k²m)=k√m。</span>
+    </div>
+    <div class="hero-card">
+      <strong data-i18n="f2t">② 误区反例当场击破</strong>
+      <span data-i18n="f2d">尝试 √(a+b)=√a+√b 或无视 √(A²)=|A|≥0 符号顺序时，锻造台立刻亮出精确数值反例。</span>
+    </div>
+    <div class="hero-card">
+      <strong data-i18n="f3t">③ 共轭反应炉与裂项 Boss</strong>
+      <span data-i18n="f3d">从单项分母有理化到共轭平方差 (√a+√b)(√a−√b)=a−b，再到二重根式拆解与 8 项裂项相消。</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+    <button class="btn btn-gold" style="padding:11px 24px;font-size:15px;" onclick="startGame()" data-i18n="startPlay">▶ 开始锻造战役（18 关）</button>
+    <button class="btn btn-cyan" style="padding:11px 20px;font-size:14px;" onclick="startSandbox()" data-i18n="openSandbox">🧪 进入自由实验室</button>
+  </div>
+</section>
+
+<main id="gameView" class="shell hidden">
+  <section class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">
+        <span id="lvlBadge" class="badge badge-L1">L1</span>
+        <span id="lvlTitle">L1-1</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span id="parBadge" class="badge">Par: 2</span>
+        <button class="btn" onclick="resetLevel()">↻ <span data-i18n="retry">重玩</span></button>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="k" data-i18n="mMoves">锻造步数</div><div class="v" id="mMoves">0</div></div>
+      <div class="metric"><div class="k" data-i18n="mErr">失误/反例</div><div class="v" id="mErr">0</div></div>
+      <div class="metric"><div class="k" data-i18n="mStars">本关星级</div><div class="v" id="mStars">☆☆☆</div></div>
+      <div class="metric"><div class="k" data-i18n="mProg">战役进度</div><div class="v" id="mProg">0/18</div></div>
+    </div>
+
+    <div class="anvil">
+      <div class="anvil-story" id="anvilStory"></div>
+      <div class="anvil-expr" id="anvilExpr"></div>
+      <div class="anvil-sub" id="anvilSub"></div>
+    </div>
+
+    <!-- Mode A: Extract -->
+    <div class="workbench hidden" id="wbExtract">
+      <h4>
+        <span data-i18n="wbExtTitle">敲击完全平方铁锤，把成对因子提到根号外，直到根号内不含大于 1 的平方因子：</span>
+        <span class="badge" id="extStatus">1√12</span>
+      </h4>
+      <div class="hammer-grid" id="hammerGrid"></div>
+      <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-emerald" onclick="verifyExtract()" data-i18n="btnLockExt">⚡ 锁定最简二次根式</button>
+      </div>
+    </div>
+
+    <!-- Mode B: Combine -->
+    <div class="workbench hidden" id="wbCombine">
+      <h4><span data-i18n="wbCombTitle">步骤 1：先把每一项化为最简二次根式；步骤 2：合并同类二次根式系数：</span></h4>
+      <div class="term-row" id="termRow"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:10px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:12.5px;color:var(--muted);">最终合并结果：</span>
+          <div class="stepper">
+            <button class="btn" onclick="stepComb(-1)">−</button>
+            <span class="num-val" id="combVal">0</span>
+            <button class="btn" onclick="stepComb(1)">+</button>
+          </div>
+          <span id="combCore" style="font-family:var(--mono);font-size:17px;font-weight:800;color:var(--cyan);">√?</span>
+        </div>
+        <button class="btn btn-emerald" onclick="verifyCombine()">⚡ 熔合校验</button>
+      </div>
+    </div>
+
+    <!-- Mode C: Rationalize -->
+    <div class="workbench hidden" id="wbRat">
+      <h4><span id="ratStepHdr">步骤 1：选择正确的有理化因式（分子分母同乘，消除分母根号）：</span></h4>
+      <div class="conj-grid" id="conjGrid"></div>
+      <div id="ratReduceBox" class="hidden" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+        <div id="ratExpanded" style="font-family:var(--mono);font-size:13px;color:var(--gold);margin-bottom:10px;"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div id="ratSteppers" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"></div>
+          <button class="btn btn-emerald" onclick="verifyRat()">⚡ 约分并提交</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode D1: Nested -->
+    <div class="workbench hidden" id="wbNested">
+      <h4><span>寻找正整数 p &gt; q，使 p + q = a 且 p·q = b，把二重根式拆成 √p ± √q：</span></h4>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span>p =</span>
+          <div class="stepper">
+            <button class="btn" onclick="stepNested('p',-1)">−</button>
+            <span class="num-val" id="nestP">2</span>
+            <button class="btn" onclick="stepNested('p',1)">+</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span>q =</span>
+          <div class="stepper">
+            <button class="btn" onclick="stepNested('q',-1)">−</button>
+            <span class="num-val" id="nestQ">1</span>
+            <button class="btn" onclick="stepNested('q',1)">+</button>
+          </div>
+        </div>
+        <span id="nestLive" style="font-family:var(--mono);font-size:12.5px;color:var(--cyan);">p+q=3, pq=2</span>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="btn btn-emerald" onclick="verifyNested()">⚡ 拆解二重根式</button>
+      </div>
+    </div>
+
+    <!-- Mode D2: Telescope Boss -->
+    <div class="workbench hidden" id="wbTele">
+      <h4><span>章节 Boss：对 8 项链式分母逐一有理化并执行裂项相消！</span></h4>
+      <div class="tele-chain" id="teleChain"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-cyan" id="btnTeleSplit" onclick="teleSplit()">① 共轭裂项变形</button>
+          <button class="btn btn-gold" id="btnTeleCancel" onclick="teleCancel()" disabled>② 抵消中间相反项</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span>最终整数和 =</span>
+          <div class="stepper">
+            <button class="btn" onclick="stepTele(-1)">−</button>
+            <span class="num-val" id="teleAns">0</span>
+            <button class="btn" onclick="stepTele(1)">+</button>
+          </div>
+          <button class="btn btn-emerald" onclick="verifyTele()">⚡ 击败 Boss</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="feedbackBox" class="feedback hidden"></div>
+  </section>
+
+  <aside class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">📐 <span id="vizTitle">几何面积网格与数轴矢量</span></div>
+      <span id="vizReadout" class="badge" style="font-family:var(--mono);">—</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="vizCanvas" width="560" height="310"></canvas>
+      <div class="chart-legend">
+        <span><i class="dot" style="background:var(--gold);"></i>外提系数 k</span>
+        <span><i class="dot" style="background:var(--cyan);"></i>无平方因子核心 √m</span>
+        <span><i class="dot" style="background:var(--emerald);"></i>精确数值</span>
+      </div>
+    </div>
+
+    <div class="panel-hdr" style="margin-top:14px;margin-bottom:6px;">
+      <div class="panel-title">🧾 <span data-i18n="histTitle">最近 5 次结算记录</span></div>
+      <button class="btn btn-crimson" style="padding:3px 8px;font-size:11px;" onclick="clearSave()" data-i18n="clearSave">清空存档</button>
+    </div>
+    <div id="historyBox" class="history-list"></div>
+  </aside>
+</main>
+
+<!-- Sandbox -->
+<main id="sandboxView" class="shell hidden">
+  <section class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">🧪 <span data-i18n="sbTitle">自由实验室：任意根式化简 × 共轭有理化 × 误区验证器</span></div>
+      <button class="btn" onclick="toggleSandbox()" data-i18n="backCampaign">← 返回战役</button>
+    </div>
+    <div class="workbench">
+      <h4><span>① 任意整数 √N 质因子成对分解器</span></h4>
+      <div class="slider-row"><span>被开方数 N</span><input type="range" id="sbN" min="2" max="300" value="72" oninput="renderSandbox()"><span class="slider-val" id="sbNv">72</span></div>
+      <div id="sbRadOut" class="feedback ok" style="font-family:var(--mono);"></div>
+    </div>
+    <div class="workbench">
+      <h4><span>② 共轭分母有理化实验炉：c / (√a ± √b)</span></h4>
+      <div class="slider-row"><span>分子 c</span><input type="range" id="sbC" min="1" max="12" value="4" oninput="renderSandbox()"><span class="slider-val" id="sbCv">4</span></div>
+      <div class="slider-row"><span>a (a &gt; b)</span><input type="range" id="sbA" min="2" max="15" value="5" oninput="renderSandbox()"><span class="slider-val" id="sbAv">5</span></div>
+      <div class="slider-row"><span>b</span><input type="range" id="sbB" min="1" max="14" value="3" oninput="renderSandbox()"><span class="slider-val" id="sbBv">3</span></div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <button class="btn btn-active" id="sbPlus" onclick="setSbSign(1)">分母 √a + √b</button>
+        <button class="btn" id="sbMinus" onclick="setSbSign(-1)">分母 √a − √b</button>
+      </div>
+      <div id="sbConjOut" class="feedback" style="font-family:var(--mono);"></div>
+    </div>
+    <div class="workbench">
+      <h4><span>③ 实时反例验证：√(a+b) 与 √a + √b 的差距</span></h4>
+      <div id="sbInequality" class="feedback hint" style="font-family:var(--mono);"></div>
+    </div>
+  </section>
+  <aside class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">📐 沙盒实时几何正方形分割（k × k 网格）</div>
+      <span id="sbExactBadge" class="badge" style="font-family:var(--mono);">—</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="sbCanvas" width="560" height="340"></canvas>
+      <div class="chart-legend">
+        <span>总面积 = N</span>
+        <span>小格面积 = m（无平方因子）</span>
+        <span>边长 = k√m</span>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- Modals -->
+<div class="modal-bg" id="levelsModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="panel-hdr">
+      <div class="panel-title">📋 18 关递进战役总览（L1→L4）</div>
+      <button class="btn" onclick="closeModals()">✕</button>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="theoremsModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="panel-hdr">
+      <div class="panel-title">📘 二次根式核心定理与避坑图鉴</div>
+      <button class="btn" onclick="closeModals()">✕</button>
+    </div>
+    <div id="theoremList"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="pauseModal" onclick="if(event.target===this)togglePause()">
+  <div class="modal" style="max-width:380px;text-align:center;">
+    <h3 style="margin-top:0;">⏸ 游戏已暂停</h3>
+    <p style="color:var(--muted);font-size:13px;">进度与星级已自动保存到本地。</p>
+    <div style="display:flex;gap:8px;justify-content:center;">
+      <button class="btn btn-gold" onclick="togglePause()">继续</button>
+      <button class="btn" onclick="togglePause();openLevels();">选关</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="winModal">
+  <div class="modal" style="max-width:460px;text-align:center;">
+    <div id="winStars" style="font-size:34px;color:var(--gold);letter-spacing:6px;">★★★</div>
+    <h3 id="winTitle" style="margin:8px 0;">锻造成功！</h3>
+    <p id="winDesc" style="color:var(--muted);font-size:13px;line-height:1.6;"></p>
+    <div id="winTheorem" class="feedback ok hidden" style="text-align:left;margin-bottom:14px;"></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn" onclick="closeModals();resetLevel();">重玩本关</button>
+      <button class="btn btn-emerald" id="btnNextLvl" onclick="nextLevel()">下一关 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAVE_KEY = 'steam_ga_m_g8s2_01_v1';
+
+const I18N = {
+  zh: {
+    back: '← 返回图谱',
+    appTitle: '根号锻造炉：完全平方提取与有理化工坊',
+    appSub: '初二下·数学 m-g8s2-01 · 平方因子网格 × 同类根式合并 × 共轭有理化 × 二重根式',
+    levelsBtn: '选关', sandboxBtn: '自由实验室', thmBtn: '定理库', hintBtn: '提示',
+    heroTitle: '看懂正方形面积，锻造最简二次根式',
+    heroDesc: '为什么 √12 等于 2√3，而 √9 + √16 绝不等于 √25？走进根号锻造炉：用完全平方铁锤敲出成对质因子、在面积网格里直视 k×k 边长放大、用共轭平方差粉碎无理分母，一直打通奥赛二重根式与裂项相消 Boss！',
+    f1t: '① k×k 面积网格直觉', f1d: '每敲出一个完全平方因子 k²，右侧面积正方形实时分割为 k×k 个小正方形，直观证明 √(k²m)=k√m。',
+    f2t: '② 误区反例当场击破', f2d: '尝试 √(a+b)=√a+√b 或无视 √(A²)=|A|≥0 符号顺序时，锻造台立刻亮出精确数值反例。',
+    f3t: '③ 共轭反应炉与裂项 Boss', f3d: '从单项分母有理化到共轭平方差 (√a+√b)(√a−√b)=a−b，再到二重根式拆解与 8 项裂项相消。',
+    startPlay: '▶ 开始锻造战役（18 关）', openSandbox: '🧪 进入自由实验室',
+    retry: '重玩', mMoves: '锻造步数', mErr: '失误/反例', mStars: '本关星级', mProg: '战役进度',
+    wbExtTitle: '敲击完全平方铁锤，把成对因子提到根号外，直到根号内不含大于 1 的平方因子：',
+    btnLockExt: '⚡ 锁定最简二次根式',
+    wbCombTitle: '步骤 1：先把每一项化为最简二次根式；步骤 2：合并同类二次根式系数：',
+    histTitle: '最近 5 次结算记录', clearSave: '清空存档',
+    sbTitle: '自由实验室：任意根式化简 × 共轭有理化 × 误区验证器', backCampaign: '← 返回战役'
+  },
+  en: {
+    back: '← Graph Hub',
+    appTitle: 'Radical Forge: Extraction & Rationalization Lab',
+    appSub: 'G8S2 Math m-g8s2-01 · Area Square Grids × Like Radicals × Conjugates × Nested',
+    levelsBtn: 'Levels', sandboxBtn: 'Sandbox', thmBtn: 'Theorems', hintBtn: 'Hint',
+    heroTitle: 'See Square Areas. Forge Simplest Radicals.',
+    heroDesc: 'Why does √12 = 2√3 while √9 + √16 ≠ √25? Hammer out square factors on a live k×k area grid, merge like radicals on a number line, smash irrational denominators with conjugates, and conquer the telescoping Boss!',
+    f1t: '① k×k Area Grid Proof', f1d: 'Every extracted square k² partitions the area-N square into k×k tiles of area m.',
+    f2t: '② Instant Counterexamples', f2d: 'Illegal moves like √(a+b)=√a+√b or negative √(A²) trigger immediate numeric proofs.',
+    f3t: '③ Conjugate & Telescope Boss', f3d: 'Master (√a+√b)(√a−√b)=a−b, nested radicals, and an 8-term telescoping sum.',
+    startPlay: '▶ Start Campaign (18 Levels)', openSandbox: '🧪 Open Sandbox',
+    retry: 'Retry', mMoves: 'Moves', mErr: 'Errors', mStars: 'Stars', mProg: 'Progress',
+    wbExtTitle: 'Strike perfect-square hammers to pull pairs outside until radicand is square-free:',
+    btnLockExt: '⚡ Lock Simplest Radical',
+    wbCombTitle: 'Step 1: Simplify each radical term; Step 2: Combine like-radical coefficients:',
+    histTitle: 'Last 5 Runs', clearSave: 'Reset Save',
+    sbTitle: 'Sandbox: Radical Factorizer × Conjugate Reactor × Inequality Check', backCampaign: '← Campaign'
+  }
+};
+
+const THEOREMS = [
+  { id: 'T1', unlockAt: 0, title: '积的算术平方根', body: '√(a·b) = √a·√b（a≥0, b≥0）；因此面积为 k²m 的正方形边长恰好是 k 个面积为 m 的小正方形边长之和，即 √(k²m)=k√m。' },
+  { id: 'T2', unlockAt: 2, title: '最简二次根式双条件', body: '(1) 被开方数不含分母；(2) 被开方数中不含能开得尽方的因数或因式（即无大于 1 的平方因子）。' },
+  { id: 'T3', unlockAt: 4, title: '根号加法禁令', body: '一般地 √(a+b) ≠ √a + √b（因为 (√a+√b)² = a+b+2√(ab) > a+b）；只有化简后“根号内核心相同”的同类二次根式才能合并系数。' },
+  { id: 'T4', unlockAt: 7, title: '单项分母有理化', body: '对 c/√m，分子分母同乘 √m，利用 (√m)²=m 将分母化为有理数 m，再与分子约分。' },
+  { id: 'T5', unlockAt: 10, title: '共轭平方差有理化', body: '对 c/(√a ± √b)，同乘共轭因式 (√a ∓ √b)，分母立即变为 (√a)² − (√b)² = a − b，交叉无理项完全抵消！' },
+  { id: 'T6', unlockAt: 13, title: '非负性铁律 √(A²)=|A|', body: '算术平方根恒非负！因此 √((√3−√5)²) = |√3−√5| = √5−√3，绝不是 √3−√5。' },
+  { id: 'T7', unlockAt: 15, title: '二重根式配方法', body: '若正整数 p > q 满足 p+q=a 且 pq=b，则 √(a ± 2√b) = √((√p ± √q)²) = √p ± √q。' },
+  { id: 'T8', unlockAt: 17, title: '分母有理化裂项相消', body: '1/(√k + √(k+1)) = √(k+1) − √k，连续求和时相邻正负项两两抵消，仅剩首尾两项！' }
+];
+
+// All 18 levels mathematically verified in Python
+const LEVELS = [
+  // L1 (5)
+  { id:'L1-1', tier:'L1', mode:'extract', title:'初锻 √12', par:2, N:12, targetK:2, targetM:3,
+    story:'把面积为 12 的正方形切成 2×2 网格，敲出隐藏的完全平方因子 4！',
+    hints:['12 = 4 × 3，试试敲击 ÷4（×2 出根）铁锤。','提出 2 后根号内剩 3（无平方因子），点击锁定！'] },
+  { id:'L1-2', tier:'L1', mode:'extract', title:'九宫 √18', par:2, N:18, targetK:3, targetM:2,
+    story:'面积 18 可以整齐分成 3×3 个面积为 2 的小正方形！',
+    hints:['18 = 9 × 2，9 = 3² 是完全平方数。','敲击 ÷9（×3 出根）得 3√2 后锁定。'] },
+  { id:'L1-3', tier:'L1', mode:'extract', title:'连锤 √72', par:3, N:72, targetK:6, targetM:2,
+    story:'72 里藏着不止一个完全平方因子！你可以分两次敲（4 和 9），也可以一锤敲出 36。',
+    hints:['72 = 36 × 2 = 4 × 9 × 2。','最终应提成 6√2，确保根号内只剩 2！'] },
+  { id:'L1-4', tier:'L1', mode:'extract', title:'五方 √75', par:2, N:75, targetK:5, targetM:3,
+    story:'看到以 25、50、75 结尾的数，立刻想到完全平方数 25！',
+    hints:['75 = 25 × 3，25 = 5²。','敲击 ÷25（×5 出根）得 5√3。'] },
+  { id:'L1-5', tier:'L1', mode:'combine', title:'同类初合', par:4,
+    story:'先分别化简 √8 与 √18，再把相同核心 √2 的系数相加！',
+    terms: [{ coef: 1, rad: 8 }, { coef: 1, rad: 18 }], targetCoef: 5, targetCore: 2,
+    hints:['√8 = 2√2，√18 = 3√2。','同核心合并：2 + 3 = 5，即 5√2。'] },
+
+  // L2 (5)
+  { id:'L2-1', tier:'L2', mode:'extract', title:'双因 √180', par:3, N:180, targetK:6, targetM:5,
+    story:'180 = 36 × 5，把 4 和 9（或直接 36）全部提出根号外！',
+    hints:['180 ÷ 36 = 5（也可先 ÷4 得 45，再 ÷9 得 5）。','结果 6√5，5 不含平方因子。'] },
+  { id:'L2-2', tier:'L2', mode:'combine', title:'三项加减', par:5,
+    story:'化简 √27 − √12 + √48，警惕第二项前面的负号！',
+    terms: [{ coef: 1, rad: 27 }, { coef: -1, rad: 12 }, { coef: 1, rad: 48 }], targetCoef: 5, targetCore: 3,
+    hints:['三项分别是 3√3、−2√3、+4√3。','3 − 2 + 4 = 5，结果为 5√3。'] },
+  { id:'L2-3', tier:'L2', mode:'combine', title:'带系合并', par:4,
+    story:'注意第一项外层原本就有系数 2：2√20 − √45 + √5。',
+    terms: [{ coef: 2, rad: 20 }, { coef: -1, rad: 45 }, { coef: 1, rad: 5 }], targetCoef: 2, targetCore: 5,
+    hints:['2√20 = 2×2√5 = 4√5；−√45 = −3√5。','4 − 3 + 1 = 2，结果为 2√5。'] },
+  { id:'L2-4', tier:'L2', mode:'rationalize', title:'单项有理化 I', par:3,
+    story:'分母不能留根号！给 6 / √3 选对乘子并约分。',
+    exprHtml: `<span class="frac"><span class="num">6</span><span class="den">√3</span></span>`,
+    options: [
+      { label: '分子分母同乘 √3', desc: '分母变为 (√3)² = 3', ok: true },
+      { label: '分子分母同加 √3', desc: '非法分式变形', ok: false, proof: '反例：(6+√3)/(√3+√3) ≈ 2.23，而 6/√3 ≈ 3.46，值被改变了！' }
+    ],
+    expandedText: '6√3 / 3  ⇒  约分得 c·√3（设置 c）',
+    targets: [{ label: '√3 系数', val: 2 }],
+    exactVal: 6 / Math.sqrt(3),
+    hints:['同乘 √3 得 6√3 / 3。','6 ÷ 3 = 2，结果为 2√3。'] },
+  { id:'L2-5', tier:'L2', mode:'rationalize', title:'单项有理化 II', par:3,
+    story:'将 10 / √5 化为最简二次根式。',
+    exprHtml: `<span class="frac"><span class="num">10</span><span class="den">√5</span></span>`,
+    options: [
+      { label: '分子分母同乘 √5', desc: '分母化为 5', ok: true },
+      { label: '直接约成 2/√1', desc: '10 和 √5 不可直接相除', ok: false, proof: '5 是 √5 的平方，不是 √5 本身！10/√5 = 2√5 ≈ 4.47 ≠ 2。' }
+    ],
+    expandedText: '10√5 / 5  ⇒  约分得 c·√5',
+    targets: [{ label: '√5 系数', val: 2 }],
+    exactVal: 10 / Math.sqrt(5),
+    hints:['同乘 √5 得 10√5 / 5。','约分后系数为 2，即 2√5。'] },
+
+  // L3 (4)
+  { id:'L3-1', tier:'L3', mode:'combine', title:'强基三连熔合', par:5,
+    story:'大数根式合并：√50 − √32 + √98，快速识别 25、16、49！',
+    terms: [{ coef: 1, rad: 50 }, { coef: -1, rad: 32 }, { coef: 1, rad: 98 }], targetCoef: 8, targetCore: 2,
+    hints:['50=25×2，32=16×2，98=49×2。','5 − 4 + 7 = 8，结果为 8√2。'] },
+  { id:'L3-2', tier:'L3', mode:'rationalize', title:'共轭初阵', par:3,
+    story:'分母是 √3 + 1！必须用共轭因式 (√3 − 1) 触发平方差公式。',
+    exprHtml: `<span class="frac"><span class="num">2</span><span class="den">√3 + 1</span></span>`,
+    options: [
+      { label: '同乘共轭 (√3 − 1)', desc: '分母 (√3)²−1² = 2', ok: true },
+      { label: '同乘 (√3 + 1)', desc: '交叉项无法消除', ok: false, proof: '(√3+1)² = 4 + 2√3，分母依然带着 √3！' }
+    ],
+    expandedText: '2(√3 − 1) / (3 − 1) = 2(√3 − 1) / 2  ⇒  c₁√3 + c₂',
+    targets: [{ label: '√3 系数', val: 1 }, { label: '常数项', val: -1 }],
+    exactVal: 2 / (Math.sqrt(3) + 1),
+    hints:['分母 3−1=2 恰好与分子 2 约掉！','剩下 1·√3 + (−1)。'] },
+  { id:'L3-3', tier:'L3', mode:'rationalize', title:'双根共轭炉', par:3,
+    story:'分母为 √5 − √3，挑选正确的共轭因式并化简分子系数。',
+    exprHtml: `<span class="frac"><span class="num">4</span><span class="den">√5 − √3</span></span>`,
+    options: [
+      { label: '同乘共轭 (√5 + √3)', desc: '分母 5 − 3 = 2', ok: true },
+      { label: '同乘 (√5 − √3)', desc: '产生 −2√15 交叉项', ok: false, proof: '(√5−√3)² = 8 − 2√15，分母仍有根号！' }
+    ],
+    expandedText: '4(√5 + √3) / (5 − 3) = 4(√5 + √3) / 2  ⇒  c₁√5 + c₂√3',
+    targets: [{ label: '√5 系数', val: 2 }, { label: '√3 系数', val: 2 }],
+    exactVal: 4 / (Math.sqrt(5) - Math.sqrt(3)),
+    hints:['分母 5−3=2，4÷2=2。','结果为 2√5 + 2√3。'] },
+  { id:'L3-4', tier:'L3', mode:'rationalize', title:'精准抵消', par:3,
+    story:'处理 5 / (√7 + √2)，观察分母差值与分子的完美约分。',
+    exprHtml: `<span class="frac"><span class="num">5</span><span class="den">√7 + √2</span></span>`,
+    options: [
+      { label: '同乘共轭 (√7 − √2)', desc: '分母 7 − 2 = 5', ok: true },
+      { label: '直接拆成 5/√7 + 5/√2', desc: '分母之和绝不能拆分！', ok: false, proof: '反例：5/(√7+√2)≈1.23，而 5/√7+5/√2≈5.43，差了4倍多！' }
+    ],
+    expandedText: '5(√7 − √2) / (7 − 2)  ⇒  c₁√7 + c₂√2',
+    targets: [{ label: '√7 系数', val: 1 }, { label: '√2 系数', val: -1 }],
+    exactVal: 5 / (Math.sqrt(7) + Math.sqrt(2)),
+    hints:['分母 7−2=5 与分子 5 直接约去。','结果是 1·√7 + (−1)·√2。'] },
+
+  // L4 (4)
+  { id:'L4-1', tier:'L4', mode:'rationalize', title:'奥赛共轭变式', par:3,
+    story:'化简 3 / (√6 − √3)，注意分子 3 与分母差 6−3=3 的秒约。',
+    exprHtml: `<span class="frac"><span class="num">3</span><span class="den">√6 − √3</span></span>`,
+    options: [
+      { label: '同乘共轭 (√6 + √3)', desc: '分母 6 − 3 = 3', ok: true },
+      { label: '把分母写成 √3', desc: '√6 − √3 ≠ √(6−3)', ok: false, proof: '反例：√6−√3 ≈ 0.717，而 √3 ≈ 1.732！' }
+    ],
+    expandedText: '3(√6 + √3) / (6 − 3)  ⇒  c₁√6 + c₂√3',
+    targets: [{ label: '√6 系数', val: 1 }, { label: '√3 系数', val: 1 }],
+    exactVal: 3 / (Math.sqrt(6) - Math.sqrt(3)),
+    hints:['同乘 √6+√3，分母 6−3=3。','约去 3 得 √6 + √3。'] },
+  { id:'L4-2', tier:'L4', mode:'nested', title:'二重根式·和', par:2,
+    story:'把 √(5 + 2√6) 还原为 √p + √q：找出满足 p+q=5 且 p·q=6 的正整数！',
+    a: 5, b: 6, sign: 1, targetP: 3, targetQ: 2,
+    hints:['寻找两数之和为 5、之积为 6。','3 + 2 = 5 且 3 × 2 = 6，故 √3 + √2！'] },
+  { id:'L4-3', tier:'L4', mode:'nested', title:'二重根式·非负铁律', par:2,
+    story:'拆解 √(8 − 2√15) = √p − √q。牢记 √(A²)=|A|≥0，必须保证 p > q！',
+    a: 8, b: 15, sign: -1, targetP: 5, targetQ: 3,
+    hints:['p+q=8 且 p·q=15。','因为结果必须非负，只能取 p=5, q=3，得 √5 − √3！'] },
+  { id:'L4-4', tier:'L4', mode:'telescope', title:'章节Boss：8项裂项相消', par:3,
+    story:'终极奥赛 Boss！计算 1/(1+√2) + 1/(√2+√3) + … + 1/(√8+√9) 的精确整数值！',
+    nTerms: 8, targetVal: 2,
+    hints:['每一项 1/(√k+√(k+1)) 有理化后都是 √(k+1) − √k。','中间项 −√2+√2…−√8+√8 全部抵消，只剩 √9 − √1 = 3 − 1 = 2！'] }
+];
+
+let state = {
+  lang: 'zh', muted: false, mode: 'start', levelIdx: 0,
+  moves: 0, errors: 0, hintsUsed: 0, paused: false,
+  // Mode-specific runtime
+  curK: 1, curM: 1,
+  combTerms: [], combVal: 0,
+  ratStage: 1, ratVals: [],
+  nestP: 2, nestQ: 1,
+  teleStage: 0, teleAns: 0,
+  sbSign: 1,
+  progress: {}
+};
+let historyRuns = [];
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d.progress) state.progress = d.progress;
+      if (Array.isArray(d.history)) historyRuns = d.history.slice(0, 5);
+      if (d.lang) state.lang = d.lang;
+      if (typeof d.muted === 'boolean') state.muted = d.muted;
+    }
+  } catch (e) {}
+}
+function persistSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      progress: state.progress, history: historyRuns.slice(0, 5),
+      lang: state.lang, muted: state.muted
+    }));
+  } catch (e) {}
+}
+function clearSave() {
+  state.progress = {}; historyRuns = []; persistSave(); renderHistory(); updateHUD(); beep(300, 0.08, 'sawtooth');
+}
+
+// Audio
+let audioCtx = null;
+function beep(f=520, d=0.09, t='sine', v=0.06) {
+  if (state.muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = t; o.frequency.value = f;
+    g.gain.setValueAtTime(v, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + d);
+  } catch (e) {}
+}
+function fanfare() {
+  beep(523, 0.1, 'triangle');
+  setTimeout(() => beep(659, 0.1, 'triangle'), 90);
+  setTimeout(() => beep(784, 0.2, 'triangle'), 180);
+}
+
+function applyI18n() {
+  const dict = I18N[state.lang] || I18N.zh;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (dict[k]) el.textContent = dict[k];
+  });
+  document.getElementById('btnLang').textContent = state.lang === 'zh' ? 'EN' : '中文';
+  document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊';
+}
+function toggleLang() { state.lang = state.lang === 'zh' ? 'en' : 'zh'; applyI18n(); persistSave(); }
+function toggleMute() { state.muted = !state.muted; applyI18n(); persistSave(); }
+
+function showView(m) {
+  state.mode = m;
+  document.getElementById('startView').classList.toggle('hidden', m !== 'start');
+  document.getElementById('gameView').classList.toggle('hidden', m !== 'game');
+  document.getElementById('sandboxView').classList.toggle('hidden', m !== 'sandbox');
+  document.getElementById('btnSandbox').classList.toggle('btn-active', m === 'sandbox');
+  if (m === 'sandbox') renderSandbox();
+  if (m === 'game') drawViz();
+}
+function startGame() { showView('game'); loadLevel(state.levelIdx); beep(580, 0.08, 'triangle'); }
+function startSandbox() { showView('sandbox'); beep(460, 0.08, 'triangle'); }
+function toggleSandbox() { showView(state.mode === 'sandbox' ? 'game' : 'sandbox'); }
+function togglePause() {
+  if (state.mode !== 'game') return;
+  state.paused = !state.paused;
+  document.getElementById('pauseModal').classList.toggle('open', state.paused);
+}
+function closeModals() {
+  ['levelsModal','theoremsModal','pauseModal','winModal'].forEach(id => document.getElementById(id).classList.remove('open'));
+  state.paused = false;
+}
+
+function simplifyRad(n) {
+  let k = 1, rem = n;
+  for (let d = 2; d * d <= rem; d++) {
+    while (rem % (d * d) === 0) { k *= d; rem = Math.round(rem / (d * d)); }
+  }
+  return [k, rem];
+}
+
+function fmtRad(k, m) {
+  if (m === 1) return String(k);
+  if (k === 1) return `√${m}`;
+  if (k === -1) return `−√${m}`;
+  return `${k}√${m}`;
+}
+
+function loadLevel(idx) {
+  state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const L = LEVELS[state.levelIdx];
+  state.moves = 0; state.errors = 0; state.hintsUsed = 0;
+  setFeedback('', '');
+
+  document.getElementById('lvlBadge').textContent = L.tier;
+  document.getElementById('lvlBadge').className = 'badge badge-' + L.tier;
+  document.getElementById('lvlTitle').textContent = `${L.id} · ${L.title}`;
+  document.getElementById('parBadge').textContent = `Par: ${L.par}`;
+  document.getElementById('anvilStory').textContent = L.story;
+
+  ['wbExtract','wbCombine','wbRat','wbNested','wbTele'].forEach(id => document.getElementById(id).classList.add('hidden'));
+
+  if (L.mode === 'extract') {
+    state.curK = 1; state.curM = L.N;
+    document.getElementById('wbExtract').classList.remove('hidden');
+    renderExtractUI();
+  } else if (L.mode === 'combine') {
+    state.combTerms = L.terms.map(t => ({ coef: t.coef, rad: t.rad, k: 1, m: t.rad }));
+    state.combVal = 0;
+    document.getElementById('wbCombine').classList.remove('hidden');
+    renderCombineUI();
+  } else if (L.mode === 'rationalize') {
+    state.ratStage = 1;
+    state.ratVals = L.targets.map(() => 0);
+    document.getElementById('wbRat').classList.remove('hidden');
+    renderRatUI();
+  } else if (L.mode === 'nested') {
+    state.nestP = 2; state.nestQ = 1;
+    document.getElementById('wbNested').classList.remove('hidden');
+    renderNestedUI();
+  } else if (L.mode === 'telescope') {
+    state.teleStage = 0; state.teleAns = 0;
+    document.getElementById('wbTele').classList.remove('hidden');
+    renderTeleUI();
+  }
+
+  updateHUD();
+  renderHistory();
+  drawViz();
+}
+
+function resetLevel() { loadLevel(state.levelIdx); }
+function nextLevel() { closeModals(); loadLevel((state.levelIdx + 1) % LEVELS.length); }
+
+// --- Mode A: Extract ---
+function renderExtractUI() {
+  const L = LEVELS[state.levelIdx];
+  document.getElementById('anvilExpr').textContent = `√${L.N}  =  ${fmtRad(state.curK, state.curM)}`;
+  document.getElementById('anvilSub').textContent = `精确数值 ≈ ${Math.sqrt(L.N).toFixed(5)} ｜ 当前面积分解：(${state.curK}×${state.curK}) × ${state.curM} = ${L.N}`;
+  document.getElementById('extStatus').textContent = fmtRad(state.curK, state.curM);
+
+  const grid = document.getElementById('hammerGrid');
+  grid.innerHTML = '';
+  const hammers = [
+    { sq: 4, root: 2 }, { sq: 9, root: 3 }, { sq: 16, root: 4 },
+    { sq: 25, root: 5 }, { sq: 36, root: 6 }, { sq: 49, root: 7 }
+  ];
+  hammers.forEach(h => {
+    const b = document.createElement('button');
+    b.className = 'hammer';
+    b.textContent = `🔨 ÷${h.sq} (×${h.root}出根)`;
+    b.onclick = () => strikeHammer(h.sq, h.root);
+    grid.appendChild(b);
+  });
+  // Misconception trap button
+  const trap = document.createElement('button');
+  trap.className = 'hammer trap';
+  trap.textContent = `⚠ 拆分加法 √(a+b)→√a+√b`;
+  trap.onclick = () => {
+    state.moves++; state.errors++; beep(175, 0.16, 'sawtooth');
+    setFeedback('err', `反例警报！√(9+16) = √25 = 5，但 √9 + √16 = 3 + 4 = 7！根号只能拆【乘法】，绝不能拆【加法】！`);
+    updateHUD();
+  };
+  grid.appendChild(trap);
+}
+
+function strikeHammer(sq, root) {
+  state.moves++;
+  if (state.curM % sq === 0) {
+    state.curK *= root;
+    state.curM = Math.round(state.curM / sq);
+    beep(620, 0.09, 'triangle');
+    setFeedback('ok', `✓ 敲出完全平方因子 ${sq} = ${root}²！当前化为 ${fmtRad(state.curK, state.curM)}。`);
+  } else {
+    state.errors++;
+    beep(190, 0.14, 'sawtooth');
+    setFeedback('err', `当前根号内的 ${state.curM} 不能被 ${sq} 整除！请检查 ${state.curM} 的平方因数。`);
+  }
+  renderExtractUI();
+  updateHUD();
+  drawViz();
+}
+
+function verifyExtract() {
+  const L = LEVELS[state.levelIdx];
+  state.moves++;
+  if (state.curK === L.targetK && state.curM === L.targetM) {
+    winLevel(`√${L.N} = ${fmtRad(L.targetK, L.targetM)}`);
+  } else {
+    state.errors++; beep(180, 0.15, 'sawtooth');
+    setFeedback('err', `还没化到最简！当前根号内的 ${state.curM} 仍含大于 1 的完全平方因子，请继续敲击铁锤。`);
+    updateHUD();
+  }
+}
+
+// --- Mode B: Combine ---
+function renderCombineUI() {
+  const L = LEVELS[state.levelIdx];
+  const exprStr = L.terms.map((t, i) => {
+    const s = t.coef < 0 ? ' − ' : (i === 0 ? '' : ' + ');
+    const absC = Math.abs(t.coef);
+    return s + (absC === 1 ? '' : absC) + `√${t.rad}`;
+  }).join('');
+  const curStr = state.combTerms.map((t, i) => {
+    const tot = t.coef * t.k;
+    const s = tot < 0 ? ' − ' : (i === 0 ? '' : ' + ');
+    return s + fmtRad(Math.abs(tot), t.m);
+  }).join('');
+  document.getElementById('anvilExpr').textContent = exprStr;
+  document.getElementById('anvilSub').textContent = `当前化简态：${curStr}  ≈  ${(L.targetCoef * Math.sqrt(L.targetCore)).toFixed(4)}`;
+
+  const row = document.getElementById('termRow');
+  row.innerHTML = '';
+  const allSameCore = state.combTerms.every(t => t.m === L.targetCore);
+  state.combTerms.forEach((t, idx) => {
+    const [, minM] = simplifyRad(t.rad);
+    const done = t.m === minM;
+    const card = document.createElement('div');
+    card.className = 'term-card' + (done ? ' done' : '');
+    const tot = t.coef * t.k;
+    card.innerHTML = `<div class="val">${fmtRad(tot, t.m)}</div>`;
+    const mb = document.createElement('div');
+    mb.className = 'mini-btns';
+    if (!done) {
+      [4, 9, 16, 25, 49].forEach(sq => {
+        if (t.m % sq === 0) {
+          const r = Math.round(Math.sqrt(sq));
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-cyan';
+          btn.textContent = `÷${sq}`;
+          btn.onclick = () => {
+            state.moves++; t.k *= r; t.m = Math.round(t.m / sq);
+            beep(640, 0.08, 'triangle');
+            renderCombineUI(); updateHUD(); drawViz();
+          };
+          mb.appendChild(btn);
+        }
+      });
+    } else {
+      mb.innerHTML = `<span class="badge badge-L1">已最简 ✓</span>`;
+    }
+    card.appendChild(mb);
+    row.appendChild(card);
+  });
+  document.getElementById('combVal').textContent = state.combVal;
+  document.getElementById('combCore').textContent = allSameCore ? `√${L.targetCore}` : '√?（先化简每项）';
+}
+
+function stepComb(d) {
+  state.combVal += d;
+  document.getElementById('combVal').textContent = state.combVal;
+  beep(440, 0.04);
+  drawViz();
+}
+
+function verifyCombine() {
+  const L = LEVELS[state.levelIdx];
+  state.moves++;
+  const allDone = state.combTerms.every(t => t.m === L.targetCore);
+  if (!allDone) {
+    state.errors++; beep(180, 0.16, 'sawtooth');
+    setFeedback('err', `还有根式未化到最简！不同核心的二次根式不能直接加减（如 √2+√3 ≠ √5）。请先点各项上的 ÷k² 按钮！`);
+    updateHUD(); return;
+  }
+  if (state.combVal === L.targetCoef) {
+    winLevel(`${L.targetCoef}√${L.targetCore}`);
+  } else {
+    state.errors++; beep(180, 0.16, 'sawtooth');
+    setFeedback('err', `系数不对！把上面已化简各项前的正负系数直接相加减，得到 √${L.targetCore} 的总系数。`);
+    updateHUD();
+  }
+}
+
+// --- Mode C: Rationalize ---
+function renderRatUI() {
+  const L = LEVELS[state.levelIdx];
+  document.getElementById('anvilExpr').innerHTML = L.exprHtml;
+  document.getElementById('anvilSub').textContent = `目标精确数值 ≈ ${L.exactVal.toFixed(5)} ｜ 消除分母中的所有根号`;
+
+  const cg = document.getElementById('conjGrid');
+  cg.innerHTML = '';
+  L.options.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'conj-opt' + (state.ratStage === 2 && opt.ok ? ' right' : '');
+    b.innerHTML = `<span class="code">${opt.label}</span><span class="desc">${opt.desc}</span>`;
+    b.onclick = () => {
+      if (state.ratStage === 2) return;
+      state.moves++;
+      if (opt.ok) {
+        state.ratStage = 2;
+        beep(680, 0.1, 'triangle');
+        setFeedback('ok', `✓ 分母根号已消除！请把约分后的最终系数填入下方步进器。`);
+        renderRatUI();
+      } else {
+        state.errors++; b.classList.add('wrong');
+        beep(180, 0.16, 'sawtooth');
+        setFeedback('err', `⚠ 误区反例：${opt.proof}`);
+      }
+      updateHUD(); drawViz();
+    };
+    cg.appendChild(b);
+  });
+
+  const rb = document.getElementById('ratReduceBox');
+  rb.classList.toggle('hidden', state.ratStage !== 2);
+  if (state.ratStage === 2) {
+    document.getElementById('ratExpanded').textContent = L.expandedText;
+    const st = document.getElementById('ratSteppers');
+    st.innerHTML = '';
+    L.targets.forEach((t, i) => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex;align-items:center;gap:6px;';
+      wrap.innerHTML = `<span style="font-size:12px;color:var(--muted);">${t.label}：</span>`;
+      const sp = document.createElement('div');
+      sp.className = 'stepper';
+      const b1 = document.createElement('button'); b1.className = 'btn'; b1.textContent = '−';
+      const nv = document.createElement('span'); nv.className = 'num-val'; nv.textContent = state.ratVals[i];
+      const b2 = document.createElement('button'); b2.className = 'btn'; b2.textContent = '+';
+      b1.onclick = () => { state.ratVals[i]--; nv.textContent = state.ratVals[i]; beep(420, 0.04); };
+      b2.onclick = () => { state.ratVals[i]++; nv.textContent = state.ratVals[i]; beep(480, 0.04); };
+      sp.append(b1, nv, b2);
+      wrap.appendChild(sp);
+      st.appendChild(wrap);
+    });
+  }
+}
+
+function verifyRat() {
+  const L = LEVELS[state.levelIdx];
+  state.moves++;
+  const ok = L.targets.every((t, i) => state.ratVals[i] === t.val);
+  if (ok) {
+    winLevel(`有理化完成（精确值 ≈ ${L.exactVal.toFixed(4)}）`);
+  } else {
+    state.errors++; beep(180, 0.16, 'sawtooth');
+    setFeedback('err', `约分后的系数还不准确！请核对分子与分母 (a−b) 相除后的正负号与数值。`);
+    updateHUD();
+  }
+}
+
+// --- Mode D1: Nested ---
+function renderNestedUI() {
+  const L = LEVELS[state.levelIdx];
+  const sgn = L.sign > 0 ? '+' : '−';
+  document.getElementById('anvilExpr').textContent = `√( ${L.a} ${sgn} 2√${L.b} )`;
+  const exact = Math.sqrt(L.a + L.sign * 2 * Math.sqrt(L.b));
+  document.getElementById('anvilSub').textContent = `目标精确值 ≈ ${exact.toFixed(5)} ｜ 寻找 p+q=${L.a} 且 p·q=${L.b}`;
+  document.getElementById('nestP').textContent = state.nestP;
+  document.getElementById('nestQ').textContent = state.nestQ;
+  const sum = state.nestP + state.nestQ, prod = state.nestP * state.nestQ;
+  document.getElementById('nestLive').textContent = `当前：p+q = ${sum}（目标 ${L.a}），p·q = ${prod}（目标 ${L.b}）`;
+}
+function stepNested(which, d) {
+  if (which === 'p') state.nestP = Math.max(1, Math.min(12, state.nestP + d));
+  else state.nestQ = Math.max(1, Math.min(12, state.nestQ + d));
+  beep(460, 0.04);
+  renderNestedUI(); drawViz();
+}
+function verifyNested() {
+  const L = LEVELS[state.levelIdx];
+  state.moves++;
+  const p = state.nestP, q = state.nestQ;
+  if (p + q === L.a && p * q === L.b) {
+    if (L.sign < 0 && p < q) {
+      state.errors++; beep(175, 0.18, 'sawtooth');
+      setFeedback('err', `⚠ 非负性铁律警报！√${p} − √${q} < 0，但算术平方根必须 ≥ 0！因为 √(A²)=|A|，请把大数放在 p（p > q）！`);
+      updateHUD(); return;
+    }
+    const sgn = L.sign > 0 ? '+' : '−';
+    winLevel(`√(${L.a}${sgn}2√${L.b}) = √${Math.max(p,q)} ${sgn} √${Math.min(p,q)}`);
+  } else {
+    state.errors++; beep(180, 0.15, 'sawtooth');
+    setFeedback('err', `当前 p+q=${p+q}、p·q=${p*q}，与目标 (${L.a}, ${L.b}) 不匹配，请继续调节 p 与 q。`);
+    updateHUD();
+  }
+}
+
+// --- Mode D2: Telescope Boss ---
+function renderTeleUI() {
+  document.getElementById('anvilExpr').textContent = `1/(1+√2) + 1/(√2+√3) + … + 1/(√8+√9)`;
+  document.getElementById('anvilSub').textContent = `共 8 项链式无理分母求和 · 逐步裂项相消`;
+  const ch = document.getElementById('teleChain');
+  ch.innerHTML = '';
+  for (let k = 1; k <= 8; k++) {
+    if (state.teleStage === 0) {
+      const p = document.createElement('span');
+      p.className = 'tele-pill';
+      p.textContent = `1/(√${k}+√${k+1})`;
+      ch.appendChild(p);
+    } else {
+      const p1 = document.createElement('span');
+      p1.className = 'tele-pill ' + (state.teleStage === 2 ? (k === 1 ? 'survive' : 'cancel') : 'split');
+      p1.textContent = `−√${k}`;
+      const p2 = document.createElement('span');
+      p2.className = 'tele-pill ' + (state.teleStage === 2 ? (k === 8 ? 'survive' : 'cancel') : 'split');
+      p2.textContent = `+√${k+1}`;
+      ch.append(p1, p2);
+    }
+  }
+  document.getElementById('btnTeleSplit').disabled = state.teleStage >= 1;
+  document.getElementById('btnTeleCancel').disabled = state.teleStage !== 1;
+  document.getElementById('teleAns').textContent = state.teleAns;
+}
+function teleSplit() {
+  state.moves++; state.teleStage = 1; beep(620, 0.1, 'triangle');
+  setFeedback('ok', '✓ 8 项全部通过共轭因式 (√(k+1)−√k) 裂项成功！观察相邻项的正负号。');
+  renderTeleUI(); updateHUD(); drawViz();
+}
+function teleCancel() {
+  state.moves++; state.teleStage = 2; beep(740, 0.12, 'triangle');
+  setFeedback('ok', '⚡ 中间 14 项正负全部湮灭！只剩 −√1 与 +√9，算出最终整数填入右侧！');
+  renderTeleUI(); updateHUD(); drawViz();
+}
+function stepTele(d) {
+  state.teleAns += d;
+  document.getElementById('teleAns').textContent = state.teleAns;
+  beep(460, 0.04);
+}
+function verifyTele() {
+  const L = LEVELS[state.levelIdx];
+  state.moves++;
+  if (state.teleStage < 2) {
+    state.errors++; beep(180, 0.15, 'sawtooth');
+    setFeedback('hint', '请先按顺序点击①共轭裂项变形 与 ②抵消中间相反项，再提交最终整数答案！');
+    updateHUD(); return;
+  }
+  if (state.teleAns === L.targetVal) {
+    winLevel('√9 − √1 = 3 − 1 = 2（完美通关全章节！）');
+  } else {
+    state.errors++; beep(180, 0.15, 'sawtooth');
+    setFeedback('err', '再算一次：+√9 − √1 = 3 − 1 = ?');
+    updateHUD();
+  }
+}
+
+// Win & Stars
+function winLevel(resultSummary) {
+  const L = LEVELS[state.levelIdx];
+  const stars = (state.errors === 0 && state.moves <= L.par) ? 3 : (state.errors <= 1 ? 2 : 1);
+  const prev = state.progress[L.id] || 0;
+  if (stars > prev) state.progress[L.id] = stars;
+  historyRuns.unshift({
+    id: L.id, title: L.title, stars, moves: state.moves, errors: state.errors,
+    at: new Date().toLocaleTimeString()
+  });
+  historyRuns = historyRuns.slice(0, 5);
+  persistSave();
+  fanfare();
+  updateHUD();
+  renderHistory();
+
+  document.getElementById('winStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  document.getElementById('winTitle').textContent = `${L.id} ${L.title} · 锻造通关！`;
+  document.getElementById('winDesc').textContent = `用步 ${state.moves}（Par ${L.par}），失误 ${state.errors} 次。最终结果：${resultSummary}`;
+  const unlocked = THEOREMS.find(t => t.unlockAt === state.levelIdx);
+  const wt = document.getElementById('winTheorem');
+  if (unlocked) {
+    wt.classList.remove('hidden');
+    wt.innerHTML = `📘 解锁定理【${unlocked.title}】：${unlocked.body}`;
+  } else wt.classList.add('hidden');
+  document.getElementById('btnNextLvl').textContent = state.levelIdx === LEVELS.length - 1 ? '重回第 1 关' : '下一关 →';
+  document.getElementById('winModal').classList.add('open');
+}
+
+function useHint() {
+  const L = LEVELS[state.levelIdx];
+  const h = L.hints[Math.min(state.hintsUsed, L.hints.length - 1)];
+  state.hintsUsed++;
+  setFeedback('hint', `💡 提示 ${Math.min(state.hintsUsed, 2)}/2：${h}`);
+  beep(500, 0.06);
+}
+function setFeedback(kind, txt) {
+  const b = document.getElementById('feedbackBox');
+  if (!txt) { b.classList.add('hidden'); return; }
+  b.className = 'feedback ' + kind; b.textContent = txt;
+}
+function updateHUD() {
+  const L = LEVELS[state.levelIdx];
+  document.getElementById('mMoves').textContent = state.moves;
+  document.getElementById('mErr').textContent = state.errors;
+  const s = state.progress[L.id] || 0;
+  document.getElementById('mStars').textContent = '★'.repeat(s) + '☆'.repeat(3 - s);
+  document.getElementById('mProg').textContent = `${Object.keys(state.progress).length}/${LEVELS.length}`;
+}
+function renderHistory() {
+  const box = document.getElementById('historyBox');
+  if (!historyRuns.length) {
+    box.innerHTML = `<div class="history-row"><span>暂无结算记录</span><span>—</span></div>`;
+    return;
+  }
+  box.innerHTML = historyRuns.map(r =>
+    `<div class="history-row"><span>${r.id} ${r.title} (${r.at})</span><span style="color:var(--gold);">${'★'.repeat(r.stars)} · ${r.moves}步</span></div>`
+  ).join('');
+}
+
+function openLevels() {
+  const g = document.getElementById('levelGrid'); g.innerHTML = '';
+  LEVELS.forEach((L, i) => {
+    const st = state.progress[L.id] || 0;
+    const t = document.createElement('div');
+    t.className = 'lvl-tile' + (i === state.levelIdx ? ' current' : '') + (st ? ' cleared' : '');
+    t.innerHTML = `<div class="id">${L.id}</div><div class="nm">${L.title}</div><div class="st">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>`;
+    t.onclick = () => { closeModals(); showView('game'); loadLevel(i); };
+    g.appendChild(t);
+  });
+  document.getElementById('levelsModal').classList.add('open');
+}
+function openTheorems() {
+  const done = Object.keys(state.progress).length;
+  document.getElementById('theoremList').innerHTML = THEOREMS.map(t => {
+    const ok = done >= t.unlockAt || t.unlockAt === 0;
+    return `<div class="theorem-item ${ok?'':'locked'}"><strong>${ok?'✅':'🔒'} ${t.title}</strong><p>${ok?t.body:`通关第 ${t.unlockAt} 关后解锁`}</p></div>`;
+  }).join('');
+  document.getElementById('theoremsModal').classList.add('open');
+}
+
+// --- Canvas Visualizations ---
+function drawSquareGrid(canvasId, k, m, totalN) {
+  const c = document.getElementById(canvasId); if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#090d1a'; ctx.fillRect(0, 0, W, H);
+
+  const side = Math.min(W - 140, H - 70);
+  const ox = (W - side) / 2, oy = 32;
+  const cell = side / k;
+
+  for (let r = 0; r < k; r++) {
+    for (let col = 0; col < k; col++) {
+      ctx.fillStyle = (r + col) % 2 === 0 ? 'rgba(56,189,248,0.16)' : 'rgba(245,158,11,0.14)';
+      ctx.fillRect(ox + col * cell, oy + r * cell, cell, cell);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.4;
+      ctx.strokeRect(ox + col * cell, oy + r * cell, cell, cell);
+      if (cell > 34) {
+        ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`S=${m}`, ox + col * cell + cell / 2, oy + r * cell + cell / 2 + 4);
+      }
+    }
+  }
+  // Outer frame
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.6;
+  ctx.strokeRect(ox, oy, side, side);
+
+  // Dimension labels
+  ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(`边长 = ${fmtRad(k, m)} ≈ ${Math.sqrt(totalN).toFixed(3)}`, W / 2, oy + side + 24);
+  ctx.fillStyle = '#34d399'; ctx.font = 'bold 12px monospace';
+  ctx.fillText(`总面积 = ${totalN} = (${k}×${k}) × ${m}`, W / 2, 20);
+}
+
+function drawNumberLine(canvasId, segments, targetVal, label) {
+  const c = document.getElementById(canvasId); if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#090d1a'; ctx.fillRect(0, 0, W, H);
+
+  const vals = [0, targetVal];
+  let acc = 0;
+  segments.forEach(s => { acc += s.val; vals.push(acc); });
+  const minX = Math.min(-1, ...vals) - 1;
+  const maxX = Math.max(4, ...vals) + 1;
+  const toX = x => 36 + ((x - minX) / (maxX - minX)) * (W - 72);
+  const axisY = H * 0.68;
+
+  // Axis
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(24, axisY); ctx.lineTo(W - 24, axisY); ctx.stroke();
+  for (let x = Math.ceil(minX); x <= Math.floor(maxX); x++) {
+    const px = toX(x);
+    ctx.beginPath(); ctx.moveTo(px, axisY - 5); ctx.lineTo(px, axisY + 5); ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(String(x), px, axisY + 20);
+  }
+
+  // Segments
+  let cur = 0;
+  segments.forEach((s, idx) => {
+    const y = axisY - 38 - idx * 34;
+    const x1 = toX(cur), x2 = toX(cur + s.val);
+    ctx.strokeStyle = s.val >= 0 ? '#38bdf8' : '#fb7185';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+    ctx.fillStyle = s.val >= 0 ? '#bae6fd' : '#fecdd3';
+    ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(s.label, (x1 + x2) / 2, y - 8);
+    cur += s.val;
+  });
+
+  // Target marker
+  const tx = toX(targetVal);
+  ctx.fillStyle = '#34d399';
+  ctx.beginPath(); ctx.arc(tx, axisY, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(`${label} ≈ ${targetVal.toFixed(3)}`, tx, axisY + 42);
+}
+
+function drawViz() {
+  const L = LEVELS[state.levelIdx];
+  if (L.mode === 'extract') {
+    document.getElementById('vizTitle').textContent = '几何面积网格（证明 √(k²m) = k√m）';
+    document.getElementById('vizReadout').textContent = `${state.curK}×${state.curK} 网格`;
+    drawSquareGrid('vizCanvas', state.curK, state.curM, L.N);
+  } else if (L.mode === 'combine') {
+    document.getElementById('vizTitle').textContent = '数轴同类根式矢量拼接';
+    const segs = state.combTerms.map(t => ({
+      val: t.coef * Math.sqrt(t.rad),
+      label: fmtRad(t.coef * t.k, t.m)
+    }));
+    const tot = L.targetCoef * Math.sqrt(L.targetCore);
+    document.getElementById('vizReadout').textContent = `和 ≈ ${tot.toFixed(3)}`;
+    drawNumberLine('vizCanvas', segs, tot, '目标和');
+  } else if (L.mode === 'rationalize') {
+    document.getElementById('vizTitle').textContent = '有理化前后数值恒等校验';
+    document.getElementById('vizReadout').textContent = `精确值 ≈ ${L.exactVal.toFixed(4)}`;
+    drawNumberLine('vizCanvas', [{ val: L.exactVal, label: '原分式精确值' }], L.exactVal, '有理化等价点');
+  } else if (L.mode === 'nested') {
+    const exact = Math.sqrt(L.a + L.sign * 2 * Math.sqrt(L.b));
+    const guess = Math.sqrt(state.nestP) + L.sign * Math.sqrt(state.nestQ);
+    document.getElementById('vizTitle').textContent = '二重根式与 √p ± √q 对比';
+    document.getElementById('vizReadout').textContent = `当前试算 ≈ ${guess.toFixed(3)}`;
+    drawNumberLine('vizCanvas', [{ val: guess, label: `√${state.nestP}${L.sign>0?'+':'−'}√${state.nestQ}` }], exact, '目标二重根式');
+  } else if (L.mode === 'telescope') {
+    document.getElementById('vizTitle').textContent = '裂项相消累计进度';
+    const segs = [];
+    for (let k = 1; k <= 8; k++) segs.push({ val: Math.sqrt(k+1) - Math.sqrt(k), label: k<=3?`√${k+1}−√${k}`:'' });
+    document.getElementById('vizReadout').textContent = '√9 − √1 = 2';
+    drawNumberLine('vizCanvas', [{ val: 3, label: '+√9' }, { val: -1, label: '−√1' }], 2, '最终精确和');
+  }
+}
+
+// --- Sandbox ---
+function setSbSign(s) {
+  state.sbSign = s;
+  document.getElementById('sbPlus').classList.toggle('btn-active', s === 1);
+  document.getElementById('sbMinus').classList.toggle('btn-active', s === -1);
+  renderSandbox();
+}
+function renderSandbox() {
+  const N = +document.getElementById('sbN').value;
+  document.getElementById('sbNv').textContent = N;
+  const [k, m] = simplifyRad(N);
+  document.getElementById('sbRadOut').textContent =
+    `√${N} = ${fmtRad(k, m)}  (≈ ${Math.sqrt(N).toFixed(5)}) ｜ 完全平方因子 k² = ${k*k}，无平方因子核心 m = ${m}`;
+  document.getElementById('sbExactBadge').textContent = fmtRad(k, m);
+  drawSquareGrid('sbCanvas', k, m, N);
+
+  const c = +document.getElementById('sbC').value;
+  let a = +document.getElementById('sbA').value;
+  let b = +document.getElementById('sbB').value;
+  if (a === b) a = b + 1;
+  document.getElementById('sbCv').textContent = c;
+  document.getElementById('sbAv').textContent = a;
+  document.getElementById('sbBv').textContent = b;
+  const sgn = state.sbSign > 0 ? '+' : '−';
+  const opp = state.sbSign > 0 ? '−' : '+';
+  const den = a - b;
+  const exact = c / (Math.sqrt(a) + state.sbSign * Math.sqrt(b));
+  document.getElementById('sbConjOut').textContent =
+    `${c} / (√${a} ${sgn} √${b}) = ${c}(√${a} ${opp} √${b}) / (${a} − ${b}) = ${c}(√${a} ${opp} √${b}) / ${den} ≈ ${exact.toFixed(5)}`;
+
+  const lhs = Math.sqrt(a + b), rhs = Math.sqrt(a) + Math.sqrt(b);
+  document.getElementById('sbInequality').textContent =
+    `√(${a}+${b}) = √${a+b} ≈ ${lhs.toFixed(4)}  <  √${a} + √${b} ≈ ${rhs.toFixed(4)}（差值 ${(rhs-lhs).toFixed(4)}，永远不相等！）`;
+}
+
+// Keyboard
+window.addEventListener('keydown', e => {
+  if (state.mode !== 'game') return;
+  if (e.key === 'h' || e.key === 'H') useHint();
+  else if (e.key === 'r' || e.key === 'R') resetLevel();
+  else if (e.key === 'p' || e.key === 'P') togglePause();
+});
+
+// Deterministic GA contract v1
+window.__GA__ = {
+  version: '1.0',
+  id: 'm-g8s2-01',
+  title: '根号锻造炉：完全平方提取与有理化工坊',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  getState: () => ({
+    mode: state.mode, levelIdx: state.levelIdx, levelId: LEVELS[state.levelIdx].id,
+    moves: state.moves, errors: state.errors, cleared: Object.keys(state.progress).length
+  }),
+  loadLevel: i => { showView('game'); loadLevel(i); },
+  setMode: m => showView(m),
+  reset: () => resetLevel()
+};
+window.__GA_READY__ = true;
+
+loadSave();
+applyI18n();
+renderHistory();
+updateHUD();
+</script>
+</body>
+</html>

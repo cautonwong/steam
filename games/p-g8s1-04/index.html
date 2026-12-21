@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>光学反射、折射与全反射光路工坊 · Optics Ray Lab</title>
+<style>
+  :root {
+    --bg: #080d18; --panel: #10192b; --panel-2: #17233b; --border: #253657;
+    --text: #e7eef9; --muted: #90a4c7; --accent: #38bdf8; --laser: #fb7185;
+    --good: #34d399; --warn: #fbbf24; --purp: #c084fc;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.45; }
+  button, input { font-family: inherit; }
+  button {
+    cursor: pointer; border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    border-radius: 10px; padding: 8px 12px; min-height: 40px; font-weight: 600;
+    transition: transform .08s ease, background .15s ease, border-color .15s ease;
+  }
+  button:hover { border-color: var(--accent); background: #203052; }
+  button:active { transform: scale(0.97); }
+  button.primary { background: linear-gradient(135deg, #0284c7, #e11d48); border-color: #7dd3fc; color: #fff; }
+  button.ghost { background: transparent; }
+  button.warn { background: rgba(251,191,36,.14); border-color: var(--warn); color: #fde68a; }
+  button.danger { background: rgba(251,113,133,.14); border-color: var(--laser); color: #fecdd3; }
+
+  .app { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; max-width: 1480px; margin: 0 auto; }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px; background: rgba(16,25,43,.94); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 20; backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link {
+    text-decoration: none; color: var(--muted); font-size: 13px; font-weight: 600;
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2);
+    display: inline-flex; align-items: center; min-height: 36px;
+  }
+  .back-link:hover { color: var(--text); border-color: var(--accent); }
+  h1 { margin: 0; font-size: 16px; }
+  .sub { font-size: 11.5px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pill { padding: 4px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .pill.stars { color: var(--warn); }
+
+  main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(330px, 0.95fr); gap: 12px; padding: 12px; align-items: start; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; padding: 8px; gap: 10px; } button { min-height: 44px; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .canvas-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--panel-2);
+  }
+  .mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mode-tabs button { min-height: 34px; padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+  .mode-tabs button.active { background: rgba(56,189,248,.18); border-color: var(--accent); color: #e0f2fe; }
+  .canvas-wrap {
+    position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 300px;
+    background: radial-gradient(circle at 50% 45%, #12203b, #070b15 80%);
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .canvas-hud { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+  .hud-badge { background: rgba(8,13,24,.82); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-family: var(--mono); font-size: 11.5px; }
+  .telemetry {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+    padding: 10px 12px; border-top: 1px solid var(--border); background: #0a1120;
+  }
+  @media (max-width: 600px) { .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .metric { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 7px 9px; }
+  .metric .k { font-size: 11px; color: var(--muted); }
+  .metric .v { font-family: var(--mono); font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .v.accent { color: var(--accent); } .v.good { color: var(--good); } .v.warn { color: var(--warn); } .v.laser { color: var(--laser); }
+
+  .side { display: flex; flex-direction: column; gap: 10px; }
+  .panel-body { padding: 12px 14px; }
+  .tier-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; font-family: var(--mono); margin-right: 6px; }
+  .t-L1 { background: rgba(52,211,153,.18); color: #6ee7b7; border: 1px solid rgba(52,211,153,.4); }
+  .t-L2 { background: rgba(56,189,248,.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,.4); }
+  .t-L3 { background: rgba(192,132,252,.18); color: #e9d5ff; border: 1px solid rgba(192,132,252,.4); }
+  .t-L4 { background: rgba(251,113,133,.18); color: #fecdd3; border: 1px solid rgba(251,113,133,.4); }
+  .level-title { font-size: 16px; font-weight: 700; margin: 6px 0 4px; }
+  .eq-box { font-family: var(--mono); font-size: 13px; color: #bae6fd; background: #09101f; border: 1px dashed #2e436d; border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
+  .prompt-text { color: #dbe7f7; margin: 6px 0 10px; }
+
+  .slider-row { display: grid; grid-template-columns: 82px 1fr 58px; align-items: center; gap: 8px; margin: 7px 0; }
+  .slider-row label { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--laser); height: 24px; }
+  .slider-row .val { font-family: var(--mono); font-size: 12px; text-align: right; background: #09101f; border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; }
+
+  .inputs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; margin: 10px 0; }
+  .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-family: var(--mono); }
+  .field input { width: 100%; background: #09101f; color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-family: var(--mono); font-size: 14px; min-height: 40px; }
+  .field input:focus { outline: none; border-color: var(--accent); }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .btn-row > button { flex: 1 1 auto; }
+  .feedback { margin-top: 10px; padding: 9px 11px; border-radius: 10px; font-size: 13px; border: 1px solid var(--border); background: #0a1120; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { border-color: var(--good); background: rgba(52,211,153,.1); color: #bbf7d0; }
+  .feedback.err { border-color: var(--laser); background: rgba(251,113,133,.1); color: #fecdd3; }
+  .feedback.hint { border-color: var(--warn); background: rgba(251,191,36,.09); color: #fef08a; }
+  .sb-readout { font-family: var(--mono); font-size: 12px; background: #09101f; border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; margin-top: 8px; display: grid; gap: 4px; }
+
+  .runs-list { display: grid; gap: 6px; margin-top: 8px; }
+  .run-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); font-family: var(--mono); font-size: 12px; }
+  .sr-hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .hidden { display: none !important; }
+
+  .overlay { position: fixed; inset: 0; z-index: 60; background: rgba(4,8,16,.84); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 14px; }
+  .overlay.show { display: flex; }
+  .modal { width: min(760px, 100%); max-height: 90vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+  .modal h2 { margin: 0 0 8px; font-size: 20px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; }
+  .lvl-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 9px; border-radius: 12px; text-align: left; min-height: 68px; }
+  .lvl-btn.active { border-color: var(--accent); background: rgba(56,189,248,.16); }
+  .lvl-btn.done { border-color: rgba(52,211,153,.55); }
+  .lvl-btn .id { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .lvl-btn .nm { font-size: 12px; line-height: 1.25; }
+  .lvl-btn .st { font-size: 12px; color: var(--warn); }
+  .codex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; }
+  .codex-item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+  .codex-item h4 { margin: 0 0 4px; font-size: 13.5px; color: var(--accent); }
+  .codex-item .fx { font-family: var(--mono); font-size: 12px; color: #e2e8f0; margin-bottom: 4px; }
+  .codex-item p { margin: 0; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <a class="back-link" href="../../index.html" id="backLink">← 返回总览</a>
+      <div>
+        <h1 id="appTitle">光学反射、折射与全反射光路工坊</h1>
+        <div class="sub" id="appSub">p-g8s1-04 · 入射角=反射角、斯涅尔定律与全反射 · 18关</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="progPill">0 / 18</span>
+      <span class="pill stars" id="starPill">★ 0 / 54</span>
+      <button id="btnLevels" class="ghost">选关</button>
+      <button id="btnSandbox" class="ghost">沙盒</button>
+      <button id="btnCodex" class="ghost">定理图鉴</button>
+      <button id="btnPause" class="ghost">暂停</button>
+      <button id="btnMute" class="ghost">🔊</button>
+      <button id="btnLang" class="ghost">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="canvas-toolbar">
+        <div class="mode-tabs" id="viewTabs">
+          <button data-mode="campaign" class="active" id="tabCampaign">战役关卡</button>
+          <button data-mode="sandbox-snell" id="tabSbSnell">沙盒：斯涅尔与全反射</button>
+          <button data-mode="sandbox-mirror" id="tabSbMirror">沙盒：双镜光路角器</button>
+        </div>
+        <button id="btnResetView" style="min-height:32px;padding:4px 9px;font-size:12px;">重置参数</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="sceneCanvas"></canvas>
+        <div class="canvas-hud">
+          <div class="hud-badge" id="hudEngine">ENGINE: reflect</div>
+          <div class="hud-badge" id="hudMedium">n₁=1.00 → n₂=1.50</div>
+          <div class="hud-badge" id="hudStatus">NORMAL RAY</div>
+        </div>
+      </div>
+      <div class="telemetry">
+        <div class="metric"><div class="k" id="tk1">入射角 θ₁</div><div class="v laser" id="tv1">30°</div></div>
+        <div class="metric"><div class="k" id="tk2">反射角 θr</div><div class="v accent" id="tv2">30°</div></div>
+        <div class="metric"><div class="k" id="tk3">折射角 θ₂</div><div class="v good" id="tv3">—</div></div>
+        <div class="metric"><div class="k" id="tk4">临界角 θc / 偏折</div><div class="v warn" id="tv4">—</div></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card" id="campaignPanel">
+        <div class="panel-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <span class="tier-chip t-L1" id="lvlTier">L1</span>
+              <span style="font-family:var(--mono);font-size:12px;color:var(--muted);" id="lvlCode">L1-1 · 1 / 18</span>
+            </div>
+            <div style="font-size:12px;color:var(--warn);" id="lvlBest">☆☆☆</div>
+          </div>
+          <div class="level-title" id="lvlTitle">入射角与法线直觉</div>
+          <div class="eq-box" id="lvlEq">光线与镜面夹角 = 35°</div>
+          <div class="prompt-text" id="lvlPrompt"></div>
+          <div id="campaignSliders"></div>
+          <div class="inputs-grid" id="answerInputs"></div>
+          <div class="btn-row">
+            <button class="primary" id="btnSubmit">提交验证</button>
+            <button class="warn" id="btnHint">提示 (0/2)</button>
+            <button id="btnRetry">重玩本关</button>
+            <button id="btnNext">下一关 →</button>
+          </div>
+          <div class="sr-hint" id="metaLine"></div>
+          <div class="feedback" id="feedbackBox"></div>
+        </div>
+      </section>
+
+      <section class="card hidden" id="sandboxPanel">
+        <div class="panel-body">
+          <div class="level-title" id="sbTitle">自由实验室 · 斯涅尔折射与全反射</div>
+          <div class="prompt-text" id="sbDesc" style="margin-bottom:8px;">自由调节两侧折射率 n₁、n₂ 与入射角 θ₁，实时触发全反射、布儒斯特角与光速变化。</div>
+          <div id="sbControls"></div>
+          <div class="sb-readout" id="sbReadout"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="panel-body" style="padding:10px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <strong style="font-size:13px;" id="recentTitle">最近 5 次结算记录</strong>
+            <button id="btnClearSave" class="danger" style="min-height:30px;padding:3px 8px;font-size:11.5px;">清空存档</button>
+          </div>
+          <div class="runs-list" id="recentRuns"></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<div class="overlay show" id="startOverlay">
+  <div class="modal" style="max-width:600px;">
+    <div style="margin-bottom:8px;"><span class="tier-chip t-L2">PHYSICS · G8S1</span><span class="tier-chip t-L3">18 LEVELS · 30+ MIN</span></div>
+    <h2>光学反射、折射与全反射光路工坊</h2>
+    <p style="color:var(--muted);margin:6px 0 12px;">以真实几何光学定律（反射定律、平面镜成像、斯涅尔定律、全反射、布儒斯特角、玻璃砖侧移与棱镜最小偏向角）为核心引擎，实时追踪激光光路。</p>
+    <div class="codex-grid" style="margin-bottom:14px;">
+      <div class="codex-item"><h4>L1–L2 · 反射与折射</h4><p>10 关：法线夹角、镜转 2α、穿衣镜 H/2、双镜角、斯涅尔、光速与视深。</p></div>
+      <div class="codex-item"><h4>L3–L4 · 全反射与 Boss</h4><p>8 关：临界角、布儒斯特角、玻璃砖侧移、光纤导光、水下圆窗与棱镜 Boss。</p></div>
+    </div>
+    <div class="btn-row">
+      <button class="primary" id="btnStartPlay">开始战役</button>
+      <button id="btnStartContinue">继续上次进度</button>
+      <button id="btnStartSandbox">进入自由沙盒</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="levelsOverlay"><div class="modal"><div class="modal-head"><h2 id="levelsModalTitle">选择关卡（18 关）</h2><button id="btnCloseLevels">关闭</button></div><div class="level-grid" id="levelGrid"></div></div></div>
+<div class="overlay" id="codexOverlay"><div class="modal"><div class="modal-head"><h2 id="codexModalTitle">光学核心定律图鉴（8 条）</h2><button id="btnCloseCodex">关闭</button></div><div class="codex-grid" id="codexGrid"></div></div></div>
+<div class="overlay" id="pauseOverlay"><div class="modal" style="max-width:440px;"><div class="modal-head"><h2 id="pauseTitle">已暂停</h2><button id="btnResume">继续游戏</button></div><p style="color:var(--muted);margin:0 0 12px;">进度已自动保存至 localStorage。</p><div class="btn-row"><button class="primary" id="btnPauseResume">继续</button><button id="btnPauseRetry">重玩本关</button><button id="btnPauseLevels">选关</button></div></div></div>
+<div class="overlay" id="resultOverlay"><div class="modal" style="max-width:480px;"><h2 id="resTitle">关卡达成！</h2><div style="font-size:28px;color:var(--warn);letter-spacing:4px;margin:6px 0;" id="resStars">★★★</div><p id="resBody" style="color:#dbe7f7;margin:6px 0 12px;"></p><div class="btn-row"><button class="primary" id="btnResNext">下一关 →</button><button id="btnResRetry">重玩刷星</button><button id="btnResLevels">返回选关</button></div></div></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'ga_p_g8s1_04_v1';
+  let rngState = 20261220;
+  function seedRng(s) { rngState = (Number(s) || 20261220) >>> 0; }
+
+  // Web Audio
+  let audioCtx = null, muted = false;
+  function ensureAudio() {
+    if (muted) return null;
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function tone(f, d = 0.08, type = 'sine', g = 0.055, delay = 0) {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime + delay, o = ctx.createOscillator(), gn = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    gn.gain.setValueAtTime(g, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(gn); gn.connect(ctx.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  const sfxClick = () => tone(560, 0.04, 'triangle', 0.04);
+  const sfxTick = () => tone(800, 0.022, 'sine', 0.02);
+  const sfxErr = () => { tone(205, 0.14, 'sawtooth', 0.05); tone(155, 0.18, 'sawtooth', 0.04, 0.08); };
+  const sfxWin = (s) => {
+    tone(523.25, 0.11, 'triangle', 0.06, 0);
+    tone(659.25, 0.11, 'triangle', 0.06, 0.09);
+    tone(783.99, 0.18, 'triangle', 0.07, 0.18);
+    if (s >= 3) tone(1046.5, 0.24, 'sine', 0.07, 0.28);
+  };
+
+  const fmt = (n, d = 2) => (!Number.isFinite(n) ? '—' : (Math.abs(n) < 1e-8 ? '0' : Number(n.toFixed(d)).toString()));
+  function snellDeg(n1, th1, n2) {
+    const s = n1 * Math.sin(th1 * Math.PI / 180) / n2;
+    if (s > 1) return null;
+    return Math.asin(Math.max(-1, Math.min(1, s))) * 180 / Math.PI;
+  }
+  function critDeg(n1, n2) {
+    if (n1 <= n2) return null;
+    return Math.asin(n2 / n1) * 180 / Math.PI;
+  }
+
+  const CODEX = [
+    { zh: ['1. 光的反射定律', 'θr = θi（对法线）', '入射光线、反射光线与法线共面，且入射角 θi 严格等于反射角 θr，均为与法线夹角。'],
+      en: ['1. Law of Reflection', 'θr = θi (from normal)', 'Incident and reflected angles are measured from the normal line and are equal.'] },
+    { zh: ['2. 镜面旋转 2α', '光线偏转加倍', '入射光线固定时，平面镜绕入射点旋转 α，反射光线旋转 2α。'],
+      en: ['2. Mirror Rotation 2α', 'Double Deflection', 'With fixed incident beam, tilting mirror by α rotates reflected beam by 2α.'] },
+    { zh: ['3. 平面镜成像', '等大等距虚像', '像与物关于镜面对称；看全身所需最小镜长为身高 H/2，与站立距离无关。'],
+      en: ['3. Plane Mirror Image', 'Min Height = H/2', 'Virtual image is symmetric; full-body mirror height is H/2 regardless of distance.'] },
+    { zh: ['4. 斯涅尔折射定律', 'n₁ sinθ₁ = n₂ sinθ₂', '光从光疏入光密（n₂>n₁）向法线偏折；光在介质中速度 v = c / n。'],
+      en: ['4. Snell\'s Law', 'n₁ sinθ₁ = n₂ sinθ₂', 'Ray bends toward normal entering higher n; speed in medium is v = c / n.'] },
+    { zh: ['5. 视深公式', 'h\' = h / n', '垂直向下看水中物体时，视深变浅为实际深度除以折射率 n。'],
+      en: ['5. Apparent Depth', 'h\' = h / n', 'Viewed normally from air, underwater depth appears reduced by factor 1/n.'] },
+    { zh: ['6. 全反射 (TIR)', 'sinθc = n₂ / n₁', '仅当光由光密射向光疏 (n₁>n₂) 且 θ₁ > θc 时发生 100% 全反射。'],
+      en: ['6. Total Internal Refl.', 'sinθc = n₂ / n₁', 'Occurs when n₁ > n₂ and incident angle exceeds critical angle θc.'] },
+    { zh: ['7. 布儒斯特角', 'tanθB = n₂ / n₁', '此时反射光与折射光恰好垂直 (θB + θ₂ = 90°)，反射光成为完全偏振光。'],
+      en: ['7. Brewster\'s Angle', 'tanθB = n₂ / n₁', 'Reflected and refracted rays meet at 90°, yielding polarized reflected light.'] },
+    { zh: ['8. 棱镜最小偏向角', 'n = sin((A+δm)/2)/sin(A/2)', '对称通过顶角为 A 的三棱镜时偏向角最小，此时两侧入射角相等。'],
+      en: ['8. Minimum Deviation', 'Symmetric Prism Path', 'Symmetric passage minimizes deviation δm, giving n = sin((A+δm)/2)/sin(A/2).'] }
+  ];
+
+  const LEVELS = [
+    // L1 (5)
+    { id: 'L1-1', tier: 'L1', engine: 'reflect', title: { zh: '入射角与法线直觉', en: 'Incident Angle & Normal' },
+      eq: '光线与镜面夹角 = 35°', prompt: { zh: '切记入射角是与【法线】的夹角！求入射角 θi 与反射角 θr。', en: 'Measured from the normal! Ray hits 35° from mirror surface. Enter θi and θr.' },
+      th1: 55, sliders: [{ key: 'th1', label: '入射 θi°', min: 10, max: 80, step: 5, val: 55 }],
+      fields: [{ key: 'ti', label: '入射角 θi°' }, { key: 'tr', label: '反射角 θr°' }], ans: { ti: 55, tr: 55 }, tol: 0.5, par: 2,
+      hints: { zh: ['法线垂直于镜面，所以 θi = 90° - 35°。', 'θi = 55°，由反射定律 θr = 55°。'], en: ['Normal is 90° to mirror: θi = 90° - 35°.', 'θi = θr = 55°.'] },
+      diag: { zh: '误区：不要把光线与镜面的夹角 35° 直接当成入射角。', en: 'Do not confuse grazing angle 35° with incident angle.' } },
+    { id: 'L1-2', tier: 'L1', engine: 'reflect', title: { zh: '镜面转动反射角加倍', en: 'Mirror Rotation Doubles Angle' },
+      eq: '入射光固定，平面镜旋转 α = 18°', prompt: { zh: '当平面镜顺时针转动 18° 时，反射光线旋转多少度？', en: 'Fixed ray; plane mirror rotates 18°. How far does the reflected ray rotate?' },
+      th1: 30, sliders: [{ key: 'mirrorTilt', label: '镜转 α°', min: -30, max: 30, step: 3, val: 18 }],
+      fields: [{ key: 'rot', label: '反射光转 °' }], ans: { rot: 36 }, tol: 0.5, par: 2,
+      hints: { zh: ['法线随镜转 α，入射角和反射角各变 α。', '合计变化 2α = 2 × 18° = 36°。'], en: ['Reflected ray turns by 2α.', '2 × 18° = 36°.'] },
+      diag: { zh: '镜面转 α，反射光线转 2α。', en: 'Multiply mirror tilt by 2.' } },
+    { id: 'L1-3', tier: 'L1', engine: 'reflect', title: { zh: '全身穿衣镜最小高度', en: 'Full-Body Mirror Height' },
+      eq: '身高 H = 170 cm（与站距无关）', prompt: { zh: '要完整看到自己从头到脚的像，竖直平面镜至少需要多高（cm）？', en: 'Minimum vertical mirror height (cm) to see a full 170 cm person?' },
+      th1: 45, sliders: [{ key: 'th1', label: '视角 θ°', min: 15, max: 75, step: 5, val: 45 }],
+      fields: [{ key: 'h', label: '最小镜高 cm' }], ans: { h: 85 }, tol: 0.5, par: 2,
+      hints: { zh: ['由相似三角形中位线定理，所需镜长 = H / 2。', '170 / 2 = 85 cm。'], en: ['By similar triangles, min mirror height = H/2.', '170 / 2 = 85 cm.'] },
+      diag: { zh: '与人站在镜前远近无关，恒为身高的一半。', en: 'Strictly half the height, independent of distance.' } },
+    { id: 'L1-4', tier: 'L1', engine: 'reflect', title: { zh: '物像距与移动变化', en: 'Object-Image Distance' },
+      eq: '原距镜 2.5m，向镜走近 1.0m', prompt: { zh: '求最初物与像的总间距 d₀，以及走近 1.0m 后的新总间距 d₁（单位 m）。', en: 'Start 2.5m from mirror, walk 1.0m closer. Enter initial d₀ and new d₁ (m).' },
+      th1: 35, sliders: [{ key: 'th1', label: '观察角 °', min: 15, max: 75, step: 5, val: 35 }],
+      fields: [{ key: 'd0', label: '初距 d₀(m)' }, { key: 'd1', label: '新距 d₁(m)' }], ans: { d0: 5, d1: 3 }, tol: 0.05, par: 2,
+      hints: { zh: ['物像等距：总间距 = 2 × 物距。', 'd₀ = 5m，走近后物距 1.5m ⇒ d₁ = 3m。'], en: ['Total gap = 2 × distance to mirror.', 'd₀ = 5m, d₁ = 3m.'] },
+      diag: { zh: '人向镜走近 1m，像也同时走近 1m，总距离减少 2m。', en: 'Both object and image move 1m closer.' } },
+    { id: 'L1-5', tier: 'L1', engine: 'twomirror', title: { zh: '潜望镜 45° 反射', en: 'Periscope 45° Mirror' },
+      eq: '水平光射向 45° 放置的平面镜', prompt: { zh: '拖动镜角至 45°，求入射角 θi 与光线总偏转角 δ。', en: 'Horizontal beam hits a 45° mirror. Enter θi and ray deflection δ.' },
+      beta: 45, sliders: [{ key: 'beta', label: '镜角 β°', min: 30, max: 90, step: 5, val: 45 }],
+      fields: [{ key: 'ti', label: '入射角 °' }, { key: 'def', label: '偏转角 °' }], ans: { ti: 45, def: 90 }, tol: 0.5, par: 2,
+      hints: { zh: ['θi = θr = 45°。', '水平光变成竖直光，偏转角 δ = 90°。'], en: ['θi = 45°.', 'Horizontal turns vertical: 90° deflection.'] },
+      diag: { zh: '两面 45° 平行镜可构成潜望镜。', en: 'Two parallel 45° mirrors form a periscope.' } },
+
+    // L2 (5)
+    { id: 'L2-1', tier: 'L2', engine: 'twomirror', title: { zh: '直角角反射器 (回射)', en: '90° Corner Retroreflector' },
+      eq: '两镜垂直 β = 90°', prompt: { zh: '光线经两块垂直镜面依次反射后，最终方向偏转多少度（与原光路反平行）？', en: 'After two perpendicular mirrors (90°), what is total deflection angle?' },
+      beta: 90, sliders: [{ key: 'beta', label: '双镜角 β°', min: 45, max: 120, step: 5, val: 90 }],
+      fields: [{ key: 'def', label: '总偏转 °' }], ans: { def: 180 }, tol: 0.5, par: 2,
+      hints: { zh: ['经夹角 β 双镜两次反射，光线偏转 360° - 2β。', 'β = 90° ⇒ 偏转 180°，即原路反向平行射回！'], en: ['Deflection = 360° - 2β.', 'At 90°, beam returns anti-parallel (180°).'] },
+      diag: { zh: '自行车尾灯与月球激光测距棱镜都利用了此原理。', en: 'Same principle as bike reflectors & lunar mirrors.' } },
+    { id: 'L2-2', tier: 'L2', engine: 'twomirror', title: { zh: '60° 双镜万花筒偏折', en: '60° Two-Mirror Deflection' },
+      eq: '双镜夹角 β = 60°', prompt: { zh: '光线经夹角 60° 的双镜连续反射两次，求 δ = 360° - 2β 以及 2β。', en: 'For two mirrors at β=60°, enter 360°-2β and 2β.' },
+      beta: 60, sliders: [{ key: 'beta', label: '双镜角 β°', min: 30, max: 120, step: 10, val: 60 }],
+      fields: [{ key: 'd1', label: '360°-2β' }, { key: 'd2', label: '2β' }], ans: { d1: 240, d2: 120 }, tol: 0.5, par: 2,
+      hints: { zh: ['2β = 2 × 60° = 120°。', '360° - 120° = 240°（与原方向夹角为 120°）。'], en: ['2β = 120°.', '360° - 120° = 240°.'] },
+      diag: { zh: '双镜偏转角只与镜角 β 有关，与入射角无关。', en: 'Net deflection depends only on β.' } },
+    { id: 'L2-3', tier: 'L2', engine: 'snell', title: { zh: '斯涅尔折射：空气→玻璃', en: 'Snell: Air to Glass' },
+      eq: 'n₁=1.0, n₂=1.5, 入射角 θ₁=30°', prompt: { zh: '用斯涅尔定律求折射角 θ₂（度，保留2位小数）。', en: 'Light goes from air (1.0) to glass (1.5) at θ₁=30°. Enter θ₂ (2 decimals).' },
+      n1: 1.0, n2: 1.5, th1: 30, sliders: [{ key: 'th1', label: '入射 θ₁°', min: 5, max: 80, step: 5, val: 30 }],
+      fields: [{ key: 'th2', label: '折射角 θ₂°' }], ans: { th2: 19.47 }, tol: 0.15, par: 2,
+      hints: { zh: ['sinθ₂ = (1.0 × sin30°) / 1.5 = 1/3。', 'arcsin(1/3) ≈ 19.47°。'], en: ['sinθ₂ = 0.5 / 1.5 = 1/3.', 'θ₂ ≈ 19.47°.'] },
+      diag: { zh: '从空气进入玻璃（光疏→光密），折射角一定小于入射角。', en: 'Entering higher n bends ray toward normal (θ₂ < θ₁).' } },
+    { id: 'L2-4', tier: 'L2', engine: 'snell', title: { zh: '介质中的光速 v = c / n', en: 'Speed of Light in Media' },
+      eq: 'c = 3.0×10⁸ m/s；玻璃 n=1.5，钻石 n=2.4', prompt: { zh: '求玻璃与钻石中的光速（单位 10⁸ m/s）。', en: 'Enter light speed (in 10⁸ m/s) in glass (n=1.5) and diamond (n=2.4).' },
+      n1: 1.5, n2: 2.4, th1: 40, sliders: [{ key: 'th1', label: '入射 θ₁°', min: 10, max: 75, step: 5, val: 40 }],
+      fields: [{ key: 'vg', label: '玻璃 v(10⁸)' }, { key: 'vd', label: '钻石 v(10⁸)' }], ans: { vg: 2.0, vd: 1.25 }, tol: 0.03, par: 2,
+      hints: { zh: ['v = c / n。', '3.0/1.5 = 2.0；3.0/2.4 = 1.25。'], en: ['v = 3.0 / n.', '2.0 and 1.25 (×10⁸ m/s).'] },
+      diag: { zh: '折射率越大，光在该介质中传播越慢。', en: 'Higher refractive index means slower light speed.' } },
+    { id: 'L2-5', tier: 'L2', engine: 'snell', title: { zh: '泳池视深错觉', en: 'Apparent Depth in Water' },
+      eq: '实深 h = 4.0 m，水折射率 n = 4/3', prompt: { zh: '正上方俯视池底时，看到的表观深度 h\' 是多少米？', en: 'Pool is 4.0m deep (n=4/3). Enter apparent depth h\' (m).' },
+      n1: 1.333, n2: 1.0, th1: 15, sliders: [{ key: 'th1', label: '视角 θ₁°', min: 2, max: 40, step: 2, val: 15 }],
+      fields: [{ key: 'ha', label: '视深 h\'(m)' }], ans: { ha: 3.0 }, tol: 0.05, par: 2,
+      hints: { zh: ['近轴视深公式 h\' = h / n。', '4.0 / (4/3) = 3.0 m。'], en: ['h\' = h / n.', '4.0 / (4/3) = 3.0 m.'] },
+      diag: { zh: '水池看起来比实际更浅！', en: 'Pools always appear shallower than real depth.' } },
+
+    // L3 (4)
+    { id: 'L3-1', tier: 'L3', engine: 'snell', title: { zh: '玻璃→空气全反射临界角', en: 'Glass-Air Critical Angle' },
+      eq: '玻璃 n₁ = 1.5 → 空气 n₂ = 1.0', prompt: { zh: '拖动 θ₁ 触发全反射闪烁，求临界角 θc（度，保留2位）。', en: 'Drag θ₁ to trigger TIR glow. Enter critical angle θc (2 decimals).' },
+      n1: 1.5, n2: 1.0, th1: 35, sliders: [{ key: 'th1', label: '入射 θ₁°', min: 15, max: 70, step: 1, val: 35 }],
+      fields: [{ key: 'tc', label: '临界角 θc°' }], ans: { tc: 41.81 }, tol: 0.15, par: 2,
+      hints: { zh: ['sinθc = n₂ / n₁ = 1 / 1.5 = 2/3。', 'arcsin(2/3) ≈ 41.81°。'], en: ['sinθc = 1/1.5 = 2/3.', 'θc ≈ 41.81°.'] },
+      diag: { zh: '超过 41.81° 后折射光彻底消失，100% 反射回玻璃。', en: 'Beyond 41.81°, refracted beam disappears.' } },
+    { id: 'L3-2', tier: 'L3', engine: 'snell', title: { zh: '水→空气全反射临界角', en: 'Water-Air Critical Angle' },
+      eq: '水 n₁ = 4/3 → 空气 n₂ = 1.0', prompt: { zh: '求光线从水中射向空气的全反射临界角 θc（保留2位）。', en: 'Enter critical angle θc from water (n=4/3) into air (2 decimals).' },
+      n1: 1.3333, n2: 1.0, th1: 40, sliders: [{ key: 'th1', label: '入射 θ₁°', min: 15, max: 70, step: 1, val: 40 }],
+      fields: [{ key: 'tc', label: '临界角 θc°' }], ans: { tc: 48.59 }, tol: 0.15, par: 2,
+      hints: { zh: ['sinθc = 3/4 = 0.75。', 'arcsin(0.75) ≈ 48.59°。'], en: ['sinθc = 3/4 = 0.75.', 'θc ≈ 48.59°.'] },
+      diag: { zh: '水的折射率小于玻璃，因此临界角更大。', en: 'Lower n₁ gives a larger critical angle.' } },
+    { id: 'L3-3', tier: 'L3', engine: 'snell', title: { zh: '布儒斯特偏振角', en: 'Brewster Polarization Angle' },
+      eq: '空气 n₁=1.0 → 玻璃 n₂=1.5，反射光⊥折射光', prompt: { zh: '求满足 θB + θ₂ = 90° 的布儒斯特角 θB（度，保留2位）。', en: 'Find Brewster angle θB where reflected ⊥ refracted (n=1.5, 2 decimals).' },
+      n1: 1.0, n2: 1.5, th1: 56.3, sliders: [{ key: 'th1', label: '入射 θ₁°', min: 20, max: 80, step: 1, val: 56 }],
+      fields: [{ key: 'tb', label: '布儒斯特角 °' }], ans: { tb: 56.31 }, tol: 0.2, par: 2,
+      hints: { zh: ['tanθB = n₂ / n₁ = 1.5。', 'arctan(1.5) ≈ 56.31°。'], en: ['tanθB = n₂ / n₁ = 1.5.', 'θB ≈ 56.31°.'] },
+      diag: { zh: '摄影偏振镜消除玻璃反光就是利用了布儒斯特角。', en: 'Polarizing filters cut glare near Brewster\'s angle.' } },
+    { id: 'L3-4', tier: 'L3', engine: 'slab', title: { zh: '平行玻璃砖侧移量', en: 'Parallel Glass Slab Shift' },
+      eq: '厚度 t=10cm, n=1.5, 入射角 θ₁=60°', prompt: { zh: '求砖内折射角 θ₂ 与出射光线侧向平移量 d（cm，保留2位）。', en: 'Slab t=10cm, n=1.5, θ₁=60°. Enter θ₂ (°) and lateral shift d (cm).' },
+      t: 10, n: 1.5, th1: 60, sliders: [{ key: 'th1', label: '入射 θ₁°', min: 15, max: 75, step: 5, val: 60 }],
+      fields: [{ key: 'th2', label: '折射角 θ₂°' }, { key: 'd', label: '侧移 d(cm)' }], ans: { th2: 35.26, d: 5.12 }, tol: 0.15, par: 2,
+      hints: { zh: ['sinθ₂ = sin60°/1.5 = √3/3 ⇒ θ₂ ≈ 35.26°。', 'd = t·sin(60°-θ₂)/cosθ₂ ≈ 5.12 cm。'], en: ['θ₂ = arcsin(√3/3) ≈ 35.26°.', 'd = 10·sin(24.74°)/cos(35.26°) ≈ 5.12 cm.'] },
+      diag: { zh: '出射光线与入射光线严格平行，仅产生侧向位移。', en: 'Exit ray stays parallel to entry ray.' } },
+
+    // L4 (4)
+    { id: 'L4-1', tier: 'L4', engine: 'snell', title: { zh: '光纤纤芯-包层临界角', en: 'Fiber Optic Core Critical' },
+      eq: '纤芯 n₁ = 1.60，包层 n₂ = 1.20', prompt: { zh: '要让激光在光纤内持续全反射传输，芯-包界面的最小入射角 θc 是多少度？', en: 'Fiber core n₁=1.60, cladding n₂=1.20. Enter critical angle θc (°).' },
+      n1: 1.6, n2: 1.2, th1: 52, sliders: [{ key: 'th1', label: '芯内 θ₁°', min: 25, max: 75, step: 1, val: 52 }],
+      fields: [{ key: 'tc', label: '临界角 θc°' }], ans: { tc: 48.59 }, tol: 0.15, par: 3,
+      hints: { zh: ['sinθc = n₂ / n₁ = 1.2 / 1.6 = 0.75。', 'θc ≈ 48.59°。'], en: ['sinθc = 1.2 / 1.6 = 0.75.', 'θc ≈ 48.59°.'] },
+      diag: { zh: '纤芯折射率必须高于包层才能实现全反射导光。', en: 'Core must have higher index than cladding.' } },
+    { id: 'L4-2', tier: 'L4', engine: 'snell', title: { zh: '水下点光源透光圆窗', en: 'Snell\'s Window Radius' },
+      eq: '水深 h = 3.0m，n = 4/3，θc ≈ 48.59°', prompt: { zh: '从水面以上能看到水下光源发出的圆形亮区（斯涅尔窗），求其半径 R（m，保留2位）。', en: 'Source at depth h=3m in water (n=4/3). Enter Snell\'s window radius R (m).' },
+      n1: 1.3333, n2: 1.0, th1: 48.6, sliders: [{ key: 'th1', label: '入射 θ₁°', min: 20, max: 65, step: 1, val: 48 }],
+      fields: [{ key: 'R', label: '半径 R(m)' }], ans: { R: 3.40 }, tol: 0.08, par: 3,
+      hints: { zh: ['R = h · tan(θc)，其中 sinθc = 3/4, cosθc = √7/4。', 'R = 9/√7 ≈ 3.40 m。'], en: ['R = 3·tan(48.59°) = 9/√7.', 'R ≈ 3.40 m.'] },
+      diag: { zh: '半径超过 R 的光线全部发生全反射无法射出水表。', en: 'Rays beyond R undergo TIR back into water.' } },
+    { id: 'L4-3', tier: 'L4', engine: 'snell', title: { zh: '玻璃→水界面临界角', en: 'Glass-Water Critical Angle' },
+      eq: '玻璃 n₁ = 1.5 → 水 n₂ = 4/3', prompt: { zh: '把玻璃浸入水中后，临界角大幅增大。求新的临界角 θc（保留2位）。', en: 'Submerged glass (1.5) to water (4/3). Enter new critical angle θc (°).' },
+      n1: 1.5, n2: 1.3333, th1: 60, sliders: [{ key: 'th1', label: '入射 θ₁°', min: 30, max: 80, step: 1, val: 60 }],
+      fields: [{ key: 'tc', label: '临界角 θc°' }], ans: { tc: 62.73 }, tol: 0.15, par: 3,
+      hints: { zh: ['sinθc = (4/3) / 1.5 = 8/9。', 'arcsin(8/9) ≈ 62.73°。'], en: ['sinθc = (4/3)/1.5 = 8/9.', 'θc ≈ 62.73°.'] },
+      diag: { zh: '两介质折射率越接近，全反射越难发生。', en: 'Closer indices raise the critical angle.' } },
+    { id: 'L4-4', tier: 'L4', engine: 'prism', title: { zh: '章节 Boss：三棱镜最小偏向角', en: 'BOSS: Prism Min Deviation' },
+      eq: '等边棱镜 A=60°，n = √2 ≈ 1.414', prompt: { zh: '对称入射时偏向角最小：求两侧对称入射角 θ₁ 与最小偏向角 δm（度）。', en: 'Equilateral prism A=60°, n=√2. Enter symmetric incident angle θ₁ and min deviation δm.' },
+      n: 1.4142, th1: 45, sliders: [{ key: 'th1', label: '入射 θ₁°', min: 25, max: 70, step: 1, val: 45 }],
+      fields: [{ key: 't1', label: '入射角 θ₁°' }, { key: 'dm', label: '最小偏向 δm°' }], ans: { t1: 45, dm: 30 }, tol: 0.5, par: 3,
+      hints: { zh: ['最小偏向时棱镜内折射角 θ₂ = A/2 = 30°。', 'sinθ₁ = √2·sin30° = √2/2 ⇒ θ₁=45°；δm = 2θ₁ - A = 30°。'], en: ['At min deviation, θ₂ = A/2 = 30°.', 'sinθ₁ = √2/2 => θ₁=45°, δm = 2(45°)-60° = 30°.'] },
+      diag: { zh: '对称穿过三棱镜时偏向角 δ = 2θ₁ - A。', en: 'Symmetric deviation is δm = 2θ₁ - A.' } }
+  ];
+
+  let lang = 'zh', mode = 'campaign', phase = 'start';
+  let levelIdx = 0, attempts = 0, hintsUsed = 0, sliderVals = {};
+  let sbSnell = { n1: 1.5, n2: 1.0, th1: 35 };
+  let sbMirror = { beta: 90, th1: 30 };
+
+  const defaultSave = () => ({ version: 1, stars: {}, lastIdx: 0, recentRuns: [] });
+  function loadSave() {
+    try {
+      const r = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      return r ? { version: 1, stars: r.stars || {}, lastIdx: r.lastIdx || 0, recentRuns: Array.isArray(r.recentRuns) ? r.recentRuns.slice(0, 5) : [] } : defaultSave();
+    } catch { return defaultSave(); }
+  }
+  let saveData = loadSave();
+  const persistSave = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {} };
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('sceneCanvas'), ctx = canvas.getContext('2d');
+  const t = (o) => o ? (o[lang] || o.zh || o.en) : '';
+
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    $('backLink').textContent = lang === 'zh' ? '← 返回总览' : '← Hub';
+    $('appTitle').textContent = lang === 'zh' ? '光学反射、折射与全反射光路工坊' : 'Optics Reflection & TIR Lab';
+    $('appSub').textContent = lang === 'zh' ? 'p-g8s1-04 · 入射角=反射角、斯涅尔定律与全反射 · 18关' : 'p-g8s1-04 · Reflection, Snell & TIR · 18 Levels';
+    $('btnLevels').textContent = lang === 'zh' ? '选关' : 'Levels';
+    $('btnSandbox').textContent = lang === 'zh' ? '沙盒' : 'Sandbox';
+    $('btnCodex').textContent = lang === 'zh' ? '定理图鉴' : 'Codex';
+    $('btnPause').textContent = lang === 'zh' ? '暂停' : 'Pause';
+    $('btnLang').textContent = lang === 'zh' ? 'EN' : '中文';
+    $('tabCampaign').textContent = lang === 'zh' ? '战役关卡' : 'Campaign';
+    $('tabSbSnell').textContent = lang === 'zh' ? '沙盒：斯涅尔与全反射' : 'Sandbox: Snell & TIR';
+    $('tabSbMirror').textContent = lang === 'zh' ? '沙盒：双镜光路角器' : 'Sandbox: Two-Mirror';
+    $('btnSubmit').textContent = lang === 'zh' ? '提交验证' : 'Check';
+    $('btnRetry').textContent = lang === 'zh' ? '重玩本关' : 'Retry';
+    $('btnNext').textContent = lang === 'zh' ? '下一关 →' : 'Next →';
+    $('recentTitle').textContent = lang === 'zh' ? '最近 5 次结算记录' : 'Recent 5 Runs';
+    $('btnClearSave').textContent = lang === 'zh' ? '清空存档' : 'Clear Save';
+    renderCodex(); renderRecentRuns();
+  }
+
+  function updateStats() {
+    let done = 0, stars = 0;
+    for (const lv of LEVELS) { const s = saveData.stars[lv.id] || 0; if (s > 0) done++; stars += s; }
+    $('progPill').textContent = `${done} / ${LEVELS.length}`;
+    $('starPill').textContent = `★ ${stars} / ${LEVELS.length * 3}`;
+  }
+
+  function loadLevel(idx, keepFb = false) {
+    levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    saveData.lastIdx = levelIdx; persistSave();
+    attempts = 0; hintsUsed = 0;
+    const lv = LEVELS[levelIdx]; sliderVals = {};
+    (lv.sliders || []).forEach(s => { sliderVals[s.key] = s.val; });
+
+    $('lvlTier').textContent = lv.tier; $('lvlTier').className = `tier-chip t-${lv.tier}`;
+    $('lvlCode').textContent = `${lv.id} · ${levelIdx + 1} / ${LEVELS.length}`;
+    const best = saveData.stars[lv.id] || 0;
+    $('lvlBest').textContent = '★'.repeat(best) + '☆'.repeat(3 - best);
+    $('lvlTitle').textContent = t(lv.title); $('lvlEq').textContent = lv.eq; $('lvlPrompt').textContent = t(lv.prompt);
+
+    const sb = $('campaignSliders'); sb.innerHTML = '';
+    (lv.sliders || []).forEach(s => {
+      const r = document.createElement('div'); r.className = 'slider-row';
+      r.innerHTML = `<label>${s.label}</label><input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.val}"><span class="val" id="sv_${s.key}">${fmt(s.val, 1)}°</span>`;
+      r.querySelector('input').addEventListener('input', e => {
+        sliderVals[s.key] = parseFloat(e.target.value); $(`sv_${s.key}`).textContent = `${fmt(sliderVals[s.key], 1)}°`;
+        sfxTick(); drawScene();
+      });
+      sb.appendChild(r);
+    });
+
+    const ab = $('answerInputs'); ab.innerHTML = '';
+    lv.fields.forEach(f => {
+      const d = document.createElement('div'); d.className = 'field';
+      d.innerHTML = `<label for="ans_${f.key}">${f.label}</label><input id="ans_${f.key}" type="number" step="any" placeholder="?">`;
+      d.querySelector('input').addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
+      ab.appendChild(d);
+    });
+    updateMeta();
+    if (!keepFb) { $('feedbackBox').className = 'feedback'; $('feedbackBox').textContent = ''; }
+    updateStats(); drawScene();
+  }
+
+  function updateMeta() {
+    $('btnHint').textContent = `${lang === 'zh' ? '提示' : 'Hint'} (${hintsUsed}/2)`;
+    $('metaLine').textContent = lang === 'zh' ? `尝试: ${attempts} · 3星标准: ≤${LEVELS[levelIdx].par}次` : `Attempts: ${attempts} · Par: ≤${LEVELS[levelIdx].par}`;
+  }
+  function showFb(text, kind) { const el = $('feedbackBox'); el.className = `feedback show ${kind}`; el.textContent = text; }
+
+  function recordRun(id, ok, stars, tries) {
+    saveData.recentRuns = [{ id, ok, stars, tries, ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }, ...saveData.recentRuns].slice(0, 5);
+    persistSave(); renderRecentRuns();
+  }
+  function renderRecentRuns() {
+    const b = $('recentRuns'); b.innerHTML = '';
+    if (!saveData.recentRuns.length) { b.innerHTML = `<div style="font-size:12px;color:var(--muted);">${lang === 'zh' ? '暂无记录' : 'No runs yet'}</div>`; return; }
+    saveData.recentRuns.forEach(r => {
+      const d = document.createElement('div'); d.className = 'run-row';
+      d.innerHTML = `<span>${r.id} · ${r.tries}${lang === 'zh' ? '次' : ' tries'}</span><span style="color:${r.ok ? 'var(--warn)' : 'var(--laser)'};">${r.ok ? '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) : 'ERR'} · ${r.ts}</span>`;
+      b.appendChild(d);
+    });
+  }
+
+  function checkAnswer() {
+    const lv = LEVELS[levelIdx]; attempts++;
+    const user = {}; let complete = true;
+    for (const f of lv.fields) { const v = parseFloat($(`ans_${f.key}`).value); if (!Number.isFinite(v)) complete = false; user[f.key] = v; }
+    if (!complete) { sfxErr(); showFb(lang === 'zh' ? '请填完所有数值。' : 'Fill all fields.', 'err'); updateMeta(); return; }
+    const wrong = Object.entries(lv.ans).filter(([k, ex]) => Math.abs((user[k] ?? Infinity) - ex) > lv.tol).map(([k]) => k);
+    if (!wrong.length) {
+      const stars = (attempts > lv.par + 1 || hintsUsed >= 2) ? 1 : (attempts > lv.par || hintsUsed === 1) ? 2 : 3;
+      if (stars > (saveData.stars[lv.id] || 0)) saveData.stars[lv.id] = stars;
+      recordRun(lv.id, true, stars, attempts); updateStats();
+      $('lvlBest').textContent = '★'.repeat(saveData.stars[lv.id]) + '☆'.repeat(3 - saveData.stars[lv.id]);
+      sfxWin(stars); showFb(lang === 'zh' ? `验证通过！${stars} 星。` : `Cleared! ${stars} star(s).`, 'ok');
+      updateMeta(); phase = 'result';
+      $('resTitle').textContent = `${lv.id} ${lang === 'zh' ? '达成！' : 'Cleared!'}`;
+      $('resStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      $('resBody').textContent = lang === 'zh' ? `尝试 ${attempts} 次，提示 ${hintsUsed} 次。` : `${attempts} tries, ${hintsUsed} hint(s).`;
+      $('btnResNext').style.display = levelIdx < LEVELS.length - 1 ? '' : 'none';
+      $('resultOverlay').classList.add('show');
+    } else {
+      sfxErr(); recordRun(lv.id, false, 0, attempts);
+      showFb((lang === 'zh' ? `字段 [${wrong.join(', ')}] 有误。` : `Check [${wrong.join(', ')}]. `) + t(lv.diag), 'err');
+      updateMeta();
+    }
+  }
+  function showHint() {
+    const hs = LEVELS[levelIdx].hints[lang] || LEVELS[levelIdx].hints.zh;
+    if (hintsUsed < hs.length) hintsUsed++;
+    sfxClick(); showFb(`${lang === 'zh' ? '提示' : 'Hint'} ${hintsUsed}: ${hs[hintsUsed - 1]}`, 'hint'); updateMeta();
+  }
+
+  function switchMode(m) {
+    mode = m;
+    document.querySelectorAll('#viewTabs button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    $('campaignPanel').classList.toggle('hidden', m !== 'campaign');
+    $('sandboxPanel').classList.toggle('hidden', m === 'campaign');
+    if (m !== 'campaign') renderSandbox();
+    drawScene();
+  }
+
+  function renderSandbox() {
+    const box = $('sbControls'); box.innerHTML = '';
+    if (mode === 'sandbox-snell') {
+      $('sbTitle').textContent = lang === 'zh' ? '自由实验室 · 斯涅尔折射与全反射' : 'Sandbox · Snell & TIR';
+      [
+        { k: 'n1', l: '介质 n₁', min: 1.0, max: 2.4, step: 0.05 },
+        { k: 'n2', l: '介质 n₂', min: 1.0, max: 2.4, step: 0.05 },
+        { k: 'th1', l: '入射 θ₁°', min: 0, max: 85, step: 1 }
+      ].forEach(d => {
+        const r = document.createElement('div'); r.className = 'slider-row';
+        r.innerHTML = `<label>${d.l}</label><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${sbSnell[d.k]}"><span class="val" id="sbs_${d.k}">${fmt(sbSnell[d.k], 2)}</span>`;
+        r.querySelector('input').addEventListener('input', e => {
+          sbSnell[d.k] = parseFloat(e.target.value); $(`sbs_${d.k}`).textContent = fmt(sbSnell[d.k], 2); drawScene();
+        });
+        box.appendChild(r);
+      });
+    } else {
+      $('sbTitle').textContent = lang === 'zh' ? '自由实验室 · 双镜光路角器' : 'Sandbox · Two-Mirror Angle';
+      [
+        { k: 'beta', l: '镜角 β°', min: 30, max: 130, step: 5 },
+        { k: 'th1', l: '入射角 °', min: 10, max: 75, step: 5 }
+      ].forEach(d => {
+        const r = document.createElement('div'); r.className = 'slider-row';
+        r.innerHTML = `<label>${d.l}</label><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${sbMirror[d.k]}"><span class="val" id="sbm_${d.k}">${fmt(sbMirror[d.k], 0)}°</span>`;
+        r.querySelector('input').addEventListener('input', e => {
+          sbMirror[d.k] = parseFloat(e.target.value); $(`sbm_${d.k}`).textContent = `${fmt(sbMirror[d.k], 0)}°`; drawScene();
+        });
+        box.appendChild(r);
+      });
+    }
+  }
+
+  function renderLevelsGrid() {
+    const g = $('levelGrid'); g.innerHTML = '';
+    LEVELS.forEach((lv, i) => {
+      const s = saveData.stars[lv.id] || 0;
+      const b = document.createElement('button');
+      b.className = `lvl-btn ${i === levelIdx ? 'active' : ''} ${s > 0 ? 'done' : ''}`;
+      b.innerHTML = `<span class="id">${lv.id} · ${lv.tier}</span><span class="nm">${t(lv.title)}</span><span class="st">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</span>`;
+      b.addEventListener('click', () => { $('levelsOverlay').classList.remove('show'); switchMode('campaign'); phase = 'playing'; loadLevel(i); });
+      g.appendChild(b);
+    });
+  }
+  function renderCodex() {
+    const g = $('codexGrid'); g.innerHTML = '';
+    CODEX.forEach(c => {
+      const it = c[lang] || c.zh;
+      const d = document.createElement('div'); d.className = 'codex-item';
+      d.innerHTML = `<h4>${it[0]}</h4><div class="fx">${it[1]}</div><p>${it[2]}</p>`;
+      g.appendChild(d);
+    });
+  }
+
+  // ---- Optical Ray Drawing ----
+  function drawScene() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(300, Math.round(rect.width)), h = Math.max(220, Math.round(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const lv = LEVELS[levelIdx];
+    if (mode === 'sandbox-snell' || (mode === 'campaign' && lv.engine === 'snell')) {
+      const n1 = mode === 'sandbox-snell' ? sbSnell.n1 : lv.n1;
+      const n2 = mode === 'sandbox-snell' ? sbSnell.n2 : lv.n2;
+      const th1 = mode === 'sandbox-snell' ? sbSnell.th1 : (sliderVals.th1 ?? lv.th1 ?? 35);
+      drawSnell(w, h, n1, n2, th1);
+    } else if (mode === 'sandbox-mirror' || (mode === 'campaign' && lv.engine === 'twomirror')) {
+      const beta = mode === 'sandbox-mirror' ? sbMirror.beta : (sliderVals.beta ?? lv.beta ?? 90);
+      drawTwoMirror(w, h, beta);
+    } else if (lv.engine === 'slab') {
+      drawSlab(w, h, lv.n, sliderVals.th1 ?? lv.th1);
+    } else if (lv.engine === 'prism') {
+      drawPrism(w, h, lv.n, sliderVals.th1 ?? lv.th1);
+    } else {
+      const th1 = sliderVals.th1 ?? lv.th1 ?? 45;
+      const tilt = sliderVals.mirrorTilt ?? 0;
+      drawReflect(w, h, th1, tilt);
+    }
+  }
+
+  function ray(x1, y1, x2, y2, color, lw = 2.8, glow = true) {
+    ctx.save();
+    if (glow) { ctx.shadowColor = color; ctx.shadowBlur = 10; }
+    ctx.strokeStyle = color; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawReflect(w, h, th1, tilt) {
+    const cx = w / 2, cy = h * 0.65, len = Math.min(w, h) * 0.42;
+    const radT = tilt * Math.PI / 180;
+    // Mirror bar
+    ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx - len * Math.cos(radT), cy - len * Math.sin(radT));
+    ctx.lineTo(cx + len * Math.cos(radT), cy + len * Math.sin(radT));
+    ctx.stroke();
+    // Normal
+    const nAng = -Math.PI / 2 + radT;
+    ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(148,163,184,.7)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + len * 0.9 * Math.cos(nAng), cy + len * 0.9 * Math.sin(nAng)); ctx.stroke(); ctx.restore();
+    // Incident ray
+    const incAng = -Math.PI / 2 - th1 * Math.PI / 180;
+    ray(cx + len * Math.cos(incAng), cy + len * Math.sin(incAng), cx, cy, '#fb7185', 3);
+    // Reflected ray rotates 2*tilt relative to un-tilted reflection
+    const effI = th1 + tilt;
+    const refAng = nAng + effI * Math.PI / 180;
+    ray(cx, cy, cx + len * Math.cos(refAng), cy + len * Math.sin(refAng), '#38bdf8', 3);
+
+    $('hudEngine').textContent = 'ENGINE: reflection';
+    $('hudMedium').textContent = tilt ? `tilt α = ${tilt}° → 2α = ${tilt * 2}°` : 'Plane Mirror';
+    $('hudStatus').textContent = `θi = θr`;
+    $('tv1').textContent = `${fmt(effI, 1)}°`;
+    $('tv2').textContent = `${fmt(effI, 1)}°`;
+    $('tv3').textContent = '—';
+    $('tv4').textContent = tilt ? `2α = ${fmt(tilt * 2, 0)}°` : `90°-θ = ${fmt(90 - effI, 0)}°`;
+  }
+
+  function drawTwoMirror(w, h, beta) {
+    const ox = w * 0.36, oy = h * 0.72, L = Math.min(w, h) * 0.56;
+    const bRad = -beta * Math.PI / 180;
+    ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + L, oy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + L * Math.cos(bRad), oy + L * Math.sin(bRad)); ctx.stroke();
+    // Stylized 2-bounce beam
+    const p1 = [ox + L * 0.52, oy];
+    const p2 = [ox + L * 0.38 * Math.cos(bRad), oy + L * 0.38 * Math.sin(bRad)];
+    ray(ox + L * 0.85, oy - L * 0.42, p1[0], p1[1], '#fb7185', 2.8);
+    ray(p1[0], p1[1], p2[0], p2[1], '#fbbf24', 2.6);
+    ray(p2[0], p2[1], p2[0] + L * 0.48, p2[1] - L * 0.14 * Math.sin(bRad), '#34d399', 2.8);
+
+    $('hudEngine').textContent = 'ENGINE: two-mirror';
+    $('hudMedium').textContent = `β = ${beta}°`;
+    $('hudStatus').textContent = `360° - 2β = ${360 - 2 * beta}°`;
+    $('tv1').textContent = `β=${beta}°`;
+    $('tv2').textContent = `2β=${2 * beta}°`;
+    $('tv3').textContent = '—';
+    $('tv4').textContent = `${360 - 2 * beta}°`;
+  }
+
+  function drawSnell(w, h, n1, n2, th1) {
+    const cx = w / 2, cy = h / 2, L = Math.min(w, h) * 0.45;
+    // Media shading
+    ctx.fillStyle = `rgba(56,189,248,${Math.max(0.03, (n1 - 1) * 0.16)})`;
+    ctx.fillRect(0, 0, w, cy);
+    ctx.fillStyle = `rgba(52,211,153,${Math.max(0.03, (n2 - 1) * 0.18)})`;
+    ctx.fillRect(0, cy, w, h - cy);
+    // Boundary
+    ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+    // Normal
+    ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(148,163,184,.65)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cx, 16); ctx.lineTo(cx, h - 16); ctx.stroke(); ctx.restore();
+
+    const th2 = snellDeg(n1, th1, n2);
+    const tc = critDeg(n1, n2);
+    const isTIR = th2 === null;
+    const rad1 = th1 * Math.PI / 180;
+    // Incident
+    ray(cx - L * Math.sin(rad1), cy - L * Math.cos(rad1), cx, cy, '#fb7185', 3);
+    // Reflected
+    ray(cx, cy, cx + L * Math.sin(rad1), cy - L * Math.cos(rad1), isTIR ? '#fb7185' : 'rgba(56,189,248,.65)', isTIR ? 3.4 : 2);
+    // Refracted
+    if (!isTIR) {
+      const rad2 = th2 * Math.PI / 180;
+      ray(cx, cy, cx + L * Math.sin(rad2), cy + L * Math.cos(rad2), '#34d399', 3);
+    }
+    const brew = Math.atan(n2 / n1) * 180 / Math.PI;
+    $('hudEngine').textContent = 'ENGINE: snell-law';
+    $('hudMedium').textContent = `n₁=${fmt(n1,2)} → n₂=${fmt(n2,2)}`;
+    $('hudStatus').textContent = isTIR ? '⚡ TOTAL INTERNAL REFLECTION' : 'REFRACTION ACTIVE';
+    $('tv1').textContent = `${fmt(th1, 1)}°`;
+    $('tv2').textContent = `${fmt(th1, 1)}°`;
+    $('tv3').textContent = isTIR ? 'TIR!' : `${fmt(th2, 2)}°`;
+    $('tv3').className = `v ${isTIR ? 'laser' : 'good'}`;
+    $('tv4').textContent = tc ? `θc=${fmt(tc, 2)}°` : `θB=${fmt(brew, 1)}°`;
+    if (mode === 'sandbox-snell') {
+      $('sbReadout').innerHTML = `
+        <div><strong>θ₂:</strong> ${isTIR ? '全反射 TIR' : fmt(th2, 2) + '°'} | <strong>θc:</strong> ${tc ? fmt(tc, 2) + '°' : 'N/A'}</div>
+        <div><strong>θB (Brewster):</strong> ${fmt(brew, 2)}°</div>
+        <div><strong>v₁:</strong> ${fmt(3 / n1, 2)}×10⁸ m/s | <strong>v₂:</strong> ${fmt(3 / n2, 2)}×10⁸ m/s</div>
+      `;
+    }
+  }
+
+  function drawSlab(w, h, n, th1) {
+    const cx = w / 2, y1 = h * 0.34, y2 = h * 0.66, th = y2 - y1;
+    ctx.fillStyle = 'rgba(56,189,248,.16)'; ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2;
+    ctx.fillRect(w * 0.16, y1, w * 0.68, th); ctx.strokeRect(w * 0.16, y1, w * 0.68, th);
+    const th2 = snellDeg(1.0, th1, n) ?? 0;
+    const r1 = th1 * Math.PI / 180, r2 = th2 * Math.PI / 180;
+    const ex = cx - 40, sx = ex + th * Math.tan(r2);
+    ray(ex - 90 * Math.sin(r1), y1 - 90 * Math.cos(r1), ex, y1, '#fb7185', 2.8);
+    ray(ex, y1, sx, y2, '#fbbf24', 2.8);
+    ray(sx, y2, sx + 90 * Math.sin(r1), y2 + 90 * Math.cos(r1), '#34d399', 2.8);
+    const shift = 10 * Math.sin(r1 - r2) / Math.cos(r2);
+    $('hudEngine').textContent = 'ENGINE: glass-slab';
+    $('hudMedium').textContent = `t=10cm, n=${fmt(n,2)}`;
+    $('hudStatus').textContent = `d = ${fmt(shift, 2)} cm`;
+    $('tv1').textContent = `${fmt(th1, 1)}°`; $('tv2').textContent = `${fmt(th1, 1)}°`;
+    $('tv3').textContent = `${fmt(th2, 2)}°`; $('tv4').textContent = `d=${fmt(shift, 2)}cm`;
+  }
+
+  function drawPrism(w, h, n, th1) {
+    const cx = w / 2, cy = h * 0.56, R = Math.min(w, h) * 0.32;
+    const A = [cx, cy - R], B = [cx - R * 0.866, cy + R * 0.5], C = [cx + R * 0.866, cy + R * 0.5];
+    ctx.fillStyle = 'rgba(56,189,248,.16)'; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.closePath(); ctx.fill(); ctx.stroke();
+    const th2 = snellDeg(1.0, th1, n) ?? 30;
+    const r3 = 60 - th2;
+    const th4 = snellDeg(n, r3, 1.0);
+    const dev = th4 !== null ? (th1 + th4 - 60) : null;
+    const p1 = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+    const p2 = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2];
+    ray(p1[0] - 90, p1[1] + 20, p1[0], p1[1], '#fb7185', 2.8);
+    ray(p1[0], p1[1], p2[0], p2[1], '#fbbf24', 2.6);
+    if (th4 !== null) ray(p2[0], p2[1], p2[0] + 90, p2[1] + 25, '#34d399', 2.8);
+    $('hudEngine').textContent = 'ENGINE: prism-60°';
+    $('hudMedium').textContent = `A=60°, n=${fmt(n,3)}`;
+    $('hudStatus').textContent = dev !== null ? `δ = ${fmt(dev, 1)}°` : 'TIR inside prism';
+    $('tv1').textContent = `${fmt(th1, 1)}°`; $('tv2').textContent = `θ₂=${fmt(th2, 1)}°`;
+    $('tv3').textContent = th4 !== null ? `${fmt(th4, 1)}°` : 'TIR';
+    $('tv4').textContent = dev !== null ? `δ=${fmt(dev, 1)}°` : 'TIR';
+  }
+
+  // Wire UI
+  $('btnStartPlay').addEventListener('click', () => { $('startOverlay').classList.remove('show'); phase = 'playing'; sfxClick(); loadLevel(0); });
+  $('btnStartContinue').addEventListener('click', () => { $('startOverlay').classList.remove('show'); phase = 'playing'; sfxClick(); loadLevel(saveData.lastIdx || 0); });
+  $('btnStartSandbox').addEventListener('click', () => { $('startOverlay').classList.remove('show'); phase = 'playing'; switchMode('sandbox-snell'); });
+  $('btnLevels').addEventListener('click', () => { renderLevelsGrid(); $('levelsOverlay').classList.add('show'); });
+  $('btnCloseLevels').addEventListener('click', () => $('levelsOverlay').classList.remove('show'));
+  $('btnSandbox').addEventListener('click', () => switchMode(mode === 'campaign' ? 'sandbox-snell' : 'campaign'));
+  $('btnCodex').addEventListener('click', () => { renderCodex(); $('codexOverlay').classList.add('show'); });
+  $('btnCloseCodex').addEventListener('click', () => $('codexOverlay').classList.remove('show'));
+  $('btnPause').addEventListener('click', () => { phase = 'paused'; $('pauseOverlay').classList.add('show'); });
+  $('btnResume').addEventListener('click', () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); });
+  $('btnPauseResume').addEventListener('click', () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); });
+  $('btnPauseRetry').addEventListener('click', () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); loadLevel(levelIdx); });
+  $('btnPauseLevels').addEventListener('click', () => { $('pauseOverlay').classList.remove('show'); renderLevelsGrid(); $('levelsOverlay').classList.add('show'); });
+  $('btnMute').addEventListener('click', () => { muted = !muted; $('btnMute').textContent = muted ? '🔇' : '🔊'; });
+  $('btnLang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; applyLang(); if (mode === 'campaign') loadLevel(levelIdx, true); else renderSandbox(); drawScene(); });
+  document.querySelectorAll('#viewTabs button').forEach(b => b.addEventListener('click', () => switchMode(b.dataset.mode)));
+  $('btnResetView').addEventListener('click', () => { if (mode === 'campaign') loadLevel(levelIdx); else { sbSnell = { n1: 1.5, n2: 1.0, th1: 35 }; sbMirror = { beta: 90, th1: 30 }; renderSandbox(); drawScene(); } });
+  $('btnSubmit').addEventListener('click', checkAnswer);
+  $('btnHint').addEventListener('click', showHint);
+  $('btnRetry').addEventListener('click', () => { phase = 'playing'; loadLevel(levelIdx); });
+  $('btnNext').addEventListener('click', () => { phase = 'playing'; loadLevel((levelIdx + 1) % LEVELS.length); });
+  $('btnResNext').addEventListener('click', () => { $('resultOverlay').classList.remove('show'); phase = 'playing'; loadLevel((levelIdx + 1) % LEVELS.length); });
+  $('btnResRetry').addEventListener('click', () => { $('resultOverlay').classList.remove('show'); phase = 'playing'; loadLevel(levelIdx); });
+  $('btnResLevels').addEventListener('click', () => { $('resultOverlay').classList.remove('show'); renderLevelsGrid(); $('levelsOverlay').classList.add('show'); });
+  $('btnClearSave').addEventListener('click', () => { saveData = defaultSave(); persistSave(); updateStats(); renderRecentRuns(); loadLevel(0); });
+  window.addEventListener('resize', drawScene);
+
+  // window.__GA__ v1 contract
+  window.__GA__ = {
+    version: '1.0', gameId: 'p-g8s1-04', levelCount: LEVELS.length, hasSandbox: true, hasAutoSave: true,
+    reset(seed) { seedRng(seed); mode = 'campaign'; phase = 'playing'; $('startOverlay').classList.remove('show'); $('resultOverlay').classList.remove('show'); $('pauseOverlay').classList.remove('show'); loadLevel(0); return this.state(); },
+    state() { return { gameId: 'p-g8s1-04', phase, mode, levelIdx, levelId: LEVELS[levelIdx].id, attempts, hintsUsed, sliderVals: { ...sliderVals }, starsEarned: Object.values(saveData.stars).reduce((a, b) => a + b, 0), completedCount: Object.values(saveData.stars).filter(s => s > 0).length }; },
+    status() { return phase === 'result' ? 'won' : phase === 'paused' ? 'paused' : 'playing'; },
+    phase() { return phase; },
+    progress() { return { completed: Object.values(saveData.stars).filter(s => s > 0).length, total: LEVELS.length, stars: Object.values(saveData.stars).reduce((a, b) => a + b, 0), maxStars: LEVELS.length * 3 }; },
+    legalActions() { return [{ type: 'hint' }, { type: 'retry' }, { type: 'next_level' }, { type: 'switch_mode', values: ['campaign', 'sandbox-snell', 'sandbox-mirror'] }, { type: 'submit', fields: LEVELS[levelIdx].fields.map(f => f.key) }]; },
+    actionTags(a) { return [a?.type || 'unknown', 'optics', 'physics']; },
+    step(a) {
+      if (!a) return this.state();
+      if (a.type === 'hint') showHint();
+      else if (a.type === 'retry') loadLevel(levelIdx);
+      else if (a.type === 'next_level') loadLevel((levelIdx + 1) % LEVELS.length);
+      else if (a.type === 'switch_mode' && a.mode) switchMode(a.mode);
+      else if (a.type === 'load_level' && Number.isInteger(a.idx)) loadLevel(a.idx);
+      else if (a.type === 'submit' && a.values) { for (const [k, v] of Object.entries(a.values)) { const el = $(`ans_${k}`); if (el) el.value = String(v); } checkAnswer(); }
+      return this.state();
+    },
+    snapshot() { return JSON.parse(JSON.stringify({ lang, mode, phase, levelIdx, attempts, hintsUsed, sliderVals, sbSnell, sbMirror, saveData })); },
+    restore(s) { if (!s) return this.state(); lang = s.lang || 'zh'; mode = s.mode || 'campaign'; phase = s.phase || 'playing'; levelIdx = s.levelIdx || 0; attempts = s.attempts || 0; hintsUsed = s.hintsUsed || 0; sliderVals = s.sliderVals || {}; sbSnell = s.sbSnell || sbSnell; sbMirror = s.sbMirror || sbMirror; saveData = s.saveData || defaultSave(); applyLang(); loadLevel(levelIdx, true); return this.state(); }
+  };
+  window.__GA_READY__ = true;
+
+  applyLang(); loadLevel(saveData.lastIdx || 0);
+})();
+</script>
+</body>
+</html>

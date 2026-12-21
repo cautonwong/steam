@@ -634,10 +634,10 @@
       "games": [
         {
           "id": "m-g8s2-05",
-          "title": "数据的分析实验室",
+          "title": "数据天平与方差工坊",
           "path": "games/m-g8s2-05/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -660,10 +660,10 @@
       "games": [
         {
           "id": "m-g9s1-05",
-          "title": "概率初步实验室",
+          "title": "概率熔炉：样本空间与树状图工坊",
           "path": "games/m-g9s1-05/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -686,10 +686,10 @@
       "games": [
         {
           "id": "p-g8s2-01",
-          "title": "质量与密度实验室",
+          "title": "密度鉴宝坊：排液测体积与合金熔炉",
           "path": "games/p-g8s2-01/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -713,10 +713,15 @@
       "games": [
         {
           "id": "c-g9s1-04",
-          "title": "质量守恒定律与化学方程式实验室",
+          "title": "原子守恒天平与化学方程式工坊",
           "path": "games/c-g9s1-04/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "titleEn": "Stoichiometry Forge: Atom Conservation Balance",
+          "hasSandbox": true,
+          "hasAutoSave": true,
+          "estimatedMinutes": 35,
+          "tier": "handcrafted-deep"
         }
       ]
     },
@@ -739,10 +744,15 @@
       "games": [
         {
           "id": "m-g8s1-05",
-          "title": "分式与分式方程实验室",
+          "title": "分式水闸与增根排查局",
+          "titleEn": "Rational Locks & Extraneous Root Lab",
           "path": "games/m-g8s1-05/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "hasSandbox": true,
+          "hasAutoSave": true,
+          "estimatedMinutes": 35,
+          "tier": "handcrafted-deep"
         }
       ]
     },
@@ -765,10 +775,15 @@
       "games": [
         {
           "id": "m-g8s2-01",
-          "title": "二次根式实验室",
+          "title": "根号锻造炉：完全平方提取与有理化工坊",
+          "titleEn": "Radical Forge: Extraction & Rationalization Lab",
           "path": "games/m-g8s2-01/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "hasSandbox": true,
+          "hasAutoSave": true,
+          "estimatedMinutes": 35,
+          "tier": "handcrafted-deep"
         }
       ]
     },
@@ -791,10 +806,15 @@
       "games": [
         {
           "id": "p-g9s1-01",
-          "title": "内能与比热容实验室",
+          "title": "热平衡熔炉：比热容与热机效率工坊",
+          "titleEn": "Calorimetry Forge: Specific Heat & Heat Engine Lab",
           "path": "games/p-g9s1-01/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "hasSandbox": true,
+          "hasAutoSave": true,
+          "estimatedMinutes": 35,
+          "tier": "handcrafted-deep"
         }
       ]
     },
@@ -817,10 +837,15 @@
       "games": [
         {
           "id": "p-g8s2-03",
-          "title": "摩擦力与受力分析实验室",
+          "title": "受力矢量与摩擦极限工坊",
+          "titleEn": "Friction & Free-Body Lab",
           "path": "games/p-g8s2-03/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "hasSandbox": true,
+          "hasAutoSave": true,
+          "estimatedMinutes": 35,
+          "tier": "handcrafted-deep"
         }
       ]
     },
@@ -843,10 +868,15 @@
       "games": [
         {
           "id": "m-g8s1-02",
-          "title": "全等三角形实验室",
+          "title": "全等工坊：尺规锁定与 SSA 反例构造局",
+          "titleEn": "Congruence Forge: SSA Counterexample Lab",
           "path": "games/m-g8s1-02/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "hasSandbox": true,
+          "hasAutoSave": true,
+          "estimatedMinutes": 35,
+          "tier": "handcrafted-deep"
         }
       ]
     },
@@ -870,10 +900,10 @@
       "games": [
         {
           "id": "m-g8s2-04",
-          "title": "一次函数实验室",
+          "title": "直线领航员：斜率、截距与函数交汇工坊",
           "path": "games/m-g8s2-04/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -896,10 +926,10 @@
       "games": [
         {
           "id": "m-g10s1-01",
-          "title": "集合与常用逻辑用语实验室",
+          "title": "集合脉络与逻辑闸门：韦恩图、德摩根与充要条件工坊",
           "path": "games/m-g10s1-01/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -922,10 +952,10 @@
       "games": [
         {
           "id": "m-g11s2-03",
-          "title": "计数原理与二项式定理实验室",
+          "title": "计数熔炉与杨辉矩阵：排列组合、隔板法与二项式工坊",
           "path": "games/m-g11s2-03/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -949,10 +979,10 @@
       "games": [
         {
           "id": "p-g8s2-04",
-          "title": "压强与液体压强实验室",
+          "title": "液压与深海耐压舱：固体压强、帕斯卡裂桶与连通器工坊",
           "path": "games/p-g8s2-04/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -976,10 +1006,10 @@
       "games": [
         {
           "id": "c-g9s1-05",
-          "title": "碳和碳的氧化物与燃烧实验室",
+          "title": "碳火炉心与灭火指挥部：燃烧三角、CO/CO₂ 转化与还原工坊",
           "path": "games/c-g9s1-05/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1002,10 +1032,10 @@
       "games": [
         {
           "id": "c-g9s2-01",
-          "title": "金属与金属材料实验室",
+          "title": "金属炼金与置换序列炉：活动性排序、氢产率与滤液析出工坊",
           "path": "games/c-g9s2-01/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1029,12 +1059,15 @@
       "games": [
         {
           "id": "c-g10s1-01",
-          "title": "物质的量与阿伏伽德罗常数实验室",
+          "title": "摩尔枢纽与配液调度中心：阿伏伽德罗、标况气体与容量瓶工坊",
           "path": "games/c-g10s1-01/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "estimatedMinutes": 35,
+          "mechanic": "四向摩尔枢纽换算 (m/M=N/N_A=V/Vm=cV) + 标况物态22.4L陷阱仪 + 容量瓶俯仰视定容光路误差仪 + 混气守恒/电荷平衡天平 + 双模沙盒"
         }
-      ]
+      ],
+      "status": "ready"
     },
     {
       "id": "m-g8s2-02",
@@ -1056,12 +1089,15 @@
       "games": [
         {
           "id": "m-g8s2-02",
-          "title": "勾股定理实验室",
+          "title": "弦图测绘与空间最短径：勾股、赵爽拼图与立体展开工坊",
           "path": "games/m-g8s2-02/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "estimatedMinutes": 35,
+          "mechanic": "勾股面积平方和与赵爽弦图 + 逆定理角判定 + 梯子/风折竹/引葭赴岸方程 + 折叠/圆规作无理数/将军饮马 + 长方体三网展开与圆柱螺旋最短径 + 双模沙盒"
         }
-      ]
+      ],
+      "status": "ready"
     },
     {
       "id": "m-g9s1-01",
@@ -1083,12 +1119,15 @@
       "games": [
         {
           "id": "m-g9s1-01",
-          "title": "一元二次方程实验室",
+          "title": "判别式与韦达控制塔：配方法、根的分布与最值优化工坊",
           "path": "games/m-g9s1-01/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "estimatedMinutes": 35,
+          "mechanic": "抛物线根系与判别式 Δ 实时调控 + 几何配方法补角 + 韦达天平与 Δ≥0 隐含约束陷阱 + 复利/十字路/围栏/定价最值建模 + 双模沙盒"
         }
-      ]
+      ],
+      "status": "ready"
     },
     {
       "id": "m-g8s1-03",
@@ -1109,12 +1148,15 @@
       "games": [
         {
           "id": "m-g8s1-03",
-          "title": "轴对称与等腰三角形实验室",
+          "title": "镜像反射与将军饮马工坊：轴对称、垂直平分线与等腰几何",
           "path": "games/m-g8s1-03/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "estimatedMinutes": 35,
+          "mechanic": "坐标系任意轴镜像反射 + 垂直平分线等距与30°半斜边 + 等腰三边/双角陷阱 + 将军饮马/双壁反射/造桥选址/手拉手等边旋转 + 双模沙盒"
         }
-      ]
+      ],
+      "status": "ready"
     },
     {
       "id": "m-g9s2-01",
@@ -1134,13 +1176,18 @@
       },
       "games": [
         {
-          "id": "m-g9s2-01",
-          "title": "反比例函数实验室",
+          "id": "m-g9s2-01-hyperbola-lab",
+          "title": "双曲线面积守恒与交点耦合台",
           "path": "games/m-g9s2-01/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "estimatedMinutes": 35,
+          "hasSandbox": true,
+          "hasAutoSave": true,
+          "summary": "18关 L1-L4 深度实验室：实景拖动验证 |k| 矩形/直角三角形面积守恒、第二象限负 k 陷阱、跨象限单调性隔离墙、一次函数联立与数形不等式渐近线断点、割补法 △AOB 面积、矩形双中点定理与 Δ=0 相切综合，附欧姆定律/玻意耳定律物理台及双模式自由沙盒。"
         }
-      ]
+      ],
+      "status": "ready"
     },
     {
       "id": "p-g8s2-06",
@@ -1162,12 +1209,15 @@
       "games": [
         {
           "id": "p-g8s2-06",
-          "title": "功、功率与简单机械实验室",
+          "title": "杠杆、滑轮与机械效率工程台：功的原理与斜面起重实验室",
           "path": "games/p-g8s2-06/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "estimatedMinutes": 35,
+          "mechanic": "功的二要素与恒功率 P=Fv + 真实力臂垂线与最小动力/动态旋转杠杆 + 竖直/水平滑轮组效率曲线 + 斜面摩擦力与复合卷扬机 BOSS + 双模沙盒"
         }
-      ]
+      ],
+      "status": "ready"
     },
     {
       "id": "p-g10s1-01",
@@ -1189,12 +1239,15 @@
       "games": [
         {
           "id": "p-g10s1-01",
-          "title": "匀变速直线运动实验室",
+          "title": "v-t 面积积分与追及刹车调度台：匀变速运动学实验室",
           "path": "games/p-g10s1-01/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "estimatedMinutes": 35,
+          "mechanic": "v-t 曲线面积积分与刹车零速截断 + 打点纸带 Δx=aT² 与六段逐差法 + 自由落体频闪/上抛对称/过窗反演 + 双车共速极值与刹车追及 BOSS + 双模沙盒"
         }
-      ]
+      ],
+      "status": "ready"
     },
     {
       "id": "c-g9s2-02",
@@ -1216,12 +1269,15 @@
       "games": [
         {
           "id": "c-g9s2-02",
-          "title": "溶液与溶解度曲线实验室",
+          "title": "溶解度曲线与结晶提纯调度台：饱和极限与配液工坊",
           "path": "games/c-g9s2-02/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "estimatedMinutes": 35,
+          "mechanic": "S-T 溶解度曲线联动结晶烧杯（KNO₃/NaCl/Ca(OH)₂）+ 稀释与十字交叉配液守恒 + 量筒俯仰视差 + 恒温连续蒸发与工业重结晶提纯 BOSS + 双模沙盒"
         }
-      ]
+      ],
+      "status": "ready"
     },
     {
       "id": "m-g11s2-04",
@@ -1242,12 +1298,24 @@
       "games": [
         {
           "id": "m-g11s2-04",
-          "title": "条件概率与随机变量分布实验室",
+          "title": "贝叶斯全概率与随机分布决策台",
           "path": "games/m-g11s2-04/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "titleEn": "Bayesian & Random Distributions Workbench",
+          "estimatedMinutes": 35,
+          "hasSandbox": true,
+          "hasAutoSave": true,
+          "mechanics": [
+            "条件概率面积马赛克",
+            "全概率与贝叶斯逆概率树",
+            "离散期望杠杆与方差缩放",
+            "二项与超几何有限总体方差对比",
+            "正态分布3σ原则与晶圆质控"
+          ]
         }
-      ]
+      ],
+      "status": "ready"
     },
     {
       "id": "p-g8s2-05",
@@ -1268,12 +1336,24 @@
       "games": [
         {
           "id": "p-g8s2-05",
-          "title": "浮力与阿基米德原理实验室",
+          "title": "阿基米德浮沉与液面耦合工程台",
           "path": "games/p-g8s2-05/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "titleEn": "Archimedes Buoyancy & Hydrostatic Lab",
+          "estimatedMinutes": 35,
+          "hasSandbox": true,
+          "hasAutoSave": true,
+          "mechanics": [
+            "弹簧测力计称重法与F-h浸入曲线",
+            "浮沉密度判据、密度计与潜艇压载舱",
+            "熔冰包铁与船载抛石液面悖论",
+            "油水双液层、注水临界上浮与溢水台秤",
+            "深海沉船充气浮筒打捞耦合"
+          ]
         }
-      ]
+      ],
+      "status": "ready"
     },
     {
       "id": "p-g12s1-05",
@@ -1295,12 +1375,24 @@
       "games": [
         {
           "id": "p-g12s1-05",
-          "title": "分子动理论与气体实验定律实验室",
+          "title": "理想气体状态方程与热力学 P-V 引擎台",
           "path": "games/p-g12s1-05/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "titleEn": "Ideal Gas Law & Kinetic Theory P-V Engine",
+          "estimatedMinutes": 35,
+          "hasSandbox": true,
+          "hasAutoSave": true,
+          "mechanics": [
+            "油膜法分子直径与分子势能阱",
+            "气缸分子碰撞与三大气体实验定律P-V曲线",
+            "玻璃管倒置与U型管2ΔL水银柱静压",
+            "变质量充抽气与双室光滑活塞耦合",
+            "绝热自由膨胀与闭合矩形热机效率循环"
+          ]
         }
-      ]
+      ],
+      "status": "ready"
     },
     {
       "id": "m-g8s2-03",
@@ -1322,12 +1414,20 @@
       "games": [
         {
           "id": "m-g8s2-03",
-          "title": "平行四边形与特殊四边形实验室",
+          "title": "四边形对称与对角线力学工坊",
           "path": "games/m-g8s2-03/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18,
+          "titleEn": "Quadrilateral Symmetry & Diagonal Workbench",
+          "tier": "deep-30m",
+          "levelCount": 18,
+          "hasSandbox": true,
+          "hasAutoSave": true,
+          "estimatedMinutes": 35,
+          "updatedAt": "2026-12-20"
         }
-      ]
+      ],
+      "status": "ready"
     },
     {
       "id": "m-g9s1-02",
@@ -1349,10 +1449,10 @@
       "games": [
         {
           "id": "m-g9s1-02",
-          "title": "二次函数实验室",
+          "title": "抛物线轨道与顶点最值工坊",
           "path": "games/m-g9s1-02/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1375,10 +1475,10 @@
       "games": [
         {
           "id": "m-g9s1-03",
-          "title": "旋转与中心对称实验室",
+          "title": "旋转变换与中心对称拼合工坊",
           "path": "games/m-g9s1-03/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1401,10 +1501,10 @@
       "games": [
         {
           "id": "p-g8s1-04",
-          "title": "光现象：反射与折射实验室",
+          "title": "光学反射、折射与全反射光路工坊",
           "path": "games/p-g8s1-04/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1428,10 +1528,10 @@
       "games": [
         {
           "id": "p-g9s1-04",
-          "title": "欧姆定律实验室",
+          "title": "欧姆定律与动态电路仪表调度台",
           "path": "games/p-g9s1-04/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1454,10 +1554,10 @@
       "games": [
         {
           "id": "c-g9s2-03",
-          "title": "酸和碱的中和反应实验室",
+          "title": "酸碱中和滴定与 pH 曲线工坊",
           "path": "games/c-g9s2-03/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1481,10 +1581,10 @@
       "games": [
         {
           "id": "m-g12s1-02",
-          "title": "成对数据的统计分析实验室",
+          "title": "最小二乘回归与卡方独立性工坊",
           "path": "games/m-g12s1-02/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1507,10 +1607,10 @@
       "games": [
         {
           "id": "p-g12s1-06",
-          "title": "热力学定律与熵实验室",
+          "title": "热力学定律、热机循环与熵增工坊",
           "path": "games/p-g12s1-06/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1534,10 +1634,10 @@
       "games": [
         {
           "id": "m-g9s2-02",
-          "title": "相似三角形实验室",
+          "title": "相似三角形、比例测高与位似投影工坊",
           "path": "games/m-g9s2-02/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1561,10 +1661,10 @@
       "games": [
         {
           "id": "m-g10s1-02",
-          "title": "基本不等式与一元二次不等式实验室",
+          "title": "基本不等式、对勾函数与二次不等式工坊",
           "path": "games/m-g10s1-02/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1588,10 +1688,10 @@
       "games": [
         {
           "id": "m-g10s1-03",
-          "title": "函数的概念、单调性与奇偶性实验室",
+          "title": "函数概念、单调性与奇偶性工坊",
           "path": "games/m-g10s1-03/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1615,10 +1715,10 @@
       "games": [
         {
           "id": "m-g9s1-04",
-          "title": "圆的基本性质与切线实验室",
+          "title": "圆的基本性质、垂径定理与切线工坊",
           "path": "games/m-g9s1-04/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1641,10 +1741,10 @@
       "games": [
         {
           "id": "p-g8s1-05",
-          "title": "透镜成像规律实验室",
+          "title": "薄透镜成像与光具座调焦工坊",
           "path": "games/p-g8s1-05/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1667,10 +1767,10 @@
       "games": [
         {
           "id": "p-g12s1-03",
-          "title": "几何光学与全反射实验室",
+          "title": "斯涅尔折射、全反射与光纤通信工坊",
           "path": "games/p-g12s1-03/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1693,10 +1793,10 @@
       "games": [
         {
           "id": "p-g9s1-05",
-          "title": "电功率与焦耳定律实验室",
+          "title": "电功率、焦耳热与额定保护工坊",
           "path": "games/p-g9s1-05/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1720,10 +1820,10 @@
       "games": [
         {
           "id": "c-g9s2-04",
-          "title": "盐、化肥与复分解反应实验室",
+          "title": "复分解反应、离子除杂与化肥配伍工坊",
           "path": "games/c-g9s2-04/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1747,10 +1847,10 @@
       "games": [
         {
           "id": "m-g9s2-03",
-          "title": "锐角三角函数实验室",
+          "title": "锐角三角函数、激光测绘与坡度工坊",
           "path": "games/m-g9s2-03/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1774,10 +1874,10 @@
       "games": [
         {
           "id": "m-g9s2-04",
-          "title": "投影与三视图实验室",
+          "title": "正投影、三视图空间反演与体素工坊",
           "path": "games/m-g9s2-04/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1801,10 +1901,10 @@
       "games": [
         {
           "id": "m-g12s1-04",
-          "title": "不等式选讲与绝对值函数实验室",
+          "title": "绝对值函数、三角不等式与柯西优化工坊",
           "path": "games/m-g12s1-04/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1828,10 +1928,10 @@
       "games": [
         {
           "id": "m-g10s1-04",
-          "title": "指数函数与对数函数实验室",
+          "title": "指数增长、对数反演与换底衰减工坊",
           "path": "games/m-g10s1-04/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1854,10 +1954,10 @@
       "games": [
         {
           "id": "m-g11s2-01",
-          "title": "数列与递推实验室",
+          "title": "数列通项、裂项求和与蛛网迭代工坊",
           "path": "games/m-g11s2-01/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },
@@ -1880,10 +1980,10 @@
       "games": [
         {
           "id": "p-g9s2-01",
-          "title": "生活用电与安全保护实验室",
+          "title": "家庭配电箱、火零地接线与漏电保护工坊",
           "path": "games/p-g9s2-01/index.html",
-          "status": "planned",
-          "levels": 0
+          "status": "ready",
+          "levels": 18
         }
       ]
     },

@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>家庭配电箱、火零地接线与漏电保护工坊 · Household Wiring & RCD Safety Lab</title>
+<style>
+:root{
+  --bg:#070d17;--panel:#0e1726;--panel2:#132036;--border:#1e3252;
+  --text:#e6f0ff;--muted:#8aa4c8;--cyan:#38bdf8;--emerald:#34d399;
+  --amber:#fbbf24;--rose:#fb7185;--violet:#a78bfa;--gold:#facc15;
+  --radius:12px;--shadow:0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;overflow-x:hidden}
+body{display:flex;flex-direction:column;min-height:100vh}
+button,input,select{font-family:inherit;color:inherit}
+a{color:var(--cyan);text-decoration:none}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:rgba(14,23,38,.95);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.back-link{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:9px;background:var(--panel2);border:1px solid var(--border);color:var(--cyan);font-size:13px;font-weight:600;min-height:38px}
+.back-link:hover{border-color:var(--cyan);background:#172a47}
+.title-wrap{min-width:0}
+.title-main{font-size:15px;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title-sub{font-size:11px;color:var(--muted)}
+.top-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 11px;min-height:38px;min-width:38px;border-radius:9px;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+.pill-btn:hover{border-color:var(--cyan);background:#182b4a}
+.pill-btn.active{background:rgba(56,189,248,.16);border-color:var(--cyan);color:var(--cyan)}
+.pill-btn.warn{border-color:rgba(251,191,36,.45);color:var(--amber)}
+.pill-btn.danger{border-color:rgba(251,113,133,.45);color:var(--rose)}
+
+.workspace{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:14px;padding:14px;flex:1;max-width:1460px;width:100%;margin:0 auto}
+@media(max-width:960px){.workspace{grid-template-columns:1fr;padding:10px}}
+
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:rgba(19,32,54,.75);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.card-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(56,189,248,.15);color:var(--cyan);border:1px solid rgba(56,189,248,.3)}
+.badge.l1{background:rgba(52,211,153,.15);color:var(--emerald);border-color:rgba(52,211,153,.35)}
+.badge.l2{background:rgba(56,189,248,.15);color:var(--cyan);border-color:rgba(56,189,248,.35)}
+.badge.l3{background:rgba(251,191,36,.15);color:var(--amber);border-color:rgba(251,191,36,.35)}
+.badge.l4{background:rgba(167,139,250,.18);color:var(--violet);border-color:rgba(167,139,250,.4)}
+.badge.boss{background:rgba(251,113,133,.2);color:var(--rose);border-color:rgba(251,113,133,.45)}
+.badge.safe{background:rgba(52,211,153,.16);color:var(--emerald);border-color:rgba(52,211,153,.4)}
+.badge.trip{background:rgba(251,113,133,.22);color:var(--rose);border-color:rgba(251,113,133,.5)}
+
+.stage-col{display:flex;flex-direction:column;gap:12px}
+.canvas-wrap{position:relative;background:radial-gradient(circle at 20% 20%,#111e35,#070d17 75%);padding:10px}
+canvas{display:block;width:100%;border-radius:8px;background:#060c16;border:1px solid rgba(56,189,248,.16)}
+#mainCanvas{height:330px}
+#subCanvas{height:155px;margin-top:10px}
+@media(max-width:600px){#mainCanvas{height:250px}#subCanvas{height:130px}}
+
+.probe-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;border-top:1px solid var(--border);flex-wrap:wrap;background:rgba(13,22,38,.7)}
+.mini-btn{padding:6px 10px;min-height:36px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:12px;font-weight:600;cursor:pointer}
+.mini-btn:hover{border-color:var(--cyan)}
+.mini-btn.primary{background:rgba(251,191,36,.18);border-color:var(--amber);color:var(--amber)}
+
+.hud-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px;background:rgba(10,18,32,.9);border-top:1px solid var(--border)}
+@media(max-width:600px){.hud-strip{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:7px 10px}
+.metric-k{font-size:11px;color:var(--muted)}
+.metric-v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px;color:var(--cyan)}
+.metric-v.em{color:var(--emerald)}.metric-v.am{color:var(--amber)}.metric-v.ro{color:var(--rose)}
+
+.ctrl-col{display:flex;flex-direction:column;gap:12px}
+.mission-body{padding:14px;display:flex;flex-direction:column;gap:12px}
+.formula-box{background:#091222;border:1px solid rgba(56,189,248,.28);border-radius:10px;padding:11px 13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;line-height:1.6;color:#e0f2fe}
+.mission-desc{font-size:13.5px;line-height:1.65;color:#cfe0f7}
+.goal-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:9px;background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.3);font-size:13px;font-weight:600;color:var(--emerald)}
+
+.tune-box{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:10px;background:rgba(19,32,54,.65);border:1px solid var(--border)}
+.input-row{display:flex;gap:8px;align-items:center}
+.num-input{flex:1;min-height:44px;padding:8px 12px;border-radius:9px;border:1px solid var(--cyan);background:#07101f;color:var(--text);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;outline:none}
+.num-input:focus{box-shadow:0 0 0 3px rgba(56,189,248,.2)}
+.unit-tag{font-size:13px;font-weight:700;color:var(--amber);min-width:34px;text-align:center}
+.submit-btn{min-height:44px;padding:0 16px;border-radius:9px;border:none;background:linear-gradient(135deg,#0284c7,#10b981);color:#04101c;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
+.submit-btn:hover{filter:brightness(1.1)}
+.step-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.step-btn{min-height:40px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
+.step-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+
+.feedback-banner{padding:10px 12px;border-radius:9px;font-size:13px;line-height:1.55;display:none}
+.feedback-banner.show{display:block}
+.feedback-banner.ok{background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.45);color:#a7f3d0}
+.feedback-banner.err{background:rgba(251,113,133,.14);border:1px solid rgba(251,113,133,.45);color:#fecdd3}
+.hint-row{display:flex;gap:8px;flex-wrap:wrap}
+.hint-box{padding:10px 12px;border-radius:9px;background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.32);font-size:12.5px;line-height:1.6;color:#ddd6fe;display:none}
+.hint-box.show{display:block}
+
+/* Sandbox */
+.sandbox-panel{display:none;padding:14px;flex-direction:column;gap:12px}
+.sandbox-panel.active{display:flex}
+.sb-field{display:flex;flex-direction:column;gap:5px}
+.sb-label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.sb-label strong{color:var(--cyan);font-variant-numeric:tabular-nums}
+.sb-select{min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:#07101f;color:var(--text);font-size:13px}
+.app-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.app-toggle{padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--panel2);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;text-align:left;min-height:42px}
+.app-toggle.on{border-color:var(--emerald);background:rgba(52,211,153,.13);color:var(--text)}
+.sb-summary{padding:10px 12px;border-radius:9px;background:#091325;border:1px solid var(--border);font-size:12.5px;line-height:1.65;color:#cfe0f7}
+
+/* Overlays */
+.overlay{position:fixed;inset:0;background:rgba(4,9,18,.86);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
+.overlay.show{display:flex}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:16px;max-width:680px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.65);padding:20px}
+.modal h2{font-size:20px;margin-bottom:8px;color:#f0f9ff}
+.modal p{font-size:13.5px;line-height:1.65;color:#bfd4f0;margin-bottom:10px}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.cta-btn{min-height:44px;padding:10px 20px;border-radius:10px;border:none;background:linear-gradient(135deg,#38bdf8,#34d399);color:#04101c;font-size:14px;font-weight:800;cursor:pointer}
+.sec-btn{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
+.sec-btn:hover{border-color:var(--cyan)}
+
+.level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:10px}
+.lvl-tile{padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:76px}
+.lvl-tile:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.lvl-tile.current{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(56,189,248,.22)}
+.lvl-tile.cleared{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.08)}
+.lvl-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700}
+.lvl-name{font-size:12px;font-weight:600;color:var(--text);line-height:1.3}
+.stars{color:var(--gold);letter-spacing:1px;font-size:12px}
+
+.codex-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px}
+.codex-item{padding:11px;border-radius:10px;background:var(--panel2);border:1px solid var(--border)}
+.codex-item h4{font-size:13px;color:var(--cyan);margin-bottom:4px}
+.codex-item code{display:block;font-size:12px;color:var(--amber);margin-bottom:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.codex-item p{font-size:12px;color:var(--muted);margin:0}
+
+.runs-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.run-row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--border);font-size:12px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="back-link" href="../../index.html" id="backLink">← 返回图谱</a>
+    <div class="title-wrap">
+      <div class="title-main" id="appTitle">家庭配电箱、火零地接线与漏电保护工坊</div>
+      <div class="title-sub" id="appSub">节点 #71 · p-g9s2-01 · 18 关深度战役 + 自由配电沙盒</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn active" id="btnCampaign">战役 (18)</button>
+    <button class="pill-btn" id="btnSandbox">自由沙盒</button>
+    <button class="pill-btn" id="btnLevels">选关</button>
+    <button class="pill-btn" id="btnCodex">安全典</button>
+    <button class="pill-btn" id="btnPause">暂停</button>
+    <button class="pill-btn" id="btnMute">🔊</button>
+    <button class="pill-btn" id="btnLang">EN</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- Left: Dual Canvas Distribution Box & Oscilloscope -->
+  <section class="stage-col">
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">
+          <span id="vizTitle">220V 家庭配电箱实时拓扑与测电笔探针</span>
+          <span class="badge safe" id="statusBadge">正常供电</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted)" id="statsBanner">总星数 0 / 54 · 已通关 0 / 18</div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="mainCanvas" width="840" height="350"></canvas>
+        <canvas id="subCanvas" width="840" height="165"></canvas>
+      </div>
+      <div class="probe-bar">
+        <span style="font-size:12px;color:var(--muted)" id="probeTitle">测电笔探针检测点：</span>
+        <button class="mini-btn primary" data-probe="L">火线 L</button>
+        <button class="mini-btn" data-probe="N">零线 N</button>
+        <button class="mini-btn" data-probe="PE">地线 PE</button>
+        <button class="mini-btn" data-probe="LAMP_N">灯座零端</button>
+        <button class="mini-btn" data-probe="CASE">金属机壳</button>
+        <span style="margin-left:auto;font-size:12px;color:var(--amber);font-weight:700" id="probeReadout">氖管发光 · 220 V</span>
+      </div>
+      <div class="hud-strip">
+        <div class="metric"><div class="metric-k" id="mkIL">火线总电流 I_L</div><div class="metric-v" id="mvIL">5.00 A</div></div>
+        <div class="metric"><div class="metric-k" id="mkIN">零线回流 I_N</div><div class="metric-v em" id="mvIN">5.00 A</div></div>
+        <div class="metric"><div class="metric-k" id="mkLeak">剩余漏电流 ΔI</div><div class="metric-v ro" id="mvLeak">0 mA</div></div>
+        <div class="metric"><div class="metric-k" id="mkPower">总功率 / 线损</div><div class="metric-v am" id="mvPower">1100 W</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title" id="runsTitle">最近 5 次结算记录（自动存档）</div>
+        <button class="pill-btn danger" id="btnClearSave">清空存档</button>
+      </div>
+      <div style="padding:10px 14px" id="runsContainer"></div>
+    </div>
+  </section>
+
+  <!-- Right: Mission / Sandbox Console -->
+  <section class="ctrl-col">
+    <div class="card" id="campaignCard">
+      <div class="card-hd">
+        <div class="card-title">
+          <span id="lvlCode">L1-1</span>
+          <span id="lvlTitle">电热水壶工作电流标定</span>
+        </div>
+        <span class="badge l1" id="tierBadge">L1 基础</span>
+      </div>
+      <div class="mission-body">
+        <div class="formula-box" id="lvlFormula"></div>
+        <div class="mission-desc" id="lvlDesc"></div>
+        <div class="goal-line">
+          <span id="lvlGoalText">目标：锁定精确物理量</span>
+          <span id="attemptCounter">尝试：0 / 5</span>
+        </div>
+
+        <div class="tune-box">
+          <div class="input-row">
+            <input type="number" step="any" class="num-input" id="answerInput" placeholder="输入计算值...">
+            <span class="unit-tag" id="unitTag">A</span>
+            <button class="submit-btn" id="btnSubmit">锁定验证</button>
+          </div>
+          <div class="step-grid">
+            <button class="step-btn" data-delta="-100">−100</button>
+            <button class="step-btn" data-delta="-10">−10</button>
+            <button class="step-btn" data-delta="-1">−1</button>
+            <button class="step-btn" data-delta="1">+1</button>
+            <button class="step-btn" data-delta="10">+10</button>
+            <button class="step-btn" data-delta="100">+100</button>
+          </div>
+        </div>
+
+        <div class="feedback-banner" id="feedbackBanner"></div>
+
+        <div class="hint-row">
+          <button class="pill-btn warn" id="btnHint1">💡 一级提示（物理直觉）</button>
+          <button class="pill-btn warn" id="btnHint2">⚡ 二级提示（公式推导）</button>
+          <button class="pill-btn" id="btnRetry">↺ 重置本关</button>
+        </div>
+        <div class="hint-box" id="hintBox"></div>
+      </div>
+    </div>
+
+    <!-- Sandbox Console -->
+    <div class="card sandbox-panel" id="sandboxCard">
+      <div class="card-hd">
+        <div class="card-title" id="sbTitle">自由家庭配电与故障仿真沙盒</div>
+        <span class="badge l3">Sandbox</span>
+      </div>
+      <div class="sb-field">
+        <label class="sb-label"><span>并联用电器开关（220 V）</span><strong id="sbLoadSum">1100 W</strong></label>
+        <div class="app-grid" id="sbAppGrid"></div>
+      </div>
+      <div class="sb-field">
+        <label class="sb-label"><span>空气开关额定电流 I_MCB</span><strong id="sbMcbVal">16 A</strong></label>
+        <input type="range" id="sbMcb" min="10" max="32" step="2" value="16">
+      </div>
+      <div class="sb-field">
+        <label class="sb-label"><span>进户导线总电阻 R_line</span><strong id="sbRlineVal">0.5 Ω</strong></label>
+        <input type="range" id="sbRline" min="0" max="4" step="0.5" value="0.5">
+      </div>
+      <div class="sb-field">
+        <label class="sb-label"><span>故障注入模式</span></label>
+        <select class="sb-select" id="sbFault">
+          <option value="none">正常运行（无故障）</option>
+          <option value="open_n">进户零线断路（测电笔全亮）</option>
+          <option value="leak">金属机壳漏电（触发 30mA 漏保）</option>
+          <option value="short">插座火零短路（瞬时过流跳闸）</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="pill-btn active" id="btnSbPE">接地线 PE：已接通</button>
+        <button class="pill-btn" id="btnSbResetTrip">复位跳闸开关</button>
+      </div>
+      <div class="sb-summary" id="sbSummary"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal">
+    <h2 id="startHeading">家庭配电箱、火零地接线与漏电保护工坊</h2>
+    <p id="startIntro">置身 220V 家庭配电台，实时观察火线 L、零线 N、保护地线 PE 的电流分布、空气开关（MCB）过载/短路跳闸以及 30mA 漏电保护器（RCD）的剩磁检测。使用测电笔探针排查零线断路与机壳带电故障，掌握从基础功率电流到奥赛级线路损耗与接地分流的完整物理规律。</p>
+    <p id="startRules" style="color:var(--amber)">核心规则：达到 Par 步数且无提示获三星；每关最多 5 次锁定机会。随时可进入「自由沙盒」自由组合大功率电器并注入零线断路、机壳漏电与短路故障。</p>
+    <div class="modal-actions">
+      <button class="cta-btn" id="btnStartPlay">开始 18 关深度战役</button>
+      <button class="sec-btn" id="btnStartSandbox">进入自由配电沙盒</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div class="overlay" id="pauseOverlay">
+  <div class="modal" style="max-width:440px">
+    <h2 id="pauseHeading">配电仿真已暂停</h2>
+    <p id="pauseDesc">当前关卡星级与进度已自动存入本地存储。</p>
+    <div class="modal-actions">
+      <button class="cta-btn" id="btnResume">继续检修</button>
+      <button class="sec-btn" id="btnPauseRetry">重玩本关</button>
+      <button class="sec-btn" id="btnPauseLevels">打开选关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Overlay -->
+<div class="overlay" id="resultOverlay">
+  <div class="modal" style="max-width:540px">
+    <h2 id="resHeading">安全检验通过！</h2>
+    <div id="resStars" class="stars" style="font-size:24px;margin-bottom:8px">★★★</div>
+    <p id="resSummary"></p>
+    <div class="formula-box" id="resDerivation" style="margin-bottom:12px"></div>
+    <div class="modal-actions">
+      <button class="cta-btn" id="btnNextLvl">下一关 →</button>
+      <button class="sec-btn" id="btnResRetry">再测一次</button>
+      <button class="sec-btn" id="btnResLevels">返回选关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Levels Overlay -->
+<div class="overlay" id="levelsOverlay">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+      <h2 id="levelsHeading" style="margin:0">18 关配电与安全保护战役（L1 – L4）</h2>
+      <button class="pill-btn" id="btnCloseLevels">✕</button>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+  </div>
+</div>
+
+<!-- Codex Overlay -->
+<div class="overlay" id="codexOverlay">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+      <h2 id="codexHeading" style="margin:0">生活用电与安全保护八大铁律</h2>
+      <button class="pill-btn" id="btnCloseCodex">✕</button>
+    </div>
+    <div class="codex-list" id="codexList"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'ga_p_g9s2_01_v1';
+  const MAX_ATTEMPTS = 5;
+
+  // 18 Python-verified physics levels
+  const LEVELS = [
+    // L1 (5)
+    {
+      id: 'L1-1', tier: 'L1', par: 1, unit: 'A', answer: 5, tol: 1e-3,
+      sim: { iL: 5, iN: 5, mcb: 16, rLine: 0, fault: 'none', pe: true, power: 1100 },
+      zh: {
+        title: '电热水壶工作电流标定',
+        formula: 'U = 220 V,  P = 1100 W   ⇒   求工作电流 I (A)',
+        desc: '家庭电路额定电压为 220 V，接入一台 1100 W 电热水壶正常工作。根据 P = UI 计算干路火线电流 I。',
+        goal: '锁定工作电流 I (A)',
+        h1: '用电器功率 P 等于电压 U 与电流 I 的乘积。',
+        h2: 'I = P / U = 1100 / 220 = 5 A。',
+        deriv: 'I = P / U = 1100 W / 220 V = 5 A'
+      },
+      en: {
+        title: 'Electric Kettle Current',
+        formula: 'U = 220 V,  P = 1100 W   ⇒   Find I (A)',
+        desc: 'A 1100 W kettle runs on 220 V mains. Calculate the live bus current I using P = UI.',
+        goal: 'Lock current I (A)',
+        h1: 'Divide power by mains voltage.',
+        h2: 'I = 1100 / 220 = 5 A.',
+        deriv: 'I = 1100 / 220 = 5 A'
+      }
+    },
+    {
+      id: 'L1-2', tier: 'L1', par: 1, unit: 'A', answer: 16, tol: 1e-3,
+      sim: { iL: 16, iN: 16, mcb: 20, rLine: 0, fault: 'none', pe: true, power: 3520 },
+      zh: {
+        title: '并联支路总电流叠加',
+        formula: '2200 W 空调 ∥ 880 W 微波炉 ∥ 440 W 电视 (220 V)   ⇒   求总电流 I',
+        desc: '家庭电路中所有用电器均并联在 220 V 火零线之间，干路总电流等于各支路电流之和。计算干路总电流。',
+        goal: '锁定总电流 I (A)',
+        h1: '总功率 P = 2200 + 880 + 440 = 3520 W，或分别求出 10A、4A、2A 相加。',
+        h2: 'I = 3520 / 220 = 16 A。',
+        deriv: 'I = (2200 + 880 + 440) / 220 = 10 + 4 + 2 = 16 A'
+      },
+      en: {
+        title: 'Parallel Branch Total Current',
+        formula: '2200 W AC ∥ 880 W Microwave ∥ 440 W TV (220 V)   ⇒   Find I_total',
+        desc: 'Household appliances connect in parallel across 220 V. Lock the total main bus current.',
+        goal: 'Lock total current I (A)',
+        h1: 'Sum branch currents: 10 A + 4 A + 2 A.',
+        h2: 'I_total = 3520 / 220 = 16 A.',
+        deriv: 'I = 10 + 4 + 2 = 16 A'
+      }
+    },
+    {
+      id: 'L1-3', tier: 'L1', par: 1, unit: 'W', answer: 2200, tol: 1e-3,
+      sim: { iL: 10, iN: 10, mcb: 10, rLine: 0, fault: 'none', pe: true, power: 2200 },
+      zh: {
+        title: '10A 电能表最大承载功率',
+        formula: '电能表铭牌：220 V  10 A   ⇒   求允许接入的最大总功率 P_max (W)',
+        desc: '老旧宿舍总开关与电能表额定电流仅 10 A。计算在不触发过载跳闸前提下允许同时工作的最大总功率。',
+        goal: '锁定最大功率 P_max (W)',
+        h1: '最大功率等于额定电压乘以最大允许电流。',
+        h2: 'P_max = 220 V × 10 A = 2200 W。',
+        deriv: 'P_max = U · I_max = 220 × 10 = 2200 W'
+      },
+      en: {
+        title: '10A Meter Power Capacity',
+        formula: 'Meter rating: 220 V, 10 A   ⇒   Find P_max (W)',
+        desc: 'Calculate the maximum safe total power for a 220 V, 10 A main breaker.',
+        goal: 'Lock P_max (W)',
+        h1: 'Multiply rated voltage by rated current.',
+        h2: 'P_max = 220 × 10 = 2200 W.',
+        deriv: 'P_max = 220 × 10 = 2200 W'
+      }
+    },
+    {
+      id: 'L1-4', tier: 'L1', par: 1, unit: 'mA', answer: 30, tol: 1e-3,
+      sim: { iL: 0.03, iN: 0, mcb: 16, rLine: 0, fault: 'leak', pe: false, power: 1.08 },
+      zh: {
+        title: '人体安全电压与毫安阈值',
+        formula: '安全电压 U = 36 V,  干燥人体电阻 R = 1200 Ω   ⇒   求通过电流 I (mA)',
+        desc: '不高于 36 V 是人体安全电压上限。当 36 V 加在 1200 Ω 人体电阻两端时，计算通过人体的电流（单位 mA）。',
+        goal: '锁定电流 I (mA)',
+        h1: '先用欧姆定律 I = U / R 算出安培数，再乘以 1000 换算为毫安。',
+        h2: 'I = 36 / 1200 = 0.03 A = 30 mA（恰好对应漏电保护器动作阈值）。',
+        deriv: 'I = 36 / 1200 = 0.03 A = 30 mA'
+      },
+      en: {
+        title: 'Safe Voltage & Body Current',
+        formula: 'U = 36 V,  R_body = 1200 Ω   ⇒   Find I (mA)',
+        desc: 'Calculate the current in mA when 36 V is applied across 1200 Ω dry human body resistance.',
+        goal: 'Lock current I (mA)',
+        h1: 'Use I = U / R and convert A to mA (×1000).',
+        h2: 'I = 36 / 1200 = 0.03 A = 30 mA.',
+        deriv: 'I = 36 / 1200 = 30 mA'
+      }
+    },
+    {
+      id: 'L1-5', tier: 'L1', par: 1, unit: 'W', answer: 1100, tol: 1e-3,
+      sim: { iL: 15, iN: 15, mcb: 20, rLine: 0, fault: 'none', pe: true, power: 3300 },
+      zh: {
+        title: '20A 配电箱剩余功率裕度',
+        formula: '总开 220 V / 20 A，已运行 3300 W   ⇒   求最多还能再接入功率 ΔP (W)',
+        desc: '厨房 20 A 空气开关已开启 3300 W 电器。计算在不跳闸前提下，还能额外接入的最大用电器功率。',
+        goal: '锁定剩余功率裕度 ΔP (W)',
+        h1: '先算出 20 A 总开关的总容量 220 × 20 = 4400 W。',
+        h2: 'ΔP = 4400 − 3300 = 1100 W。',
+        deriv: 'P_total = 4400 W ⇒ ΔP = 4400 − 3300 = 1100 W'
+      },
+      en: {
+        title: '20A Breaker Headroom',
+        formula: '220 V / 20 A MCB, active load 3300 W   ⇒   Find max extra power ΔP (W)',
+        desc: 'Find how much additional power can be added to a 20 A circuit already carrying 3300 W.',
+        goal: 'Lock extra power ΔP (W)',
+        h1: 'Total capacity is 220 × 20 = 4400 W.',
+        h2: 'ΔP = 4400 − 3300 = 1100 W.',
+        deriv: 'ΔP = 4400 − 3300 = 1100 W'
+      }
+    },
+
+    // L2 (5)
+    {
+      id: 'L2-1', tier: 'L2', par: 2, unit: '盏', answer: 80, tol: 1e-3,
+      sim: { iL: 16, iN: 16, mcb: 16, rLine: 0, fault: 'none', pe: true, power: 3520 },
+      zh: {
+        title: '教室照明支路最大灯数',
+        formula: '照明总开 220 V / 16 A，每盏 LED 日光灯 44 W   ⇒   求最多并联盏数 N',
+        desc: '每盏灯额定功率 44 W（工作电流 0.2 A），全部并联在 16 A 支路空开下。求最多可同时点亮的盏数。',
+        goal: '锁定最大盏数 N',
+        h1: '总功率上限 220 × 16 = 3520 W，或直接用 16 A ÷ 0.2 A。',
+        h2: 'N = 3520 / 44 = 80 盏。',
+        deriv: 'N = (220 × 16) / 44 = 3520 / 44 = 80'
+      },
+      en: {
+        title: 'Maximum Parallel Lamps',
+        formula: '220 V / 16 A breaker, 44 W per lamp   ⇒   Find max lamp count N',
+        desc: 'Each classroom lamp draws 44 W (0.2 A) at 220 V. Find the maximum count for a 16 A breaker.',
+        goal: 'Lock lamp count N',
+        h1: '16 A / 0.2 A = 80.',
+        h2: 'N = 3520 / 44 = 80 lamps.',
+        deriv: 'N = 3520 / 44 = 80'
+      }
+    },
+    {
+      id: 'L2-2', tier: 'L2', par: 2, unit: 'V', answer: 220, tol: 1e-3,
+      sim: { iL: 0, iN: 0, mcb: 16, rLine: 0, fault: 'open_n', pe: true, power: 0 },
+      zh: {
+        title: '进户零线断路测电笔诊断',
+        formula: '开关闭合灯不亮，进户零线断路   ⇒   测电笔触碰灯座零线端电位 U (V)',
+        desc: '点击上方探针「灯座零端」实测！进户零线断开后无电流流过灯丝，灯座零线端经灯丝与火线等电位。锁定测得对地电压。',
+        goal: '锁定灯座零端对地电压 U (V)',
+        h1: '断路时回路电流 I = 0，灯丝两端压降 U = IR = 0，两端电位相同。',
+        h2: '火线电位为 220 V，经灯丝传至零线端仍为 220 V（氖管发光！）。',
+        deriv: 'I = 0 ⇒ U_lamp = 0 ⇒ φ_N = φ_L = 220 V'
+      },
+      en: {
+        title: 'Open Neutral Test-Pen Fault',
+        formula: 'Switch ON, incoming Neutral broken   ⇒   Voltage at Lamp-N terminal (V)',
+        desc: 'Probe "Lamp-N" above! With open neutral, zero current flows through the filament, pulling the neutral terminal to live potential.',
+        goal: 'Lock Lamp-N potential (V)',
+        h1: 'Zero current means zero voltage drop across the lamp.',
+        h2: 'Lamp-N stays at full live potential: 220 V.',
+        deriv: 'φ_N = φ_L = 220 V'
+      }
+    },
+    {
+      id: 'L2-3', tier: 'L2', par: 2, unit: 'mA', answer: 50, tol: 1e-3,
+      sim: { iL: 8.05, iN: 8.00, mcb: 16, rLine: 0, fault: 'leak', pe: true, power: 1771 },
+      zh: {
+        title: '漏电保护器剩磁差值检测',
+        formula: 'I_L = 8.05 A,  I_N = 8.00 A   ⇒   求漏电流 ΔI (mA)',
+        desc: '漏电保护器通过零序电流互感器比较火线流出电流 I_L 与零线回流电流 I_N。计算当前经地线漏入大地的电流 ΔI（mA）。',
+        goal: '锁定漏电流 ΔI (mA)',
+        h1: 'ΔI = |I_L − I_N| = 0.05 A，乘以 1000 化为 mA。',
+        h2: 'ΔI = 50 mA > 30 mA，漏电保护器在 0.1 s 内迅速跳闸！',
+        deriv: 'ΔI = (8.05 − 8.00) × 1000 = 50 mA (> 30 mA 触发跳闸)'
+      },
+      en: {
+        title: 'RCD Residual Current Detection',
+        formula: 'I_L = 8.05 A,  I_N = 8.00 A   ⇒   Find leakage ΔI (mA)',
+        desc: 'The RCD compares outgoing live current I_L against returning neutral current I_N. Lock the leakage current in mA.',
+        goal: 'Lock leakage ΔI (mA)',
+        h1: 'ΔI = (8.05 − 8.00) A = 0.05 A.',
+        h2: '0.05 A = 50 mA (exceeds 30 mA threshold, RCD trips!).',
+        deriv: 'ΔI = 50 mA'
+      }
+    },
+    {
+      id: 'L2-4', tier: 'L2', par: 2, unit: 'V', answer: 20, tol: 1e-3,
+      sim: { iL: 10, iN: 10, mcb: 16, rLine: 2, fault: 'none', pe: true, power: 2000 },
+      zh: {
+        title: '细长插线板导线压降',
+        formula: '导线往返总电阻 R_line = 2 Ω,  电流 I = 10 A   ⇒   求线路压降 ΔU (V)',
+        desc: '使用过细或过长的廉价插线板带大功率电暖器，导线本身会分走大量电压。计算导线上的电压降落 ΔU。',
+        goal: '锁定线路压降 ΔU (V)',
+        h1: '导线与用电器串联，压降直接由欧姆定律 ΔU = I · R_line 决定。',
+        h2: 'ΔU = 10 A × 2 Ω = 20 V（电暖器两端仅剩 200 V）。',
+        deriv: 'ΔU = I · R_line = 10 × 2 = 20 V'
+      },
+      en: {
+        title: 'Extension Cord Voltage Drop',
+        formula: 'Total wire resistance R_line = 2 Ω,  I = 10 A   ⇒   Find drop ΔU (V)',
+        desc: 'A thin extension cord has 2 Ω round-trip resistance carrying 10 A. Lock the voltage drop ΔU.',
+        goal: 'Lock voltage drop ΔU (V)',
+        h1: 'Use Ohm’s law across the wire: ΔU = I · R_line.',
+        h2: 'ΔU = 10 × 2 = 20 V.',
+        deriv: 'ΔU = 10 × 2 = 20 V'
+      }
+    },
+    {
+      id: 'L2-5', tier: 'L2', par: 2, unit: 'A', answer: 15, tol: 1e-3,
+      sim: { iL: 15, iN: 15, mcb: 16, rLine: 0, fault: 'none', pe: true, power: 3300 },
+      zh: {
+        title: '三电器同开干路电流校核',
+        formula: '1540 W 吹风机 + 1100 W 电熨斗 + 660 W 电饭煲 (220 V)   ⇒   求总电流 I (A)',
+        desc: '校核同时开启三台家用电器时的干路总电流，为空气开关选型提供依据（10A 会跳闸，需选 16A 以上）。',
+        goal: '锁定总电流 I (A)',
+        h1: '各支路电流分别为 7 A、5 A、3 A。',
+        h2: 'I_total = (1540 + 1100 + 660) / 220 = 3300 / 220 = 15 A。',
+        deriv: 'I = 7 + 5 + 3 = 15 A'
+      },
+      en: {
+        title: 'Mixed Appliance Current Audit',
+        formula: '1540 W Dryer + 1100 W Iron + 660 W Cooker (220 V)   ⇒   Find I (A)',
+        desc: 'Compute total main current when all three appliances operate simultaneously on 220 V.',
+        goal: 'Lock total current I (A)',
+        h1: 'Branch currents are 7 A, 5 A, and 3 A.',
+        h2: 'Total current = 15 A.',
+        deriv: 'I = 3300 / 220 = 15 A'
+      }
+    },
+
+    // L3 (4)
+    {
+      id: 'L3-1', tier: 'L3', par: 2, unit: 'J', answer: 9000, tol: 1e-2,
+      sim: { iL: 10, iN: 10, mcb: 16, rLine: 1.5, fault: 'none', pe: true, power: 2050 },
+      zh: {
+        title: '接触不良插座焦耳热隐患',
+        formula: '插座接触电阻 R = 1.5 Ω,  I = 10 A,  t = 60 s   ⇒   求产热 Q (J)',
+        desc: '插头松动氧化会导致局部接触电阻剧增，依据焦耳定律 Q = I²Rt 在短短 1 分钟内便可能引燃塑料外壳。计算产热量 Q。',
+        goal: '锁定焦耳热 Q (J)',
+        h1: '注意电流需要平方：I² = 100 A²。',
+        h2: 'Q = 10² × 1.5 × 60 = 150 × 60 = 9000 J。',
+        deriv: 'Q = I²Rt = 100 × 1.5 × 60 = 9000 J'
+      },
+      en: {
+        title: 'Loose Socket Joule Heating',
+        formula: 'Contact R = 1.5 Ω,  I = 10 A,  t = 60 s   ⇒   Find heat Q (J)',
+        desc: 'A corroded socket contact has 1.5 Ω resistance carrying 10 A for 60 s. Compute Joule heat Q.',
+        goal: 'Lock heat Q (J)',
+        h1: 'Use Q = I² · R · t.',
+        h2: 'Q = 100 × 1.5 × 60 = 9000 J.',
+        deriv: 'Q = 10² × 1.5 × 60 = 9000 J'
+      }
+    },
+    {
+      id: 'L3-2', tier: 'L3', par: 2, unit: 'W', answer: 1000, tol: 1e-2,
+      sim: { iL: 5, iN: 5, mcb: 16, rLine: 4, fault: 'none', pe: true, power: 1000 },
+      zh: {
+        title: '含线阻电路实际加热功率',
+        formula: 'U = 220 V,  线阻 R_line = 4 Ω 与取暖器 R = 40 Ω 串联   ⇒   求取暖器实际功率 P (W)',
+        desc: '农村远距离输电或长拖线板存在显著线阻 R_line = 4 Ω。先求串联总电流，再锁定取暖器实际得到的功率。',
+        goal: '锁定实际功率 P (W)',
+        h1: '总电阻 R_总 = 40 + 4 = 44 Ω ⇒ 电流 I = 220 / 44 = 5 A。',
+        h2: 'P_实际 = I² · R = 5² × 40 = 1000 W（导线白白耗掉 100 W）。',
+        deriv: 'I = 220/(40+4) = 5 A ⇒ P = I²R = 25 × 40 = 1000 W'
+      },
+      en: {
+        title: 'Actual Heater Power with Line Loss',
+        formula: 'U = 220 V,  R_line = 4 Ω in series with R = 40 Ω   ⇒   Find P_heater (W)',
+        desc: 'Find the actual power delivered to a 40 Ω heater fed through a 4 Ω power line.',
+        goal: 'Lock P_heater (W)',
+        h1: 'Total resistance is 44 Ω, so I = 220 / 44 = 5 A.',
+        h2: 'P_heater = 5² × 40 = 1000 W.',
+        deriv: 'I = 5 A ⇒ P = 25 × 40 = 1000 W'
+      }
+    },
+    {
+      id: 'L3-3', tier: 'L3', par: 2, unit: 'V', answer: 20, tol: 1e-2,
+      sim: { iL: 4, iN: 0, mcb: 16, rLine: 0, fault: 'leak', pe: true, power: 880 },
+      zh: {
+        title: '保护接地 PE 钳位机壳电压',
+        formula: '火线经故障电阻 R_f = 50 Ω 碰触金属机壳，接地电阻 R_PE = 5 Ω   ⇒   求机壳对地电压 U_case (V)',
+        desc: '为何三孔插座「上接地」能救命？接地线 PE 与故障电阻分压，将金属机壳电位牢牢钳位在 36 V 安全线以下！计算 U_case。',
+        goal: '锁定机壳电位 U_case (V)',
+        h1: '故障电流 I_fault = 220 / (50 + 5) = 4 A。',
+        h2: 'U_case = I_fault × R_PE = 4 × 5 = 20 V（< 36 V 安全电压，且 4A 漏电流瞬间触发漏保）。',
+        deriv: 'I_f = 220/(50+5) = 4 A ⇒ U_case = 4 × 5 = 20 V'
+      },
+      en: {
+        title: 'PE Grounding Casing Voltage Clamp',
+        formula: 'Live fault R_f = 50 Ω to metal casing, R_PE = 5 Ω   ⇒   Find U_case (V)',
+        desc: 'Protective earth forms a voltage divider with the fault resistance, clamping casing potential safely below 36 V. Lock U_case.',
+        goal: 'Lock casing voltage U_case (V)',
+        h1: 'Fault current I_f = 220 / (50 + 5) = 4 A.',
+        h2: 'U_case = 4 × 5 = 20 V (< 36 V safe limit).',
+        deriv: 'U_case = 220 × 5 / 55 = 20 V'
+      }
+    },
+    {
+      id: 'L3-4', tier: 'L3', par: 2, unit: 'W', answer: 1000, tol: 1e-2,
+      sim: { iL: 4.55, iN: 4.55, mcb: 16, rLine: 0, fault: 'none', pe: true, power: 1000 },
+      zh: {
+        title: '电能表转盘实时测功率',
+        formula: '表盘常数 3000 r/kWh，t = 3 min 内转盘转过 150 转   ⇒   求用电器功率 P (W)',
+        desc: '仅凭一块电能表与秒表就能反推隐蔽负载的实时功率。注意时间单位 3 min = 0.05 h，锁定功率 P（单位 W）。',
+        goal: '锁定实时功率 P (W)',
+        h1: '消耗电能 W = 150 / 3000 = 0.05 kWh；时间 t = 3 / 60 = 0.05 h。',
+        h2: 'P = W / t = 0.05 / 0.05 = 1 kW = 1000 W。',
+        deriv: 'W = 0.05 kWh, t = 0.05 h ⇒ P = 1 kW = 1000 W'
+      },
+      en: {
+        title: 'Energy Meter Disk Power Audit',
+        formula: 'Constant 3000 r/kWh, 150 rev in 3 min   ⇒   Find power P (W)',
+        desc: 'Deduce the active power from the spinning energy meter disk (3 min = 0.05 h). Lock P in Watts.',
+        goal: 'Lock power P (W)',
+        h1: 'Energy E = 150/3000 = 0.05 kWh in t = 0.05 h.',
+        h2: 'P = 0.05 / 0.05 = 1 kW = 1000 W.',
+        deriv: 'P = (150/3000) / (3/60) kW = 1000 W'
+      }
+    },
+
+    // L4 (4)
+    {
+      id: 'L4-1', tier: 'L4', par: 2, unit: 'A', answer: 400, tol: 1e-2,
+      sim: { iL: 400, iN: 400, mcb: 16, rLine: 0.55, fault: 'short', pe: true, power: 88000 },
+      zh: {
+        title: '火零短路瞬时峰值电流',
+        formula: 'U = 220 V，插座火零短路回路总阻抗 R_loop = 0.55 Ω   ⇒   求短路电流 I_sc (A)',
+        desc: '插座内部铜片碰触引发火零直接短路，此时仅剩微小的导线回路电阻 0.55 Ω 限流。计算空气开关电磁脱扣前的瞬时电流。',
+        goal: '锁定短路电流 I_sc (A)',
+        h1: '短路时负载被旁路，直接用 I_sc = U / R_loop 计算。',
+        h2: 'I_sc = 220 / 0.55 = 400 A（远超 16 A 额定值，电磁脱扣器毫秒级切断）。',
+        deriv: 'I_sc = 220 / 0.55 = 400 A'
+      },
+      en: {
+        title: 'Short-Circuit Fault Current',
+        formula: 'U = 220 V,  L-N short loop impedance R_loop = 0.55 Ω   ⇒   Find I_sc (A)',
+        desc: 'A live-neutral short bypasses the load, leaving only 0.55 Ω loop impedance. Lock the instantaneous fault current.',
+        goal: 'Lock I_sc (A)',
+        h1: 'Divide 220 V by 0.55 Ω.',
+        h2: 'I_sc = 220 / 0.55 = 400 A.',
+        deriv: 'I_sc = 220 / 0.55 = 400 A'
+      }
+    },
+    {
+      id: 'L4-2', tier: 'L4', par: 2, unit: 'mA', answer: 250, tol: 1e-2,
+      sim: { iL: 0.25, iN: 0, mcb: 16, rLine: 0, fault: 'leak', pe: false, power: 55 },
+      zh: {
+        title: '湿手触电电流与漏保救命窗',
+        formula: '湿手人体电阻降至 R_body = 880 Ω，误触 220 V 火线   ⇒   求触电电流 I (mA)',
+        desc: '潮湿皮肤会使人体电阻骤降。计算湿手接触 220 V 火线时通过人体的致命电流（mA），体会严禁湿手拔插头的原因。',
+        goal: '锁定触电电流 I (mA)',
+        h1: 'I = 220 / 880 = 0.25 A，换算成毫安。',
+        h2: 'I = 250 mA，约为 30 mA 漏保动作阈值的 8.3 倍！',
+        deriv: 'I = 220 / 880 = 0.25 A = 250 mA'
+      },
+      en: {
+        title: 'Wet-Skin Electric Shock Current',
+        formula: 'Wet hand R_body = 880 Ω touching 220 V live   ⇒   Find I (mA)',
+        desc: 'Wet skin sharply drops body resistance to 880 Ω. Compute the shock current in mA.',
+        goal: 'Lock shock current I (mA)',
+        h1: '220 / 880 = 0.25 A.',
+        h2: '0.25 A = 250 mA (over 8× the 30 mA RCD threshold).',
+        deriv: 'I = 220 / 880 = 250 mA'
+      }
+    },
+    {
+      id: 'L4-3', tier: 'L4', par: 2, unit: 'W', answer: 200, tol: 1e-2,
+      sim: { iL: 10, iN: 10, mcb: 16, rLine: 2, fault: 'none', pe: true, power: 2000 },
+      zh: {
+        title: '双负载并联与干线热损耗',
+        formula: '两台 40 Ω 负载并联后经 R_line = 2 Ω 干线接 220 V   ⇒   求干线损耗功率 P_line (W)',
+        desc: '先求两台 40 Ω 负载的并联等效电阻，再与 2 Ω 进户干线串联算出干线总电流，最终锁定干线白白发热的功率 P_line。',
+        goal: '锁定干线损耗 P_line (W)',
+        h1: 'R_并 = 40 / 2 = 20 Ω，R_总 = 20 + 2 = 22 Ω ⇒ I = 220 / 22 = 10 A。',
+        h2: 'P_line = I² · R_line = 10² × 2 = 200 W。',
+        deriv: 'R_par = 20 Ω, I = 220/22 = 10 A ⇒ P_line = 10² × 2 = 200 W'
+      },
+      en: {
+        title: 'Dual Parallel Loads & Feeder Loss',
+        formula: 'Two 40 Ω loads in parallel fed via R_line = 2 Ω at 220 V   ⇒   Find P_line (W)',
+        desc: 'Compute the parallel equivalent resistance, main current, and power wasted as heat in the 2 Ω feeder.',
+        goal: 'Lock feeder loss P_line (W)',
+        h1: 'R_par = 20 Ω, R_total = 22 Ω ⇒ I = 10 A.',
+        h2: 'P_line = 10² × 2 = 200 W.',
+        deriv: 'P_line = 10² × 2 = 200 W'
+      }
+    },
+    {
+      id: 'L4-4', tier: 'L4', boss: true, par: 2, unit: 'W', answer: 4000, tol: 1e-2,
+      sim: { iL: 20, iN: 20, mcb: 32, rLine: 1, fault: 'none', pe: true, power: 4000 },
+      zh: {
+        title: 'BOSS · 全屋主干配电效率审计',
+        formula: '220 V 进户经 R_main = 1 Ω 主干线，并联供给 A(20 Ω) 与 B(20 Ω) 双支路   ⇒   求两支路实际总功率 P_loads (W)',
+        desc: '章节终极 Boss：先求并联支路等效电阻与主干总电流，再算配电母线实际电压 U_bus，最后锁定两支路实际获得的有用总功率 P_loads。',
+        goal: '锁定两支路实际总功率 P_loads (W)',
+        h1: 'R_并 = 20 ∥ 20 = 10 Ω，R_总 = 10 + 1 = 11 Ω ⇒ I_主 = 220 / 11 = 20 A。',
+        h2: '母线电压 U_bus = 20 × 10 = 200 V ⇒ P_loads = I²·R_并 = 400 × 10 = 4000 W（主干线损 400 W）。',
+        deriv: 'R_par = 10 Ω, I = 20 A, U_bus = 200 V ⇒ P_loads = 20 × 200 = 4000 W'
+      },
+      en: {
+        title: 'BOSS · Whole-Home Feeder Power Audit',
+        formula: '220 V via R_main = 1 Ω feeding A(20 Ω) ∥ B(20 Ω)   ⇒   Find useful P_loads (W)',
+        desc: 'Chapter Boss: compute total current through the 1 Ω feeder and lock the total useful power delivered to branches A and B.',
+        goal: 'Lock useful power P_loads (W)',
+        h1: 'R_par = 10 Ω, R_total = 11 Ω ⇒ I = 20 A.',
+        h2: 'U_bus = 200 V ⇒ P_loads = 20 × 200 = 4000 W.',
+        deriv: 'I = 20 A, U_bus = 200 V ⇒ P_loads = 4000 W'
+      }
+    }
+  ];
+
+  const CODEX = [
+    { zh: ['家庭电路连接顺序', '进户线 → 电能表 → 总开关 → 保险/漏保 → 并联支路', '各用电器并联在 220 V 火零线间，互不影响。'],
+      en: ['Distribution Order', 'Mains → Meter → Main MCB → RCD → Parallel Branches', 'All household appliances wire in parallel at 220 V.'] },
+    { zh: ['开关接火线与螺口灯座', '火线 → 开关 → 灯泡尾部 → 螺旋套 → 零线', '断开开关后灯座彻底断电，防止换灯泡时触电。'],
+      en: ['Switch on Live Wire', 'Live → Switch → Center Contact → Shell → Neutral', 'Opening the switch isolates the lamp socket from 220 V.'] },
+    { zh: ['三孔插座接线口诀', '左零 (N) · 右火 (L) · 上接地 (PE)', '金属外壳用电器必须使用三脚插头，防止机壳漏电伤人。'],
+      en: ['3-Pin Socket Standard', 'Left Neutral (N) · Right Live (L) · Top Earth (PE)', 'Grounds metal appliance casings safely to Earth.'] },
+    { zh: ['测电笔原理与故障排查', '触火线氖管发光 (220V)；零线断路时灯座零端亦发光', '内部串联兆欧级高阻限流，通过人体的电流极微弱。'],
+      en: ['Neon Test Pen Diagnostics', 'Glows on Live (220V); glows on Neutral if incoming N breaks', 'Internal megaohm resistor limits probe current safely.'] },
+    { zh: ['空气开关（MCB）跳闸原因', '总功率过大（过载）或 火零短路（过流）', '双金属片热脱扣防过载，电磁铁瞬时脱扣防短路。'],
+      en: ['MCB Trip Causes', 'Overload (excess power) or Short Circuit (L-N fault)', 'Thermal strip handles overload; magnetic coil clears shorts.'] },
+    { zh: ['漏电保护器（RCD）原理', 'ΔI = |I_L − I_N| ≥ 30 mA ⇒ ≤ 0.1 s 跳闸', '检测火线流出与零线回流之差，专防人体触电与机壳漏电。'],
+      en: ['RCD Operating Principle', 'ΔI = |I_L − I_N| ≥ 30 mA ⇒ Trips in < 0.1 s', 'Senses current imbalance leaking to ground or through a person.'] },
+    { zh: ['人体安全电压与急救', '安全电压 ≤ 36 V；遇触电先断电源再施救', '严禁湿手触碰开关插座，严禁用铜丝代替保险丝。'],
+      en: ['Human Safety Thresholds', 'Safe voltage ≤ 36 V; cut power before touching victim', 'Never operate switches with wet hands or bypass fuses with copper wire.'] },
+    { zh: ['导线压降与焦耳热隐患', 'ΔU = I·R_line,  P_loss = I²·R_line,  Q = I²Rt', '大功率电器必须使用粗铜线专线，防止接触不良过热起火。'],
+      en: ['Line Drop & Joule Fire Hazard', 'ΔU = I·R_line,  P_loss = I²·R_line,  Q = I²Rt', 'High-current loads need thick cables to limit voltage drop and heat.'] }
+  ];
+
+  const APPLIANCES = [
+    { id: 'kettle', zh: '电热水壶 1100W', en: 'Kettle 1100W', w: 1100, on: true },
+    { id: 'ac', zh: '客厅空调 2200W', en: 'AC 2200W', w: 2200, on: false },
+    { id: 'micro', zh: '微波炉 880W', en: 'Microwave 880W', w: 880, on: false },
+    { id: 'induct', zh: '电磁炉 2000W', en: 'Induction 2000W', w: 2000, on: false },
+    { id: 'dryer', zh: '吹风机 1540W', en: 'Hair Dryer 1540W', w: 1540, on: false },
+    { id: 'lamp', zh: '照明灯组 220W', en: 'Lighting 220W', w: 220, on: true }
+  ];
+
+  // State
+  let lang = 'zh';
+  let muted = false;
+  let audioCtx = null;
+  let mode = 'campaign';
+  let phase = 'start';
+  let levelIdx = 0;
+  let attempts = 0;
+  let hintsUsed = 0;
+  let probeTarget = 'L';
+  let animPhase = 0;
+  let seed = 712026;
+
+  let sb = { mcb: 16, rLine: 0.5, fault: 'none', pe: true, tripped: false };
+  let saveData = { stars: {}, bestSteps: {}, recentRuns: [] };
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          saveData.stars = p.stars || {};
+          saveData.bestSteps = p.bestSteps || {};
+          saveData.recentRuns = Array.isArray(p.recentRuns) ? p.recentRuns.slice(0, 5) : [];
+        }
+      }
+    } catch (_) {}
+  }
+  function persistSave() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch (_) {}
+  }
+
+  function playTone(freq, dur = 0.09, type = 'sine', vol = 0.08) {
+    if (muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  function sfxWin() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.14, 'triangle', 0.09), i * 75)); }
+  function sfxErr() { playTone(180, 0.16, 'sawtooth', 0.07); }
+  function sfxClick() { playTone(480, 0.04, 'sine', 0.05); }
+
+  const $ = id => document.getElementById(id);
+  const mainCanvas = $('mainCanvas');
+  const subCanvas = $('subCanvas');
+  const mctx = mainCanvas.getContext('2d');
+  const sctx = subCanvas.getContext('2d');
+
+  function getActiveElectricalState() {
+    if (mode === 'campaign') {
+      const s = LEVELS[levelIdx].sim;
+      const leakMa = Math.round(Math.abs(s.iL - s.iN) * 1000);
+      const mcbTrip = s.fault === 'short' || s.iL > s.mcb;
+      const rcdTrip = leakMa >= 30;
+      const drop = s.iL * s.rLine;
+      const loss = s.iL * s.iL * s.rLine;
+      return { ...s, leakMa, mcbTrip, rcdTrip, drop, loss };
+    }
+    const baseW = APPLIANCES.reduce((acc, a) => acc + (a.on ? a.w : 0), 0);
+    let iL = baseW / 220;
+    let iN = iL;
+    if (sb.fault === 'open_n') { iL = 0; iN = 0; }
+    else if (sb.fault === 'leak') { iL += sb.pe ? 0.08 : 0.05; }
+    else if (sb.fault === 'short') { iL = 220 / Math.max(0.5, sb.rLine || 0.55); iN = iL; }
+    const leakMa = Math.round(Math.abs(iL - iN) * 1000);
+    const mcbTrip = sb.fault === 'short' || iL > sb.mcb;
+    const rcdTrip = leakMa >= 30;
+    const drop = Math.min(220, iL * sb.rLine);
+    const loss = iL * iL * sb.rLine;
+    return { iL, iN, mcb: sb.mcb, rLine: sb.rLine, fault: sb.fault, pe: sb.pe, power: baseW, leakMa, mcbTrip, rcdTrip, drop, loss };
+  }
+
+  function getProbeVoltage(st) {
+    if (probeTarget === 'L') return 220;
+    if (probeTarget === 'N') return st.fault === 'open_n' ? 220 : 0;
+    if (probeTarget === 'PE') return 0;
+    if (probeTarget === 'LAMP_N') return st.fault === 'open_n' ? 220 : 0;
+    if (probeTarget === 'CASE') {
+      if (st.fault === 'leak') return st.pe ? 20 : 220;
+      return 0;
+    }
+    return 0;
+  }
+
+  function fmt(v) {
+    if (!Number.isFinite(v)) return '∞';
+    if (Math.abs(v - Math.round(v)) < 1e-4) return String(Math.round(v));
+    return Number(v.toFixed(2)).toString();
+  }
+
+  function drawAll() {
+    const st = getActiveElectricalState();
+    const vProbe = getProbeVoltage(st);
+
+    // HUD
+    $('mvIL').textContent = fmt(st.iL) + ' A';
+    $('mvIN').textContent = fmt(st.iN) + ' A';
+    $('mvLeak').textContent = st.leakMa + ' mA';
+    $('mvPower').textContent = `${fmt(st.power)} W`;
+
+    const badge = $('statusBadge');
+    if (st.fault === 'short') {
+      badge.className = 'badge trip'; badge.textContent = lang === 'zh' ? '短路！MCB 瞬时脱扣' : 'SHORT! MCB Trip';
+    } else if (st.rcdTrip) {
+      badge.className = 'badge trip'; badge.textContent = lang === 'zh' ? '漏电 ≥30mA · RCD 跳闸' : 'Leak ≥30mA · RCD Trip';
+    } else if (st.mcbTrip) {
+      badge.className = 'badge trip'; badge.textContent = lang === 'zh' ? '过载！MCB 跳闸' : 'Overload · MCB Trip';
+    } else if (st.fault === 'open_n') {
+      badge.className = 'badge l3'; badge.textContent = lang === 'zh' ? '零线断路故障' : 'Open Neutral Fault';
+    } else {
+      badge.className = 'badge safe'; badge.textContent = lang === 'zh' ? '220V 正常供电' : '220V Nominal';
+    }
+
+    $('probeReadout').textContent = vProbe >= 60
+      ? (lang === 'zh' ? `🔥 氖管发光 · ${vProbe} V` : `🔥 Neon GLOW · ${vProbe} V`)
+      : (lang === 'zh' ? `○ 氖管不亮 · ${vProbe} V` : `○ Dark · ${vProbe} V`);
+    $('probeReadout').style.color = vProbe >= 60 ? '#fb7185' : '#34d399';
+
+    drawSchematic(st, vProbe);
+    drawOscilloscope(st);
+  }
+
+  function drawSchematic(st, vProbe) {
+    const W = mainCanvas.width, H = mainCanvas.height;
+    mctx.clearRect(0, 0, W, H);
+
+    // Bus coordinates
+    const yL = 88, yN = 185, yPE = 278;
+
+    // Labels
+    mctx.font = 'bold 13px sans-serif'; mctx.textAlign = 'left';
+    mctx.fillStyle = '#fb7185'; mctx.fillText('L (220V 火线)', 18, yL - 10);
+    mctx.fillStyle = '#38bdf8'; mctx.fillText('N (0V 零线)', 18, yN - 10);
+    mctx.fillStyle = '#34d399'; mctx.fillText('PE (保护地线)', 18, yPE - 10);
+
+    // Draw L bus
+    mctx.strokeStyle = '#fb7185'; mctx.lineWidth = 4;
+    mctx.beginPath(); mctx.moveTo(20, yL); mctx.lineTo(790, yL); mctx.stroke();
+
+    // Draw N bus (with optional break)
+    mctx.strokeStyle = st.fault === 'open_n' ? '#fbbf24' : '#38bdf8'; mctx.lineWidth = 4;
+    if (st.fault === 'open_n') {
+      mctx.beginPath(); mctx.moveTo(20, yN); mctx.lineTo(130, yN); mctx.stroke();
+      mctx.beginPath(); mctx.moveTo(165, yN); mctx.lineTo(790, yN); mctx.stroke();
+      mctx.fillStyle = '#fb7185'; mctx.font = 'bold 12px sans-serif';
+      mctx.fillText('✕ 断路', 128, yN - 12);
+    } else {
+      mctx.beginPath(); mctx.moveTo(20, yN); mctx.lineTo(790, yN); mctx.stroke();
+    }
+
+    // Draw PE bus
+    mctx.save();
+    mctx.strokeStyle = st.pe ? '#34d399' : '#475569';
+    mctx.setLineDash([10, 6]); mctx.lineWidth = 3.2;
+    mctx.beginPath(); mctx.moveTo(20, yPE); mctx.lineTo(790, yPE); mctx.stroke();
+    mctx.restore();
+
+    // Boxes: Meter, MCB, RCD
+    const drawBox = (x, y, w, h, title, sub, alert) => {
+      mctx.fillStyle = alert ? 'rgba(251,113,133,0.18)' : '#0f1d33';
+      mctx.strokeStyle = alert ? '#fb7185' : '#38bdf8';
+      mctx.lineWidth = 2;
+      mctx.fillRect(x, y, w, h); mctx.strokeRect(x, y, w, h);
+      mctx.fillStyle = '#e6f0ff'; mctx.font = 'bold 12px sans-serif'; mctx.textAlign = 'center';
+      mctx.fillText(title, x + w/2, y + 20);
+      mctx.fillStyle = alert ? '#fb7185' : '#fbbf24'; mctx.font = '11px monospace';
+      mctx.fillText(sub, x + w/2, y + 38);
+    };
+    drawBox(120, 66, 95, 50, 'kWh 电能表', '220V 50Hz', false);
+    drawBox(245, 66, 105, 50, 'MCB 空气开关', st.mcbTrip ? 'TRIP 跳闸' : `${st.mcb}A 闭合`, st.mcbTrip);
+    drawBox(380, 66, 115, 142, 'RCD 漏电保护', st.rcdTrip ? `ΔI=${st.leakMa}mA 跳闸` : `ΔI=${st.leakMa}mA <30`, st.rcdTrip);
+
+    // Lamp branch
+    const lx = 560;
+    mctx.strokeStyle = '#fb7185'; mctx.lineWidth = 2.5;
+    mctx.beginPath(); mctx.moveTo(lx, yL); mctx.lineTo(lx, 125); mctx.stroke();
+    mctx.strokeStyle = st.fault === 'open_n' ? '#fb7185' : '#38bdf8';
+    mctx.beginPath(); mctx.moveTo(lx, 155); mctx.lineTo(lx, yN); mctx.stroke();
+    // Bulb
+    mctx.fillStyle = (st.fault === 'none' && !st.mcbTrip && !st.rcdTrip && st.iL > 0) ? 'rgba(250,204,21,0.35)' : '#132036';
+    mctx.strokeStyle = '#fbbf24'; mctx.lineWidth = 2;
+    mctx.beginPath(); mctx.arc(lx, 140, 16, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
+    mctx.fillStyle = '#e6f0ff'; mctx.font = '11px sans-serif'; mctx.textAlign = 'center';
+    mctx.fillText('照明支路', lx, 174);
+
+    // 3-pin socket + Metal-casing appliance
+    const sx = 700;
+    mctx.fillStyle = '#0f1d33'; mctx.strokeStyle = st.fault === 'leak' ? '#fb7185' : '#34d399'; mctx.lineWidth = 2.2;
+    mctx.fillRect(sx - 56, 118, 112, 92); mctx.strokeRect(sx - 56, 118, 112, 92);
+    mctx.fillStyle = '#e6f0ff'; mctx.font = 'bold 12px sans-serif';
+    mctx.fillText('金属外壳负载', sx, 142);
+    mctx.fillStyle = '#fbbf24'; mctx.font = '11px monospace';
+    mctx.fillText(`${fmt(st.power)} W`, sx, 162);
+    mctx.fillStyle = '#8aa4c8'; mctx.font = '10.5px sans-serif';
+    mctx.fillText('左零 · 右火 · 上接地', sx, 198);
+
+    // Connections to appliance
+    mctx.strokeStyle = '#fb7185'; mctx.lineWidth = 2.5;
+    mctx.beginPath(); mctx.moveTo(sx + 25, yL); mctx.lineTo(sx + 25, 118); mctx.stroke();
+    mctx.strokeStyle = '#38bdf8';
+    mctx.beginPath(); mctx.moveTo(sx - 25, yN); mctx.lineTo(sx - 25, 210); mctx.stroke();
+    if (st.pe) {
+      mctx.strokeStyle = '#34d399'; mctx.lineWidth = 2.5;
+      mctx.beginPath(); mctx.moveTo(sx, 210); mctx.lineTo(sx, yPE); mctx.stroke();
+    }
+
+    // Animated current dots
+    if (st.iL > 0 && st.fault !== 'open_n') {
+      const speed = Math.min(8, 0.8 + st.iL * 0.15);
+      const offset = (animPhase * speed) % 48;
+      mctx.fillStyle = '#fde047';
+      for (let x = 30 + offset; x < 780; x += 48) {
+        mctx.beginPath(); mctx.arc(x, yL, 3.2, 0, Math.PI * 2); mctx.fill();
+      }
+      if (st.iN > 0) {
+        mctx.fillStyle = '#67e8f9';
+        for (let x = 780 - offset; x > 30; x -= 48) {
+          mctx.beginPath(); mctx.arc(x, yN, 3.2, 0, Math.PI * 2); mctx.fill();
+        }
+      }
+    }
+
+    // Short-circuit spark
+    if (st.fault === 'short') {
+      mctx.strokeStyle = '#facc15'; mctx.lineWidth = 3;
+      mctx.beginPath(); mctx.moveTo(sx + 25, yL); mctx.lineTo(sx + 10, 136); mctx.lineTo(sx + 34, 152); mctx.lineTo(sx - 25, yN); mctx.stroke();
+    }
+
+    // Probe indicator
+    const probePos = {
+      L: [495, yL], N: [495, yN], PE: [495, yPE], LAMP_N: [lx, 162], CASE: [sx + 56, 155]
+    }[probeTarget] || [495, yL];
+    mctx.save();
+    mctx.strokeStyle = vProbe >= 60 ? '#fb7185' : '#34d399';
+    mctx.fillStyle = vProbe >= 60 ? 'rgba(251,113,133,0.35)' : 'rgba(52,211,153,0.25)';
+    mctx.lineWidth = 2.4;
+    mctx.beginPath(); mctx.arc(probePos[0], probePos[1], 11, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
+    mctx.fillStyle = '#ffffff'; mctx.font = 'bold 11px monospace'; mctx.textAlign = 'center';
+    mctx.fillText(vProbe + 'V', probePos[0], probePos[1] - 16);
+    mctx.restore();
+  }
+
+  function drawOscilloscope(st) {
+    const W = subCanvas.width, H = subCanvas.height;
+    sctx.clearRect(0, 0, W, H);
+    const pad = { l: 120, r: 65, t: 22, b: 18 };
+    const bw = W - pad.l - pad.r;
+
+    const bars = [
+      { label: '火线电流 I_L', val: st.iL, max: Math.max(st.mcb * 1.4, st.iL * 1.1, 20), thresh: st.mcb, unit: 'A', color: st.mcbTrip ? '#fb7185' : '#38bdf8' },
+      { label: '剩余漏电 ΔI', val: st.leakMa, max: Math.max(60, st.leakMa * 1.2), thresh: 30, unit: 'mA', color: st.rcdTrip ? '#fb7185' : '#34d399' },
+      { label: '导线压降 ΔU', val: st.drop, max: Math.max(30, st.drop * 1.25), thresh: 11, unit: 'V', color: '#fbbf24' }
+    ];
+
+    bars.forEach((b, i) => {
+      const y = pad.t + i * 44;
+      sctx.fillStyle = '#8aa4c8'; sctx.font = 'bold 12px sans-serif'; sctx.textAlign = 'right';
+      sctx.fillText(b.label, pad.l - 12, y + 18);
+
+      sctx.fillStyle = '#0f1c32';
+      sctx.fillRect(pad.l, y + 4, bw, 22);
+
+      const fillW = Math.min(bw, (b.val / b.max) * bw);
+      sctx.fillStyle = b.color;
+      sctx.fillRect(pad.l, y + 4, Math.max(2, fillW), 22);
+
+      // Threshold marker
+      const tx = pad.l + Math.min(bw, (b.thresh / b.max) * bw);
+      sctx.strokeStyle = '#facc15'; sctx.lineWidth = 2;
+      sctx.beginPath(); sctx.moveTo(tx, y); sctx.lineTo(tx, y + 30); sctx.stroke();
+
+      sctx.fillStyle = '#e6f0ff'; sctx.font = 'bold 12px monospace'; sctx.textAlign = 'left';
+      sctx.fillText(`${fmt(b.val)} ${b.unit}`, pad.l + bw + 8, y + 19);
+    });
+  }
+
+  function renderLevel() {
+    const lv = LEVELS[levelIdx];
+    const t = lv[lang];
+    $('lvlCode').textContent = lv.id;
+    $('lvlTitle').textContent = t.title;
+    $('lvlFormula').textContent = t.formula;
+    $('lvlDesc').textContent = t.desc;
+    $('lvlGoalText').textContent = t.goal;
+    $('unitTag').textContent = lv.unit;
+    $('attemptCounter').textContent = lang === 'zh' ? `尝试：${attempts} / ${MAX_ATTEMPTS}` : `Tries: ${attempts} / ${MAX_ATTEMPTS}`;
+    const tb = $('tierBadge');
+    tb.className = 'badge ' + (lv.boss ? 'boss' : lv.tier.toLowerCase());
+    tb.textContent = lv.boss ? 'BOSS' : lv.tier;
+    $('answerInput').value = '';
+    $('feedbackBanner').className = 'feedback-banner';
+    $('hintBox').className = 'hint-box';
+    probeTarget = lv.sim.fault === 'open_n' ? 'LAMP_N' : (lv.sim.fault === 'leak' ? 'CASE' : 'L');
+    updateProbeButtons();
+    drawAll();
+    renderStats();
+  }
+
+  function updateProbeButtons() {
+    document.querySelectorAll('[data-probe]').forEach(b => {
+      b.classList.toggle('primary', b.dataset.probe === probeTarget);
+    });
+  }
+
+  function renderStats() {
+    let totalStars = 0, cleared = 0;
+    LEVELS.forEach(l => { const s = saveData.stars[l.id] || 0; if (s > 0) { cleared++; totalStars += s; } });
+    $('statsBanner').textContent = lang === 'zh'
+      ? `总星数 ${totalStars} / ${LEVELS.length * 3} · 已通关 ${cleared} / ${LEVELS.length}`
+      : `Stars ${totalStars} / ${LEVELS.length * 3} · Cleared ${cleared} / ${LEVELS.length}`;
+    const c = $('runsContainer');
+    if (!saveData.recentRuns.length) {
+      c.innerHTML = `<div style="font-size:12px;color:var(--muted)">${lang === 'zh' ? '尚无结算记录，完成任意关卡后自动保存。' : 'No runs yet. Clear any level to auto-save.'}</div>`;
+      return;
+    }
+    c.innerHTML = '<div class="runs-list">' + saveData.recentRuns.map(r => {
+      const st = r.won ? '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) : (lang === 'zh' ? '未通过' : 'Fail');
+      return `<div class="run-row"><span><strong>${r.levelId}</strong> · ${r.title}</span><span class="stars">${st}</span><span style="color:var(--muted)">${r.attempts} ${lang === 'zh' ? '次' : 'tries'}</span></div>`;
+    }).join('') + '</div>';
+  }
+
+  function renderSandboxUI() {
+    const g = $('sbAppGrid');
+    g.innerHTML = '';
+    APPLIANCES.forEach(a => {
+      const b = document.createElement('button');
+      b.className = 'app-toggle' + (a.on ? ' on' : '');
+      b.textContent = (a.on ? '● ' : '○ ') + a[lang];
+      b.onclick = () => { a.on = !a.on; sfxClick(); renderSandboxUI(); drawAll(); };
+      g.appendChild(b);
+    });
+    const st = getActiveElectricalState();
+    $('sbLoadSum').textContent = `${st.power} W`;
+    $('sbMcbVal').textContent = `${sb.mcb} A`;
+    $('sbRlineVal').textContent = `${sb.rLine} Ω`;
+    $('btnSbPE').textContent = lang === 'zh' ? (sb.pe ? '接地线 PE：已接通' : '接地线 PE：已断开') : (sb.pe ? 'PE Ground: ON' : 'PE Ground: OFF');
+    $('btnSbPE').classList.toggle('active', sb.pe);
+    $('sbSummary').innerHTML = lang === 'zh'
+      ? `总电流 I_L = <strong>${fmt(st.iL)} A</strong>（额定 ${sb.mcb} A）｜ 漏电流 ΔI = <strong>${st.leakMa} mA</strong><br>导线压降 ΔU = <strong>${fmt(st.drop)} V</strong> ｜ 导线热损耗 P_loss = <strong>${fmt(st.loss)} W</strong>`
+      : `Current I_L = <strong>${fmt(st.iL)} A</strong> (MCB ${sb.mcb} A) | Leakage ΔI = <strong>${st.leakMa} mA</strong><br>Line drop ΔU = <strong>${fmt(st.drop)} V</strong> | Feeder loss = <strong>${fmt(st.loss)} W</strong>`;
+  }
+
+  function applyModeUI() {
+    const isSb = mode === 'sandbox';
+    $('campaignCard').style.display = isSb ? 'none' : 'block';
+    $('sandboxCard').classList.toggle('active', isSb);
+    $('btnCampaign').classList.toggle('active', !isSb);
+    $('btnSandbox').classList.toggle('active', isSb);
+    if (isSb) { renderSandboxUI(); drawAll(); } else { renderLevel(); }
+  }
+
+  function submitAnswer(valRaw) {
+    if (mode !== 'campaign' || (phase !== 'playing' && phase !== 'start')) return { ok: false };
+    phase = 'playing';
+    const val = typeof valRaw === 'number' ? valRaw : parseFloat($('answerInput').value);
+    if (!Number.isFinite(val)) {
+      const fb = $('feedbackBanner'); fb.className = 'feedback-banner show err';
+      fb.textContent = lang === 'zh' ? '请输入有效数值。' : 'Please enter a valid number.';
+      return { ok: false };
+    }
+    attempts++;
+    const lv = LEVELS[levelIdx];
+    $('attemptCounter').textContent = lang === 'zh' ? `尝试：${attempts} / ${MAX_ATTEMPTS}` : `Tries: ${attempts} / ${MAX_ATTEMPTS}`;
+    if (Math.abs(val - lv.answer) <= lv.tol) {
+      const stars = (attempts <= lv.par && hintsUsed === 0) ? 3 : (attempts <= lv.par + 1 ? 2 : 1);
+      saveData.stars[lv.id] = Math.max(saveData.stars[lv.id] || 0, stars);
+      saveData.bestSteps[lv.id] = Math.min(saveData.bestSteps[lv.id] || 99, attempts);
+      saveData.recentRuns.unshift({ levelId: lv.id, title: lv[lang].title, won: true, stars, attempts, ts: Date.now() });
+      saveData.recentRuns = saveData.recentRuns.slice(0, 5);
+      persistSave();
+      phase = 'won'; sfxWin(); showResult(true, stars); renderStats();
+      return { ok: true, won: true, stars };
+    }
+    sfxErr();
+    if (attempts >= MAX_ATTEMPTS) {
+      saveData.recentRuns.unshift({ levelId: lv.id, title: lv[lang].title, won: false, stars: 0, attempts, ts: Date.now() });
+      saveData.recentRuns = saveData.recentRuns.slice(0, 5);
+      persistSave();
+      phase = 'lost'; showResult(false, 0); renderStats();
+      return { ok: false, lost: true };
+    }
+    const dir = val < lv.answer ? (lang === 'zh' ? '偏小' : 'too low') : (lang === 'zh' ? '偏大' : 'too high');
+    const fb = $('feedbackBanner'); fb.className = 'feedback-banner show err';
+    fb.textContent = lang === 'zh'
+      ? `锁定值 ${fmt(val)} ${lv.unit} ${dir}（剩余 ${MAX_ATTEMPTS - attempts} 次机会），可结合测电笔探针与仪表读数复核。`
+      : `Value ${fmt(val)} ${lv.unit} is ${dir} (${MAX_ATTEMPTS - attempts} tries left).`;
+    return { ok: false, dir };
+  }
+
+  function showResult(won, stars) {
+    const lv = LEVELS[levelIdx];
+    $('resHeading').textContent = won
+      ? (lang === 'zh' ? `${lv.id} 安全验收通过！` : `${lv.id} Safety Check Passed!`)
+      : (lang === 'zh' ? `${lv.id} 锁定超限` : `${lv.id} Out of Tries`);
+    $('resStars').textContent = won ? ('★'.repeat(stars) + '☆'.repeat(3 - stars)) : '☆☆☆';
+    $('resSummary').textContent = won
+      ? (lang === 'zh' ? `你用 ${attempts} 次锁定精确值 ${fmt(lv.answer)} ${lv.unit}，获 ${stars} 星评价！` : `Locked exact value ${fmt(lv.answer)} ${lv.unit} in ${attempts} try(s) for ${stars} star(s)!`)
+      : (lang === 'zh' ? `本关精确解为 ${fmt(lv.answer)} ${lv.unit}。查看推导后可立即重玩。` : `Exact answer is ${fmt(lv.answer)} ${lv.unit}. Review derivation and retry.`);
+    $('resDerivation').textContent = lv[lang].deriv;
+    $('btnNextLvl').style.display = (won && levelIdx < LEVELS.length - 1) ? 'inline-block' : 'none';
+    $('resultOverlay').classList.add('show');
+  }
+
+  function renderLevelGrid() {
+    const g = $('levelGrid'); g.innerHTML = '';
+    LEVELS.forEach((lv, i) => {
+      const st = saveData.stars[lv.id] || 0;
+      const b = document.createElement('button');
+      b.className = 'lvl-tile' + (i === levelIdx ? ' current' : '') + (st > 0 ? ' cleared' : '');
+      b.innerHTML = `<div class="lvl-top"><span class="badge ${lv.boss ? 'boss' : lv.tier.toLowerCase()}">${lv.id}</span><span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span></div><div class="lvl-name">${lv[lang].title}</div>`;
+      b.onclick = () => { mode = 'campaign'; levelIdx = i; attempts = 0; hintsUsed = 0; phase = 'playing'; $('levelsOverlay').classList.remove('show'); applyModeUI(); };
+      g.appendChild(b);
+    });
+  }
+
+  function renderCodex() {
+    $('codexList').innerHTML = CODEX.map(c => {
+      const [h, f, d] = c[lang];
+      return `<div class="codex-item"><h4>${h}</h4><code>${f}</code><p>${d}</p></div>`;
+    }).join('');
+  }
+
+  function applyLang() {
+    const zh = lang === 'zh';
+    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    $('backLink').textContent = zh ? '← 返回图谱' : '← Graph Hub';
+    $('appTitle').textContent = zh ? '家庭配电箱、火零地接线与漏电保护工坊' : 'Household Wiring, MCB & RCD Safety Lab';
+    $('appSub').textContent = zh ? '节点 #71 · p-g9s2-01 · 18 关深度战役 + 自由配电沙盒' : 'Node #71 · p-g9s2-01 · 18 Levels + Free Safety Sandbox';
+    $('btnCampaign').textContent = zh ? '战役 (18)' : 'Campaign (18)';
+    $('btnSandbox').textContent = zh ? '自由沙盒' : 'Sandbox';
+    $('btnLevels').textContent = zh ? '选关' : 'Levels';
+    $('btnCodex').textContent = zh ? '安全典' : 'Codex';
+    $('btnPause').textContent = zh ? '暂停' : 'Pause';
+    $('btnLang').textContent = zh ? 'EN' : '中文';
+    $('vizTitle').textContent = zh ? '220V 家庭配电箱实时拓扑与测电笔探针' : '220V Distribution Box & Neon Test Pen';
+    $('btnSubmit').textContent = zh ? '锁定验证' : 'Lock Value';
+    $('btnHint1').textContent = zh ? '💡 一级提示（物理直觉）' : '💡 Hint 1 (Intuition)';
+    $('btnHint2').textContent = zh ? '⚡ 二级提示（公式推导）' : '⚡ Hint 2 (Formula)';
+    $('btnRetry').textContent = zh ? '↺ 重置本关' : '↺ Retry';
+    $('runsTitle').textContent = zh ? '最近 5 次结算记录（自动存档）' : 'Recent 5 Runs (Auto-Saved)';
+    $('btnClearSave').textContent = zh ? '清空存档' : 'Clear Save';
+    renderCodex();
+    applyModeUI();
+  }
+
+  // Wiring
+  $('btnStartPlay').onclick = () => { $('startOverlay').classList.remove('show'); mode = 'campaign'; phase = 'playing'; applyModeUI(); sfxClick(); };
+  $('btnStartSandbox').onclick = () => { $('startOverlay').classList.remove('show'); mode = 'sandbox'; phase = 'playing'; applyModeUI(); sfxClick(); };
+  $('btnCampaign').onclick = () => { mode = 'campaign'; phase = 'playing'; applyModeUI(); };
+  $('btnSandbox').onclick = () => { mode = 'sandbox'; phase = 'playing'; applyModeUI(); };
+  $('btnLevels').onclick = () => { renderLevelGrid(); $('levelsOverlay').classList.add('show'); };
+  $('btnCloseLevels').onclick = () => $('levelsOverlay').classList.remove('show');
+  $('btnCodex').onclick = () => { renderCodex(); $('codexOverlay').classList.add('show'); };
+  $('btnCloseCodex').onclick = () => $('codexOverlay').classList.remove('show');
+  $('btnPause').onclick = () => { if (phase === 'playing') { phase = 'paused'; $('pauseOverlay').classList.add('show'); } };
+  $('btnResume').onclick = () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); };
+  $('btnPauseRetry').onclick = () => { $('pauseOverlay').classList.remove('show'); attempts = 0; hintsUsed = 0; phase = 'playing'; renderLevel(); };
+  $('btnPauseLevels').onclick = () => { $('pauseOverlay').classList.remove('show'); renderLevelGrid(); $('levelsOverlay').classList.add('show'); };
+  $('btnMute').onclick = () => { muted = !muted; $('btnMute').textContent = muted ? '🔇' : '🔊'; };
+  $('btnLang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; applyLang(); };
+
+  document.querySelectorAll('[data-probe]').forEach(b => {
+    b.onclick = () => { probeTarget = b.dataset.probe; sfxClick(); updateProbeButtons(); drawAll(); };
+  });
+
+  $('btnSubmit').onclick = () => submitAnswer();
+  $('answerInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitAnswer(); });
+  document.querySelectorAll('.step-btn').forEach(b => {
+    b.onclick = () => {
+      const cur = parseFloat($('answerInput').value) || 0;
+      $('answerInput').value = fmt(cur + parseFloat(b.dataset.delta));
+      sfxClick();
+    };
+  });
+
+  $('btnHint1').onclick = () => { hintsUsed = Math.max(hintsUsed, 1); const h = $('hintBox'); h.className = 'hint-box show'; h.textContent = '💡 ' + LEVELS[levelIdx][lang].h1; };
+  $('btnHint2').onclick = () => { hintsUsed = 2; const h = $('hintBox'); h.className = 'hint-box show'; h.textContent = '⚡ ' + LEVELS[levelIdx][lang].h2; };
+  $('btnRetry').onclick = () => { attempts = 0; hintsUsed = 0; phase = 'playing'; renderLevel(); };
+  $('btnNextLvl').onclick = () => { $('resultOverlay').classList.remove('show'); levelIdx = Math.min(LEVELS.length - 1, levelIdx + 1); attempts = 0; hintsUsed = 0; phase = 'playing'; renderLevel(); };
+  $('btnResRetry').onclick = () => { $('resultOverlay').classList.remove('show'); attempts = 0; hintsUsed = 0; phase = 'playing'; renderLevel(); };
+  $('btnResLevels').onclick = () => { $('resultOverlay').classList.remove('show'); renderLevelGrid(); $('levelsOverlay').classList.add('show'); };
+  $('btnClearSave').onclick = () => { saveData = { stars: {}, bestSteps: {}, recentRuns: [] }; try { localStorage.removeItem(STORAGE_KEY); } catch (_) {} renderStats(); };
+
+  // Sandbox bindings
+  $('sbMcb').oninput = e => { sb.mcb = parseInt(e.target.value, 10); renderSandboxUI(); drawAll(); };
+  $('sbRline').oninput = e => { sb.rLine = parseFloat(e.target.value); renderSandboxUI(); drawAll(); };
+  $('sbFault').onchange = e => { sb.fault = e.target.value; renderSandboxUI(); drawAll(); };
+  $('btnSbPE').onclick = () => { sb.pe = !sb.pe; sfxClick(); renderSandboxUI(); drawAll(); };
+  $('btnSbResetTrip').onclick = () => { sb.fault = 'none'; $('sbFault').value = 'none'; sfxClick(); renderSandboxUI(); drawAll(); };
+
+  window.addEventListener('keydown', e => {
+    if (document.activeElement === $('answerInput')) return;
+    if (e.key === 'h' || e.key === 'H') $('btnHint1').click();
+    else if (e.key === 'r' || e.key === 'R') $('btnRetry').click();
+    else if (e.key === 'm' || e.key === 'M') $('btnMute').click();
+  });
+
+  // Animation loop
+  setInterval(() => {
+    if (phase === 'paused') return;
+    animPhase = (animPhase + 1) % 10000;
+    drawAll();
+  }, 120);
+
+  // Deterministic window.__GA__ v1 contract
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'p-g9s2-01',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    reset(newSeed = 712026) {
+      seed = Number(newSeed) || 712026;
+      mode = 'campaign'; levelIdx = 0; attempts = 0; hintsUsed = 0; phase = 'playing';
+      $('startOverlay').classList.remove('show');
+      $('resultOverlay').classList.remove('show');
+      $('pauseOverlay').classList.remove('show');
+      renderLevel();
+      return this.state();
+    },
+    state() {
+      const lv = LEVELS[levelIdx];
+      const st = getActiveElectricalState();
+      return {
+        seed, mode, phase, levelIdx, levelId: lv.id, probeTarget,
+        probeVoltage: getProbeVoltage(st),
+        iL: st.iL, iN: st.iN, leakMa: st.leakMa, mcbTrip: st.mcbTrip, rcdTrip: st.rcdTrip,
+        attempts, hintsUsed, lang,
+        clearedCount: Object.values(saveData.stars).filter(s => s > 0).length
+      };
+    },
+    status() { return phase; },
+    phase() { return phase; },
+    progress() {
+      const cleared = Object.values(saveData.stars).filter(s => s > 0).length;
+      return { cleared, total: LEVELS.length, ratio: cleared / LEVELS.length };
+    },
+    legalActions() {
+      return [
+        { type: 'probe', target: 'L' },
+        { type: 'select_level', index: levelIdx },
+        { type: 'submit', value: LEVELS[levelIdx].answer },
+        { type: 'sandbox', fault: sb.fault }
+      ];
+    },
+    actionTags(a) { return ['electricity', (a && a.type) || 'unknown']; },
+    step(action) {
+      if (!action || typeof action !== 'object') return this.state();
+      if (action.type === 'select_level') {
+        levelIdx = Math.max(0, Math.min(LEVELS.length - 1, Number(action.index) || 0));
+        attempts = 0; hintsUsed = 0; mode = 'campaign'; phase = 'playing';
+        renderLevel();
+      } else if (action.type === 'probe' && action.target) {
+        probeTarget = action.target; updateProbeButtons(); drawAll();
+      } else if (action.type === 'submit') {
+        submitAnswer(Number(action.value));
+      } else if (action.type === 'sandbox') {
+        mode = 'sandbox';
+        if (action.fault) sb.fault = action.fault;
+        applyModeUI();
+      }
+      return this.state();
+    },
+    snapshot() {
+      return JSON.stringify({ seed, mode, phase, levelIdx, probeTarget, attempts, hintsUsed, sb });
+    },
+    restore(snap) {
+      const s = typeof snap === 'string' ? JSON.parse(snap) : snap;
+      seed = s.seed; mode = s.mode; phase = s.phase; levelIdx = s.levelIdx;
+      probeTarget = s.probeTarget; attempts = s.attempts; hintsUsed = s.hintsUsed;
+      if (s.sb) sb = { ...s.sb };
+      applyModeUI();
+      return this.state();
+    }
+  };
+  window.__GA_READY__ = true;
+
+  loadSave();
+  applyLang();
+})();
+</script>
+</body>
+</html>

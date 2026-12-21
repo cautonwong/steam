@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>杠杆、滑轮与机械效率工程台 · 功与简单机械实验室</title>
+<style>
+:root{
+  --bg:#0b1117;
+  --panel:#121b24;
+  --panel2:#182430;
+  --border:#293c4f;
+  --text:#e8f1f8;
+  --muted:#8fa7bc;
+  --accent:#f59e0b;
+  --accent2:#38bdf8;
+  --good:#22c55e;
+  --bad:#ef4444;
+  --purple:#a78bfa;
+  --teal:#14b8a6;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden}
+button,input,select{font-family:inherit;color:inherit}
+a{color:var(--accent2);text-decoration:none}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:10px 14px;background:linear-gradient(180deg,#15202b,#0f1820);
+  border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.back-btn{
+  display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;
+  background:#1a2836;border:1px solid var(--border);font-size:13px;color:var(--text);
+  min-height:36px;white-space:nowrap;
+}
+.back-btn:hover{border-color:var(--accent);background:#223447}
+.title-wrap{min-width:0}
+.title-main{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title-sub{font-size:11px;color:var(--muted)}
+.top-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill-btn{
+  padding:6px 11px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);
+  color:var(--text);font-size:12px;font-weight:600;cursor:pointer;min-height:36px;
+  display:inline-flex;align-items:center;gap:5px;transition:.15s;
+}
+.pill-btn:hover{border-color:var(--accent);background:#203040}
+.pill-btn.active{background:var(--accent);color:#140d02;border-color:var(--accent)}
+.pill-btn.warn{border-color:#7f1d1d;color:#fca5a5}
+.pill-btn.warn:hover{background:#450a0a}
+.stat-badge{
+  padding:5px 10px;border-radius:999px;background:#0d151d;border:1px solid var(--border);
+  font-size:12px;font-family:var(--mono);color:var(--accent);white-space:nowrap;
+}
+
+.app-shell{
+  display:grid;grid-template-columns:245px 1fr 345px;gap:12px;
+  padding:12px;max-width:1600px;margin:0 auto;min-height:calc(100vh - 60px);
+}
+@media(max-width:1180px){
+  .app-shell{grid-template-columns:1fr 345px}
+  .sidebar{display:none}
+  .sidebar.mobile-open{display:flex;position:fixed;inset:58px 0 0 0;z-index:40;background:var(--bg);padding:12px;overflow:auto}
+}
+@media(max-width:860px){
+  .app-shell{grid-template-columns:1fr;padding:8px;gap:10px}
+}
+.card{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.card-head{
+  padding:10px 12px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.card-title{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.3px}
+.card-body{padding:12px;flex:1;overflow:auto}
+
+.tier-group{margin-bottom:12px}
+.tier-label{
+  font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;
+  margin-bottom:6px;display:flex;justify-content:space-between;
+}
+.lvl-item{
+  width:100%;text-align:left;padding:8px 10px;margin-bottom:5px;border-radius:8px;
+  border:1px solid transparent;background:#0d161f;cursor:pointer;display:flex;
+  align-items:center;justify-content:space-between;gap:6px;transition:.14s;min-height:40px;
+}
+.lvl-item:hover{border-color:var(--border);background:#152330}
+.lvl-item.active{border-color:var(--accent);background:#261f10}
+.lvl-item.done{border-left:3px solid var(--good)}
+.lvl-code{font-family:var(--mono);font-size:11px;color:var(--accent2);font-weight:700;min-width:34px}
+.lvl-name{font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvl-stars{font-size:11px;color:var(--accent);letter-spacing:-1px}
+
+.stage-card{min-height:520px}
+.stage-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 12px;border-bottom:1px solid var(--border);background:#0f1720;
+}
+.canvas-wrap{
+  position:relative;flex:1;min-height:390px;background:#080e14;
+  display:flex;align-items:center;justify-content:center;touch-action:none;
+}
+canvas#mainCanvas{width:100%;height:100%;display:block}
+.canvas-hud{
+  position:absolute;top:10px;left:10px;pointer-events:none;
+  display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px);
+}
+.hud-chip{
+  background:rgba(11,17,23,.88);border:1px solid var(--border);border-radius:8px;
+  padding:5px 9px;font-size:12px;font-family:var(--mono);backdrop-filter:blur(4px);
+}
+.hud-chip b{color:var(--accent)}
+.drag-banner{
+  position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+  background:rgba(18,27,36,.92);border:1px solid var(--accent);border-radius:999px;
+  padding:5px 12px;font-size:11px;color:var(--text);pointer-events:none;white-space:nowrap;
+}
+.slider-dock{
+  padding:10px 12px;border-top:1px solid var(--border);background:#0f1720;
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+}
+.slider-group{flex:1;min-width:145px;display:flex;flex-direction:column;gap:4px}
+.slider-row{display:flex;justify-content:space-between;font-size:12px}
+.slider-row span:last-child{font-family:var(--mono);color:var(--accent);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--accent);height:6px;cursor:pointer}
+
+.mission-brief{
+  background:#0d161f;border:1px solid var(--border);border-radius:10px;padding:11px;
+  font-size:13px;line-height:1.6;margin-bottom:10px;
+}
+.formula{
+  display:inline-block;padding:1px 6px;border-radius:5px;background:#1a2a3a;
+  font-family:var(--mono);color:var(--accent2);font-weight:700;font-size:12px;
+}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{
+  font-size:11px;padding:3px 8px;border-radius:999px;background:#162432;
+  border:1px solid var(--border);color:var(--muted);font-family:var(--mono);
+}
+.tag.boss{border-color:var(--accent);color:var(--accent);background:#2b1f09}
+.input-block{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.field{
+  background:#0d161f;border:1px solid var(--border);border-radius:9px;padding:9px 10px;
+  display:flex;flex-direction:column;gap:5px;
+}
+.field label{font-size:12px;color:var(--muted);font-weight:600}
+.field input[type=number]{
+  width:100%;padding:9px 10px;border-radius:7px;border:1px solid #334c63;
+  background:#080e14;color:var(--text);font-family:var(--mono);font-size:14px;min-height:42px;
+}
+.field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(245,158,11,.22)}
+.choice-grid{display:grid;grid-template-columns:1fr;gap:6px}
+.choice-btn{
+  padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:#101c27;
+  text-align:left;font-size:13px;font-family:var(--mono);cursor:pointer;min-height:44px;transition:.15s;
+}
+.choice-btn:hover{border-color:var(--accent2);background:#172939}
+.choice-btn.selected{border-color:var(--accent);background:#291f0c;color:#fde68a}
+
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.primary-btn{
+  flex:1;min-width:120px;min-height:44px;border-radius:9px;border:none;
+  background:linear-gradient(135deg,#d97706,#f59e0b);color:#140b01;font-weight:800;
+  font-size:14px;cursor:pointer;transition:.15s;
+}
+.primary-btn:hover{filter:brightness(1.08)}
+.primary-btn:disabled{opacity:.45;cursor:not-allowed}
+.sec-btn{
+  min-height:44px;padding:0 12px;border-radius:9px;border:1px solid var(--border);
+  background:var(--panel2);color:var(--text);font-size:13px;font-weight:600;cursor:pointer;
+}
+.sec-btn:hover{border-color:var(--accent)}
+
+.feedback-box{
+  margin-top:10px;padding:10px 12px;border-radius:9px;font-size:12.5px;line-height:1.55;display:none;
+}
+.feedback-box.show{display:block}
+.feedback-box.good{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.45);color:#bbf7d0}
+.feedback-box.bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.45);color:#fecaca}
+.feedback-box.info{background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4);color:#bae6fd}
+
+.hint-box{
+  margin-top:8px;padding:9px 11px;border-radius:8px;background:#1d2412;
+  border:1px solid #597227;font-size:12px;color:#d9f99d;line-height:1.5;display:none;
+}
+.hint-box.show{display:block}
+
+.telemetry-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.tel-cell{background:#0b131b;border:1px solid var(--border);border-radius:8px;padding:7px 9px}
+.tel-label{font-size:10.5px;color:var(--muted)}
+.tel-val{font-size:14px;font-family:var(--mono);font-weight:700;color:var(--text);margin-top:2px}
+
+.overlay{
+  position:fixed;inset:0;z-index:60;background:rgba(5,9,14,.85);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.overlay.show{display:flex}
+.modal{
+  width:100%;max-width:640px;max-height:90vh;overflow:auto;
+  background:linear-gradient(180deg,#162330,#0f1821);border:1px solid var(--accent);
+  border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.65);
+}
+.modal h2{font-size:20px;margin-bottom:8px;color:var(--accent)}
+.modal p{font-size:13.5px;line-height:1.65;color:#cfe2f2;margin-bottom:10px}
+.rule-list{list-style:none;display:grid;gap:7px;margin:12px 0 16px}
+.rule-list li{
+  padding:8px 10px;border-radius:8px;background:#0b131b;border:1px solid var(--border);
+  font-size:12.5px;line-height:1.5;
+}
+.rule-list b{color:var(--accent2)}
+.runs-list{display:grid;gap:6px;margin-top:8px}
+.run-row{
+  display:flex;justify-content:space-between;font-size:12px;font-family:var(--mono);
+  padding:6px 9px;border-radius:7px;background:#080f16;border:1px solid var(--border);
+}
+.codex-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media(max-width:600px){.codex-grid{grid-template-columns:1fr}}
+.codex-item{background:#0b131b;border:1px solid var(--border);border-radius:10px;padding:10px}
+.codex-item h4{font-size:13px;color:var(--accent);margin-bottom:4px}
+.codex-item .eq{font-family:var(--mono);font-size:12px;color:var(--accent2);margin-bottom:4px}
+.codex-item p{font-size:12px;color:var(--muted);margin:0;line-height:1.45}
+
+.mobile-only{display:none}
+@media(max-width:1180px){.mobile-only{display:inline-flex}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="back-btn" href="../../index.html" data-i18n="backHome">← 返回图谱</a>
+    <div class="title-wrap">
+      <div class="title-main" data-i18n="gameTitle">杠杆、滑轮与机械效率工程台</div>
+      <div class="title-sub" data-i18n="gameSub">八年级下 · 功与功率 · 杠杆力矩 F₁l₁=F₂l₂ · 滑轮组与斜面机械效率</div>
+    </div>
+  </div>
+  <div class="top-controls">
+    <span class="stat-badge" id="starSummary">★ 0 / 54</span>
+    <button class="pill-btn mobile-only" id="btnToggleLevels" data-i18n="levelsBtn">关卡目录</button>
+    <button class="pill-btn active" id="btnModeCampaign" data-i18n="modeCampaign">闯关 (18)</button>
+    <button class="pill-btn" id="btnModeSandbox" data-i18n="modeSandbox">自由沙盒</button>
+    <button class="pill-btn" id="btnCodex" data-i18n="codexBtn">力学图鉴</button>
+    <button class="pill-btn" id="btnPause" data-i18n="pauseBtn">暂停</button>
+    <button class="pill-btn" id="btnMute">🔊</button>
+    <button class="pill-btn" id="btnLang">EN</button>
+  </div>
+</header>
+
+<main class="app-shell">
+  <aside class="card sidebar" id="sidebar">
+    <div class="card-head">
+      <span class="card-title" data-i18n="curriculumNav">工程关卡 (L1–L4)</span>
+      <button class="pill-btn warn" id="btnClearSave" style="padding:3px 7px;min-height:28px;font-size:11px" data-i18n="clearSave">清档</button>
+    </div>
+    <div class="card-body" id="levelList"></div>
+  </aside>
+
+  <section class="card stage-card">
+    <div class="stage-toolbar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="card-title" id="stageHeading">L1-1 · 功的二要素与劳而无功</span>
+        <span class="tag" id="stageEngineTag">WORK-ENGINE</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="pill-btn" id="btnResetView" style="min-height:30px;padding:4px 9px" data-i18n="resetProbe">重置装置</button>
+        <button class="pill-btn" id="btnPrevLvl" style="min-height:30px;padding:4px 9px">◀</button>
+        <button class="pill-btn" id="btnNextLvl" style="min-height:30px;padding:4px 9px">▶</button>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="mainCanvas"></canvas>
+      <div class="canvas-hud" id="canvasHud"></div>
+      <div class="drag-banner" id="dragBanner">提示：调节下方装置滑块，实时观察力臂垂线、能量柱与机械效率曲线</div>
+    </div>
+    <div class="slider-dock" id="sliderDock"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title" id="rightHeading" data-i18n="missionPanel">工程任务台</span>
+      <span class="stat-badge" id="parBadge">Par: 1 步</span>
+    </div>
+    <div class="card-body" id="rightBody"></div>
+  </section>
+</main>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal">
+    <h2 data-i18n="startTitle">杠杆、滑轮与机械效率工程台</h2>
+    <p data-i18n="startDesc">欢迎进入机械工程物理实验室！在这里，真实力矩平衡 <b>F₁l₁ = F₂l₂</b>、滑轮组绳段约束 <b>s = nh</b> 与功的原理 <b>W_总 = W_有用 + W_额外</b> 直接决定起重机是否平衡、钢索是否拉断、效率能否达标。</p>
+    <ul class="rule-list">
+      <li data-i18n="rule1"><b>功与功率</b>：力与位移垂直时“劳而无功”（W = 0）；恒定功率爬坡满足 P = Fv，要增大牵引力必须降档减速。</li>
+      <li data-i18n="rule2"><b>力臂真相</b>：力臂是支点到“力的作用线”的垂直距离，斜拉或弯折杠杆绝不能把杆长当力臂！</li>
+      <li data-i18n="rule3"><b>滑轮组与斜面</b>：竖直提重看 G_物，水平拉重看摩擦力 f；斜面摩擦力 f = F - Gh/L（绝不等于拉力 F！）。</li>
+      <li data-i18n="rule4"><b>18 关 L1–L4 + 双模沙盒</b>：含 3 星 Par 评分、2 级提示、高频错因诊断与自动存档。</li>
+    </ul>
+    <div id="recentRunsStart"></div>
+    <div class="action-row" style="margin-top:14px">
+      <button class="primary-btn" id="btnStartGame" data-i18n="startBtn">启动工程台</button>
+      <button class="sec-btn" id="btnStartSandbox" data-i18n="startSandboxBtn">直接进入自由沙盒</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div class="overlay" id="pauseOverlay">
+  <div class="modal">
+    <h2 data-i18n="pauseTitle">工程台已暂停</h2>
+    <p data-i18n="pauseDesc">所有关卡星级与最近 5 次实验记录已自动保存。</p>
+    <div id="recentRunsPause"></div>
+    <div class="action-row" style="margin-top:14px">
+      <button class="primary-btn" id="btnResume" data-i18n="resumeBtn">继续实验</button>
+      <button class="sec-btn" id="btnRetryFromPause" data-i18n="retryBtn">重做本关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Overlay -->
+<div class="overlay" id="codexOverlay">
+  <div class="modal" style="max-width:780px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h2 style="margin:0" data-i18n="codexTitle">功与简单机械 · 8 大工程定律图鉴</h2>
+      <button class="pill-btn" id="btnCloseCodex">✕</button>
+    </div>
+    <div class="codex-grid" id="codexGrid"></div>
+  </div>
+</div>
+
+<!-- Result Overlay -->
+<div class="overlay" id="resultOverlay">
+  <div class="modal">
+    <h2 id="resTitle">任务验收通过</h2>
+    <p id="resBody"></p>
+    <div class="action-row">
+      <button class="primary-btn" id="btnResNext" data-i18n="nextLvlBtn">下一关 →</button>
+      <button class="sec-btn" id="btnResRetry" data-i18n="retryBtn">再做一次</button>
+      <button class="sec-btn" id="btnResClose" data-i18n="stayBtn">留在画布</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================
+// 1. I18N & CODEX
+// ============================================================
+const I18N = {
+  'zh-CN': {
+    backHome: '← 返回图谱',
+    gameTitle: '杠杆、滑轮与机械效率工程台',
+    gameSub: '八年级下 · 功与功率 · 杠杆力矩 F₁l₁=F₂l₂ · 滑轮组与斜面机械效率',
+    levelsBtn: '关卡目录',
+    modeCampaign: '闯关 (18)',
+    modeSandbox: '自由沙盒',
+    codexBtn: '力学图鉴',
+    pauseBtn: '暂停',
+    curriculumNav: '工程关卡 (L1–L4)',
+    clearSave: '清档',
+    resetProbe: '重置装置',
+    missionPanel: '工程任务台',
+    sandboxPanel: '自由沙盒控制台',
+    startTitle: '杠杆、滑轮与机械效率工程台',
+    startDesc: '欢迎进入机械工程物理实验室！在这里，真实力矩平衡 F₁l₁ = F₂l₂、滑轮组绳段约束 s = nh 与功的原理 W_总 = W_有用 + W_额外 直接决定起重机是否平衡、钢索是否拉断、效率能否达标。',
+    rule1: '<b>功与功率</b>：力与位移垂直时“劳而无功”（W = 0）；恒定功率爬坡满足 P = Fv，要增大牵引力必须降档减速。',
+    rule2: '<b>力臂真相</b>：力臂是支点到“力的作用线”的垂直距离，斜拉或弯折杠杆绝不能把杆长当力臂！',
+    rule3: '<b>滑轮组与斜面</b>：竖直提重看 G_物，水平拉重看摩擦力 f；斜面摩擦力 f = F - Gh/L（绝不等于拉力 F！）。',
+    rule4: '<b>18 关 L1–L4 + 双模沙盒</b>：含 3 星 Par 评分、2 级提示、高频错因诊断与自动存档。',
+    startBtn: '启动工程台',
+    startSandboxBtn: '直接进入自由沙盒',
+    pauseTitle: '工程台已暂停',
+    pauseDesc: '所有关卡星级与最近 5 次实验记录已自动保存。',
+    resumeBtn: '继续实验',
+    retryBtn: '重做本关',
+    codexTitle: '功与简单机械 · 8 大工程定律图鉴',
+    nextLvlBtn: '下一关 →',
+    stayBtn: '留在画布',
+    verifyBtn: '验收提交',
+    hintBtn: '工程提示',
+    hintUsedAll: '已显示全部提示',
+    recentRunsTitle: '最近 5 次验收记录',
+    noRuns: '尚无完成记录。',
+    parLabel: 'Par',
+    attemptsLabel: '尝试',
+    clearConfirm: '确定清空所有关卡星级与验收记录吗？',
+    tierNames: { L1: 'L1 · 功、杠杆与滑轮基础', L2: 'L2 · 斜拉力臂与效率计算', L3: 'L3 · 最小动力与水平滑轮', L4: 'L4 · 动态杠杆与复合起重 BOSS' }
+  },
+  'en': {
+    backHome: '← Map',
+    gameTitle: 'Lever, Pulley & Efficiency Bench',
+    gameSub: 'Grade 8 · Work & Power · Torque F₁l₁=F₂l₂ · Pulley & Incline Efficiency',
+    levelsBtn: 'Levels',
+    modeCampaign: 'Campaign (18)',
+    modeSandbox: 'Sandbox',
+    codexBtn: 'Codex',
+    pauseBtn: 'Pause',
+    curriculumNav: 'Levels (L1–L4)',
+    clearSave: 'Reset',
+    resetProbe: 'Reset Rig',
+    missionPanel: 'Engineering Brief',
+    sandboxPanel: 'Free Sandbox Console',
+    startTitle: 'Lever, Pulley & Efficiency Engineering Bench',
+    startDesc: 'Welcome to the Simple Machines Lab! Real torque equilibrium F₁l₁ = F₂l₂, pulley kinematics s = nh, and work conservation W_total = W_useful + W_extra govern every hoist, lever, and ramp.',
+    rule1: '<b>Work & Power</b>: Perpendicular force does ZERO work (W = 0); constant-power hill climb obeys P = Fv.',
+    rule2: '<b>True Moment Arm</b>: Moment arm is the perpendicular distance from fulcrum to line of action—never raw rod length on oblique pulls!',
+    rule3: '<b>Pulleys & Ramps</b>: Horizontal pulleys overcome friction f (not weight G); ramp friction is f = F - Gh/L (never F!).',
+    rule4: '<b>18 Levels (L1–L4) + Dual Sandbox</b>: 3-star Par, 2-tier hints, misconception diagnostics & auto-save.',
+    startBtn: 'Launch Lab',
+    startSandboxBtn: 'Open Free Sandbox',
+    pauseTitle: 'Lab Paused',
+    pauseDesc: 'All stars and recent 5 runs are auto-saved in localStorage.',
+    resumeBtn: 'Resume',
+    retryBtn: 'Retry Level',
+    codexTitle: 'Work & Simple Machines · 8 Core Laws',
+    nextLvlBtn: 'Next Level →',
+    stayBtn: 'Stay Here',
+    verifyBtn: 'Verify Rig',
+    hintBtn: 'Hint',
+    hintUsedAll: 'All Hints Shown',
+    recentRunsTitle: 'Recent 5 Runs',
+    noRuns: 'No completed runs yet.',
+    parLabel: 'Par',
+    attemptsLabel: 'Tries',
+    clearConfirm: 'Clear all saved stars and recent runs?',
+    tierNames: { L1: 'L1 · Work, Lever & Pulley Basics', L2: 'L2 · Oblique Arms & Efficiency', L3: 'L3 · Min Force & Horizontal Pulley', L4: 'L4 · Dynamic Lever & Boss Crane' }
+  }
+};
+
+const CODEX_LAWS = [
+  { title: '① 功的二要素与劳而无功', enTitle: '① Work & Zero-Work Trap', eq: 'W = F·s·cosθ', desc: '有力且在力方向上有位移才做功。水平托运重物（F⊥s）、推墙不动（s=0）、光滑冰面滑行（F=0）做功均为 0。', enDesc: 'Work requires displacement along force. Carrying horizontally (F⊥s) does 0 J of work.' },
+  { title: '② 功率与恒功率变速', enTitle: '② Power & Constant-P Climb', eq: 'P = W/t = F·v', desc: '功率衡量做功快慢。汽车上坡发动机功率 P 恒定时，换低速挡减小 v 即可成倍增大牵引力 F。', enDesc: 'At constant engine power P = Fv, shifting down halves v to double traction force F.' },
+  { title: '③ 杠杆平衡与力臂定义', enTitle: '③ Torque & Moment Arm', eq: 'F₁·l₁ = F₂·l₂', desc: '力臂 l 是支点 O 到力的作用线的“垂直距离”。斜拉角为 θ 时，l = L·sinθ < L，拉力必增大！', enDesc: 'Moment arm l is perpendicular distance from fulcrum to force line: l = L·sinθ.' },
+  { title: '④ 最小动力与最长力臂', enTitle: '④ Minimum Force Principle', eq: 'F_min = (F₂·l₂) / l_max', desc: '阻力和阻力臂定值时，连结支点 O 与最远作用点 B 作为最长力臂 OB，沿垂直于 OB 方向施力最省力。', enDesc: 'Connect fulcrum O to farthest point B for l_max = OB; pull perpendicular to OB.' },
+  { title: '⑤ 动态旋转杠杆不变律', enTitle: '⑤ Rotating Lever Law', eq: 'l₂/l₁ = (½Lcosα)/(Lcosα) = ½', desc: '始终竖直向上拉动均匀杠杆抬起时，动力臂与阻力臂同乘 cosα，比值不变，拉力 F 始终恒定！', enDesc: 'A permanently vertical lift keeps l₂/l₁ constant as cosα cancels, so F stays constant.' },
+  { title: '⑥ 滑轮组省力与效率', enTitle: '⑥ Pulley Block & Efficiency', eq: 'F = (G+G_动)/n | η = G/(G+G_动)', desc: '不计绳重与摩擦时，s = nh，v_绳 = n·v_物；机械效率随物重 G 增大而升高，但永不到 100%。', enDesc: 'Ideal rope: s = nh, F = (G+G_mov)/n, η = G/(G+G_mov) rises with load G.' },
+  { title: '⑦ 水平滑轮组效率陷阱', enTitle: '⑦ Horizontal Pulley Efficiency', eq: 'W_有用 = f·s_物 | η = f/(nF)', desc: '水平拉动物体克服的是摩擦力 f 而不是重力 G！用重力算效率往往会得出荒谬的 >100%！', enDesc: 'Horizontal pulling overcomes friction f, not weight G: η = f / (nF).' },
+  { title: '⑧ 斜面功的原理与摩擦力', enTitle: '⑧ Ramp Work & Friction', eq: 'F·L = G·h + f·L ⇒ f = F - Gh/L', desc: '任何机械都不省功！沿斜面匀速拉重物时，拉力 F 既要克服重力分力 Gh/L 又要克服摩擦力 f，故 f < F。', enDesc: 'Pulling up a ramp overcomes both gravity component Gh/L and friction f = F - Gh/L.' }
+];
+
+// ============================================================
+// 2. 18 PYTHON-VERIFIED LEVELS (L1:5, L2:5, L3:4, L4:4)
+// ============================================================
+const LEVELS = [
+  // ---------- L1 (5) ----------
+  {
+    id: 'L1-1', tier: 'L1', engine: 'work', par: 1,
+    title: '功的二要素与劳而无功', enTitle: 'Work & Zero-Work Trap',
+    brief: '工人用 <span class="formula">F = 40 N</span> 的水平推力把重 <span class="formula">50 N</span> 的货箱沿水平地面推动 <span class="formula">s = 5 m</span>。请分别计算：水平推力做的功 <span class="formula">W_推</span>，以及重力（或竖直托力）做的功 <span class="formula">W_重</span>。',
+    enBrief: 'A worker pushes a <span class="formula">50 N</span> crate with <span class="formula">F = 40 N</span> horizontally for <span class="formula">s = 5 m</span>. Find work done by push <span class="formula">W_push</span> and by gravity <span class="formula">W_grav</span>.',
+    cfg: { workMode: 'push', F: 40, G: 50, s: 5, animPos: 0.6 },
+    inputs: [
+      { key: 'wPush', label: '推力做功 W_推 (J) =', enLabel: 'Push Work W_push (J) =', type: 'number', ans: 200, tol: 0.1 },
+      { key: 'wGrav', label: '重力做功 W_重 (J) =', enLabel: 'Gravity Work W_grav (J) =', type: 'number', ans: 0, tol: 0.1 }
+    ],
+    hints: [
+      '推力与水平位移同向：W_推 = F·s = 40 × 5；而重力竖直向下，与水平位移垂直！',
+      'W_推 = 200 J；重力方向没有位移（cos90° = 0），属于“劳而无功”，W_重 = 0 J。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.wGrav - 250) < 0.1) return '踩中“劳而无功”陷阱！重力竖直向下，货箱沿水平方向移动，竖直方向位移为 0，故 W_重 = 0 J（不是 50×5=250 J）！';
+      return null;
+    }
+  },
+  {
+    id: 'L1-2', tier: 'L1', engine: 'work', par: 1,
+    title: '塔吊起升功与功率', enTitle: 'Tower Crane Work & Power',
+    brief: '工地塔吊在 <span class="formula">t = 12 s</span> 内将重 <span class="formula">G = 600 N</span> 的建材匀速竖直吊起 <span class="formula">h = 8 m</span>。计算起升所做的功 <span class="formula">W</span> 与输出功率 <span class="formula">P</span>。',
+    enBrief: 'A crane lifts a <span class="formula">G = 600 N</span> load vertically by <span class="formula">h = 8 m</span> in <span class="formula">t = 12 s</span>. Compute work <span class="formula">W</span> (J) and power <span class="formula">P</span> (W).',
+    cfg: { workMode: 'lift', G: 600, h: 8, t: 12, animPos: 0.7 },
+    inputs: [
+      { key: 'W', label: '起升做功 W (J) =', enLabel: 'Work W (J) =', type: 'number', ans: 4800, tol: 1 },
+      { key: 'P', label: '输出功率 P (W) =', enLabel: 'Power P (W) =', type: 'number', ans: 400, tol: 0.5 }
+    ],
+    hints: [
+      '匀速竖直起升时 F = G，故 W = G·h。',
+      'W = 600 × 8 = 4800 J，功率 P = W / t = 4800 / 12 = 400 W。'
+    ]
+  },
+  {
+    id: 'L1-3', tier: 'L1', engine: 'lever', par: 1,
+    title: '水平杠杆力矩平衡', enTitle: 'Horizontal Lever Equilibrium',
+    brief: '轻质水平杠杆左端距支点 <span class="formula">l₂ = 2 m</span> 处挂有重物 <span class="formula">G = 120 N</span>。在右端距支点 <span class="formula">l₁ = 6 m</span> 处施加竖直向下的动力 <span class="formula">F₁</span>，拖动下方滑块调平杠杆并写出 <span class="formula">F₁</span>。',
+    enBrief: 'A horizontal lever holds <span class="formula">G = 120 N</span> at <span class="formula">l₂ = 2 m</span> left of fulcrum. Find downward force <span class="formula">F₁</span> at <span class="formula">l₁ = 6 m</span> right to balance.',
+    cfg: { leverMode: 'basic', G: 120, l2: 2, l1: 6, initF: 60, minF: 10, maxF: 120 },
+    inputs: [
+      { key: 'F1', label: '平衡所需动力 F₁ (N) =', enLabel: 'Balancing Force F₁ (N) =', type: 'number', ans: 40, tol: 0.1 }
+    ],
+    hints: [
+      '拖动下方动力 F₁ 滑块，直到杠杆恢复水平（τ₁ = τ₂ = 240 N·m）。',
+      '由 F₁·l₁ = F₂·l₂ 得 F₁ = 120 × 2 / 6 = 40 N（这是省力杠杆）。'
+    ]
+  },
+  {
+    id: 'L1-4', tier: 'L1', engine: 'pulley', par: 1,
+    title: '动滑轮省力与绳端距离', enTitle: 'Movable Pulley Force & Rope Travel',
+    brief: '用一个重 <span class="formula">G_动 = 20 N</span> 的动滑轮（有效绳段 <span class="formula">n = 2</span>，不计绳重与摩擦）将重 <span class="formula">G = 100 N</span> 的重物匀速提升 <span class="formula">h = 3 m</span>。求绳端拉力 <span class="formula">F</span> 与拉动距离 <span class="formula">s</span>。',
+    enBrief: 'A movable pulley (<span class="formula">G_mov = 20 N</span>, <span class="formula">n = 2</span>) lifts <span class="formula">G = 100 N</span> by <span class="formula">h = 3 m</span>. Find rope pull <span class="formula">F</span> (N) and pull distance <span class="formula">s</span> (m).',
+    cfg: { n: 2, G: 100, Gmov: 20, h: 3, liftPct: 0.5 },
+    inputs: [
+      { key: 'F', label: '绳端拉力 F (N) =', enLabel: 'Rope Force F (N) =', type: 'number', ans: 60, tol: 0.1 },
+      { key: 's', label: '绳端移动距离 s (m) =', enLabel: 'Rope Distance s (m) =', type: 'number', ans: 6, tol: 0.1 }
+    ],
+    hints: [
+      '不要漏算动滑轮自重！2 段绳子共同承担 G + G_动。',
+      'F = (100 + 20) / 2 = 60 N；省一半力必然费一倍距离，s = 2 × 3 = 6 m。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.F - 50) < 0.1) return '漏算了动滑轮自重 G_动 = 20 N！F = (100 + 20) / 2 = 60 N。';
+      return null;
+    }
+  },
+  {
+    id: 'L1-5', tier: 'L1', engine: 'incline', par: 1,
+    title: '光滑斜面与功的原理', enTitle: 'Frictionless Ramp & Work Principle',
+    brief: '沿长 <span class="formula">L = 5 m</span>、高 <span class="formula">h = 2 m</span> 的<b>光滑</b>斜面，将重 <span class="formula">G = 250 N</span> 的货箱匀速推到顶端。求推力 <span class="formula">F</span> 与推力所做的功 <span class="formula">W</span>（验证“省力不省功”）。',
+    enBrief: 'Push a <span class="formula">G = 250 N</span> box up a <b>frictionless</b> ramp (<span class="formula">L = 5 m, h = 2 m</span>). Find force <span class="formula">F</span> (N) and work <span class="formula">W</span> (J).',
+    cfg: { L: 5, h: 2, G: 250, f: 0, pos: 0.55 },
+    inputs: [
+      { key: 'F', label: '光滑斜面推力 F (N) =', enLabel: 'Ideal Force F (N) =', type: 'number', ans: 100, tol: 0.1 },
+      { key: 'W', label: '推力做功 W (J) =', enLabel: 'Work W (J) =', type: 'number', ans: 500, tol: 0.5 }
+    ],
+    hints: [
+      '光滑斜面无额外功，满足功的原理：F·L = G·h。',
+      'W = G·h = 250 × 2 = 500 J；F = 500 / 5 = 100 N。'
+    ]
+  },
+
+  // ---------- L2 (5) ----------
+  {
+    id: 'L2-1', tier: 'L2', engine: 'work', par: 1,
+    title: '恒定功率汽车爬坡降档', enTitle: 'Constant-Power Truck Hill Climb',
+    brief: '重型卡车发动机以恒定功率 <span class="formula">P = 60 kW (60000 W)</span> 行驶。平路匀速 <span class="formula">v₁ = 20 m/s</span> 时牵引力为 <span class="formula">F₁</span>；爬陡坡需要牵引力增至 <span class="formula">F₂ = 6000 N</span>，司机降档后车速 <span class="formula">v₂</span> 变为多少？',
+    enBrief: 'A truck runs at constant power <span class="formula">P = 60 kW</span>. On flat ground <span class="formula">v₁ = 20 m/s</span> (find <span class="formula">F₁</span>). Uphill needs <span class="formula">F₂ = 6000 N</span>; find new speed <span class="formula">v₂</span>.',
+    cfg: { workMode: 'truck', P: 60000, v: 20, minV: 5, maxV: 30 },
+    inputs: [
+      { key: 'F1', label: '平路牵引力 F₁ (N) =', enLabel: 'Flat Traction F₁ (N) =', type: 'number', ans: 3000, tol: 1 },
+      { key: 'v2', label: '爬坡车速 v₂ (m/s) =', enLabel: 'Uphill Speed v₂ (m/s) =', type: 'number', ans: 10, tol: 0.1 }
+    ],
+    hints: [
+      '拖动车速滑块 v 观察反比例曲线 F = P / v：功率恒定时牵引力与速度成反比！',
+      'F₁ = 60000 / 20 = 3000 N；要让牵引力翻倍至 6000 N，速度必须减半：v₂ = 60000 / 6000 = 10 m/s。'
+    ]
+  },
+  {
+    id: 'L2-2', tier: 'L2', engine: 'lever', par: 1,
+    title: '斜拉力臂缩水陷阱', enTitle: 'Oblique Pull Moment-Arm Trap',
+    brief: '轻杆 <span class="formula">OA = 4 m</span> 铰接于左端 <span class="formula">O</span>，中点 <span class="formula">M</span>（<span class="formula">OM = 2 m</span>）挂重物 <span class="formula">G = 80 N</span>。在右端 <span class="formula">A</span> 与杆成 <span class="formula">θ = 30°</span> 角斜向上拉使杆水平平衡。观察蓝色虚线垂足力臂 <span class="formula">l₁</span>，求拉力 <span class="formula">F₁</span>！',
+    enBrief: 'Rod <span class="formula">OA = 4 m</span> hinged at <span class="formula">O</span> holds <span class="formula">G = 80 N</span> at midpoint <span class="formula">M (2 m)</span>. Pull at <span class="formula">A</span> at <span class="formula">30°</span> above horizontal to balance. Find <span class="formula">F₁</span>.',
+    cfg: { leverMode: 'oblique', L: 4, l2: 2, G: 80, initAngle: 30, minAngle: 15, maxAngle: 90 },
+    inputs: [
+      { key: 'F1', label: '30° 斜拉平衡力 F₁ (N) =', enLabel: 'Oblique Force F₁ (N) =', type: 'number', ans: 80, tol: 0.1 }
+    ],
+    hints: [
+      '看画布中从 O 向拉力作用线作的蓝色垂线：sin30° = 0.5，所以真实力臂 l₁ = 4 × 0.5 = 2 m（不是 4 m）！',
+      '由 F₁ × 2 = 80 × 2，得 F₁ = 80 N（比竖直拉的 40 N 整整费力一倍！）。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.F1 - 40) < 0.1) return '踩中经典力臂陷阱！40 N 是竖直向上拉（θ = 90°，l₁ = 4 m）时的力；30° 斜拉时真实力臂缩水为 4·sin30° = 2 m，需 80 N！';
+      return null;
+    }
+  },
+  {
+    id: 'L2-3', tier: 'L2', engine: 'pulley', par: 1,
+    title: '三段绳滑轮组机械效率', enTitle: '3-Strand Pulley Block Efficiency',
+    brief: '使用 <span class="formula">n = 3</span> 段绳承担动滑轮的滑轮组，将重 <span class="formula">G = 480 N</span> 的设备匀速提升 <span class="formula">h = 2 m</span>，实测绳端拉力 <span class="formula">F = 200 N</span>。计算有用功 <span class="formula">W_有用</span>、总功 <span class="formula">W_总</span> 与机械效率 <span class="formula">η (%)</span>。',
+    enBrief: 'A <span class="formula">n = 3</span> pulley block lifts <span class="formula">G = 480 N</span> by <span class="formula">h = 2 m</span> with rope force <span class="formula">F = 200 N</span>. Find <span class="formula">W_use</span> (J), <span class="formula">W_tot</span> (J), and <span class="formula">η (%)</span>.',
+    cfg: { n: 3, G: 480, F: 200, h: 2, liftPct: 0.6 },
+    inputs: [
+      { key: 'Wu', label: '有用功 W_有用 (J) =', enLabel: 'Useful Work (J) =', type: 'number', ans: 960, tol: 1 },
+      { key: 'Wt', label: '总功 W_总 (J) =', enLabel: 'Total Work (J) =', type: 'number', ans: 1200, tol: 1 },
+      { key: 'eta', label: '机械效率 η (%) =', enLabel: 'Efficiency η (%) =', type: 'number', ans: 80, tol: 0.2 }
+    ],
+    hints: [
+      'W_有用 = G·h = 480 × 2；绳端拉动 s = 3h = 6 m，W_总 = F·s = 200 × 6。',
+      'W_有用 = 960 J，W_总 = 1200 J，η = 960 / 1200 × 100% = 80%。'
+    ]
+  },
+  {
+    id: 'L2-4', tier: 'L2', engine: 'incline', par: 1,
+    title: '粗糙斜面效率与摩擦力陷阱', enTitle: 'Rough Ramp Efficiency & Friction Trap',
+    brief: '粗糙斜面长 <span class="formula">L = 5 m</span>、高 <span class="formula">h = 2 m</span>，用 <span class="formula">F = 150 N</span> 的沿斜面拉力将重 <span class="formula">G = 300 N</span> 的货箱匀速拉上顶端。求机械效率 <span class="formula">η (%)</span> 与货箱受到的<b>摩擦力 f</b>！',
+    enBrief: 'Pull <span class="formula">G = 300 N</span> up a rough ramp (<span class="formula">L = 5 m, h = 2 m</span>) with <span class="formula">F = 150 N</span>. Find efficiency <span class="formula">η (%)</span> and friction <span class="formula">f</span> (N).',
+    cfg: { L: 5, h: 2, G: 300, f: 30, pos: 0.6 },
+    inputs: [
+      { key: 'eta', label: '斜面机械效率 η (%) =', enLabel: 'Efficiency η (%) =', type: 'number', ans: 80, tol: 0.2 },
+      { key: 'f', label: '斜面摩擦力 f (N) =', enLabel: 'Ramp Friction f (N) =', type: 'number', ans: 30, tol: 0.2 }
+    ],
+    hints: [
+      'W_有用 = G·h = 600 J，W_总 = F·L = 750 J，所以克服摩擦做的额外功 W_额外 = 750 - 600 = 150 J！',
+      'η = 600 / 750 = 80%；摩擦力 f = W_额外 / L = 150 / 5 = 30 N（绝不是 150 N！）。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.f - 150) < 0.2) return '踩中斜面最高频误区！沿斜面匀速拉重物时，拉力 F = G·sinθ + f = 120 + 30 = 150 N，其中只有额外功对应的 30 N 是摩擦力！';
+      return null;
+    }
+  },
+  {
+    id: 'L2-5', tier: 'L2', engine: 'lever', par: 1,
+    title: '多荷载力矩叠加调平', enTitle: 'Multi-Load Torque Superposition',
+    brief: '水平杠杆左侧挂有两个重物：<span class="formula">60 N</span> 在距支点 <span class="formula">3 m</span> 处，<span class="formula">40 N</span> 在距支点 <span class="formula">1.5 m</span> 处。现在右侧只有一个 <span class="formula">80 N</span> 的配重，应挂在距支点右侧多少米处才能平衡？',
+    enBrief: 'Left side holds <span class="formula">60 N</span> at <span class="formula">3 m</span> and <span class="formula">40 N</span> at <span class="formula">1.5 m</span>. Where on the right should an <span class="formula">80 N</span> weight hang to balance?',
+    cfg: { leverMode: 'multi', leftLoads: [{F:60,l:3},{F:40,l:1.5}], rightF: 80, initL: 2.0, minL: 0.5, maxL: 5 },
+    inputs: [
+      { key: 'lr', label: '右侧悬挂距离 l_右 (m) =', enLabel: 'Right Distance l_R (m) =', type: 'number', ans: 3, tol: 0.05 }
+    ],
+    hints: [
+      '左侧总力矩 = 60 × 3 + 40 × 1.5 = 240 N·m。',
+      '右侧力矩 80 × l_右 = 240 ⇒ l_右 = 3 m。'
+    ]
+  },
+
+  // ---------- L3 (4) ----------
+  {
+    id: 'L3-1', tier: 'L3', engine: 'lever', par: 2,
+    title: 'L 型弯折杠杆的最小动力', enTitle: 'Minimum Force on L-Shaped Lever',
+    brief: 'L 型轻质弯杆 <span class="formula">O-A-B</span> 铰接于 <span class="formula">O</span>：水平段 <span class="formula">OA = 4 m</span>，竖直向上段 <span class="formula">AB = 3 m</span>，在 <span class="formula">A</span> 点挂重物 <span class="formula">G = 100 N</span>。要在 <span class="formula">B</span> 点施加一个力使弯杆保持此姿态平衡，求<b>最小动力 F_min</b>（先找出最长力臂 OB）！',
+    enBrief: 'An L-shaped lever <span class="formula">O-A-B</span> (<span class="formula">OA = 4 m</span> horizontal, <span class="formula">AB = 3 m</span> vertical) holds <span class="formula">G = 100 N</span> at <span class="formula">A</span>. Find the <b>minimum force F_min</b> at <span class="formula">B</span>.',
+    cfg: { leverMode: 'bent', oa: 4, ab: 3, G: 100, initAngle: 90, minAngle: 0, maxAngle: 180 },
+    inputs: [
+      { key: 'fmin', label: 'B 点最小动力 F_min (N) =', enLabel: 'Minimum Force F_min (N) =', type: 'number', ans: 80, tol: 0.2 }
+    ],
+    hints: [
+      '连接支点 O 与作用点 B，由勾股定理得最长力臂 OB = √(4² + 3²) = 5 m！',
+      '沿垂直于 OB 的方向施力最省力：F_min = (100 × 4) / 5 = 80 N。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.fmin - 100) < 0.2) return '100 N 只是在 B 点竖直向上拉（力臂仅 4 m）的力；若垂直于对角线 OB（长 5 m）斜拉，可进一步省力到 80 N！';
+      return null;
+    }
+  },
+  {
+    id: 'L3-2', tier: 'L3', engine: 'pulley', par: 2,
+    title: '水平滑轮组（摩擦力有用功）', enTitle: 'Horizontal Pulley Block Efficiency',
+    brief: '用 <span class="formula">n = 3</span> 段绳的<b>水平</b>滑轮组匀速拉动重 <span class="formula">G = 500 N</span> 的木箱，木箱与地面摩擦力 <span class="formula">f = 120 N</span>，实测绳端拉力 <span class="formula">F = 50 N</span>。求该水平滑轮组的机械效率 <span class="formula">η (%)</span>！',
+    enBrief: 'A <b>horizontal</b> <span class="formula">n = 3</span> pulley pulls a <span class="formula">500 N</span> crate against floor friction <span class="formula">f = 120 N</span> using <span class="formula">F = 50 N</span>. Find efficiency <span class="formula">η (%)</span>.',
+    cfg: { horizontal: true, n: 3, G: 500, fric: 120, F: 50, liftPct: 0.5 },
+    inputs: [
+      { key: 'eta', label: '水平滑轮组效率 η (%) =', enLabel: 'Efficiency η (%) =', type: 'number', ans: 80, tol: 0.2 }
+    ],
+    hints: [
+      '水平拉动时重力不做功！有用功是克服地面摩擦力 f 做的功：W_有用 = f·s_物。',
+      'η = f / (n·F) = 120 / (3 × 50) = 120 / 150 = 80%。'
+    ],
+    diagnose(vals) {
+      if (vals.eta > 100) return '机械效率绝不可能超过 100%！水平拉动时克服的是摩擦力 f = 120 N，不要拿重力 G = 500 N 去算！';
+      return null;
+    }
+  },
+  {
+    id: 'L3-3', tier: 'L3', engine: 'pulley', par: 2,
+    title: '变载滑轮组效率跃升推算', enTitle: 'Variable-Load Pulley Efficiency Curve',
+    brief: '同一套滑轮组（不计绳重与摩擦）：提升 <span class="formula">G₁ = 300 N</span> 重物时测得效率 <span class="formula">η₁ = 75%</span>。先反推其动滑轮总重 <span class="formula">G_动</span>，再预测改吊 <span class="formula">G₂ = 900 N</span> 重物时的机械效率 <span class="formula">η₂ (%)</span>。',
+    enBrief: 'A pulley block (ideal rope) achieves <span class="formula">η₁ = 75%</span> lifting <span class="formula">G₁ = 300 N</span>. Find movable pulley weight <span class="formula">G_mov</span> and new efficiency <span class="formula">η₂ (%)</span> for <span class="formula">G₂ = 900 N</span>.',
+    cfg: { n: 3, G: 900, Gmov: 100, h: 2, showEtaCurve: true, liftPct: 0.55 },
+    inputs: [
+      { key: 'gmov', label: '动滑轮总重 G_动 (N) =', enLabel: 'Movable Pulley G_mov (N) =', type: 'number', ans: 100, tol: 0.5 },
+      { key: 'eta2', label: '吊 900 N 时效率 η₂ (%) =', enLabel: 'Efficiency η₂ (%) =', type: 'number', ans: 90, tol: 0.2 }
+    ],
+    hints: [
+      '不计绳重与摩擦时 η = G / (G + G_动)。由 300 / (300 + G_动) = 0.75 反解 G_动！',
+      'G_动 = 100 N；改吊 900 N 时，η₂ = 900 / (900 + 100) = 90%（看右侧效率渐近曲线）。'
+    ]
+  },
+  {
+    id: 'L3-4', tier: 'L3', engine: 'lever', par: 2,
+    title: '计入自重的粗细均匀杠杆', enTitle: 'Self-Weight Uniform Beam Lever',
+    brief: '一根长 <span class="formula">L = 4 m</span>、自身重 <span class="formula">G_杆 = 60 N</span> 的粗细均匀钢梁，支点垫在距左端 <span class="formula">1 m</span> 处。右端悬挂 <span class="formula">90 N</span> 货箱，左端需施加多大的竖直向下压力 <span class="formula">F_左</span> 才能保持水平？',
+    enBrief: 'A uniform <span class="formula">4 m</span> beam weighs <span class="formula">60 N</span> (CM at center) with fulcrum <span class="formula">1 m</span> from left end. Right end holds <span class="formula">90 N</span>. Find downward force <span class="formula">F_left</span> at left end.',
+    cfg: { leverMode: 'selfWeight', L: 4, fulcrumX: 1, Gbeam: 60, Gright: 90, initF: 250, minF: 100, maxF: 400 },
+    inputs: [
+      { key: 'fleft', label: '左端平衡压力 F_左 (N) =', enLabel: 'Left Force F_left (N) =', type: 'number', ans: 330, tol: 0.5 }
+    ],
+    hints: [
+      '均匀钢梁的重心在几何中点（距左端 2 m，即支点右侧 1 m 处），会产生顺时针力矩 60 × 1！',
+      '右侧总力矩 = 60 × 1 + 90 × 3 = 330 N·m；左端力臂 1 m，故 F_左 = 330 N。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.fleft - 270) < 0.5) return '忘算钢梁自重啦！270 N 只平衡了右端 90 N（90×3），还要加上重心在右侧 1 m 处的 60 N 自重力矩（+60 = 330 N）！';
+      return null;
+    }
+  },
+
+  // ---------- L4 (4) ----------
+  {
+    id: 'L4-1', tier: 'L4', engine: 'lever', par: 2,
+    title: '动态旋转杠杆（始终竖直上拉）', enTitle: 'Dynamic Rotating Lever (Vertical Lift)',
+    brief: '轻杆 <span class="formula">OA</span> 铰接于 <span class="formula">O</span>，中点挂重物 <span class="formula">G = 100 N</span>。在自由端 <span class="formula">A</span> 施加一个<b>方向始终竖直向上</b>的力 <span class="formula">F</span>，将杆从水平（<span class="formula">0°</span>）缓慢抬升至 <span class="formula">60°</span>。拖动抬升角滑块观察两个水平力臂的同步缩放，判断 <span class="formula">F</span> 的变化规律并写出其数值！',
+    enBrief: 'Rod <span class="formula">OA</span> holds <span class="formula">G = 100 N</span> at midpoint. Lift slowly from <span class="formula">0°</span> to <span class="formula">60°</span> with an <b>always-vertical</b> force <span class="formula">F</span> at <span class="formula">A</span>. Determine how <span class="formula">F</span> behaves and its value.',
+    cfg: { leverMode: 'rotate', G: 100, initDeg: 20, minDeg: 0, maxDeg: 65 },
+    inputs: [
+      {
+        key: 'trend', label: '抬升过程中拉力 F 的变化规律：', enLabel: 'How does F change while lifting?',
+        type: 'choice', ans: 'const',
+        options: [
+          { val: 'const', text: '始终保持不变（力臂比 l₂/l₁ 恒为 1/2）' },
+          { val: 'dec', text: '逐渐变小（误当作始终垂直于杆拉动）' },
+          { val: 'inc', text: '逐渐变大' }
+        ]
+      },
+      { key: 'Fval', label: '拉力 F 的大小 (N) =', enLabel: 'Force magnitude F (N) =', type: 'number', ans: 50, tol: 0.1 }
+    ],
+    hints: [
+      '拖动下方仰角滑块 α，看绿色与蓝色两条水平力臂：l₂ = ½L·cosα，l₁ = L·cosα，cosα 上下约掉！',
+      '因此 F = G·(l₂/l₁) = 100 × ½ = 50 N，全程恒定不变！'
+    ],
+    diagnose(vals) {
+      if (vals.trend === 'dec') return '注意区分！只有“始终垂直于杠杆”拉动时，l₁ 保持 L 不变而 l₂ = ½Lcosα 变小，F 才会变小；本题是“始终竖直向上”，cosα 同步约分，F 恒定！';
+      return null;
+    }
+  },
+  {
+    id: 'L4-2', tier: 'L4', engine: 'pulley', par: 2,
+    title: '钢索耐拉极限与最大起重量', enTitle: 'Rope Tension Limit & Max Load',
+    brief: '一套 <span class="formula">n = 4</span> 滑轮组（<span class="formula">G_动 = 80 N</span>，不计绳重与摩擦），所用钢索最大安全承拉极限为 <span class="formula">F_max = 200 N</span>。求该装置安全起吊的<b>最大物重 G_max</b> 及此时达到的<b>最高机械效率 η_max (%)</b>。',
+    enBrief: 'A <span class="formula">n = 4</span> pulley (<span class="formula">G_mov = 80 N</span>) has rope breaking limit <span class="formula">F_max = 200 N</span>. Find max safe load <span class="formula">G_max</span> (N) and peak efficiency <span class="formula">η_max (%)</span>.',
+    cfg: { n: 4, G: 720, Gmov: 80, Fmax: 200, h: 2, showEtaCurve: true, liftPct: 0.6 },
+    inputs: [
+      { key: 'gmax', label: '最大安全物重 G_max (N) =', enLabel: 'Max Safe Load G_max (N) =', type: 'number', ans: 720, tol: 1 },
+      { key: 'etamax', label: '最高机械效率 η_max (%) =', enLabel: 'Peak Efficiency η_max (%) =', type: 'number', ans: 90, tol: 0.2 }
+    ],
+    hints: [
+      '由 F = (G + G_动) / n ≤ 200 得 G + 80 ≤ 4 × 200 = 800 N。',
+      'G_max = 720 N；此时效率最高：η_max = 720 / 800 = 90%。'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.gmax - 800) < 1) return '忘了扣除动滑轮自重 80 N！4 根绳总承力 800 N，减去动滑轮 80 N 后最大物重为 720 N！';
+      return null;
+    }
+  },
+  {
+    id: 'L4-3', tier: 'L4', engine: 'incline', par: 2,
+    title: '斜面 + 动滑轮复合机械', enTitle: 'Compound Ramp + Movable Pulley',
+    brief: '工程复合装置：长 <span class="formula">L = 6 m</span>、高 <span class="formula">h = 3 m</span> 的斜面，货箱重 <span class="formula">G = 400 N</span>，斜面摩擦力 <span class="formula">f = 50 N</span>。先用轻质理想动滑轮（<span class="formula">n = 2</span>）挂在货箱上再沿斜面匀速拉动。求绳端拉力 <span class="formula">F</span> 与整套系统的机械效率 <span class="formula">η (%)</span>。',
+    enBrief: 'Compound rig: ramp (<span class="formula">L = 6 m, h = 3 m</span>), crate <span class="formula">G = 400 N</span>, friction <span class="formula">f = 50 N</span>, pulled via an ideal movable pulley (<span class="formula">n = 2</span>). Find rope pull <span class="formula">F</span> (N) and total efficiency <span class="formula">η (%)</span>.',
+    cfg: { L: 6, h: 3, G: 400, f: 50, compoundPulley: true, pos: 0.55 },
+    inputs: [
+      { key: 'F', label: '绳端拉力 F (N) =', enLabel: 'Rope Force F (N) =', type: 'number', ans: 125, tol: 0.2 },
+      { key: 'eta', label: '复合系统效率 η (%) =', enLabel: 'Total Efficiency η (%) =', type: 'number', ans: 80, tol: 0.2 }
+    ],
+    hints: [
+      '先算拉动货箱沿斜面上行所需的总牵引力 T = G·h/L + f = 200 + 50 = 250 N。',
+      '经理想动滑轮省一半力：F = 250 / 2 = 125 N；W_有用 = 400 × 3 = 1200 J，W_总 = 125 × (2×6) = 1500 J，η = 80%。'
+    ]
+  },
+  {
+    id: 'L4-4', tier: 'L4', engine: 'pulley', par: 2, boss: true,
+    title: 'BOSS · 卷扬机滑轮起重总装验收', enTitle: 'BOSS · Winch Hoist Full Audit',
+    brief: '【章节终极压轴】用 <span class="formula">n = 3</span> 滑轮组（<span class="formula">G_动 = 300 N</span>，不计绳重与摩擦）配电动卷扬机，以 <span class="formula">v_物 = 0.4 m/s</span> 的速度匀速吊起 <span class="formula">G = 1200 N</span> 钢梁。一次算出：① 绳端拉力 <span class="formula">F</span>；② 机械效率 <span class="formula">η (%)</span>；③ 卷扬机输出功率 <span class="formula">P = F·v_绳</span>（注意 <span class="formula">v_绳 = 3v_物</span>）！',
+    enBrief: '[BOSS] A winch drives a <span class="formula">n = 3</span> pulley (<span class="formula">G_mov = 300 N</span>) lifting a <span class="formula">1200 N</span> girder at <span class="formula">v_obj = 0.4 m/s</span>. Compute: ① <span class="formula">F</span> (N), ② <span class="formula">η (%)</span>, ③ motor power <span class="formula">P</span> (W).',
+    cfg: { n: 3, G: 1200, Gmov: 300, vObj: 0.4, h: 3, showEtaCurve: true, liftPct: 0.65 },
+    inputs: [
+      { key: 'F', label: '① 绳端拉力 F (N) =', enLabel: '① Rope Force F (N) =', type: 'number', ans: 500, tol: 0.5 },
+      { key: 'eta', label: '② 机械效率 η (%) =', enLabel: '② Efficiency η (%) =', type: 'number', ans: 80, tol: 0.2 },
+      { key: 'P', label: '③ 卷扬机输出功率 P (W) =', enLabel: '③ Winch Power P (W) =', type: 'number', ans: 600, tol: 1 }
+    ],
+    hints: [
+      'F = (1200 + 300) / 3 = 500 N；η = 1200 / 1500 = 80%。',
+      '绳端速度 v_绳 = n·v_物 = 3 × 0.4 = 1.2 m/s，故功率 P = F·v_绳 = 500 × 1.2 = 600 W！'
+    ],
+    diagnose(vals) {
+      if (Math.abs(vals.P - 200) < 1) return '功率算少了 3 倍！P = F·v_绳 必须用绳端速度 v_绳 = 3 × 0.4 = 1.2 m/s（不是物重速度 0.4 m/s），故 P = 600 W！';
+      if (Math.abs(vals.P - 480) < 1) return '480 W 是有用功率（G·v_物 = 1200×0.4），卷扬机输出的总功率还包含提升动滑轮的功率，为 600 W！';
+      return null;
+    }
+  }
+];
+
+// ============================================================
+// 3. STATE, STORAGE & AUDIO
+// ============================================================
+const SAVE_KEY = 'steam_ga_p_g8s2_06_v1';
+const state = {
+  lang: 'zh-CN',
+  phase: 'start',
+  mode: 'campaign',
+  levelIdx: 0,
+  seed: 42,
+  muted: false,
+  attempts: 0,
+  hintsShown: 0,
+  rigVal: 60, // interactive slider value per level
+  fieldVals: {},
+  feedback: null,
+  completed: {},
+  recentRuns: [],
+  sandbox: {
+    sub: 'lever', // lever | pulley
+    // lever sandbox
+    G: 120, l2: 2.0, l1: 4.0, angle: 90,
+    // pulley sandbox
+    n: 3, Gload: 600, Gmov: 150, vObj: 0.5
+  }
+};
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.completed) state.completed = d.completed;
+    if (Array.isArray(d.recentRuns)) state.recentRuns = d.recentRuns.slice(0, 5);
+    if (typeof d.levelIdx === 'number' && d.levelIdx >= 0 && d.levelIdx < LEVELS.length) state.levelIdx = d.levelIdx;
+    if (d.lang === 'en' || d.lang === 'zh-CN') state.lang = d.lang;
+  } catch (_) {}
+}
+function persistSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      completed: state.completed,
+      recentRuns: state.recentRuns.slice(0, 5),
+      levelIdx: state.levelIdx,
+      lang: state.lang
+    }));
+  } catch (_) {}
+}
+
+let audioCtx = null;
+function beep(freq = 500, dur = 0.08, type = 'sine', gain = 0.08) {
+  if (state.muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    g.gain.setValueAtTime(gain, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch (_) {}
+}
+function playSuccess() { beep(523, 0.1, 'triangle', 0.09); setTimeout(() => beep(659, 0.1, 'triangle', 0.09), 90); setTimeout(() => beep(784, 0.18, 'triangle', 0.1), 180); }
+function playError() { beep(210, 0.14, 'sawtooth', 0.07); setTimeout(() => beep(165, 0.18, 'sawtooth', 0.07), 110); }
+
+// ============================================================
+// 4. LEVEL LIFECYCLE
+// ============================================================
+function currentLevel() { return LEVELS[state.levelIdx]; }
+
+function initLevel(idx, keepPhase = false) {
+  state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const lvl = currentLevel();
+  state.attempts = 0;
+  state.hintsShown = 0;
+  state.feedback = null;
+  state.fieldVals = {};
+  const c = lvl.cfg;
+  if (c.initF !== undefined) state.rigVal = c.initF;
+  else if (c.initAngle !== undefined) state.rigVal = c.initAngle;
+  else if (c.initL !== undefined) state.rigVal = c.initL;
+  else if (c.initDeg !== undefined) state.rigVal = c.initDeg;
+  else if (c.v !== undefined) state.rigVal = c.v;
+  else if (c.liftPct !== undefined) state.rigVal = c.liftPct;
+  else if (c.pos !== undefined) state.rigVal = c.pos;
+  else state.rigVal = 0.6;
+
+  if (!keepPhase) {
+    state.mode = 'campaign';
+    if (state.phase !== 'start') state.phase = 'playing';
+  }
+  persistSave();
+  renderAll();
+}
+
+function submitAnswer(overrideVals = null) {
+  const lvl = currentLevel();
+  const vals = {};
+  for (const inp of lvl.inputs) {
+    const raw = overrideVals ? overrideVals[inp.key] : state.fieldVals[inp.key];
+    if (inp.type === 'number') {
+      const num = Number(raw);
+      if (raw === undefined || raw === '' || Number.isNaN(num)) {
+        state.feedback = { type: 'info', msg: state.lang === 'zh-CN' ? `请先填写「${inp.label}」。` : `Enter "${inp.enLabel}" first.` };
+        renderRightPanel();
+        return { ok: false, reason: 'missing' };
+      }
+      vals[inp.key] = num;
+    } else {
+      if (!raw) {
+        state.feedback = { type: 'info', msg: state.lang === 'zh-CN' ? '请先选择一个选项。' : 'Select an option first.' };
+        renderRightPanel();
+        return { ok: false, reason: 'missing' };
+      }
+      vals[inp.key] = String(raw);
+    }
+  }
+
+  state.attempts++;
+  let ok = true;
+  for (const inp of lvl.inputs) {
+    if (inp.type === 'number') {
+      if (Math.abs(vals[inp.key] - inp.ans) > (inp.tol || 0.1)) ok = false;
+    } else {
+      if (vals[inp.key] !== inp.ans) ok = false;
+    }
+  }
+
+  if (ok) {
+    const stars = (state.attempts <= lvl.par && state.hintsShown === 0) ? 3
+      : (state.attempts <= lvl.par + 1 && state.hintsShown <= 1) ? 2 : 1;
+    const prev = state.completed[lvl.id];
+    if (!prev || stars > prev.stars) state.completed[lvl.id] = { stars, attempts: state.attempts };
+    state.recentRuns.unshift({
+      levelId: lvl.id, stars, attempts: state.attempts,
+      ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+    state.recentRuns = state.recentRuns.slice(0, 5);
+    persistSave();
+    playSuccess();
+    state.feedback = { type: 'good', msg: state.lang === 'zh-CN' ? `验收通过！获得 ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}。` : `Passed! Earned ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}.` };
+    state.phase = 'result';
+    showResultModal(lvl, stars);
+    renderAll();
+    return { ok: true, stars };
+  } else {
+    playError();
+    const diag = lvl.diagnose ? lvl.diagnose(vals) : null;
+    state.feedback = {
+      type: 'bad',
+      msg: diag || (state.lang === 'zh-CN' ? '计算结果与机械定律不符，请检查力臂垂线、绳段数或有用功定义。' : 'Does not match physical laws. Check moment arms, strands, or useful work.')
+    };
+    renderRightPanel();
+    return { ok: false, reason: 'wrong' };
+  }
+}
+
+function showResultModal(lvl, stars) {
+  const ov = document.getElementById('resultOverlay');
+  const isLast = state.levelIdx === LEVELS.length - 1;
+  document.getElementById('resTitle').textContent = `${lvl.id} · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`;
+  document.getElementById('resBody').textContent = isLast
+    ? (state.lang === 'zh-CN' ? '恭喜通关全部 18 关功、功率与简单机械工程实验！' : 'All 18 levels of Work, Power & Simple Machines cleared!')
+    : (state.lang === 'zh-CN' ? `「${lvl.title}」验收通过（尝试 ${state.attempts} 次，Par ${lvl.par}）。` : `"${lvl.enTitle}" verified in ${state.attempts} tries (Par ${lvl.par}).`);
+  document.getElementById('btnResNext').style.display = isLast ? 'none' : 'inline-flex';
+  ov.classList.add('show');
+}
+
+// ============================================================
+// 5. CANVAS PHYSICS RENDERERS
+// ============================================================
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+let W = 640, H = 400;
+
+function resizeCanvas() {
+  const wrap = document.getElementById('canvasWrap');
+  const rect = wrap.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.max(300, Math.floor(rect.width));
+  H = Math.max(320, Math.floor(rect.height));
+  if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawCanvas();
+}
+
+function drawBlueprintBg() {
+  ctx.fillStyle = '#080e14';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(56,189,248,0.07)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+}
+
+function drawArrow(x1, y1, x2, y2, color, label = '', lw = 3) {
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - 11 * Math.cos(ang - 0.4), y2 - 11 * Math.sin(ang - 0.4));
+  ctx.lineTo(x2 - 11 * Math.cos(ang + 0.4), y2 - 11 * Math.sin(ang + 0.4));
+  ctx.closePath(); ctx.fill();
+  if (label) {
+    ctx.font = 'bold 12px ui-monospace, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(label, x2 + 6, y2 + 4);
+  }
+  ctx.restore();
+}
+
+function setHud(items) {
+  document.getElementById('canvasHud').innerHTML = items.map(h => `<div class="hud-chip">${h}</div>`).join('');
+}
+
+// --- Engine 1: WORK & POWER ---
+function drawWorkScene(cfg) {
+  drawBlueprintBg();
+  if (cfg.workMode === 'push') {
+    const floorY = H * 0.72;
+    ctx.strokeStyle = '#476582'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(40, floorY); ctx.lineTo(W - 40, floorY); ctx.stroke();
+    const frac = Math.max(0.1, Math.min(0.85, state.rigVal));
+    const bx = 70 + frac * (W - 220);
+    const bw = 74, bh = 54;
+    ctx.fillStyle = '#1e3a52'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    ctx.fillRect(bx, floorY - bh, bw, bh); ctx.strokeRect(bx, floorY - bh, bw, bh);
+    ctx.fillStyle = '#e8f1f8'; ctx.font = 'bold 13px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText('50 N', bx + bw / 2, floorY - bh / 2 + 5);
+    // Displacement arrow
+    drawArrow(70, floorY + 26, bx + bw / 2, floorY + 26, '#22c55e', `s = ${(frac * 5 / 0.6).toFixed(1)} m (目标 5m)`, 2.4);
+    // Horizontal push force
+    drawArrow(bx + bw, floorY - bh / 2, bx + bw + 65, floorY - bh / 2, '#f59e0b', 'F = 40 N');
+    // Gravity & Normal (perpendicular!)
+    drawArrow(bx + bw / 2, floorY - bh / 2, bx + bw / 2, floorY + 55, '#ef4444', 'G = 50 N (⊥s ⇒ W=0)');
+    setHud([`F = <b>40 N</b>`, `G = <b>50 N</b> (⊥ 位移)`, `W_推 = F·s`, `W_重 = <b>0 J</b>`]);
+  } else if (cfg.workMode === 'lift') {
+    const floorY = H * 0.84, topY = 58;
+    const hFrac = Math.max(0.1, Math.min(0.9, state.rigVal));
+    const curH = hFrac * cfg.h;
+    const cy = floorY - hFrac * (floorY - topY - 80);
+    // Crane boom
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(80, floorY); ctx.lineTo(80, topY); ctx.lineTo(W * 0.68, topY); ctx.stroke();
+    // Rope
+    const rx = W * 0.48;
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(rx, topY); ctx.lineTo(rx, cy); ctx.stroke();
+    // Load
+    ctx.fillStyle = '#1f364d'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    ctx.fillRect(rx - 36, cy, 72, 48); ctx.strokeRect(rx - 36, cy, 72, 48);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('600 N', rx, cy + 28);
+    drawArrow(rx + 46, floorY, rx + 46, cy + 24, '#22c55e', `h = ${curH.toFixed(1)} m`);
+    setHud([`G = <b>600 N</b>`, `目标 h = <b>8 m</b>`, `t = <b>12 s</b>`, `P = W / t`]);
+  } else if (cfg.workMode === 'truck') {
+    // Live F = P/v curve!
+    const padL = 62, padR = 26, padT = 52, padB = 46;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const maxV = 30, maxF = 12000;
+    const xS = v => padL + (v / maxV) * pw;
+    const yS = f => padT + ph - (f / maxF) * ph;
+
+    ctx.strokeStyle = '#648db0'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+    ctx.fillStyle = '#9cc0de'; ctx.font = '12px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('车速 v (m/s)', padL + pw / 2, H - 12);
+    ctx.save(); ctx.translate(16, padT + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText('牵引力 F (N)', 0, 0); ctx.restore();
+
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    let st = false;
+    for (let v = 5; v <= 30; v += 0.25) {
+      const f = cfg.P / v;
+      if (f > maxF) continue;
+      const sx = xS(v), sy = yS(f);
+      if (!st) { ctx.moveTo(sx, sy); st = true; } else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+
+    const curV = state.rigVal;
+    const curF = cfg.P / curV;
+    const sx = xS(curV), sy = yS(curF);
+    ctx.fillStyle = 'rgba(56,189,248,0.16)';
+    ctx.fillRect(padL, sy, sx - padL, padT + ph - sy);
+    ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(sx, sy, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e8f1f8'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`(v=${curV.toFixed(1)}, F=${curF.toFixed(0)}N)`, sx + 10, sy - 6);
+    setHud([`P = F·v = <b>60 kW</b>`, `v = <b>${curV.toFixed(1)} m/s</b>`, `F = <b>${curF.toFixed(0)} N</b>`]);
+  }
+}
+
+// --- Engine 2: REAL TORQUE LEVER ---
+function drawLeverScene(cfg) {
+  drawBlueprintBg();
+  const mode = cfg.leverMode;
+
+  if (mode === 'basic' || mode === 'multi' || mode === 'selfWeight') {
+    const ox = mode === 'selfWeight' ? W * 0.34 : W * 0.44;
+    const oy = H * 0.56;
+    const pxPerM = Math.min(W * 0.085, 58);
+
+    let tauL = 0, tauR = 0;
+    if (mode === 'basic') {
+      tauL = cfg.G * cfg.l2;
+      tauR = state.rigVal * cfg.l1;
+    } else if (mode === 'multi') {
+      tauL = cfg.leftLoads.reduce((a, b) => a + b.F * b.l, 0);
+      tauR = cfg.rightF * state.rigVal;
+    } else if (mode === 'selfWeight') {
+      tauL = state.rigVal * 1;
+      tauR = cfg.Gbeam * 1 + cfg.Gright * 3;
+    }
+    const diff = (tauR - tauL) / Math.max(100, tauL + tauR);
+    const tilt = Math.max(-0.22, Math.min(0.22, diff * 0.7));
+
+    // Fulcrum triangle
+    ctx.fillStyle = '#475569'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox - 18, oy + 34); ctx.lineTo(ox + 18, oy + 34); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.rotate(tilt);
+
+    const leftLen = mode === 'selfWeight' ? 1 * pxPerM : (mode === 'basic' ? cfg.l2 + 1 : 4) * pxPerM;
+    const rightLen = mode === 'selfWeight' ? 3 * pxPerM : (mode === 'basic' ? cfg.l1 + 0.5 : 5.2) * pxPerM;
+
+    // Beam
+    ctx.fillStyle = Math.abs(tilt) < 0.008 ? '#22c55e' : '#f59e0b';
+    ctx.fillRect(-leftLen, -5, leftLen + rightLen, 10);
+
+    if (mode === 'basic') {
+      drawArrow(-cfg.l2 * pxPerM, 5, -cfg.l2 * pxPerM, 70, '#ef4444', `G=${cfg.G}N`);
+      drawArrow(cfg.l1 * pxPerM, 5, cfg.l1 * pxPerM, 70, '#38bdf8', `F₁=${state.rigVal.toFixed(0)}N`);
+    } else if (mode === 'multi') {
+      cfg.leftLoads.forEach(ld => drawArrow(-ld.l * pxPerM, 5, -ld.l * pxPerM, 66, '#ef4444', `${ld.F}N (${ld.l}m)`));
+      drawArrow(state.rigVal * pxPerM, 5, state.rigVal * pxPerM, 70, '#38bdf8', `80N (${state.rigVal.toFixed(1)}m)`);
+    } else if (mode === 'selfWeight') {
+      drawArrow(-1 * pxPerM, 5, -1 * pxPerM, 74, '#38bdf8', `F_左=${state.rigVal.toFixed(0)}N`);
+      drawArrow(1 * pxPerM, 5, 1 * pxPerM, 56, '#a78bfa', `G_杆=60N(重心)`);
+      drawArrow(3 * pxPerM, 5, 3 * pxPerM, 74, '#ef4444', `90N`);
+    }
+    ctx.restore();
+
+    const bal = Math.abs(tauL - tauR) < 1;
+    setHud([
+      `左力矩 τ_左 = <b>${tauL.toFixed(1)} N·m</b>`,
+      `右力矩 τ_右 = <b>${tauR.toFixed(1)} N·m</b>`,
+      bal ? `<span style="color:#22c55e"><b>● 水平平衡</b></span>` : `<span style="color:#f59e0b"><b>△ 未平衡</b></span>`
+    ]);
+    return;
+  }
+
+  if (mode === 'oblique' || mode === 'sandboxLever') {
+    const ox = W * 0.22, oy = H * 0.62;
+    const L = cfg.L || 4, l2 = cfg.l2 || 2, G = cfg.G || 80;
+    const deg = cfg.angle !== undefined ? cfg.angle : state.rigVal;
+    const rad = deg * Math.PI / 180;
+    const pxPerM = Math.min(W * 0.13, 82);
+
+    // Rod OA
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + L * pxPerM, oy); ctx.stroke();
+    // Hinge O
+    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(ox, oy, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px monospace'; ctx.fillText('O', ox - 18, oy + 4);
+
+    // Weight G at l2
+    const mx = ox + l2 * pxPerM;
+    drawArrow(mx, oy + 4, mx, oy + 76, '#ef4444', `G = ${G} N (l₂=${l2}m)`);
+
+    // Force at A (x = ox + L*pxPerM) angled deg above rod (pointing up-left or up-right; let's angle up-left by deg from -x or up-right from +x; sin(deg) is identical!)
+    const ax = ox + L * pxPerM, ay = oy;
+    const fx = ax - 92 * Math.cos(rad), fy = ay - 92 * Math.sin(rad);
+    const l1 = L * Math.sin(rad);
+    const F1 = (G * l2) / Math.max(0.05, l1);
+    drawArrow(ax, ay, fx, fy, '#22c55e', `F₁ = ${F1.toFixed(1)} N (θ=${deg}°)`);
+
+    // Line of action extension & Perpendicular moment arm l1 from O!
+    // Unit vector along force: (-cos rad, -sin rad) in screen coords
+    // Foot of perpendicular from O to line through A:
+    const ux = -Math.cos(rad), uy = -Math.sin(rad);
+    const vx = ox - ax, vy = oy - ay;
+    const proj = vx * ux + vy * uy;
+    const footX = ax + proj * ux, footY = ay + proj * uy;
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(34,197,94,0.45)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(ax + 50 * ux, ay + 50 * uy); ctx.lineTo(footX - 30 * ux, footY - 30 * uy); ctx.stroke();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(footX, footY); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 12px monospace';
+    ctx.fillText(`真实力臂 l₁ = ${l1.toFixed(2)} m`, (ox + footX) / 2 - 20, (oy + footY) / 2 - 8);
+
+    setHud([`l₂ = <b>${l2} m</b>`, `θ = <b>${deg}°</b>`, `l₁ = L·sinθ = <b>${l1.toFixed(2)} m</b>`, `平衡需 F₁ = <b>${F1.toFixed(1)} N</b>`]);
+    return;
+  }
+
+  if (mode === 'bent') {
+    // L3-1 L-shaped lever O-A-B: OA=4m horiz, AB=3m up
+    const ox = W * 0.25, oy = H * 0.68;
+    const sc = Math.min(W * 0.1, H * 0.13);
+    const ax = ox + cfg.oa * sc, ay = oy;
+    const bx = ax, by = ay - cfg.ab * sc;
+
+    // Rod O-A-B
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 8; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    // Longest diagonal OB
+    ctx.save(); ctx.strokeStyle = '#38bdf8'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(bx, by); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 12px monospace';
+    ctx.fillText('OB = √(4²+3²) = 5 m', (ox + bx) / 2 - 48, (oy + by) / 2 - 8);
+
+    // Weight at A
+    drawArrow(ax, ay + 4, ax, ay + 70, '#ef4444', 'G = 100 N');
+    // Force at B at angle state.rigVal (0 = right, 90 = up, 126.87 = perp to OB!)
+    const deg = state.rigVal;
+    const rad = deg * Math.PI / 180;
+    // OB vector in math coords: (4, 3). Force unit vector: (cos rad, sin rad).
+    // Moment arm l1 = |OB x u| = |4*sin(rad) - 3*cos(rad)|
+    const l1 = Math.abs(4 * Math.sin(rad) - 3 * Math.cos(rad));
+    const F = l1 > 0.15 ? (cfg.G * cfg.oa) / l1 : 999;
+    drawArrow(bx, by, bx + 80 * Math.cos(rad), by - 80 * Math.sin(rad), '#22c55e', `F = ${F > 500 ? '∞' : F.toFixed(1) + ' N'}`);
+    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(ox, oy, 7, 0, Math.PI * 2); ctx.fill();
+    setHud([`OB_max = <b>5.00 m</b>`, `当前力臂 l₁ = <b>${l1.toFixed(2)} m</b>`, `所需 F = <b>${F > 500 ? '∞' : F.toFixed(1) + ' N'}</b>`]);
+    return;
+  }
+
+  if (mode === 'rotate') {
+    // L4-1 Dynamic rotating rod
+    const ox = W * 0.24, oy = H * 0.76;
+    const Lpx = Math.min(W * 0.52, H * 0.62);
+    const deg = state.rigVal;
+    const rad = deg * Math.PI / 180;
+    const ax = ox + Lpx * Math.cos(rad), ay = oy - Lpx * Math.sin(rad);
+    const mx = ox + 0.5 * Lpx * Math.cos(rad), my = oy - 0.5 * Lpx * Math.sin(rad);
+
+    // Horizontal reference
+    ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + Lpx + 20, oy); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Horizontal moment arms l2 and l1
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(ox, oy + 14); ctx.lineTo(mx, oy + 14); ctx.stroke();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(ox, oy + 28); ctx.lineTo(ax, oy + 28); ctx.stroke();
+    ctx.strokeStyle = 'rgba(239,68,68,0.4)'; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx, oy + 14); ctx.stroke();
+    ctx.strokeStyle = 'rgba(56,189,248,0.4)';
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax, oy + 28); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Rod
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ax, ay); ctx.stroke();
+    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(ox, oy, 8, 0, Math.PI * 2); ctx.fill();
+
+    // Always-vertical forces
+    drawArrow(mx, my, mx, my + 64, '#ef4444', 'G = 100 N');
+    drawArrow(ax, ay, ax, ay - 68, '#22c55e', 'F = 50 N (恒定!)');
+
+    const c = Math.cos(rad);
+    setHud([`仰角 α = <b>${deg}°</b>`, `l₂/L = <b>${(0.5 * c).toFixed(2)}</b>`, `l₁/L = <b>${c.toFixed(2)}</b>`, `l₂/l₁ = <b>0.50 (恒定)</b>`]);
+  }
+}
+
+// --- Engine 3: PULLEY BLOCK & EFFICIENCY ---
+function drawPulleyScene(cfg) {
+  drawBlueprintBg();
+  if (cfg.horizontal) {
+    // L3-2 Horizontal pulley
+    const floorY = H * 0.68;
+    ctx.fillStyle = '#334155'; ctx.fillRect(40, H * 0.28, 16, floorY - H * 0.28); // left wall
+    ctx.strokeStyle = '#476582'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(40, floorY); ctx.lineTo(W - 30, floorY); ctx.stroke();
+
+    const bx = W * 0.56, bw = 88, bh = 58;
+    ctx.fillStyle = '#1e3a52'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    ctx.fillRect(bx, floorY - bh, bw, bh); ctx.strokeRect(bx, floorY - bh, bw, bh);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`G=${cfg.G}N`, bx + bw / 2, floorY - bh / 2 + 4);
+
+    // Wall fixed pulley & crate movable pulley
+    const p1x = 95, p1y = floorY - 30;
+    const p2x = bx - 44, p2y = floorY - 30;
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(56, p1y); ctx.lineTo(p1x, p1y); ctx.moveTo(p2x, p2y); ctx.lineTo(bx, p2y); ctx.stroke();
+    // 3 horizontal rope strands
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2;
+    [-14, 0, 14].forEach(dy => { ctx.beginPath(); ctx.moveTo(p1x, p1y + dy); ctx.lineTo(p2x, p2y + dy); ctx.stroke(); });
+    // Wheels
+    [p1x, p2x].forEach(px => {
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(px, p1y, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+    drawArrow(p1x, p1y - 18, p1x + 90, p1y - 46, '#22c55e', `F = ${cfg.F} N (n=3)`);
+    drawArrow(bx + bw / 2, floorY + 2, bx + bw / 2 + 70, floorY + 2, '#ef4444', `地面摩擦 f = ${cfg.fric} N`);
+    setHud([`水平拉动 (n=<b>3</b>)`, `阻力 f = <b>${cfg.fric} N</b>`, `拉力 F = <b>${cfg.F} N</b>`, `η = f / (nF)`]);
+    return;
+  }
+
+  // Vertical Pulley Block (left 58%) + Energy / Efficiency Chart (right 42%)
+  const leftW = cfg.showEtaCurve ? W * 0.56 : W;
+  const cx = leftW * 0.48;
+  const topY = 48;
+  const n = cfg.n || 3;
+  const G = cfg.G || 480;
+  const Gmov = cfg.Gmov !== undefined ? cfg.Gmov : Math.max(0, (cfg.F || 200) * n - G);
+  const F = cfg.F !== undefined ? cfg.F : (G + Gmov) / n;
+  const eta = (G / (n * F)) * 100;
+
+  // Ceiling beam
+  ctx.fillStyle = '#334155'; ctx.fillRect(cx - 90, topY - 12, 180, 12);
+  // Fixed pulley at top
+  const fy = topY + 28;
+  const lift = Math.max(0.15, Math.min(0.85, state.rigVal));
+  const my = topY + 120 + (1 - lift) * 90;
+
+  // Draw n vertical rope strands
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2;
+  const span = 38;
+  for (let i = 0; i < n; i++) {
+    const rx = cx - span / 2 + (i / Math.max(1, n - 1)) * span;
+    ctx.beginPath(); ctx.moveTo(rx, fy); ctx.lineTo(rx, my); ctx.stroke();
+  }
+  // Free end rope
+  drawArrow(cx + span / 2 + 22, fy, cx + span / 2 + 22, fy + 85, '#22c55e', `F = ${F.toFixed(0)} N`);
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(cx + span / 2, fy); ctx.lineTo(cx + span / 2 + 22, fy); ctx.stroke();
+
+  // Wheels
+  [fy, my].forEach((py, idx) => {
+    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = idx === 0 ? '#94a3b8' : '#38bdf8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, py, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  });
+
+  // Load crate
+  const ly = my + 30;
+  ctx.fillStyle = '#1e3a52'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+  ctx.fillRect(cx - 42, ly, 84, 52); ctx.strokeRect(cx - 42, ly, 84, 52);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(`G = ${G} N`, cx, ly + 24);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace';
+  ctx.fillText(`n = ${n} 段`, cx, ly + 42);
+
+  // Right chart: η(G) asymptotic curve
+  if (cfg.showEtaCurve) {
+    const gx = leftW + 16, gy = 64, gw = W - leftW - 34, gh = H - 110;
+    ctx.fillStyle = '#0c1620'; ctx.strokeStyle = '#293c4f'; ctx.lineWidth = 1.5;
+    ctx.fillRect(gx, gy, gw, gh); ctx.strokeRect(gx, gy, gw, gh);
+    ctx.fillStyle = '#9cc0de'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('效率随物重变化 η(G)', gx + gw / 2, gy + 18);
+
+    const maxG = Math.max(1500, G * 1.25);
+    ctx.strokeStyle = '#14b8a6'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let i = 1; i <= 80; i++) {
+      const gVal = (i / 80) * maxG;
+      const eVal = gVal / (gVal + Math.max(1, Gmov));
+      const px = gx + 14 + (gVal / maxG) * (gw - 28);
+      const py = gy + gh - 20 - eVal * (gh - 52);
+      if (i === 1) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    const curX = gx + 14 + (G / maxG) * (gw - 28);
+    const curY = gy + gh - 20 - (eta / 100) * (gh - 52);
+    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(curX, curY, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px monospace';
+    ctx.fillText(`η=${eta.toFixed(1)}%`, curX - 8, curY - 10);
+  }
+
+  const hud = [`n = <b>${n}</b>`, `G = <b>${G} N</b>`, `G_动 = <b>${Gmov.toFixed(0)} N</b>`, `η = <b>${eta.toFixed(1)}%</b>`];
+  if (cfg.vObj) hud.push(`v_绳 = <b>${(n * cfg.vObj).toFixed(1)} m/s</b>`);
+  setHud(hud);
+}
+
+// --- Engine 4: INCLINED PLANE ---
+function drawInclineScene(cfg) {
+  drawBlueprintBg();
+  const baseY = H * 0.78;
+  const x0 = 70, x1 = W * 0.66;
+  const rampW = x1 - x0;
+  const rampH = Math.min(H * 0.44, rampW * (cfg.h / Math.sqrt(cfg.L * cfg.L - cfg.h * cfg.h)));
+
+  // Ramp triangle
+  ctx.fillStyle = '#162432'; ctx.strokeStyle = '#648db0'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(x0, baseY); ctx.lineTo(x1, baseY); ctx.lineTo(x1, baseY - rampH); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // Labels L and h
+  ctx.fillStyle = '#9cc0de'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(`L = ${cfg.L} m`, (x0 + x1) / 2 - 20, baseY - rampH / 2 - 14);
+  ctx.fillText(`h = ${cfg.h} m`, x1 + 32, baseY - rampH / 2);
+
+  // Crate on ramp
+  const frac = Math.max(0.15, Math.min(0.8, state.rigVal));
+  const ang = Math.atan2(rampH, rampW);
+  const cx = x0 + frac * rampW;
+  const cy = baseY - frac * rampH;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-ang);
+  ctx.fillStyle = '#1e3a52'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+  ctx.fillRect(-28, -40, 56, 40); ctx.strokeRect(-28, -40, 56, 40);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(`${cfg.G}N`, 0, -16);
+  const T = cfg.G * cfg.h / cfg.L + cfg.f;
+  drawArrow(28, -20, 92, -20, '#22c55e', cfg.compoundPulley ? `动滑轮 F=${(T / 2).toFixed(0)}N` : `F=${T.toFixed(0)}N`);
+  if (cfg.f > 0) drawArrow(-28, -6, -78, -6, '#ef4444', `f=${cfg.f}N`);
+  ctx.restore();
+
+  // Right energy breakdown bar
+  const Wu = cfg.G * cfg.h;
+  const We = cfg.f * cfg.L;
+  const Wt = Wu + We;
+  const bx = W * 0.76, bw = Math.min(120, W * 0.2), by = 64, bh = H - 120;
+  ctx.fillStyle = '#0c1620'; ctx.strokeStyle = '#293c4f'; ctx.lineWidth = 1.5;
+  ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+  const uH = (Wu / Wt) * (bh - 50);
+  const eH = (We / Wt) * (bh - 50);
+  ctx.fillStyle = '#22c55e'; ctx.fillRect(bx + 18, by + bh - 24 - uH, bw - 36, uH);
+  ctx.fillStyle = '#ef4444'; ctx.fillRect(bx + 18, by + bh - 24 - uH - eH, bw - 36, eH);
+  ctx.fillStyle = '#e8f1f8'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+  ctx.fillText('功的分配', bx + bw / 2, by + 18);
+  ctx.fillText(`η=${((Wu / Wt) * 100).toFixed(0)}%`, bx + bw / 2, by + bh - 6);
+
+  setHud([`W_有用 = <b>${Wu} J</b>`, `W_额外 = <b>${We} J</b>`, `W_总 = <b>${Wt} J</b>`, `η = <b>${((Wu / Wt) * 100).toFixed(1)}%</b>`]);
+}
+
+function drawCanvas() {
+  if (state.mode === 'sandbox') {
+    const sb = state.sandbox;
+    if (sb.sub === 'lever') {
+      drawLeverScene({ leverMode: 'sandboxLever', L: sb.l1, l2: sb.l2, G: sb.G, angle: sb.angle });
+    } else {
+      drawPulleyScene({ n: sb.n, G: sb.Gload, Gmov: sb.Gmov, vObj: sb.vObj, showEtaCurve: true });
+    }
+    return;
+  }
+  const lvl = currentLevel();
+  if (lvl.engine === 'work') drawWorkScene(lvl.cfg);
+  else if (lvl.engine === 'lever') drawLeverScene(lvl.cfg);
+  else if (lvl.engine === 'pulley') drawPulleyScene(lvl.cfg);
+  else if (lvl.engine === 'incline') drawInclineScene(lvl.cfg);
+}
+
+// ============================================================
+// 6. UI RENDERERS
+// ============================================================
+function t(key) { return I18N[state.lang][key] || key; }
+
+function renderAll() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (I18N[state.lang][k]) el.innerHTML = I18N[state.lang][k];
+  });
+  document.getElementById('btnLang').textContent = state.lang === 'zh-CN' ? 'EN' : '中文';
+  document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊';
+  document.getElementById('btnModeCampaign').classList.toggle('active', state.mode === 'campaign');
+  document.getElementById('btnModeSandbox').classList.toggle('active', state.mode === 'sandbox');
+
+  const totalStars = Object.values(state.completed).reduce((a, b) => a + (b.stars || 0), 0);
+  document.getElementById('starSummary').textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
+
+  renderLevelList();
+  renderStageHeader();
+  renderSliderDock();
+  renderRightPanel();
+  renderRecentRuns();
+  drawCanvas();
+}
+
+function renderLevelList() {
+  const box = document.getElementById('levelList');
+  let html = '';
+  for (const tr of ['L1', 'L2', 'L3', 'L4']) {
+    const list = LEVELS.map((l, i) => ({ l, i })).filter(x => x.l.tier === tr);
+    const doneCnt = list.filter(x => state.completed[x.l.id]).length;
+    html += `<div class="tier-group"><div class="tier-label"><span>${t('tierNames')[tr]}</span><span>${doneCnt}/${list.length}</span></div>`;
+    for (const { l, i } of list) {
+      const c = state.completed[l.id];
+      const active = state.mode === 'campaign' && state.levelIdx === i;
+      const starsStr = c ? '★'.repeat(c.stars) + '☆'.repeat(3 - c.stars) : '☆☆☆';
+      html += `<button class="lvl-item ${active ? 'active' : ''} ${c ? 'done' : ''}" data-idx="${i}">
+        <span class="lvl-code">${l.id}</span>
+        <span class="lvl-name">${state.lang === 'zh-CN' ? l.title : l.enTitle}</span>
+        <span class="lvl-stars">${starsStr}</span>
+      </button>`;
+    }
+    html += `</div>`;
+  }
+  box.innerHTML = html;
+  box.querySelectorAll('.lvl-item').forEach(btn => {
+    btn.onclick = () => {
+      initLevel(Number(btn.dataset.idx));
+      document.getElementById('sidebar').classList.remove('mobile-open');
+    };
+  });
+}
+
+function renderStageHeader() {
+  const h = document.getElementById('stageHeading');
+  const tag = document.getElementById('stageEngineTag');
+  if (state.mode === 'sandbox') {
+    h.textContent = state.lang === 'zh-CN' ? '自由沙盒 · 简单机械参数实验室' : 'Free Sandbox · Simple Machines Lab';
+    tag.textContent = state.sandbox.sub === 'lever' ? 'SANDBOX · LEVER' : 'SANDBOX · PULLEY';
+    return;
+  }
+  const lvl = currentLevel();
+  h.textContent = `${lvl.id} · ${state.lang === 'zh-CN' ? lvl.title : lvl.enTitle}`;
+  tag.textContent = lvl.engine.toUpperCase() + '-ENGINE';
+}
+
+function renderSliderDock() {
+  const dock = document.getElementById('sliderDock');
+  if (state.mode === 'sandbox') {
+    const sb = state.sandbox;
+    if (sb.sub === 'lever') {
+      dock.innerHTML = `
+        <div class="slider-group"><div class="slider-row"><span>阻力 G (N)</span><span>${sb.G}</span></div><input type="range" id="sbG" min="20" max="300" step="10" value="${sb.G}"></div>
+        <div class="slider-group"><div class="slider-row"><span>阻力臂 l₂ (m)</span><span>${sb.l2.toFixed(1)}</span></div><input type="range" id="sbL2" min="0.5" max="4" step="0.5" value="${sb.l2}"></div>
+        <div class="slider-group"><div class="slider-row"><span>拉力倾角 θ (°)</span><span>${sb.angle}°</span></div><input type="range" id="sbAng" min="15" max="90" step="5" value="${sb.angle}"></div>`;
+      dock.querySelector('#sbG').oninput = e => { sb.G = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+      dock.querySelector('#sbL2').oninput = e => { sb.l2 = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+      dock.querySelector('#sbAng').oninput = e => { sb.angle = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+    } else {
+      dock.innerHTML = `
+        <div class="slider-group"><div class="slider-row"><span>绳段数 n</span><span>${sb.n}</span></div><input type="range" id="sbN" min="2" max="5" step="1" value="${sb.n}"></div>
+        <div class="slider-group"><div class="slider-row"><span>物重 G (N)</span><span>${sb.Gload}</span></div><input type="range" id="sbGl" min="100" max="1500" step="50" value="${sb.Gload}"></div>
+        <div class="slider-group"><div class="slider-row"><span>动滑轮 G_动 (N)</span><span>${sb.Gmov}</span></div><input type="range" id="sbGm" min="20" max="400" step="10" value="${sb.Gmov}"></div>`;
+      dock.querySelector('#sbN').oninput = e => { sb.n = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+      dock.querySelector('#sbGl').oninput = e => { sb.Gload = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+      dock.querySelector('#sbGm').oninput = e => { sb.Gmov = Number(e.target.value); drawCanvas(); renderSliderDock(); renderRightPanel(); };
+    }
+    return;
+  }
+
+  const c = currentLevel().cfg;
+  let label = '装置演示滑块', min = 0.1, max = 0.9, step = 0.05, unit = '';
+  if (c.minF !== undefined) { label = '调节平衡动力 F'; min = c.minF; max = c.maxF; step = 5; unit = ' N'; }
+  else if (c.minAngle !== undefined) { label = '调节施力角度 θ'; min = c.minAngle; max = c.maxAngle; step = 5; unit = '°'; }
+  else if (c.minL !== undefined) { label = '调节右侧力臂 l'; min = c.minL; max = c.maxL; step = 0.1; unit = ' m'; }
+  else if (c.minDeg !== undefined) { label = '调节杠杆抬升角 α'; min = c.minDeg; max = c.maxDeg; step = 2; unit = '°'; }
+  else if (c.minV !== undefined) { label = '调节车速 v（观察 P=Fv）'; min = c.minV; max = c.maxV; step = 0.5; unit = ' m/s'; }
+
+  dock.innerHTML = `<div class="slider-group">
+    <div class="slider-row"><span>${label}</span><span>${Number(state.rigVal).toFixed(1)}${unit}</span></div>
+    <input type="range" id="slRig" min="${min}" max="${max}" step="${step}" value="${state.rigVal}">
+  </div>`;
+  dock.querySelector('#slRig').oninput = e => {
+    state.rigVal = Number(e.target.value);
+    drawCanvas();
+    dock.querySelector('.slider-row span:last-child').textContent = `${state.rigVal.toFixed(1)}${unit}`;
+  };
+}
+
+function renderRightPanel() {
+  const head = document.getElementById('rightHeading');
+  const parBadge = document.getElementById('parBadge');
+  const body = document.getElementById('rightBody');
+
+  if (state.mode === 'sandbox') {
+    head.textContent = t('sandboxPanel');
+    parBadge.textContent = 'FREE LAB';
+    const sb = state.sandbox;
+    const l1True = sb.l1 * Math.sin(sb.angle * Math.PI / 180);
+    const fLever = (sb.G * sb.l2) / Math.max(0.05, l1True);
+    const fPulley = (sb.Gload + sb.Gmov) / sb.n;
+    const etaP = (sb.Gload / (sb.Gload + sb.Gmov)) * 100;
+    const pWinch = fPulley * sb.n * sb.vObj;
+    body.innerHTML = `
+      <div class="action-row" style="margin-top:0;margin-bottom:10px">
+        <button class="pill-btn ${sb.sub === 'lever' ? 'active' : ''}" id="sbLever" style="flex:1;justify-content:center">杠杆力矩沙盒</button>
+        <button class="pill-btn ${sb.sub === 'pulley' ? 'active' : ''}" id="sbPulley" style="flex:1;justify-content:center">滑轮效率沙盒</button>
+      </div>
+      <div class="mission-brief">
+        ${sb.sub === 'lever'
+          ? '自由调节重物 <b>G</b>、阻力臂 <b>l₂</b> 与斜拉角 <b>θ</b>，实时观测蓝色真实力臂 <b>l₁ = L·sinθ</b> 与平衡所需动力。'
+          : '自由调节绳段 <b>n</b>、物重 <b>G</b> 与动滑轮重 <b>G_动</b>，实时观测拉力、效率渐近曲线 <b>η(G)</b> 与卷扬机功率。'}
+      </div>
+      <div class="telemetry-grid">
+        ${sb.sub === 'lever'
+          ? `<div class="tel-cell"><div class="tel-label">阻力矩 F₂l₂</div><div class="tel-val">${(sb.G * sb.l2).toFixed(0)} N·m</div></div>
+             <div class="tel-cell"><div class="tel-label">真实动力臂 l₁</div><div class="tel-val">${l1True.toFixed(2)} m</div></div>
+             <div class="tel-cell"><div class="tel-label">平衡动力 F₁</div><div class="tel-val">${fLever.toFixed(1)} N</div></div>
+             <div class="tel-cell"><div class="tel-label">杠杆类型</div><div class="tel-val">${l1True > sb.l2 ? '省力' : (Math.abs(l1True - sb.l2) < 0.05 ? '等臂' : '费力')}</div></div>`
+          : `<div class="tel-cell"><div class="tel-label">绳端拉力 F</div><div class="tel-val">${fPulley.toFixed(1)} N</div></div>
+             <div class="tel-cell"><div class="tel-label">机械效率 η</div><div class="tel-val">${etaP.toFixed(1)}%</div></div>
+             <div class="tel-cell"><div class="tel-label">绳端速度 (v_物=0.5)</div><div class="tel-val">${(sb.n * sb.vObj).toFixed(1)} m/s</div></div>
+             <div class="tel-cell"><div class="tel-label">卷扬机总功率 P</div><div class="tel-val">${pWinch.toFixed(0)} W</div></div>`}
+      </div>`;
+    body.querySelector('#sbLever').onclick = () => { sb.sub = 'lever'; renderAll(); };
+    body.querySelector('#sbPulley').onclick = () => { sb.sub = 'pulley'; renderAll(); };
+    return;
+  }
+
+  const lvl = currentLevel();
+  head.textContent = t('missionPanel');
+  parBadge.textContent = `${t('parLabel')}: ${lvl.par} | ${t('attemptsLabel')}: ${state.attempts}`;
+
+  let fieldsHtml = '';
+  for (const inp of lvl.inputs) {
+    const lbl = state.lang === 'zh-CN' ? inp.label : inp.enLabel;
+    if (inp.type === 'number') {
+      const val = state.fieldVals[inp.key] !== undefined ? state.fieldVals[inp.key] : '';
+      fieldsHtml += `<div class="field"><label>${lbl}</label>
+        <input type="number" step="any" data-key="${inp.key}" value="${val}" placeholder="${state.lang === 'zh-CN' ? '输入数值...' : 'Enter number...'}"></div>`;
+    } else {
+      const cur = state.fieldVals[inp.key] || '';
+      fieldsHtml += `<div class="field"><label>${lbl}</label><div class="choice-grid">`;
+      for (const opt of inp.options) {
+        fieldsHtml += `<button type="button" class="choice-btn ${cur === opt.val ? 'selected' : ''}" data-key="${inp.key}" data-val="${opt.val}">${opt.text}</button>`;
+      }
+      fieldsHtml += `</div></div>`;
+    }
+  }
+
+  let hintsHtml = '';
+  for (let i = 0; i < state.hintsShown && i < lvl.hints.length; i++) {
+    hintsHtml += `<div class="hint-box show"><b>提示 ${i + 1}：</b>${lvl.hints[i]}</div>`;
+  }
+  const fb = state.feedback;
+  const fbHtml = fb ? `<div class="feedback-box show ${fb.type}">${fb.msg}</div>` : '';
+
+  body.innerHTML = `
+    <div class="tag-row">
+      <span class="tag">${lvl.id}</span>
+      <span class="tag">${lvl.tier}</span>
+      ${lvl.boss ? '<span class="tag boss">★ BOSS 总装验收</span>' : ''}
+    </div>
+    <div class="mission-brief">${state.lang === 'zh-CN' ? lvl.brief : lvl.enBrief}</div>
+    <div class="input-block">${fieldsHtml}</div>
+    <div class="action-row">
+      <button class="primary-btn" id="btnVerify">${t('verifyBtn')}</button>
+      <button class="sec-btn" id="btnHint" ${state.hintsShown >= lvl.hints.length ? 'disabled' : ''}>${state.hintsShown >= lvl.hints.length ? t('hintUsedAll') : `${t('hintBtn')} (${state.hintsShown}/${lvl.hints.length})`}</button>
+    </div>
+    ${fbHtml}
+    ${hintsHtml}
+  `;
+
+  body.querySelectorAll('input[data-key]').forEach(el => {
+    el.oninput = e => { state.fieldVals[el.dataset.key] = e.target.value; };
+    el.onkeydown = e => { if (e.key === 'Enter') submitAnswer(); };
+  });
+  body.querySelectorAll('.choice-btn').forEach(btn => {
+    btn.onclick = () => { state.fieldVals[btn.dataset.key] = btn.dataset.val; beep(460, 0.04); renderRightPanel(); };
+  });
+  body.querySelector('#btnVerify').onclick = () => submitAnswer();
+  body.querySelector('#btnHint').onclick = () => {
+    if (state.hintsShown < lvl.hints.length) { state.hintsShown++; beep(380, 0.06, 'triangle'); renderRightPanel(); }
+  };
+}
+
+function renderRecentRuns() {
+  const mk = () => {
+    if (!state.recentRuns.length) return `<div style="font-size:12px;color:var(--muted)">${t('noRuns')}</div>`;
+    return `<div style="font-size:12px;color:var(--accent);font-weight:700;margin-bottom:6px">${t('recentRunsTitle')}</div>
+      <div class="runs-list">${state.recentRuns.map(r => `<div class="run-row"><span>${r.levelId}</span><span style="color:var(--accent)">${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</span><span>${r.attempts} tries · ${r.ts}</span></div>`).join('')}</div>`;
+  };
+  document.getElementById('recentRunsStart').innerHTML = mk();
+  document.getElementById('recentRunsPause').innerHTML = mk();
+}
+
+function renderCodex() {
+  document.getElementById('codexGrid').innerHTML = CODEX_LAWS.map(law => `
+    <div class="codex-item">
+      <h4>${state.lang === 'zh-CN' ? law.title : law.enTitle}</h4>
+      <div class="eq">${law.eq}</div>
+      <p>${state.lang === 'zh-CN' ? law.desc : law.enDesc}</p>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// 7. EVENTS & KEYBOARD
+// ============================================================
+document.getElementById('btnStartGame').onclick = () => { document.getElementById('startOverlay').classList.remove('show'); state.mode = 'campaign'; state.phase = 'playing'; beep(520, 0.07); renderAll(); };
+document.getElementById('btnStartSandbox').onclick = () => { document.getElementById('startOverlay').classList.remove('show'); state.mode = 'sandbox'; state.phase = 'sandbox'; beep(520, 0.07); renderAll(); };
+document.getElementById('btnModeCampaign').onclick = () => { state.mode = 'campaign'; state.phase = 'playing'; renderAll(); };
+document.getElementById('btnModeSandbox').onclick = () => { state.mode = 'sandbox'; state.phase = 'sandbox'; renderAll(); };
+document.getElementById('btnPause').onclick = () => { state.phase = 'paused'; renderRecentRuns(); document.getElementById('pauseOverlay').classList.add('show'); };
+document.getElementById('btnResume').onclick = () => { document.getElementById('pauseOverlay').classList.remove('show'); state.phase = state.mode === 'sandbox' ? 'sandbox' : 'playing'; };
+document.getElementById('btnRetryFromPause').onclick = () => { document.getElementById('pauseOverlay').classList.remove('show'); initLevel(state.levelIdx); };
+document.getElementById('btnCodex').onclick = () => { renderCodex(); document.getElementById('codexOverlay').classList.add('show'); };
+document.getElementById('btnCloseCodex').onclick = () => { document.getElementById('codexOverlay').classList.remove('show'); };
+document.getElementById('btnResNext').onclick = () => { document.getElementById('resultOverlay').classList.remove('show'); initLevel(state.levelIdx + 1); };
+document.getElementById('btnResRetry').onclick = () => { document.getElementById('resultOverlay').classList.remove('show'); initLevel(state.levelIdx); };
+document.getElementById('btnResClose').onclick = () => { document.getElementById('resultOverlay').classList.remove('show'); state.phase = 'playing'; };
+document.getElementById('btnMute').onclick = () => { state.muted = !state.muted; renderAll(); };
+document.getElementById('btnLang').onclick = () => { state.lang = state.lang === 'zh-CN' ? 'en' : 'zh-CN'; persistSave(); renderAll(); };
+document.getElementById('btnToggleLevels').onclick = () => { document.getElementById('sidebar').classList.toggle('mobile-open'); };
+document.getElementById('btnResetView').onclick = () => {
+  if (state.mode === 'sandbox') { state.sandbox = { sub: state.sandbox.sub, G: 120, l2: 2.0, l1: 4.0, angle: 90, n: 3, Gload: 600, Gmov: 150, vObj: 0.5 }; renderAll(); }
+  else initLevel(state.levelIdx);
+};
+document.getElementById('btnPrevLvl').onclick = () => { if (state.levelIdx > 0) initLevel(state.levelIdx - 1); };
+document.getElementById('btnNextLvl').onclick = () => { if (state.levelIdx < LEVELS.length - 1) initLevel(state.levelIdx + 1); };
+document.getElementById('btnClearSave').onclick = () => {
+  if (confirm(t('clearConfirm'))) { state.completed = {}; state.recentRuns = []; localStorage.removeItem(SAVE_KEY); initLevel(0); }
+};
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { document.getElementById('codexOverlay').classList.remove('show'); document.getElementById('resultOverlay').classList.remove('show'); }
+});
+window.addEventListener('resize', resizeCanvas);
+
+// ============================================================
+// 8. DETERMINISTIC AGENT CONTRACT (window.__GA__ v1)
+// ============================================================
+window.__GA__ = {
+  version: '1.0',
+  gameId: 'p-g8s2-06',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  reset(seed = 42) {
+    state.seed = seed; state.completed = {}; state.recentRuns = [];
+    state.mode = 'campaign'; state.phase = 'playing';
+    document.getElementById('startOverlay').classList.remove('show');
+    document.getElementById('resultOverlay').classList.remove('show');
+    initLevel(0, true);
+    return this.state();
+  },
+  state() {
+    const lvl = currentLevel();
+    return {
+      seed: state.seed, phase: state.phase, mode: state.mode,
+      levelIdx: state.levelIdx, levelId: lvl.id, tier: lvl.tier, engine: lvl.engine,
+      attempts: state.attempts, hintsShown: state.hintsShown, rigVal: state.rigVal,
+      completedCount: Object.keys(state.completed).length,
+      totalStars: Object.values(state.completed).reduce((a, b) => a + (b.stars || 0), 0),
+      sandbox: { ...state.sandbox }
+    };
+  },
+  status() { return Object.keys(state.completed).length >= LEVELS.length ? 'won' : state.phase; },
+  phase() { return state.phase; },
+  progress() {
+    return { completed: Object.keys(state.completed).length, total: LEVELS.length, ratio: Number((Object.keys(state.completed).length / LEVELS.length).toFixed(4)) };
+  },
+  legalActions() {
+    return [
+      { type: 'select_level', index: '0..17' },
+      { type: 'set_rig', value: 'number' },
+      { type: 'submit', values: 'object' },
+      { type: 'hint' },
+      { type: 'sandbox', sub: 'lever|pulley' }
+    ];
+  },
+  actionTags(action) { return !action || !action.type ? ['unknown'] : [action.type, currentLevel().tier, currentLevel().engine]; },
+  step(action) {
+    if (!action || !action.type) return { ok: false, state: this.state() };
+    if (action.type === 'select_level') { initLevel(Number(action.index) || 0, true); state.phase = 'playing'; return { ok: true, state: this.state() }; }
+    if (action.type === 'set_rig') { state.rigVal = Number(action.value) || 0; drawCanvas(); return { ok: true, state: this.state() }; }
+    if (action.type === 'hint') { if (state.hintsShown < currentLevel().hints.length) state.hintsShown++; renderRightPanel(); return { ok: true, state: this.state() }; }
+    if (action.type === 'sandbox') { state.mode = 'sandbox'; state.phase = 'sandbox'; if (action.sub) state.sandbox.sub = action.sub; renderAll(); return { ok: true, state: this.state() }; }
+    if (action.type === 'submit') { const res = submitAnswer(action.values || {}); return { ...res, state: this.state() }; }
+    return { ok: false, state: this.state() };
+  },
+  snapshot() {
+    return JSON.stringify({
+      seed: state.seed, phase: state.phase, mode: state.mode, levelIdx: state.levelIdx,
+      attempts: state.attempts, hintsShown: state.hintsShown, rigVal: state.rigVal,
+      completed: state.completed, recentRuns: state.recentRuns, sandbox: state.sandbox
+    });
+  },
+  restore(snap) {
+    const d = typeof snap === 'string' ? JSON.parse(snap) : snap;
+    Object.assign(state, d);
+    renderAll();
+    return this.state();
+  }
+};
+window.__GA_READY__ = true;
+
+loadSave();
+initLevel(state.levelIdx, true);
+resizeCanvas();
+})();
+</script>
+</body>
+</html>

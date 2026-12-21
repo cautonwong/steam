@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>受力矢量与摩擦极限工坊 | Friction & FBD Lab</title>
+<style>
+  :root {
+    --bg: #0b1312;
+    --panel: #111d1c;
+    --card: #182927;
+    --hover: #213835;
+    --border: #2c4d49;
+    --text: #eafaf7;
+    --muted: #93bab4;
+    --teal: #2dd4bf;
+    --teal-dim: rgba(45, 212, 191, 0.16);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251, 191, 36, 0.16);
+    --sky: #38bdf8;
+    --sky-dim: rgba(56, 189, 248, 0.16);
+    --crimson: #fb7185;
+    --crimson-dim: rgba(251, 113, 133, 0.18);
+    --emerald: #34d399;
+    --emerald-dim: rgba(52, 211, 153, 0.16);
+    --radius: 14px;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh; color: var(--text); font-family: var(--sans);
+    background: radial-gradient(circle at 18% 10%, #14302d 0%, var(--bg) 56%);
+  }
+  button, input { font-family: inherit; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 16px; background: rgba(11,19,18,0.92); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 30; backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px;
+    border-radius: 9px; border: 1px solid var(--border); background: var(--card);
+    color: var(--teal); text-decoration: none; font-size: 13px; font-weight: 600;
+  }
+  .back-link:hover { background: var(--hover); }
+  .title-wrap h1 { margin: 0; font-size: 16px; }
+  .title-wrap p { margin: 0; font-size: 11px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: all 0.14s ease; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover:not(:disabled) { background: var(--hover); border-color: var(--teal); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-teal { background: linear-gradient(135deg, #0d9488, #2dd4bf); border-color: #5eead4; color: #041c18; }
+  .btn-emerald { background: linear-gradient(135deg, #059669, #34d399); border-color: #6ee7b7; color: #031912; }
+  .btn-amber { background: var(--amber-dim); border-color: var(--amber); color: #fde68a; }
+  .btn-crimson { background: var(--crimson-dim); border-color: var(--crimson); color: #fecdd3; }
+  .btn-active { background: var(--teal-dim); border-color: var(--teal); color: var(--teal); }
+
+  .shell { max-width: 1340px; margin: 0 auto; padding: 14px 16px 32px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; }
+  @media (max-width: 980px) { .shell { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; box-shadow: 0 12px 34px rgba(0,0,0,0.34);
+  }
+  .panel-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .panel-title { font-size: 13.5px; font-weight: 700; color: var(--teal); display: flex; align-items: center; gap: 6px; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+  }
+  .badge-L1 { color: #6ee7b7; border-color: #059669; background: rgba(16,185,129,0.14); }
+  .badge-L2 { color: #7dd3fc; border-color: #0284c7; background: rgba(14,165,233,0.14); }
+  .badge-L3 { color: #fde68a; border-color: #d97706; background: rgba(245,158,11,0.14); }
+  .badge-L4 { color: #fca5a5; border-color: #dc2626; background: rgba(239,68,68,0.16); }
+
+  .hero {
+    max-width: 840px; margin: 34px auto; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.48);
+  }
+  .hero h2 { margin: 8px 0 10px; font-size: 28px; background: linear-gradient(90deg, #5eead4, #fbbf24, #38bdf8); -webkit-background-clip: text; color: transparent; }
+  .hero p { color: var(--muted); line-height: 1.65; max-width: 660px; margin: 0 auto 20px; font-size: 14.5px; }
+  .hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0 24px; text-align: left; }
+  @media (max-width: 640px) { .hero-grid { grid-template-columns: 1fr; } }
+  .hero-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .hero-card strong { color: var(--teal); font-size: 13px; display: block; margin-bottom: 4px; }
+  .hero-card span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .metric { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+  .metric .k { font-size: 10.5px; color: var(--muted); }
+  .metric .v { font-family: var(--mono); font-size: 15px; font-weight: 800; margin-top: 2px; }
+
+  .stage {
+    background: linear-gradient(180deg, #0d1817, #152523);
+    border: 1px solid #355e59; border-radius: 12px; padding: 13px; margin-bottom: 12px;
+  }
+  .stage-story { font-size: 12.5px; color: var(--amber); margin-bottom: 8px; line-height: 1.55; }
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+  .stat-box { background: #0f1b1a; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
+  .stat-box .l { font-size: 10.5px; color: var(--muted); }
+  .stat-box .v { font-family: var(--mono); font-size: 14px; font-weight: 800; margin-top: 2px; color: #fff; }
+
+  .workbench {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 10px;
+  }
+  .workbench h4 { margin: 0 0 10px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .slider-row { display: grid; grid-template-columns: 122px 1fr 78px; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12.5px; }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--teal); }
+  .slider-val { font-family: var(--mono); text-align: right; color: var(--amber); font-weight: 800; }
+
+  .state-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .feedback {
+    border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.55; margin-top: 8px;
+    border: 1px solid var(--border); background: #0f1a19;
+  }
+  .feedback.err { border-color: var(--crimson); background: var(--crimson-dim); color: #ffe4e6; }
+  .feedback.ok { border-color: var(--emerald); background: var(--emerald-dim); color: #d1fae5; }
+  .feedback.hint { border-color: var(--amber); background: var(--amber-dim); color: #fef3c7; }
+
+  .chart-wrap { background: #08100f; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+  canvas { display: block; width: 100%; height: 225px; touch-action: none; }
+  .chart-legend {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 6px 10px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); background: #0c1716;
+  }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(4,9,8,0.82); z-index: 60;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    max-width: 720px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 20px;
+  }
+  .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-top: 12px; }
+  .lvl-tile {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px;
+    text-align: center; cursor: pointer;
+  }
+  .lvl-tile:hover { border-color: var(--teal); background: var(--hover); }
+  .lvl-tile.current { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+  .lvl-tile.cleared { border-color: var(--emerald); }
+  .lvl-tile .id { font-family: var(--mono); font-size: 12.5px; font-weight: 800; }
+  .lvl-tile .nm { font-size: 11px; color: var(--muted); margin: 3px 0; }
+  .lvl-tile .st { color: var(--amber); font-size: 12px; }
+
+  .theorem-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .theorem-item.locked { opacity: 0.45; }
+  .theorem-item strong { color: var(--teal); font-size: 13px; }
+  .theorem-item p { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .history-list { font-size: 11.5px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .history-row { display: flex; justify-content: space-between; background: var(--card); padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="back-link" href="../../index.html" data-i18n="back">← 返回图谱</a>
+    <div class="title-wrap">
+      <h1 data-i18n="appTitle">受力矢量与摩擦极限工坊</h1>
+      <p data-i18n="appSub">初二下·物理 p-g8s2-03 · 静摩擦自调节 × 滑动 μN × 受力分析矢量图 × 省力最优角</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn" onclick="openLevels()">📋 <span data-i18n="levelsBtn">选关</span></button>
+    <button class="btn" id="btnSandbox" onclick="toggleSandbox()">🧪 <span data-i18n="sandboxBtn">自由实验室</span></button>
+    <button class="btn" onclick="openTheorems()">📘 <span data-i18n="thmBtn">定理库</span></button>
+    <button class="btn" onclick="useHint()">💡 <span data-i18n="hintBtn">提示</span></button>
+    <button class="btn" onclick="togglePause()">⏸</button>
+    <button class="btn" id="btnLang" onclick="toggleLang()">EN</button>
+    <button class="btn" id="btnMute" onclick="toggleMute()">🔊</button>
+  </div>
+</header>
+
+<section id="startView" class="hero">
+  <div class="badge badge-L2">G8S2 · PHYSICS · NODE #31 · 18 LEVELS</div>
+  <h2 data-i18n="heroTitle">看懂每一个力箭头，击破摩擦力的全部直觉陷阱</h2>
+  <p data-i18n="heroDesc">
+    箱子推不动时，摩擦力是 μN 还是等于推力？用更大的力把木块压在墙上，静摩擦力会变大吗？斜向上拉 37° 为什么比水平拉更省力？亲手调节拉力、压墙力与倾角，在实时受力矢量图与 f–F 曲线里把牛顿力学练成本能！
+  </p>
+  <div class="hero-grid">
+    <div class="hero-card">
+      <strong data-i18n="f1t">① 实时受力矢量图（FBD）</strong>
+      <span data-i18n="f1d">重力 G、支持力 N、拉力 F、摩擦力 f 按比例实时缩放绘制，支持水平面、竖直墙面与粗糙斜面。</span>
+    </div>
+    <div class="hero-card">
+      <strong data-i18n="f2t">② f–F 静滑跃迁曲线</strong>
+      <span data-i18n="f2d">亲眼看见 45° 静摩擦自调节斜坡、临界峰值 f_max，以及突破后跌落至滑动平台 f_k=μ_k N 的瞬间！</span>
+    </div>
+    <div class="hero-card">
+      <strong data-i18n="f3t">③ 强基与奥赛极值 Boss</strong>
+      <span data-i18n="f3d">涵盖刹车距离、双木块叠放不打滑极限、临界自锁角 tanθ=μ 与 37° 最省力拉角 Boss。</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+    <button class="btn btn-teal" style="padding:11px 24px;font-size:15px;" onclick="startGame()" data-i18n="startPlay">▶ 开始受力战役（18 关）</button>
+    <button class="btn btn-amber" style="padding:11px 20px;font-size:14px;" onclick="startSandbox()" data-i18n="openSandbox">🧪 进入自由受力实验室</button>
+  </div>
+</section>
+
+<main id="gameView" class="shell hidden">
+  <section class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">
+        <span id="lvlBadge" class="badge badge-L1">L1</span>
+        <span id="lvlTitle">L1-1</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span id="parBadge" class="badge">Par: 2</span>
+        <button class="btn" onclick="resetLevel()">↻ <span data-i18n="retry">重玩</span></button>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="k" data-i18n="mMoves">测试步数</div><div class="v" id="mMoves">0</div></div>
+      <div class="metric"><div class="k" data-i18n="mErr">失误/误区</div><div class="v" id="mErr">0</div></div>
+      <div class="metric"><div class="k" data-i18n="mStars">本关星级</div><div class="v" id="mStars">☆☆☆</div></div>
+      <div class="metric"><div class="k" data-i18n="mProg">战役进度</div><div class="v" id="mProg">0/18</div></div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-story" id="lvlStory"></div>
+      <div class="stat-row" id="statRow"></div>
+    </div>
+
+    <div class="workbench">
+      <h4 id="ctrlTitle">设定目标物理量或选择受力结论：</h4>
+      <div id="ctrlBody"></div>
+      <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+        <button class="btn btn-teal" onclick="verifyLevel()">⚡ 执行受力验算</button>
+      </div>
+    </div>
+
+    <div id="feedbackBox" class="feedback hidden"></div>
+  </section>
+
+  <aside class="panel">
+    <div class="panel-hdr" style="margin-bottom:6px;">
+      <div class="panel-title">🧭 实时受力矢量图（FBD）</div>
+      <span id="fbdBadge" class="badge" style="font-family:var(--mono);">g = 10 m/s²</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="fbdCanvas" width="540" height="230"></canvas>
+      <div class="chart-legend">
+        <span><i class="dot" style="background:var(--sky);"></i>G / N 法向力</span>
+        <span><i class="dot" style="background:var(--amber);"></i>拉力/压墙 F</span>
+        <span><i class="dot" style="background:var(--crimson);"></i>摩擦力 f</span>
+      </div>
+    </div>
+
+    <div class="panel-hdr" style="margin-bottom:6px;">
+      <div class="panel-title">📈 摩擦力–外力曲线（f–F）</div>
+      <span id="curveBadge" class="badge" style="font-family:var(--mono);">静/滑区间</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="curveCanvas" width="540" height="190"></canvas>
+    </div>
+
+    <div class="panel-hdr" style="margin-top:10px;margin-bottom:6px;">
+      <div class="panel-title">🧾 <span data-i18n="histTitle">最近 5 次结算记录</span></div>
+      <button class="btn btn-crimson" style="padding:3px 8px;font-size:11px;" onclick="clearSave()" data-i18n="clearSave">清空存档</button>
+    </div>
+    <div id="historyBox" class="history-list"></div>
+  </aside>
+</main>
+
+<!-- Sandbox -->
+<main id="sandboxView" class="shell hidden">
+  <section class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">🧪 自由实验室：任意斜拉角与摩擦系数仿真台</div>
+      <button class="btn" onclick="toggleSandbox()">← 返回战役</button>
+    </div>
+    <div class="workbench">
+      <h4><span>实时调节质量 m、静/动摩擦因数 μ_s/μ_k、拉力 F 与仰角 θ：</span></h4>
+      <div class="slider-row"><span>物体质量 m</span><input type="range" id="sbM" min="1" max="15" step="1" value="5" oninput="renderSandbox()"><span class="slider-val" id="sbMv">5 kg</span></div>
+      <div class="slider-row"><span>静摩擦 μ_s</span><input type="range" id="sbMs" min="0.1" max="0.9" step="0.05" value="0.5" oninput="renderSandbox()"><span class="slider-val" id="sbMsv">0.50</span></div>
+      <div class="slider-row"><span>动摩擦 μ_k</span><input type="range" id="sbMk" min="0.05" max="0.8" step="0.05" value="0.35" oninput="renderSandbox()"><span class="slider-val" id="sbMkv">0.35</span></div>
+      <div class="slider-row"><span>拉力大小 F</span><input type="range" id="sbF" min="0" max="60" step="1" value="22" oninput="renderSandbox()"><span class="slider-val" id="sbFv">22 N</span></div>
+      <div class="slider-row"><span>拉角 θ（+拉/−压）</span><input type="range" id="sbTh" min="-45" max="60" step="1" value="0" oninput="renderSandbox()"><span class="slider-val" id="sbThv">0°</span></div>
+    </div>
+    <div id="sbReport" class="feedback ok" style="font-family:var(--mono);"></div>
+  </section>
+  <aside class="panel">
+    <div class="panel-hdr" style="margin-bottom:6px;">
+      <div class="panel-title">🧭 沙盒实时受力矢量图</div>
+      <span id="sbStateBadge" class="badge">—</span>
+    </div>
+    <div class="chart-wrap"><canvas id="sbFbdCanvas" width="540" height="230"></canvas></div>
+    <div class="panel-hdr" style="margin-bottom:6px;">
+      <div class="panel-title">📈 沙盒 f–F 曲线与最优拉角提示</div>
+    </div>
+    <div class="chart-wrap"><canvas id="sbCurveCanvas" width="540" height="190"></canvas></div>
+  </aside>
+</main>
+
+<!-- Modals -->
+<div class="modal-bg" id="levelsModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="panel-hdr">
+      <div class="panel-title">📋 18 关递进战役总览（L1→L4）</div>
+      <button class="btn" onclick="closeModals()">✕</button>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="theoremsModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="panel-hdr">
+      <div class="panel-title">📘 摩擦力与受力分析核心定律图鉴</div>
+      <button class="btn" onclick="closeModals()">✕</button>
+    </div>
+    <div id="theoremList"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="pauseModal" onclick="if(event.target===this)togglePause()">
+  <div class="modal" style="max-width:380px;text-align:center;">
+    <h3 style="margin-top:0;">⏸ 实验已暂停</h3>
+    <p style="color:var(--muted);font-size:13px;">进度与星级已自动保存到本地。</p>
+    <div style="display:flex;gap:8px;justify-content:center;">
+      <button class="btn btn-teal" onclick="togglePause()">继续</button>
+      <button class="btn" onclick="togglePause();openLevels();">选关</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="winModal">
+  <div class="modal" style="max-width:460px;text-align:center;">
+    <div id="winStars" style="font-size:34px;color:var(--amber);letter-spacing:6px;">★★★</div>
+    <h3 id="winTitle" style="margin:8px 0;">受力验算通过！</h3>
+    <p id="winDesc" style="color:var(--muted);font-size:13px;line-height:1.6;"></p>
+    <div id="winTheorem" class="feedback ok hidden" style="text-align:left;margin-bottom:14px;"></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn" onclick="closeModals();resetLevel();">重玩本关</button>
+      <button class="btn btn-emerald" id="btnNextLvl" onclick="nextLevel()">下一关 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAVE_KEY = 'steam_ga_p_g8s2_03_v1';
+const G = 10;
+
+const I18N = {
+  zh: {
+    back: '← 返回图谱',
+    appTitle: '受力矢量与摩擦极限工坊',
+    appSub: '初二下·物理 p-g8s2-03 · 静摩擦自调节 × 滑动 μN × 受力分析矢量图 × 省力最优角',
+    levelsBtn: '选关', sandboxBtn: '自由实验室', thmBtn: '定理库', hintBtn: '提示',
+    heroTitle: '看懂每一个力箭头，击破摩擦力的全部直觉陷阱',
+    heroDesc: '箱子推不动时，摩擦力是 μN 还是等于推力？用更大的力把木块压在墙上，静摩擦力会变大吗？斜向上拉 37° 为什么比水平拉更省力？亲手调节拉力、压墙力与倾角，在实时受力矢量图与 f–F 曲线里把牛顿力学练成本能！',
+    f1t: '① 实时受力矢量图（FBD）', f1d: '重力 G、支持力 N、拉力 F、摩擦力 f 按比例实时缩放绘制，支持水平面、竖直墙面与粗糙斜面。',
+    f2t: '② f–F 静滑跃迁曲线', f2d: '亲眼看见 45° 静摩擦自调节斜坡、临界峰值 f_max，以及突破后跌落至滑动平台 f_k=μ_k N 的瞬间！',
+    f3t: '③ 强基与奥赛极值 Boss', f3d: '涵盖刹车距离、双木块叠放不打滑极限、临界自锁角 tanθ=μ 与 37° 最省力拉角 Boss。',
+    startPlay: '▶ 开始受力战役（18 关）', openSandbox: '🧪 进入自由受力实验室',
+    retry: '重玩', mMoves: '测试步数', mErr: '失误/误区', mStars: '本关星级', mProg: '战役进度',
+    histTitle: '最近 5 次结算记录', clearSave: '清空存档'
+  },
+  en: {
+    back: '← Graph Hub',
+    appTitle: 'Friction & Free-Body Lab',
+    appSub: 'G8S2 Physics p-g8s2-03 · Static Self-Adjustment × Kinetic μN × Optimal Angle',
+    levelsBtn: 'Levels', sandboxBtn: 'Sandbox', thmBtn: 'Laws', hintBtn: 'Hint',
+    heroTitle: 'Read Every Vector. Break Every Friction Myth.',
+    heroDesc: 'When a crate will not budge, is friction μN or equal to your push? Does pressing harder on a wall raise static friction? Master static ramps, kinetic plateaus, inclined planes, and the 37° optimal pull Boss!',
+    f1t: '① Live Free-Body Diagram', f1d: 'Scaled vectors for G, N, F, and f across floors, walls, and slopes.',
+    f2t: '② f–F Transition Curve', f2d: 'See the 45° static ramp, peak f_max, and drop to kinetic plateau μ_k N.',
+    f3t: '③ Olympiad Extremum Boss', f3d: 'Solve braking distance, two-block slip limit, self-lock angle, and optimal pull.',
+    startPlay: '▶ Start Campaign (18 Levels)', openSandbox: '🧪 Open Sandbox',
+    retry: 'Retry', mMoves: 'Runs', mErr: 'Errors', mStars: 'Stars', mProg: 'Progress',
+    histTitle: 'Last 5 Runs', clearSave: 'Reset Save'
+  }
+};
+
+const THEOREMS = [
+  { id:'T1', unlockAt:0, title:'静摩擦力自调节法则', body:'物体静止时，静摩擦力由二力平衡决定：f_s = F_外，绝不能盲目代公式 f = μN！唯有刚要滑动的瞬间才达到最大值 f_max = μ_s N。' },
+  { id:'T2', unlockAt:2, title:'滑动摩擦力与速度/面积无关', body:'f_k = μ_k N 只与接触面粗糙程度（μ_k）和正压力 N 有关，与滑动速度、接触面积大小无关！' },
+  { id:'T3', unlockAt:4, title:'匀速直线运动也是平衡态', body:'静止与匀速直线运动的合力都为零（F_net = 0），故水平匀速拉动时 F_拉 = f_k。' },
+  { id:'T4', unlockAt:6, title:'竖直压墙正压力陷阱', body:'物体被压在竖直墙面静止时，竖直方向 f_s = G 恒定不变；增大水平压墙力 N 只会提高最大静摩擦 f_max，不会改变当前静摩擦力！' },
+  { id:'T5', unlockAt:9, title:'正压力 N 不总等于重力 mg', body:'斜向上拉时 N = mg − F sinθ（减压降摩）；斜向下推时 N = mg + F sinθ（增压增摩），有时甚至越推越推不动！' },
+  { id:'T6', unlockAt:11, title:'斜面正交分解定律', body:'倾角 θ 的斜面上，重力分解为沿斜面向下的分力 G_x = mg sinθ 与垂直斜面的正压力 N = mg cosθ。' },
+  { id:'T7', unlockAt:15, title:'双木块整体隔离法', body:'求不打滑的最大拉力时，先对上面木块由 f_max 求共同最大加速度 a_max，再对整体用 F_max = (M+m)·a_max。' },
+  { id:'T8', unlockAt:17, title:'水平面最省力拉角定理', body:'当拉力仰角满足 tanθ = μ 时，所需匀速拉力达到全局极小值 F_min = μmg / √(1+μ²)！' }
+];
+
+// All 18 levels mathematically verified (g=10 m/s^2, sin37°=0.6, cos37°=0.8)
+const LEVELS = [
+  // L1 (5)
+  { id:'L1-1', tier:'L1', title:'推不动时摩擦力多大？', par:2, scene:'horiz', m:5, ms:0.4, mk:0.3, F:12, th:0,
+    story:'5 kg 木箱静置水平面（μ_s=0.4, μ_k=0.3）。你用 12 N 水平拉力推它，它纹丝不动！此时木箱受到的静摩擦力 f 是多大？',
+    slider:{key:'ans', label:'摩擦力 f', min:0, max:30, step:1, init:20, unit:'N', target:12},
+    errTrap:{20:'⚠ 经典误区！20 N 是最大静摩擦 f_max=0.4×50，箱子没动时静摩擦按二力平衡自调节，只等于推力 12 N！', 15:'⚠ 经典误区！15 N 是滑动摩擦 f_k=0.3×50，箱子静止时不能套滑动公式！'},
+    hints:['先算 f_max = 0.4×50 = 20 N > 12 N，说明箱子静止。','静止即平衡，f_s = F_拉 = 12 N！'] },
+  { id:'L1-2', tier:'L1', title:'临界启动拉力', par:2, scene:'horiz', m:5, ms:0.4, mk:0.3, F:20, th:0,
+    story:'同一个 5 kg 木箱（μ_s=0.4, μ_k=0.3）。至少需要多大的水平拉力 F，才能让它达到“刚要开始滑动”的临界状态？',
+    slider:{key:'ans', label:'临界拉力 F', min:5, max:35, step:1, init:15, unit:'N', target:20},
+    hints:['临界启动时静摩擦力达到最大值 f_max = μ_s · N。','f_max = 0.4 × 50 = 20 N。'] },
+  { id:'L1-3', tier:'L1', title:'滑起来后摩擦力骤降', par:2, scene:'horiz', m:5, ms:0.4, mk:0.3, F:25, th:0,
+    story:'现在用 25 N 水平力拉着 5 kg 木箱（μ_s=0.4, μ_k=0.3）向右加速滑动。此时滑动摩擦力 f_k 是多少？',
+    slider:{key:'ans', label:'滑动摩擦 f_k', min:5, max:30, step:1, init:25, unit:'N', target:15},
+    errTrap:{25:'滑起来后不再是二力平衡！滑动摩擦只取决于 μ_k N。'},
+    hints:['物体已滑动，使用 f_k = μ_k · N。','0.3 × 50 = 15 N（与拉力 25 N 无关！）。'] },
+  { id:'L1-4', tier:'L1', title:'匀速直线平衡态', par:2, scene:'horiz', m:10, ms:0.25, mk:0.2, F:20, th:0,
+    story:'10 kg 货箱在水平地面上向右【匀速】滑动（μ_k=0.2）。请调出维持匀速所需的水平拉力 F！',
+    slider:{key:'ans', label:'匀速拉力 F', min:5, max:40, step:1, init:25, unit:'N', target:20},
+    hints:['匀速直线运动也是平衡态，合力为 0！','F = f_k = μ_k · mg = 0.2 × 100 = 20 N。'] },
+  { id:'L1-5', tier:'L1', title:'合力与加速度', par:2, scene:'horiz', m:4, ms:0.5, mk:0.25, F:22, th:0,
+    story:'4 kg 滑块（μ_k=0.25）受 22 N 水平拉力滑动。算出它的加速度 a（提示：先求 f_k 再求 F_net）！',
+    slider:{key:'ans', label:'加速度 a', min:0, max:8, step:0.5, init:1, unit:'m/s²', target:3},
+    hints:['f_k = 0.25 × 40 = 10 N，故 F_net = 22 − 10 = 12 N。','a = F_net / m = 12 / 4 = 3 m/s²。'] },
+
+  // L2 (5)
+  { id:'L2-1', tier:'L2', title:'叠放增重压实', par:2, scene:'horiz', m:6, ms:0.4, mk:0.3, F:18, th:0,
+    story:'在 4 kg 底箱上再叠放一个 2 kg 砝码（总重 60 N），μ_k=0.3。要让整体匀速滑动，需多大水平拉力？',
+    slider:{key:'ans', label:'匀速拉力 F', min:6, max:30, step:1, init:12, unit:'N', target:18},
+    hints:['正压力 N 变为 (4+2)×10 = 60 N。','F = f_k = 0.3 × 60 = 18 N。'] },
+  { id:'L2-2', tier:'L2', title:'竖直压墙最小力', par:2, scene:'wall', m:2, ms:0.4, mk:0.3, F:50, th:0,
+    story:'把 2 kg 黑板擦（G=20 N）压在竖直墙面上（μ_s=0.4）。至少需要多大的水平压墙力 N，才不会滑落？',
+    slider:{key:'ans', label:'最小压墙力 N', min:10, max:90, step:5, init:20, unit:'N', target:50},
+    hints:['竖直平衡要求 f_max = μ_s · N ≥ G = 20 N。','N_min = 20 / 0.4 = 50 N。'] },
+  { id:'L2-3', tier:'L2', title:'用力压墙陷阱', par:2, scene:'wall', m:2, ms:0.4, mk:0.3, F:80, th:0,
+    story:'还是那块 2 kg（G=20 N, μ_s=0.4）的黑板擦！现在你把水平压墙力猛增到 80 N，它仍静止不动。此刻它受的静摩擦力 f_s 是多少？',
+    slider:{key:'ans', label:'静摩擦力 f_s', min:10, max:40, step:2, init:32, unit:'N', target:20},
+    errTrap:{32:'⚠ 高频易错！32 N 只是最大静摩擦 f_max=0.4×80，物体静止在墙上时竖直二力平衡，f_s 永远只等于重力 G=20 N！'},
+    hints:['黑板擦静止在墙上，竖直方向只有重力 G 与静摩擦 f_s。','用力再大，f_s 依然 = G = 20 N！'] },
+  { id:'L2-4', tier:'L2', title:'目标加速度反求 F', par:2, scene:'horiz', m:8, ms:0.3, mk:0.25, F:36, th:0,
+    story:'8 kg 小车在 μ_k=0.25 的跑道上行驶。要获得恰好 a = 2 m/s² 的加速度，水平拉力 F 应设为多大？',
+    slider:{key:'ans', label:'拉力 F', min:16, max:50, step:2, init:20, unit:'N', target:36},
+    hints:['先算滑动摩擦 f_k = 0.25 × 80 = 20 N。','F = f_k + m·a = 20 + 8×2 = 36 N。'] },
+  { id:'L2-5', tier:'L2', title:'斜拉减压 37°', par:2, scene:'horiz', m:5, ms:0.5, mk:0.3, F:25, th:37,
+    story:'以仰角 37°（sin37°=0.6）斜向上用 25 N 拉动 5 kg 木箱（未离地）。此时地面对木箱的支持力 N 减为多大？',
+    slider:{key:'ans', label:'支持力 N', min:20, max:55, step:1, init:50, unit:'N', target:35},
+    errTrap:{50:'斜向上拉力有向上的竖直分力 F·sin37°=15 N，帮地面托起了一部分重量！'},
+    hints:['竖直方向平衡：N + F·sin37° = mg。','N = 50 − 25×0.6 = 50 − 15 = 35 N！'] },
+
+  // L3 (4)
+  { id:'L3-1', tier:'L3', title:'53° 斜拉匀速', par:2, scene:'horiz', m:5, ms:0.6, mk:0.5, F:25, th:53,
+    story:'仰角 53°（sin=0.8, cos=0.6）拉 5 kg 木箱（μ_k=0.5）匀速滑动。精确求拉力 F（解 0.6F = 0.5(50−0.8F)）！',
+    slider:{key:'ans', label:'匀速拉力 F', min:10, max:40, step:1, init:30, unit:'N', target:25},
+    hints:['0.6F = 25 − 0.4F ⇒ 1.0F = 25 N！','刚好 25 N，同时满足水平平衡与竖直减压！'] },
+  { id:'L3-2', tier:'L3', title:'光滑斜面重力分力', par:2, scene:'slope', m:4, ms:0, mk:0, F:20, th:30,
+    story:'4 kg 滑块静止在倾角 30°（sin30°=0.5）的光滑斜面上。沿斜面向上至少需要多大拉力 F_up 才能保持平衡？',
+    slider:{key:'ans', label:'沿斜面上拉 F', min:5, max:40, step:1, init:40, unit:'N', target:20},
+    hints:['重力沿斜面向下的分力 G_x = mg·sin30°。','40 × 0.5 = 20 N。'] },
+  { id:'L3-3', tier:'L3', title:'粗糙斜面下滑加速度', par:2, scene:'slope', m:5, ms:0.3, mk:0.25, F:0, th:37,
+    story:'5 kg 物块从倾角 37°（sin=0.6, cos=0.8）的粗糙斜面（μ_k=0.25）滑下。求它的下滑加速度 a！',
+    slider:{key:'ans', label:'加速度 a', min:0, max:8, step:0.5, init:6, unit:'m/s²', target:4},
+    hints:['G_x = 50×0.6 = 30 N，N = 50×0.8 = 40 N，f_k = 0.25×40 = 10 N。','a = (30 − 10) / 5 = 4 m/s²！'] },
+  { id:'L3-4', tier:'L3', title:'斜下推增压自锁', par:2, scene:'horiz', m:5, ms:0.4, mk:0.3, F:25, th:-37,
+    story:'这次改成斜向下 37°（sin=0.6, cos=0.8）用 25 N 推 5 kg 木箱（μ_s=0.4）。此时木箱正压力 N 暴涨到多少？（你会发现它根本推不动！）',
+    slider:{key:'ans', label:'正压力 N', min:40, max:80, step:1, init:50, unit:'N', target:65},
+    hints:['斜向下推增加了竖直压地分力 F·sin37° = 15 N。','N = 50 + 15 = 65 N，f_max = 0.4×65 = 26 N > 水平推力 20 N！'] },
+
+  // L4 (4)
+  { id:'L4-1', tier:'L4', title:'滑动摩擦刹车距离', par:2, scene:'horiz', m:10, ms:0.6, mk:0.5, F:0, th:0,
+    story:'10 kg 货车以 v₀=10 m/s 熄火滑行，μ_k=0.5。求它滑行到完全停下的刹车距离 s！（提示：s = v₀²/(2a)）',
+    slider:{key:'ans', label:'刹车距离 s', min:4, max:24, step:1, init:20, unit:'m', target:10},
+    hints:['减速度 a = μ_k·g = 5 m/s²。','s = 10² / (2 × 5) = 10 m。'] },
+  { id:'L4-2', tier:'L4', title:'双木块不打滑极限', par:2, scene:'horiz', m:8, ms:0.4, mk:0.3, F:32, th:0,
+    story:'光滑水平面上放 6 kg 底板 M，上面叠放 2 kg 木块 m（两者间 μ_s=0.4）。拉底板 M 时，两者不发生相对滑动的最大水平拉力 F_max 是多大？',
+    slider:{key:'ans', label:'最大拉力 F_max', min:8, max:48, step:2, init:16, unit:'N', target:32},
+    hints:['隔离上木块 m：f_max = 0.4×20 = 8 N ⇒ a_max = 8/2 = 4 m/s²。','整体法：F_max = (6+2)×4 = 32 N！'] },
+  { id:'L4-3', tier:'L4', title:'斜面自锁临界角', par:2, scene:'slope', m:5, ms:0.75, mk:0.6, F:0, th:37,
+    story:'木块与斜面间静摩擦因数 μ_s = 0.75（3/4）。逐渐抬高斜面直到木块刚要滑动，临界倾角 θ 约为多少度？（提示：tanθ = μ_s）',
+    slider:{key:'ans', label:'临界倾角 θ', min:15, max:60, step:1, init:45, unit:'°', target:37},
+    hints:['刚要滑动时 mg·sinθ = μ_s·mg·cosθ ⇒ tanθ = μ_s = 3/4。','3-4-5 直角三角形对应倾角 ≈ 37°！'] },
+  { id:'L4-4', tier:'L4', title:'章节Boss：最省力拉角极值', par:3, scene:'horiz', m:5, ms:0.75, mk:0.75, F:30, th:37,
+    story:'终极奥赛 Boss！在 μ=0.75（3/4）的粗糙地面匀速拉动 5 kg 重箱，同时把仰角 θ 调到最省力极值角并给出最小拉力 F_min！',
+    dual:true,
+    sliders:[
+      {key:'th', label:'最优仰角 θ', min:0, max:60, step:1, init:0, unit:'°', target:37},
+      {key:'fmin', label:'最小拉力 F_min', min:20, max:50, step:1, init:38, unit:'N', target:30}
+    ],
+    hints:['① 最省力角度满足 tanθ = μ = 3/4 ⇒ θ = 37°！','② F_min = μmg / √(1+μ²) = 37.5 / 1.25 = 30 N（比水平拉 37.5 N 省力 20%！）'] }
+];
+
+let state = {
+  lang:'zh', muted:false, mode:'start', levelIdx:0,
+  moves:0, errors:0, hintsUsed:0, paused:false,
+  vals:{}, progress:{}
+};
+let historyRuns = [];
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d.progress) state.progress = d.progress;
+      if (Array.isArray(d.history)) historyRuns = d.history.slice(0, 5);
+      if (d.lang) state.lang = d.lang;
+      if (typeof d.muted === 'boolean') state.muted = d.muted;
+    }
+  } catch (e) {}
+}
+function persistSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      progress: state.progress, history: historyRuns.slice(0, 5), lang: state.lang, muted: state.muted
+    }));
+  } catch (e) {}
+}
+function clearSave() {
+  state.progress = {}; historyRuns = []; persistSave(); renderHistory(); updateHUD(); beep(300, 0.08, 'sawtooth');
+}
+
+let audioCtx = null;
+function beep(f=520, d=0.09, t='sine', v=0.06) {
+  if (state.muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = t; o.frequency.value = f;
+    g.gain.setValueAtTime(v, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + d);
+  } catch (e) {}
+}
+function fanfare() {
+  beep(523, 0.1, 'triangle');
+  setTimeout(() => beep(659, 0.1, 'triangle'), 90);
+  setTimeout(() => beep(784, 0.2, 'triangle'), 180);
+}
+
+function applyI18n() {
+  const dict = I18N[state.lang] || I18N.zh;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (dict[k]) el.textContent = dict[k];
+  });
+  document.getElementById('btnLang').textContent = state.lang === 'zh' ? 'EN' : '中文';
+  document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊';
+}
+function toggleLang() { state.lang = state.lang === 'zh' ? 'en' : 'zh'; applyI18n(); persistSave(); }
+function toggleMute() { state.muted = !state.muted; applyI18n(); persistSave(); }
+
+function showView(m) {
+  state.mode = m;
+  document.getElementById('startView').classList.toggle('hidden', m !== 'start');
+  document.getElementById('gameView').classList.toggle('hidden', m !== 'game');
+  document.getElementById('sandboxView').classList.toggle('hidden', m !== 'sandbox');
+  document.getElementById('btnSandbox').classList.toggle('btn-active', m === 'sandbox');
+  if (m === 'sandbox') renderSandbox();
+  if (m === 'game') drawAll();
+}
+function startGame() { showView('game'); loadLevel(state.levelIdx); beep(580, 0.08, 'triangle'); }
+function startSandbox() { showView('sandbox'); beep(460, 0.08, 'triangle'); }
+function toggleSandbox() { showView(state.mode === 'sandbox' ? 'game' : 'sandbox'); }
+function togglePause() {
+  if (state.mode !== 'game') return;
+  state.paused = !state.paused;
+  document.getElementById('pauseModal').classList.toggle('open', state.paused);
+}
+function closeModals() {
+  ['levelsModal','theoremsModal','pauseModal','winModal'].forEach(id => document.getElementById(id).classList.remove('open'));
+  state.paused = false;
+}
+
+function loadLevel(idx) {
+  state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const L = LEVELS[state.levelIdx];
+  state.moves = 0; state.errors = 0; state.hintsUsed = 0; state.vals = {};
+  setFeedback('', '');
+
+  document.getElementById('lvlBadge').textContent = L.tier;
+  document.getElementById('lvlBadge').className = 'badge badge-' + L.tier;
+  document.getElementById('lvlTitle').textContent = `${L.id} · ${L.title}`;
+  document.getElementById('parBadge').textContent = `Par: ${L.par}`;
+  document.getElementById('lvlStory').textContent = L.story;
+
+  document.getElementById('statRow').innerHTML = [
+    { l: '场景 / 质量', v: `${L.scene==='wall'?'竖直墙面':L.scene==='slope'?'斜面':'水平面'} · ${L.m} kg` },
+    { l: '重力 G', v: `${L.m * G} N` },
+    { l: '摩擦因数', v: `μ_s=${L.ms} / μ_k=${L.mk}` },
+    { l: '倾角 / 外力', v: `θ=${L.th}° · F=${L.F}N` }
+  ].map(s => `<div class="stat-box"><div class="l">${s.l}</div><div class="v">${s.v}</div></div>`).join('');
+
+  const cb = document.getElementById('ctrlBody');
+  cb.innerHTML = '';
+  const list = L.dual ? L.sliders : [L.slider];
+  list.forEach(sl => {
+    state.vals[sl.key] = sl.init;
+    const row = document.createElement('div');
+    row.className = 'slider-row';
+    row.innerHTML = `<span>${sl.label}</span>
+      <input type="range" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${sl.init}">
+      <span class="slider-val" id="sv_${sl.key}">${sl.init} ${sl.unit}</span>`;
+    cb.appendChild(row);
+    const inp = row.querySelector('input');
+    inp.oninput = () => {
+      state.vals[sl.key] = parseFloat(inp.value);
+      document.getElementById('sv_' + sl.key).textContent = `${state.vals[sl.key]} ${sl.unit}`;
+      drawAll();
+    };
+  });
+
+  updateHUD();
+  renderHistory();
+  drawAll();
+}
+function resetLevel() { loadLevel(state.levelIdx); }
+function nextLevel() { closeModals(); loadLevel((state.levelIdx + 1) % LEVELS.length); }
+
+function verifyLevel() {
+  const L = LEVELS[state.levelIdx];
+  state.moves++;
+  if (L.dual) {
+    const ok = L.sliders.every(s => Math.abs(state.vals[s.key] - s.target) <= 1e-6);
+    if (ok) winLevel(`最省力拉角 θ=37°，最小拉力 F_min=30 N（比水平拉省力 20%）！`);
+    else {
+      state.errors++; beep(180, 0.16, 'sawtooth');
+      setFeedback('err', `尚未达标！当前 θ=${state.vals.th}°（提示 tanθ=μ=0.75），F=${state.vals.fmin} N。`);
+    }
+  } else {
+    const s = L.slider;
+    const val = state.vals[s.key];
+    if (Math.abs(val - s.target) <= 1e-6) {
+      winLevel(`${s.label} = ${s.target} ${s.unit}`);
+    } else {
+      state.errors++; beep(180, 0.16, 'sawtooth');
+      const trap = L.errTrap && L.errTrap[val];
+      setFeedback('err', trap || `当前 ${s.label} = ${val} ${s.unit}，与真实受力结果不符，请再结合矢量图与公式核对！`);
+    }
+  }
+  updateHUD();
+  drawAll();
+}
+
+function winLevel(summary) {
+  const L = LEVELS[state.levelIdx];
+  const stars = (state.errors === 0 && state.moves <= L.par) ? 3 : (state.errors <= 1 ? 2 : 1);
+  const prev = state.progress[L.id] || 0;
+  if (stars > prev) state.progress[L.id] = stars;
+  historyRuns.unshift({
+    id: L.id, title: L.title, stars, moves: state.moves, errors: state.errors,
+    at: new Date().toLocaleTimeString()
+  });
+  historyRuns = historyRuns.slice(0, 5);
+  persistSave();
+  fanfare();
+  updateHUD();
+  renderHistory();
+
+  document.getElementById('winStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  document.getElementById('winTitle').textContent = `${L.id} ${L.title} · 通过！`;
+  document.getElementById('winDesc').textContent = `测试 ${state.moves} 次（Par ${L.par}），失误 ${state.errors} 次。结论：${summary}`;
+  const unlocked = THEOREMS.find(t => t.unlockAt === state.levelIdx);
+  const wt = document.getElementById('winTheorem');
+  if (unlocked) {
+    wt.classList.remove('hidden');
+    wt.innerHTML = `📘 解锁定律【${unlocked.title}】：${unlocked.body}`;
+  } else wt.classList.add('hidden');
+  document.getElementById('btnNextLvl').textContent = state.levelIdx === LEVELS.length - 1 ? '重回第 1 关' : '下一关 →';
+  document.getElementById('winModal').classList.add('open');
+}
+
+function useHint() {
+  const L = LEVELS[state.levelIdx];
+  const h = L.hints[Math.min(state.hintsUsed, L.hints.length - 1)];
+  state.hintsUsed++;
+  setFeedback('hint', `💡 提示 ${Math.min(state.hintsUsed, 2)}/2：${h}`);
+  beep(500, 0.06);
+}
+function setFeedback(kind, txt) {
+  const b = document.getElementById('feedbackBox');
+  if (!txt) { b.classList.add('hidden'); return; }
+  b.className = 'feedback ' + kind; b.textContent = txt;
+}
+function updateHUD() {
+  const L = LEVELS[state.levelIdx];
+  document.getElementById('mMoves').textContent = state.moves;
+  document.getElementById('mErr').textContent = state.errors;
+  const s = state.progress[L.id] || 0;
+  document.getElementById('mStars').textContent = '★'.repeat(s) + '☆'.repeat(3 - s);
+  document.getElementById('mProg').textContent = `${Object.keys(state.progress).length}/${LEVELS.length}`;
+}
+function renderHistory() {
+  const box = document.getElementById('historyBox');
+  if (!historyRuns.length) {
+    box.innerHTML = `<div class="history-row"><span>暂无结算记录</span><span>—</span></div>`;
+    return;
+  }
+  box.innerHTML = historyRuns.map(r =>
+    `<div class="history-row"><span>${r.id} ${r.title} (${r.at})</span><span style="color:var(--amber);">${'★'.repeat(r.stars)} · ${r.moves}次</span></div>`
+  ).join('');
+}
+function openLevels() {
+  const g = document.getElementById('levelGrid'); g.innerHTML = '';
+  LEVELS.forEach((L, i) => {
+    const st = state.progress[L.id] || 0;
+    const t = document.createElement('div');
+    t.className = 'lvl-tile' + (i === state.levelIdx ? ' current' : '') + (st ? ' cleared' : '');
+    t.innerHTML = `<div class="id">${L.id}</div><div class="nm">${L.title}</div><div class="st">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>`;
+    t.onclick = () => { closeModals(); showView('game'); loadLevel(i); };
+    g.appendChild(t);
+  });
+  document.getElementById('levelsModal').classList.add('open');
+}
+function openTheorems() {
+  const done = Object.keys(state.progress).length;
+  document.getElementById('theoremList').innerHTML = THEOREMS.map(t => {
+    const ok = done >= t.unlockAt || t.unlockAt === 0;
+    return `<div class="theorem-item ${ok?'':'locked'}"><strong>${ok?'✅':'🔒'} ${t.title}</strong><p>${ok?t.body:`通关第 ${t.unlockAt} 关后解锁`}</p></div>`;
+  }).join('');
+  document.getElementById('theoremsModal').classList.add('open');
+}
+
+// --- Canvas Helpers ---
+function arrow(ctx, x1, y1, x2, y2, color, label) {
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+  if (len < 4) return;
+  const ang = Math.atan2(dy, dx);
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - 10 * Math.cos(ang - 0.4), y2 - 10 * Math.sin(ang - 0.4));
+  ctx.lineTo(x2 - 10 * Math.cos(ang + 0.4), y2 - 10 * Math.sin(ang + 0.4));
+  ctx.closePath(); ctx.fill();
+  if (label) {
+    ctx.font = 'bold 11.5px monospace';
+    ctx.fillText(label, x2 + 6 * Math.cos(ang) - 10, y2 + 12 * Math.sin(ang));
+  }
+  ctx.restore();
+}
+
+function drawFBD(canvasId, m, ms, mk, F, thDeg, scene='horiz') {
+  const c = document.getElementById(canvasId); if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#08100f'; ctx.fillRect(0, 0, W, H);
+
+  const cx = W / 2, cy = H / 2 + 10;
+  const th = thDeg * Math.PI / 180;
+  const grav = m * G;
+
+  if (scene === 'wall') {
+    // Wall on right
+    ctx.fillStyle = '#1f3633'; ctx.fillRect(cx + 38, 20, 26, H - 40);
+    ctx.fillStyle = '#2dd4bf'; ctx.fillRect(cx - 28, cy - 30, 66, 60);
+    const fS = Math.min(grav, ms * F);
+    arrow(ctx, cx, cy, cx, cy + 56, '#38bdf8', `G=${grav}N`);
+    arrow(ctx, cx, cy, cx, cy - 52, '#fb7185', `f=${fS.toFixed(0)}N`);
+    arrow(ctx, cx - 72, cy, cx - 28, cy, '#fbbf24', `压墙 ${F}N`);
+    arrow(ctx, cx + 38, cy, cx - 6, cy, '#7dd3fc', `N=${F}N`);
+    return;
+  }
+
+  // Ground line
+  ctx.strokeStyle = '#3c6e68'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(40, cy + 30); ctx.lineTo(W - 40, cy + 30); ctx.stroke();
+
+  // Block
+  ctx.fillStyle = '#1e423d'; ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 2;
+  ctx.fillRect(cx - 34, cy - 26, 68, 56);
+  ctx.strokeRect(cx - 34, cy - 26, 68, 56);
+  ctx.fillStyle = '#eafaf7'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(`${m}kg`, cx, cy + 5);
+
+  const Fx = F * Math.cos(th), Fy = F * Math.sin(th);
+  const N = Math.max(0, grav - Fy);
+  const fmax = ms * N, fk = mk * N;
+  const fMag = Fx <= fmax + 1e-6 ? Fx : fk;
+  const sc = 1.15;
+
+  arrow(ctx, cx, cy, cx, cy + Math.min(72, grav * sc), '#38bdf8', `G=${grav}N`);
+  arrow(ctx, cx, cy, cx, cy - Math.min(72, N * sc), '#7dd3fc', `N=${N.toFixed(0)}N`);
+  if (F > 0) {
+    arrow(ctx, cx, cy, cx + Math.min(95, F * sc) * Math.cos(th), cy - Math.min(95, F * sc) * Math.sin(th), '#fbbf24', `F=${F}N`);
+  }
+  if (fMag > 0.5) {
+    arrow(ctx, cx, cy + 16, cx - Math.min(86, fMag * sc), cy + 16, '#fb7185', `f=${fMag.toFixed(0)}N`);
+  }
+}
+
+function drawFrictionCurve(canvasId, m, ms, mk, curF, thDeg) {
+  const c = document.getElementById(canvasId); if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#08100f'; ctx.fillRect(0, 0, W, H);
+
+  const th = thDeg * Math.PI / 180;
+  const N = Math.max(1, m * G - curF * Math.sin(th));
+  const fmax = ms * N, fk = mk * N;
+  const maxX = Math.max(40, fmax * 1.9, curF * 1.25);
+  const maxY = Math.max(25, fmax * 1.35);
+  const padL = 44, padR = 18, padT = 18, padB = 30;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const toX = x => padL + (x / maxX) * pw;
+  const toY = y => padT + ph - (y / maxY) * ph;
+
+  // Axes
+  ctx.strokeStyle = '#3c6e68'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+
+  // Curve: ramp 0 -> fmax, drop to fk, plateau
+  ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(toX(0), toY(0));
+  ctx.lineTo(toX(fmax), toY(fmax));
+  ctx.lineTo(toX(fmax), toY(fk));
+  ctx.lineTo(toX(maxX), toY(fk));
+  ctx.stroke();
+
+  // Operating point
+  const Fx = curF * Math.cos(th);
+  const fCur = Fx <= fmax ? Fx : fk;
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath(); ctx.arc(toX(Math.min(maxX, Fx)), toY(fCur), 6, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#93bab4'; ctx.font = '11px monospace'; ctx.textAlign = 'left';
+  ctx.fillText(`f_max=${fmax.toFixed(1)}N`, toX(fmax) + 5, toY(fmax) + 4);
+  ctx.fillText(`f_k=${fk.toFixed(1)}N`, toX(maxX) - 66, toY(fk) - 6);
+  ctx.textAlign = 'center';
+  ctx.fillText('水平拉力 F_x (N)', padL + pw / 2, H - 8);
+}
+
+function drawAll() {
+  const L = LEVELS[state.levelIdx];
+  const th = L.dual ? state.vals.th : L.th;
+  const F = L.dual ? state.vals.fmin : L.F;
+  drawFBD('fbdCanvas', L.m, L.ms, L.mk, F, th, L.scene);
+  drawFrictionCurve('curveCanvas', L.m, L.ms, L.mk, F, th);
+  const Fx = F * Math.cos(th * Math.PI / 180);
+  const N = Math.max(0, L.m * G - F * Math.sin(th * Math.PI / 180));
+  const fmax = L.ms * N;
+  document.getElementById('curveBadge').textContent = Fx <= fmax ? '静摩擦区间' : '滑动摩擦区间';
+}
+
+function renderSandbox() {
+  const m = +sbM.value, ms = +sbMs.value, mk = Math.min(ms, +sbMk.value), F = +sbF.value, th = +sbTh.value;
+  sbMv.textContent = m + ' kg'; sbMsv.textContent = ms.toFixed(2);
+  sbMkv.textContent = mk.toFixed(2); sbFv.textContent = F + ' N'; sbThv.textContent = th + '°';
+
+  const rad = th * Math.PI / 180;
+  const Fx = F * Math.cos(rad), Fy = F * Math.sin(rad);
+  const N = Math.max(0, m * G - Fy);
+  const fmax = ms * N, fk = mk * N;
+  const sliding = Fx > fmax;
+  const fCur = sliding ? fk : Fx;
+  const Fnet = sliding ? Fx - fk : 0;
+  const a = Fnet / m;
+  const optAng = Math.atan(mk) * 180 / Math.PI;
+  const fMin = (mk * m * G) / Math.sqrt(1 + mk * mk);
+
+  document.getElementById('sbStateBadge').textContent = sliding ? `滑动 a=${a.toFixed(2)}m/s²` : '静止平衡';
+  document.getElementById('sbReport').textContent =
+    `N=${N.toFixed(1)}N | f_max=${fmax.toFixed(1)}N | f_k=${fk.toFixed(1)}N | 当前 f=${fCur.toFixed(1)}N | 最省力匀速拉角 θ*=${optAng.toFixed(1)}° (F_min=${fMin.toFixed(1)}N)`;
+  drawFBD('sbFbdCanvas', m, ms, mk, F, th, 'horiz');
+  drawFrictionCurve('sbCurveCanvas', m, ms, mk, F, th);
+}
+
+window.addEventListener('keydown', e => {
+  if (state.mode !== 'game') return;
+  if (e.key === 'h' || e.key === 'H') useHint();
+  else if (e.key === 'r' || e.key === 'R') resetLevel();
+  else if (e.key === 'p' || e.key === 'P') togglePause();
+});
+
+window.__GA__ = {
+  version: '1.0',
+  id: 'p-g8s2-03',
+  title: '受力矢量与摩擦极限工坊',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  getState: () => ({
+    mode: state.mode, levelIdx: state.levelIdx, levelId: LEVELS[state.levelIdx].id,
+    moves: state.moves, errors: state.errors, cleared: Object.keys(state.progress).length
+  }),
+  loadLevel: i => { showView('game'); loadLevel(i); },
+  setMode: m => showView(m),
+  reset: () => resetLevel()
+};
+window.__GA_READY__ = true;
+
+loadSave();
+applyI18n();
+renderHistory();
+updateHUD();
+</script>
+</body>
+</html>

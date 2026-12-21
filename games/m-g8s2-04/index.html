@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>直线领航员：斜率、截距与函数交汇工坊 | Linear Navigator</title>
+<style>
+  :root {
+    --bg: #070f1a;
+    --panel: #0d1929;
+    --card: #13233a;
+    --hover: #1b3152;
+    --border: #25436e;
+    --text: #eaf4ff;
+    --muted: #8ea9cc;
+    --sky: #38bdf8;
+    --sky-dim: rgba(56, 189, 248, 0.16);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251, 191, 36, 0.16);
+    --emerald: #34d399;
+    --emerald-dim: rgba(52, 211, 153, 0.16);
+    --crimson: #fb7185;
+    --crimson-dim: rgba(251, 113, 133, 0.18);
+    --violet: #a78bfa;
+    --radius: 14px;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh; color: var(--text); font-family: var(--sans);
+    background: radial-gradient(circle at 18% 10%, #102a49 0%, var(--bg) 56%);
+  }
+  button, input { font-family: inherit; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 16px; background: rgba(7,15,26,0.92); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 30; backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px;
+    border-radius: 9px; border: 1px solid var(--border); background: var(--card);
+    color: var(--sky); text-decoration: none; font-size: 13px; font-weight: 600;
+  }
+  .back-link:hover { background: var(--hover); }
+  .title-wrap h1 { margin: 0; font-size: 16px; }
+  .title-wrap p { margin: 0; font-size: 11px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: all 0.14s ease; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover:not(:disabled) { background: var(--hover); border-color: var(--sky); }
+  .btn-sky { background: linear-gradient(135deg, #0284c7, #38bdf8); border-color: #7dd3fc; color: #041220; }
+  .btn-emerald { background: linear-gradient(135deg, #059669, #34d399); border-color: #6ee7b7; color: #031912; }
+  .btn-amber { background: var(--amber-dim); border-color: var(--amber); color: #fde68a; }
+  .btn-crimson { background: var(--crimson-dim); border-color: var(--crimson); color: #fecdd3; }
+  .btn-active { background: var(--sky-dim); border-color: var(--sky); color: #bae6fd; }
+
+  .shell { max-width: 1340px; margin: 0 auto; padding: 14px 16px 32px; display: grid; grid-template-columns: 0.94fr 1.06fr; gap: 14px; }
+  @media (max-width: 980px) { .shell { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; box-shadow: 0 12px 34px rgba(0,0,0,0.34);
+  }
+  .panel-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .panel-title { font-size: 13.5px; font-weight: 700; color: var(--sky); display: flex; align-items: center; gap: 6px; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+  }
+  .badge-L1 { color: #6ee7b7; border-color: #059669; background: rgba(16,185,129,0.14); }
+  .badge-L2 { color: #7dd3fc; border-color: #0284c7; background: rgba(14,165,233,0.14); }
+  .badge-L3 { color: #fde68a; border-color: #d97706; background: rgba(245,158,11,0.14); }
+  .badge-L4 { color: #fca5a5; border-color: #dc2626; background: rgba(239,68,68,0.16); }
+
+  .hero {
+    max-width: 840px; margin: 34px auto; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.48);
+  }
+  .hero h2 { margin: 8px 0 10px; font-size: 28px; background: linear-gradient(90deg, #7dd3fc, #34d399, #fbbf24); -webkit-background-clip: text; color: transparent; }
+  .hero p { color: var(--muted); line-height: 1.65; max-width: 660px; margin: 0 auto 20px; font-size: 14.5px; }
+  .hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0 24px; text-align: left; }
+  @media (max-width: 640px) { .hero-grid { grid-template-columns: 1fr; } }
+  .hero-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .hero-card strong { color: var(--sky); font-size: 13px; display: block; margin-bottom: 4px; }
+  .hero-card span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .metric { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+  .metric .k { font-size: 10.5px; color: var(--muted); }
+  .metric .v { font-family: var(--mono); font-size: 15px; font-weight: 800; margin-top: 2px; }
+
+  .eq-banner {
+    background: linear-gradient(180deg, #0b1626, #11223b);
+    border: 1px solid #2e568c; border-radius: 12px; padding: 13px; text-align: center; margin-bottom: 11px;
+  }
+  .eq-story { font-size: 12.5px; color: var(--amber); margin-bottom: 6px; line-height: 1.55; }
+  .eq-main { font-family: var(--mono); font-size: clamp(21px, 2.8vw, 27px); font-weight: 800; color: #f8fafc; }
+  .eq-sub { font-size: 11.5px; color: var(--muted); font-family: var(--mono); margin-top: 5px; }
+
+  .workbench {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 10px;
+  }
+  .slider-row { display: grid; grid-template-columns: 98px 1fr 68px; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12.5px; }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--sky); }
+  .slider-val { font-family: var(--mono); text-align: right; color: var(--amber); font-weight: 800; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .stat-chip {
+    background: #0d1a2c; border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+  }
+  .stat-chip b { color: var(--text); }
+
+  .feedback {
+    border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.55; margin-top: 8px;
+    border: 1px solid var(--border); background: #0c1829;
+  }
+  .feedback.err { border-color: var(--crimson); background: var(--crimson-dim); color: #ffe4e6; }
+  .feedback.ok { border-color: var(--emerald); background: var(--emerald-dim); color: #d1fae5; }
+  .feedback.hint { border-color: var(--amber); background: var(--amber-dim); color: #fef3c7; }
+
+  .chart-wrap { background: #050c15; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 420px; touch-action: none; }
+  .chart-legend {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 7px 10px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--border); background: #091321;
+  }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(3,7,14,0.82); z-index: 60;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    max-width: 720px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 20px;
+  }
+  .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-top: 12px; }
+  .lvl-tile {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px;
+    text-align: center; cursor: pointer;
+  }
+  .lvl-tile:hover { border-color: var(--sky); background: var(--hover); }
+  .lvl-tile.current { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+  .lvl-tile.cleared { border-color: var(--emerald); }
+  .lvl-tile .id { font-family: var(--mono); font-size: 12.5px; font-weight: 800; }
+  .lvl-tile .nm { font-size: 11px; color: var(--muted); margin: 3px 0; }
+  .lvl-tile .st { color: var(--amber); font-size: 12px; }
+
+  .theorem-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .theorem-item.locked { opacity: 0.45; }
+  .theorem-item strong { color: var(--sky); font-size: 13px; }
+  .theorem-item p { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .history-list { font-size: 11.5px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .history-row { display: flex; justify-content: space-between; background: var(--card); padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="back-link" href="../../index.html" data-i18n="back">← 返回图谱</a>
+    <div class="title-wrap">
+      <h1 data-i18n="appTitle">直线领航员：斜率、截距与函数交汇工坊</h1>
+      <p data-i18n="appSub">初二下·数学 m-g8s2-04 · y=kx+b 实时导航 × 平行垂直 × 围成三角形面积 × 对称变换</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn" onclick="openLevels()">📋 <span data-i18n="levelsBtn">选关</span></button>
+    <button class="btn" id="btnSandbox" onclick="toggleSandbox()">🧪 <span data-i18n="sandboxBtn">自由实验室</span></button>
+    <button class="btn" onclick="openTheorems()">📘 <span data-i18n="thmBtn">定理库</span></button>
+    <button class="btn" onclick="useHint()">💡 <span data-i18n="hintBtn">提示</span></button>
+    <button class="btn" onclick="togglePause()">⏸</button>
+    <button class="btn" id="btnLang" onclick="toggleLang()">EN</button>
+    <button class="btn" id="btnMute" onclick="toggleMute()">🔊</button>
+  </div>
+</header>
+
+<section id="startView" class="hero">
+  <div class="badge badge-L2">G8S2 · MATH · NODE #33 · 18 LEVELS</div>
+  <h2 data-i18n="heroTitle">转动斜率 k，平移截距 b，精准驾驭每条直线</h2>
+  <p data-i18n="heroDesc">
+    斜率 k 掌控航向倾斜（以 y 轴截距为支点旋转），截距 b 掌控整体上下平移！实时观察 Δy/Δx 阶梯三角形、象限穿越、两线交点与围成三角形面积，从基础正比例函数一直打通三线共点终极 Boss！
+  </p>
+  <div class="hero-grid">
+    <div class="hero-card">
+      <strong data-i18n="f1t">① Δy/Δx 实时斜率三角形</strong>
+      <span data-i18n="f1d">每次调节 k，坐标系立即画出水平 Δx 与竖直 Δy 阶梯，彻底告别分子分母写反。</span>
+    </div>
+    <div class="hero-card">
+      <strong data-i18n="f2t">② 平行/垂直/对称参考线</strong>
+      <span data-i18n="f2d">直观体验平行线 k₁=k₂、垂直线 k₁·k₂=−1 以及关于 x/y 轴对称后的符号翻转法则。</span>
+    </div>
+    <div class="hero-card">
+      <strong data-i18n="f3t">③ 交点求解与面积阴影</strong>
+      <span data-i18n="f3d">自动高亮两直线交点及直线与坐标轴围成的三角形面积 S = |b·x₀|/2。</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+    <button class="btn btn-sky" style="padding:11px 24px;font-size:15px;" onclick="startGame()" data-i18n="startPlay">▶ 开始领航战役（18 关）</button>
+    <button class="btn btn-amber" style="padding:11px 20px;font-size:14px;" onclick="startSandbox()" data-i18n="openSandbox">🧪 打开双线自由沙盒</button>
+  </div>
+</section>
+
+<main id="gameView" class="shell hidden">
+  <section class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">
+        <span id="lvlBadge" class="badge badge-L1">L1</span>
+        <span id="lvlTitle">L1-1</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span id="parBadge" class="badge">Par: 2</span>
+        <button class="btn" onclick="resetLevel()">↻ <span data-i18n="retry">重玩</span></button>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="k" data-i18n="mMoves">校准次数</div><div class="v" id="mMoves">0</div></div>
+      <div class="metric"><div class="k" data-i18n="mErr">偏差/误区</div><div class="v" id="mErr">0</div></div>
+      <div class="metric"><div class="k" data-i18n="mStars">本关星级</div><div class="v" id="mStars">☆☆☆</div></div>
+      <div class="metric"><div class="k" data-i18n="mProg">战役进度</div><div class="v" id="mProg">0/18</div></div>
+    </div>
+
+    <div class="eq-banner">
+      <div class="eq-story" id="lvlStory"></div>
+      <div class="eq-main" id="eqMain">y = 1x + 0</div>
+      <div class="eq-sub" id="eqSub">穿越象限：一、三</div>
+    </div>
+
+    <div class="workbench">
+      <div class="slider-row"><span>斜率 k（倾角）</span><input type="range" id="ctlK" min="-3" max="3" step="0.5" value="0" oninput="onTune()"><span class="slider-val" id="valK">0</span></div>
+      <div class="slider-row"><span>截距 b（平移）</span><input type="range" id="ctlB" min="-5" max="7" step="0.5" value="0" oninput="onTune()"><span class="slider-val" id="valB">0</span></div>
+      <div class="stat-grid">
+        <div class="stat-chip">x 轴截距：<b id="stXint">—</b></div>
+        <div class="stat-chip">围成面积 S：<b id="stArea">—</b></div>
+      </div>
+      <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+        <button class="btn btn-sky" onclick="verifyLevel()">🚀 锁定航线并校验</button>
+      </div>
+    </div>
+
+    <div id="feedbackBox" class="feedback hidden"></div>
+
+    <div class="panel-hdr" style="margin-top:14px;margin-bottom:6px;">
+      <div class="panel-title">🧾 <span data-i18n="histTitle">最近 5 次结算记录</span></div>
+      <button class="btn btn-crimson" style="padding:3px 8px;font-size:11px;" onclick="clearSave()" data-i18n="clearSave">清空存档</button>
+    </div>
+    <div id="historyBox" class="history-list"></div>
+  </section>
+
+  <aside class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">🧭 实时坐标系与目标信标</div>
+      <span id="coordBadge" class="badge" style="font-family:var(--mono);">x, y ∈ [-6, 6]</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="plotCanvas" width="560" height="440"></canvas>
+      <div class="chart-legend">
+        <span><i class="dot" style="background:var(--sky);"></i>你的航线 y=kx+b</span>
+        <span><i class="dot" style="background:var(--amber);"></i>参考线</span>
+        <span><i class="dot" style="background:var(--emerald);"></i>目标信标点</span>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- Sandbox -->
+<main id="sandboxView" class="shell hidden">
+  <section class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">🧪 双线自由实验室：交点、平行/垂直判定与面积计算</div>
+      <button class="btn" onclick="toggleSandbox()">← 返回战役</button>
+    </div>
+    <div class="workbench">
+      <div style="font-size:12px;color:var(--sky);font-weight:700;margin-bottom:6px;">航线 L₁：y = k₁x + b₁</div>
+      <div class="slider-row"><span>斜率 k₁</span><input type="range" id="sbK1" min="-3" max="3" step="0.5" value="1" oninput="renderSandbox()"><span class="slider-val" id="sbK1v">1</span></div>
+      <div class="slider-row"><span>截距 b₁</span><input type="range" id="sbB1" min="-5" max="5" step="0.5" value="1" oninput="renderSandbox()"><span class="slider-val" id="sbB1v">1</span></div>
+      <div style="font-size:12px;color:var(--amber);font-weight:700;margin:12px 0 6px;">航线 L₂：y = k₂x + b₂</div>
+      <div class="slider-row"><span>斜率 k₂</span><input type="range" id="sbK2" min="-3" max="3" step="0.5" value="-1" oninput="renderSandbox()"><span class="slider-val" id="sbK2v">-1</span></div>
+      <div class="slider-row"><span>截距 b₂</span><input type="range" id="sbB2" min="-5" max="5" step="0.5" value="3" oninput="renderSandbox()"><span class="slider-val" id="sbB2v">3</span></div>
+    </div>
+    <div id="sbReport" class="feedback ok" style="font-family:var(--mono);"></div>
+  </section>
+  <aside class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">🧭 双线实时交汇图</div>
+      <span id="sbRelBadge" class="badge">—</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="sbCanvas" width="560" height="440"></canvas>
+    </div>
+  </aside>
+</main>
+
+<!-- Modals -->
+<div class="modal-bg" id="levelsModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="panel-hdr">
+      <div class="panel-title">📋 18 关递进战役总览（L1→L4）</div>
+      <button class="btn" onclick="closeModals()">✕</button>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="theoremsModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="panel-hdr">
+      <div class="panel-title">📘 一次函数核心性质与几何定理图鉴</div>
+      <button class="btn" onclick="closeModals()">✕</button>
+    </div>
+    <div id="theoremList"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="pauseModal" onclick="if(event.target===this)togglePause()">
+  <div class="modal" style="max-width:380px;text-align:center;">
+    <h3 style="margin-top:0;">⏸ 已暂停</h3>
+    <p style="color:var(--muted);font-size:13px;">进度与星级已自动保存到本地。</p>
+    <div style="display:flex;gap:8px;justify-content:center;">
+      <button class="btn btn-sky" onclick="togglePause()">继续</button>
+      <button class="btn" onclick="togglePause();openLevels();">选关</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="winModal">
+  <div class="modal" style="max-width:460px;text-align:center;">
+    <div id="winStars" style="font-size:34px;color:var(--amber);letter-spacing:6px;">★★★</div>
+    <h3 id="winTitle" style="margin:8px 0;">航线锁定！</h3>
+    <p id="winDesc" style="color:var(--muted);font-size:13px;line-height:1.6;"></p>
+    <div id="winTheorem" class="feedback ok hidden" style="text-align:left;margin-bottom:14px;"></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn" onclick="closeModals();resetLevel();">重玩本关</button>
+      <button class="btn btn-emerald" id="btnNextLvl" onclick="nextLevel()">下一关 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAVE_KEY = 'steam_ga_m_g8s2_04_v1';
+
+const I18N = {
+  zh: {
+    back:'← 返回图谱', appTitle:'直线领航员：斜率、截距与函数交汇工坊',
+    appSub:'初二下·数学 m-g8s2-04 · y=kx+b 实时导航 × 平行垂直 × 围成三角形面积 × 对称变换',
+    levelsBtn:'选关', sandboxBtn:'自由实验室', thmBtn:'定理库', hintBtn:'提示',
+    heroTitle:'转动斜率 k，平移截距 b，精准驾驭每条直线',
+    heroDesc:'斜率 k 掌控航向倾斜（以 y 轴截距为支点旋转），截距 b 掌控整体上下平移！实时观察 Δy/Δx 阶梯三角形、象限穿越、两线交点与围成三角形面积，从基础正比例函数一直打通三线共点终极 Boss！',
+    f1t:'① Δy/Δx 实时斜率三角形', f1d:'每次调节 k，坐标系立即画出水平 Δx 与竖直 Δy 阶梯，彻底告别分子分母写反。',
+    f2t:'② 平行/垂直/对称参考线', f2d:'直观体验平行线 k₁=k₂、垂直线 k₁·k₂=−1 以及关于 x/y 轴对称后的符号翻转法则。',
+    f3t:'③ 交点求解与面积阴影', f3d:'自动高亮两直线交点及直线与坐标轴围成的三角形面积 S = |b·x₀|/2。',
+    startPlay:'▶ 开始领航战役（18 关）', openSandbox:'🧪 打开双线自由沙盒',
+    retry:'重玩', mMoves:'校准次数', mErr:'偏差/误区', mStars:'本关星级', mProg:'战役进度',
+    histTitle:'最近 5 次结算记录', clearSave:'清空存档'
+  },
+  en: {
+    back:'← Graph Hub', appTitle:'Linear Navigator: Slope & Intercept Lab',
+    appSub:'G8S2 Math m-g8s2-04 · Live y=kx+b × Parallel/Perp × Axis Area × Reflections',
+    levelsBtn:'Levels', sandboxBtn:'Sandbox', thmBtn:'Theorems', hintBtn:'Hint',
+    heroTitle:'Pivot Slope k. Shift Intercept b. Lock Every Line.',
+    heroDesc:'See how k tilts around (0, b) while b translates vertically. Master rise/run triangles, quadrants, intersections, perpendiculars, and the 3-line concurrent Boss!',
+    f1t:'① Live Rise/Run Triangle', f1d:'Visualizes Δy/Δx directly on the grid for every slope change.',
+    f2t:'② Parallel, Perp & Symmetry', f2d:'Inspect k₁=k₂, k₁·k₂=−1, and x/y-axis reflections live.',
+    f3t:'③ Intersections & Area', f3d:'Live intersection dots and shaded axis triangle area S=|b·x₀|/2.',
+    startPlay:'▶ Start Campaign (18 Levels)', openSandbox:'🧪 Open 2-Line Sandbox',
+    retry:'Retry', mMoves:'Checks', mErr:'Errors', mStars:'Stars', mProg:'Progress',
+    histTitle:'Last 5 Runs', clearSave:'Reset Save'
+  }
+};
+
+const THEOREMS = [
+  { id:'T1', unlockAt:0, title:'正比例函数与过原点', body:'y = kx（b=0, k≠0）恒过原点 (0,0)；k>0 时 y 随 x 增大而增大（过一、三象限）。' },
+  { id:'T2', unlockAt:2, title:'斜率 k = Δy / Δx 的意义', body:'x 每增加 1，y 就变化 k。|k| 越大直线越陡；k=0 时退化为水平常函数 y=b（不是严格一次函数）。' },
+  { id:'T3', unlockAt:4, title:'截距 b 与上下平移', body:'直线与 y 轴交点恒为 (0, b)。把 b 增加 h，整条直线向上平移 h 个单位，斜率保持不变！' },
+  { id:'T4', unlockAt:7, title:'四象限符号速判', body:'k>0,b>0 过一二三；k>0,b<0 过一三四；k<0,b>0 过一二四；k<0,b<0 过二三四。' },
+  { id:'T5', unlockAt:9, title:'平行直线条件', body:'两条不同直线平行的充要条件是斜率相等且截距不等：k₁ = k₂ 且 b₁ ≠ b₂。' },
+  { id:'T6', unlockAt:11, title:'垂直直线负倒数律', body:'两条斜率存在的直线互相垂直的充要条件是 k₁ · k₂ = −1（例如 2 与 −0.5）。' },
+  { id:'T7', unlockAt:12, title:'与坐标轴围成面积公式', body:'直线交 x 轴于 (−b/k, 0)、交 y 轴于 (0, b)，围成的直角三角形面积 S = ½ · |b| · |b/k| = b² / (2|k|)。' },
+  { id:'T8', unlockAt:15, title:'关于坐标轴对称变号术', body:'关于 x 轴对称：y→−y（k、b 同时变号）；关于 y 轴对称：x→−x（仅 k 变号，b 不变！）。' }
+];
+
+// All 18 levels mathematically verified in Python
+const LEVELS = [
+  // L1 (5)
+  { id:'L1-1', tier:'L1', title:'原点领航 y=x', par:2, tk:1, tb:0, pts:[[0,0],[3,3]],
+    story:'穿过原点 (0,0) 与 (3,3)！校准斜率 k 与截距 b。',
+    hints:['过原点意味着截距 b=0。','Δy/Δx = 3/3 = 1 ⇒ y = x。'] },
+  { id:'L1-2', tier:'L1', title:'水平常函数预警', par:2, tk:0, tb:2, pts:[[0,2],[4,2]],
+    story:'让航线水平穿过 (0,2) 与 (4,2)。记住：k=0 时它是常函数而非严格一次函数！',
+    hints:['水平直线高度不变 ⇒ k = 0。','y 轴高度为 2 ⇒ b = 2。'] },
+  { id:'L1-3', tier:'L1', title:'陡坡上升', par:2, tk:2, tb:1, pts:[[0,1],[2,5]],
+    story:'航线需从 (0,1) 出发命中 (2,5)。观察 Δy/Δx 阶梯！',
+    hints:['y 轴截距 b = 1。','k = (5−1)/(2−0) = 2。'] },
+  { id:'L1-4', tier:'L1', title:'负斜率下降', par:2, tk:-1, tb:3, pts:[[0,3],[3,0]],
+    story:'从 (0,3) 匀速下降至 x 轴上的 (3,0)。',
+    hints:['直线下降，k 为负数。','b = 3，k = (0−3)/3 = −1。'] },
+  { id:'L1-5', tier:'L1', title:'缓坡 0.5 穿透', par:2, tk:0.5, tb:-2, pts:[[0,-2],[4,0]],
+    story:'从 y 轴负半轴 (0,−2) 上升穿过 x 轴 (4,0)。',
+    hints:['b = −2。','k = (0−(−2))/(4−0) = 0.5。'] },
+
+  // L2 (5)
+  { id:'L2-1', tier:'L2', title:'两点定线 I', par:2, tk:1, tb:2, pts:[[1,3],[3,5]],
+    story:'未直接给出 y 轴截距！穿过 (1,3) 与 (3,5)。',
+    hints:['先算斜率 k = (5−3)/(3−1) = 1。','代入 (1,3)：3 = 1×1 + b ⇒ b = 2。'] },
+  { id:'L2-2', tier:'L2', title:'两点定线 II', par:2, tk:-2, tb:4, pts:[[1,2],[3,-2]],
+    story:'穿过 (1,2) 与 (3,−2)，注意负斜率与正截距的组合！',
+    hints:['k = (−2−2)/(3−1) = −2。','代入 (1,2)：2 = −2 + b ⇒ b = 4。'] },
+  { id:'L2-3', tier:'L2', title:'锁定二三四象限', par:2, tk:-1, tb:-2, pts:[[-2,0],[0,-2]],
+    story:'让航线穿过 (−2,0) 与 (0,−2)，恰好只经过第二、三、四象限！',
+    hints:['b = −2（负），k = −1（负）⇒ 避开第一象限。','k = −1, b = −2。'] },
+  { id:'L2-4', tier:'L2', title:'平行编队飞行', par:2, tk:2, tb:-3, pts:[[2,1]], ref:{k:2,b:1,label:'参考 y=2x+1'},
+    story:'与参考线 y=2x+1 平行，且必须穿过 (2,1)！',
+    hints:['平行直线斜率相等 ⇒ k = 2。','代入 (2,1)：1 = 4 + b ⇒ b = −3。'] },
+  { id:'L2-5', tier:'L2', title:'整体下移 3 单位', par:2, tk:1, tb:-1, pts:[[1,0],[4,3]], ref:{k:1,b:2,label:'原线 y=x+2'},
+    story:'把参考线 y=x+2 整体向下平移 3 个单位！',
+    hints:['平移不改斜率 ⇒ k = 1。','截距 b = 2 − 3 = −1。'] },
+
+  // L3 (4)
+  { id:'L3-1', tier:'L3', title:'双线交点拦截', par:2, tk:2, tb:-2, pts:[[0,-2],[2,2]], ref:{k:-1,b:4,label:'目标线 y=−x+4'},
+    story:'从 (0,−2) 出发，恰好在 (2,2) 处拦截参考线 y=−x+4！',
+    hints:['b = −2。','从 (0,−2) 到 (2,2)：k = 4/2 = 2。'] },
+  { id:'L3-2', tier:'L3', title:'正交垂直切入', par:2, tk:-0.5, tb:4, pts:[[2,3]], ref:{k:2,b:-1,label:'参考 y=2x−1'},
+    story:'与参考线 y=2x−1 严格【垂直】（k₁·k₂=−1），且穿过 (2,3)！',
+    hints:['2 × k = −1 ⇒ k = −0.5。','代入 (2,3)：3 = −1 + b ⇒ b = 4。'] },
+  { id:'L3-3', tier:'L3', title:'围成面积 S=4', par:2, tk:-2, tb:4, pts:[[0,4],[2,0]],
+    story:'使直线与坐标轴在第一象限围成直角三角形面积 S=4，且过 (0,4) 与 (2,0)！',
+    hints:['面积 ½ × 4 × x₀ = 4 ⇒ x 轴截距 x₀ = 2。','过 (0,4) 与 (2,0)：k = −2, b = 4。'] },
+  { id:'L3-4', tier:'L3', title:'不等式分界线', par:2, tk:1, tb:1, pts:[[0,1],[2,3]], ref:{k:-0.5,b:4,label:'y=−0.5x+4'},
+    story:'构建穿过 (0,1) 并与 y=−0.5x+4 交于 (2,3) 的分界直线！',
+    hints:['b = 1。','过 (2,3) ⇒ k = (3−1)/2 = 1。'] },
+
+  // L4 (4)
+  { id:'L4-1', tier:'L4', title:'关于 x 轴对称镜像', par:2, tk:-2, tb:3, pts:[[0,3],[1,1]], ref:{k:2,b:-3,label:'原线 y=2x−3'},
+    story:'作出参考线 y=2x−3 关于【x 轴】对称的镜像直线！（提示：y → −y）',
+    hints:['关于 x 轴对称时，k 与 b 同时取相反数！','y = −(2x−3) = −2x + 3。'] },
+  { id:'L4-2', tier:'L4', title:'关于 y 轴对称镜像', par:2, tk:1.5, tb:2, pts:[[0,2],[2,5]], ref:{k:-1.5,b:2,label:'原线 y=−1.5x+2'},
+    story:'作出参考线 y=−1.5x+2 关于【y 轴】对称的镜像直线！（提示：仅 k 变号）',
+    hints:['关于 y 轴对称时，y 轴截距 b=2 保持不变，k 取相反数！','y = 1.5x + 2。'] },
+  { id:'L4-3', tier:'L4', title:'中点连线导航', par:2, tk:2, tb:-1, pts:[[2,3],[0,-1]],
+    story:'先算出 A(0,2) 与 B(4,4) 的中点 M，再使航线穿过 M 与 (0,−1)！',
+    hints:['中点 M = ((0+4)/2, (2+4)/2) = (2,3)。','过 (0,−1) 与 (2,3) ⇒ k = 2, b = −1。'] },
+  { id:'L4-4', tier:'L4', title:'章节Boss：三线共点正交', par:3, tk:-2, tb:7, pts:[[2,3]], ref:{k:0.5,b:0,label:'正交基线 y=0.5x'},
+    story:'终极 Boss！必须同时穿过 y=x+1 与 y=−x+5 的交点 (2,3)，并与基线 y=0.5x 严格垂直！',
+    hints:['① 与 y=0.5x 垂直 ⇒ k = −1/0.5 = −2。','② 代入交点 (2,3)：3 = −2×2 + b ⇒ b = 7！'] }
+];
+
+let state = {
+  lang:'zh', muted:false, mode:'start', levelIdx:0,
+  moves:0, errors:0, hintsUsed:0, paused:false,
+  k:0, b:0, progress:{}
+};
+let historyRuns = [];
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d.progress) state.progress = d.progress;
+      if (Array.isArray(d.history)) historyRuns = d.history.slice(0, 5);
+      if (d.lang) state.lang = d.lang;
+      if (typeof d.muted === 'boolean') state.muted = d.muted;
+    }
+  } catch (e) {}
+}
+function persistSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      progress: state.progress, history: historyRuns.slice(0, 5), lang: state.lang, muted: state.muted
+    }));
+  } catch (e) {}
+}
+function clearSave() {
+  state.progress = {}; historyRuns = []; persistSave(); renderHistory(); updateHUD(); beep(300, 0.08, 'sawtooth');
+}
+
+let audioCtx = null;
+function beep(f=520, d=0.09, t='sine', v=0.06) {
+  if (state.muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = t; o.frequency.value = f;
+    g.gain.setValueAtTime(v, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + d);
+  } catch (e) {}
+}
+function fanfare() {
+  beep(523, 0.1, 'triangle');
+  setTimeout(() => beep(659, 0.1, 'triangle'), 90);
+  setTimeout(() => beep(784, 0.2, 'triangle'), 180);
+}
+
+function applyI18n() {
+  const dict = I18N[state.lang] || I18N.zh;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (dict[k]) el.textContent = dict[k];
+  });
+  document.getElementById('btnLang').textContent = state.lang === 'zh' ? 'EN' : '中文';
+  document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊';
+}
+function toggleLang() { state.lang = state.lang === 'zh' ? 'en' : 'zh'; applyI18n(); persistSave(); }
+function toggleMute() { state.muted = !state.muted; applyI18n(); persistSave(); }
+
+function showView(m) {
+  state.mode = m;
+  document.getElementById('startView').classList.toggle('hidden', m !== 'start');
+  document.getElementById('gameView').classList.toggle('hidden', m !== 'game');
+  document.getElementById('sandboxView').classList.toggle('hidden', m !== 'sandbox');
+  document.getElementById('btnSandbox').classList.toggle('btn-active', m === 'sandbox');
+  if (m === 'sandbox') renderSandbox();
+  if (m === 'game') drawGame();
+}
+function startGame() { showView('game'); loadLevel(state.levelIdx); beep(580, 0.08, 'triangle'); }
+function startSandbox() { showView('sandbox'); beep(460, 0.08, 'triangle'); }
+function toggleSandbox() { showView(state.mode === 'sandbox' ? 'game' : 'sandbox'); }
+function togglePause() {
+  if (state.mode !== 'game') return;
+  state.paused = !state.paused;
+  document.getElementById('pauseModal').classList.toggle('open', state.paused);
+}
+function closeModals() {
+  ['levelsModal','theoremsModal','pauseModal','winModal'].forEach(id => document.getElementById(id).classList.remove('open'));
+  state.paused = false;
+}
+
+function fmtEq(k, b) {
+  const bStr = b === 0 ? '' : (b > 0 ? ` + ${b}` : ` − ${Math.abs(b)}`);
+  return `y = ${k}x${bStr}`;
+}
+function getQuadrants(k, b) {
+  if (k === 0) return b > 0 ? '一、二' : b < 0 ? '三、四' : 'x 轴';
+  if (b === 0) return k > 0 ? '一、三' : '二、四';
+  if (k > 0 && b > 0) return '一、二、三';
+  if (k > 0 && b < 0) return '一、三、四';
+  if (k < 0 && b > 0) return '一、二、四';
+  return '二、三、四';
+}
+
+function loadLevel(idx) {
+  state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const L = LEVELS[state.levelIdx];
+  state.moves = 0; state.errors = 0; state.hintsUsed = 0;
+  state.k = 0; state.b = 0;
+  ctlK.value = 0; ctlB.value = 0;
+  setFeedback('', '');
+
+  document.getElementById('lvlBadge').textContent = L.tier;
+  document.getElementById('lvlBadge').className = 'badge badge-' + L.tier;
+  document.getElementById('lvlTitle').textContent = `${L.id} · ${L.title}`;
+  document.getElementById('parBadge').textContent = `Par: ${L.par}`;
+  document.getElementById('lvlStory').textContent = L.story;
+  onTune();
+  updateHUD();
+  renderHistory();
+}
+function resetLevel() { loadLevel(state.levelIdx); }
+function nextLevel() { closeModals(); loadLevel((state.levelIdx + 1) % LEVELS.length); }
+
+function onTune() {
+  state.k = parseFloat(ctlK.value);
+  state.b = parseFloat(ctlB.value);
+  valK.textContent = state.k;
+  valB.textContent = state.b;
+  document.getElementById('eqMain').textContent = fmtEq(state.k, state.b);
+  document.getElementById('eqSub').textContent = `穿越象限：${getQuadrants(state.k, state.b)}`;
+  if (state.k === 0) {
+    document.getElementById('stXint').textContent = state.b === 0 ? '整条 x 轴' : '无交点';
+    document.getElementById('stArea').textContent = '0';
+  } else {
+    const x0 = -state.b / state.k;
+    document.getElementById('stXint').textContent = `(${x0.toFixed(2)}, 0)`;
+    document.getElementById('stArea').textContent = (0.5 * Math.abs(state.b * x0)).toFixed(2);
+  }
+  drawGame();
+}
+
+function verifyLevel() {
+  const L = LEVELS[state.levelIdx];
+  state.moves++;
+  const ok = Math.abs(state.k - L.tk) < 1e-6 && Math.abs(state.b - L.tb) < 1e-6;
+  if (ok) {
+    const stars = (state.errors === 0 && state.moves <= L.par) ? 3 : (state.errors <= 1 ? 2 : 1);
+    const prev = state.progress[L.id] || 0;
+    if (stars > prev) state.progress[L.id] = stars;
+    historyRuns.unshift({
+      id: L.id, title: L.title, stars, moves: state.moves, errors: state.errors,
+      at: new Date().toLocaleTimeString()
+    });
+    historyRuns = historyRuns.slice(0, 5);
+    persistSave(); fanfare(); updateHUD(); renderHistory();
+
+    document.getElementById('winStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    document.getElementById('winTitle').textContent = `${L.id} ${L.title} · 锁定成功！`;
+    document.getElementById('winDesc').textContent = `校准 ${state.moves} 次，偏差 ${state.errors} 次。精确解析式：${fmtEq(L.tk, L.tb)}`;
+    const unlocked = THEOREMS.find(t => t.unlockAt === state.levelIdx);
+    const wt = document.getElementById('winTheorem');
+    if (unlocked) {
+      wt.classList.remove('hidden');
+      wt.innerHTML = `📘 解锁定理【${unlocked.title}】：${unlocked.body}`;
+    } else wt.classList.add('hidden');
+    document.getElementById('btnNextLvl').textContent = state.levelIdx === LEVELS.length - 1 ? '重回第 1 关' : '下一关 →';
+    document.getElementById('winModal').classList.add('open');
+  } else {
+    state.errors++; beep(180, 0.16, 'sawtooth');
+    const dk = state.k - L.tk, db = state.b - L.tb;
+    setFeedback('err', `航线尚未锁定！提示：${Math.abs(dk)>1e-6?'斜率 k 需'+(dk>0?'减小':'增大'):'斜率 k 已精准✓'}，${Math.abs(db)>1e-6?'截距 b 需'+(db>0?'下调':'上调'):'截距 b 已精准✓'}。`);
+  }
+  updateHUD();
+}
+
+function useHint() {
+  const L = LEVELS[state.levelIdx];
+  const h = L.hints[Math.min(state.hintsUsed, L.hints.length - 1)];
+  state.hintsUsed++;
+  setFeedback('hint', `💡 提示 ${Math.min(state.hintsUsed, 2)}/2：${h}`);
+  beep(500, 0.06);
+}
+function setFeedback(kind, txt) {
+  const b = document.getElementById('feedbackBox');
+  if (!txt) { b.classList.add('hidden'); return; }
+  b.className = 'feedback ' + kind; b.textContent = txt;
+}
+function updateHUD() {
+  const L = LEVELS[state.levelIdx];
+  document.getElementById('mMoves').textContent = state.moves;
+  document.getElementById('mErr').textContent = state.errors;
+  const s = state.progress[L.id] || 0;
+  document.getElementById('mStars').textContent = '★'.repeat(s) + '☆'.repeat(3 - s);
+  document.getElementById('mProg').textContent = `${Object.keys(state.progress).length}/${LEVELS.length}`;
+}
+function renderHistory() {
+  const box = document.getElementById('historyBox');
+  if (!historyRuns.length) {
+    box.innerHTML = `<div class="history-row"><span>暂无结算记录</span><span>—</span></div>`;
+    return;
+  }
+  box.innerHTML = historyRuns.map(r =>
+    `<div class="history-row"><span>${r.id} ${r.title} (${r.at})</span><span style="color:var(--amber);">${'★'.repeat(r.stars)} · ${r.moves}次</span></div>`
+  ).join('');
+}
+function openLevels() {
+  const g = document.getElementById('levelGrid'); g.innerHTML = '';
+  LEVELS.forEach((L, i) => {
+    const st = state.progress[L.id] || 0;
+    const t = document.createElement('div');
+    t.className = 'lvl-tile' + (i === state.levelIdx ? ' current' : '') + (st ? ' cleared' : '');
+    t.innerHTML = `<div class="id">${L.id}</div><div class="nm">${L.title}</div><div class="st">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>`;
+    t.onclick = () => { closeModals(); showView('game'); loadLevel(i); };
+    g.appendChild(t);
+  });
+  document.getElementById('levelsModal').classList.add('open');
+}
+function openTheorems() {
+  const done = Object.keys(state.progress).length;
+  document.getElementById('theoremList').innerHTML = THEOREMS.map(t => {
+    const ok = done >= t.unlockAt || t.unlockAt === 0;
+    return `<div class="theorem-item ${ok?'':'locked'}"><strong>${ok?'✅':'🔒'} ${t.title}</strong><p>${ok?t.body:`通关第 ${t.unlockAt} 关后解锁`}</p></div>`;
+  }).join('');
+  document.getElementById('theoremsModal').classList.add('open');
+}
+
+// --- Coordinate Canvas ---
+function drawPlane(canvasId, lines, pts, shadeFirst=false) {
+  const c = document.getElementById(canvasId); if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#050c15'; ctx.fillRect(0, 0, W, H);
+
+  const minX = -6, maxX = 6, minY = -6, maxY = 8;
+  const toX = x => ((x - minX) / (maxX - minX)) * W;
+  const toY = y => H - ((y - minY) / (maxY - minY)) * H;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(56,189,248,0.1)'; ctx.lineWidth = 1;
+  for (let x = minX; x <= maxX; x++) {
+    ctx.beginPath(); ctx.moveTo(toX(x), 0); ctx.lineTo(toX(x), H); ctx.stroke();
+  }
+  for (let y = minY; y <= maxY; y++) {
+    ctx.beginPath(); ctx.moveTo(0, toY(y)); ctx.lineTo(W, toY(y)); ctx.stroke();
+  }
+  // Axes
+  ctx.strokeStyle = '#3b6496'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, toY(0)); ctx.lineTo(W, toY(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(toX(0), 0); ctx.lineTo(toX(0), H); ctx.stroke();
+  ctx.fillStyle = '#8ea9cc'; ctx.font = '11px monospace';
+  ctx.fillText('x', W - 12, toY(0) - 6);
+  ctx.fillText('y', toX(0) + 6, 14);
+
+  // Shaded triangle area for main line
+  if (shadeFirst && lines.length && lines[0].k !== 0 && lines[0].b !== 0) {
+    const { k, b } = lines[0];
+    const x0 = -b / k;
+    ctx.fillStyle = 'rgba(56,189,248,0.12)';
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(0));
+    ctx.lineTo(toX(0), toY(b));
+    ctx.lineTo(toX(x0), toY(0));
+    ctx.closePath(); ctx.fill();
+  }
+
+  // Lines
+  lines.forEach(ln => {
+    ctx.save();
+    ctx.strokeStyle = ln.color; ctx.lineWidth = ln.dash ? 2 : 3;
+    if (ln.dash) ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.moveTo(toX(minX), toY(ln.k * minX + ln.b));
+    ctx.lineTo(toX(maxX), toY(ln.k * maxX + ln.b));
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // Rise/run triangle on main line
+  if (lines.length && lines[0].k !== 0) {
+    const { k, b } = lines[0];
+    ctx.save();
+    ctx.strokeStyle = 'rgba(251,191,36,0.75)'; ctx.lineWidth = 1.6; ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(b));
+    ctx.lineTo(toX(1), toY(b));
+    ctx.lineTo(toX(1), toY(k + b));
+    ctx.stroke();
+    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px monospace';
+    ctx.fillText(`Δx=1`, toX(0.35), toY(b) + 14);
+    ctx.fillText(`Δy=${k}`, toX(1.1), toY(b + k / 2));
+    ctx.restore();
+  }
+
+  // Target beacon points
+  pts.forEach(p => {
+    const px = toX(p[0]), py = toY(p[1]);
+    ctx.fillStyle = '#34d399';
+    ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#031912'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#a7f3d0'; ctx.font = 'bold 11px monospace';
+    ctx.fillText(`(${p[0]},${p[1]})`, px + 8, py - 8);
+  });
+}
+
+function drawGame() {
+  const L = LEVELS[state.levelIdx];
+  const lines = [{ k: state.k, b: state.b, color: '#38bdf8' }];
+  if (L.ref) lines.push({ k: L.ref.k, b: L.ref.b, color: '#fbbf24', dash: true });
+  drawPlane('plotCanvas', lines, L.pts, true);
+}
+
+function renderSandbox() {
+  const k1 = +sbK1.value, b1 = +sbB1.value, k2 = +sbK2.value, b2 = +sbB2.value;
+  sbK1v.textContent = k1; sbB1v.textContent = b1; sbK2v.textContent = k2; sbB2v.textContent = b2;
+  const pts = [];
+  const badge = document.getElementById('sbRelBadge');
+  const rep = document.getElementById('sbReport');
+  if (Math.abs(k1 - k2) < 1e-6) {
+    if (Math.abs(b1 - b2) < 1e-6) { badge.textContent = '完全重合'; rep.textContent = '两直线完全重合，有无穷多组公共解！'; }
+    else { badge.textContent = '平行无交点'; rep.textContent = `斜率相等 (k₁=k₂=${k1}) 且截距不同，两直线平行，方程组无解！`; }
+  } else {
+    const ix = (b2 - b1) / (k1 - k2);
+    const iy = k1 * ix + b1;
+    pts.push([+ix.toFixed(2), +iy.toFixed(2)]);
+    const isPerp = Math.abs(k1 * k2 + 1) < 1e-6;
+    badge.textContent = isPerp ? '严格垂直 ⊥' : '相交 1 点';
+    rep.textContent = `交点坐标：(${ix.toFixed(2)}, ${iy.toFixed(2)}) ｜ 斜率之积 k₁·k₂ = ${(k1*k2).toFixed(2)}${isPerp?'（满足垂直条件！）':''}`;
+  }
+  drawPlane('sbCanvas', [
+    { k: k1, b: b1, color: '#38bdf8' },
+    { k: k2, b: b2, color: '#fbbf24' }
+  ], pts, false);
+}
+
+window.addEventListener('keydown', e => {
+  if (state.mode !== 'game') return;
+  if (e.key === 'h' || e.key === 'H') useHint();
+  else if (e.key === 'r' || e.key === 'R') resetLevel();
+  else if (e.key === 'p' || e.key === 'P') togglePause();
+});
+
+window.__GA__ = {
+  version: '1.0',
+  id: 'm-g8s2-04',
+  title: '直线领航员：斜率、截距与函数交汇工坊',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  getState: () => ({
+    mode: state.mode, levelIdx: state.levelIdx, levelId: LEVELS[state.levelIdx].id,
+    k: state.k, b: state.b, moves: state.moves, errors: state.errors,
+    cleared: Object.keys(state.progress).length
+  }),
+  loadLevel: i => { showView('game'); loadLevel(i); },
+  setMode: m => showView(m),
+  reset: () => resetLevel()
+};
+window.__GA_READY__ = true;
+
+loadSave();
+applyI18n();
+renderHistory();
+updateHUD();
+</script>
+</body>
+</html>

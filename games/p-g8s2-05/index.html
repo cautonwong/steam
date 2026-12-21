@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>阿基米德浮沉与液面耦合工程台 · 浮力与阿基米德原理</title>
+<style>
+:root{
+  --bg:#06111c;--bg2:#0b1b2b;--panel:#102438;--panel2:#16314c;--border:#234669;
+  --text:#e8f2fc;--muted:#8eb0cf;--cyan:#38bdf8;--teal:#14b8a6;--emerald:#10b981;
+  --amber:#f59e0b;--rose:#f43f5e;--violet:#a855f7;
+  --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden}
+button,input,select{font-family:inherit;color:inherit}
+a{color:var(--cyan);text-decoration:none}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:10px 16px;background:rgba(11,27,43,.95);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:30;backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.back-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;
+  background:var(--panel2);border:1px solid var(--border);font-size:12px;color:var(--text);
+  transition:.15s;white-space:nowrap;
+}
+.back-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.title-wrap h1{font-size:15px;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title-wrap .sub{font-size:11px;color:var(--muted)}
+.nav-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab-btn{
+  padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--panel);
+  font-size:12px;font-weight:600;cursor:pointer;transition:.15s;color:var(--muted);
+}
+.tab-btn:hover{color:var(--text);border-color:#356594}
+.tab-btn.active{background:rgba(20,184,166,.18);border-color:var(--teal);color:#5eead4}
+.tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.icon-btn{
+  padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--panel);
+  font-size:12px;cursor:pointer;transition:.15s;color:var(--text);
+}
+.icon-btn:hover{border-color:var(--cyan)}
+.pill-stat{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  background:var(--panel2);border:1px solid var(--border);font-size:12px;font-family:var(--mono);
+}
+.pill-stat .star{color:var(--amber)}
+
+.app-shell{
+  display:grid;grid-template-columns:270px 1fr 340px;gap:12px;
+  padding:12px 16px 20px;max-width:1600px;margin:0 auto;min-height:calc(100vh - 58px);
+}
+@media(max-width:1180px){.app-shell{grid-template-columns:240px 1fr;}}
+@media(max-width:860px){.app-shell{grid-template-columns:1fr;}}
+
+.card{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:12px;display:flex;flex-direction:column;gap:10px;
+}
+.card-title{
+  font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;
+  color:var(--text);padding-bottom:6px;border-bottom:1px solid rgba(35,70,105,.7);
+}
+.badge{
+  font-size:11px;padding:2px 7px;border-radius:999px;font-family:var(--mono);font-weight:600;
+  background:rgba(56,189,248,.15);color:var(--cyan);border:1px solid rgba(56,189,248,.35);
+}
+.badge.l1{background:rgba(16,185,129,.15);color:var(--emerald);border-color:rgba(16,185,129,.35)}
+.badge.l2{background:rgba(56,189,248,.15);color:var(--cyan);border-color:rgba(56,189,248,.35)}
+.badge.l3{background:rgba(168,85,247,.15);color:var(--violet);border-color:rgba(168,85,247,.35)}
+.badge.l4{background:rgba(244,63,94,.16);color:var(--rose);border-color:rgba(244,63,94,.4)}
+
+.tier-filters{display:flex;gap:4px;flex-wrap:wrap}
+.tier-pill{
+  flex:1;min-width:44px;padding:5px 6px;border-radius:7px;border:1px solid var(--border);
+  background:var(--bg2);font-size:11px;font-weight:600;cursor:pointer;text-align:center;color:var(--muted);
+}
+.tier-pill.active{background:rgba(20,184,166,.2);border-color:var(--teal);color:#5eead4}
+.level-list{display:flex;flex-direction:column;gap:5px;max-height:520px;overflow-y:auto;padding-right:2px}
+.lvl-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--bg2);
+  cursor:pointer;transition:.15s;text-align:left;width:100%;
+}
+.lvl-item:hover{border-color:#356594;background:#11283e}
+.lvl-item.active{border-color:var(--teal);background:rgba(20,184,166,.14)}
+.lvl-item.done{border-color:rgba(16,185,129,.45)}
+.lvl-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lvl-code{font-size:11px;font-family:var(--mono);color:#5eead4;font-weight:700}
+.lvl-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvl-stars{font-size:12px;letter-spacing:1px;color:var(--amber);white-space:nowrap}
+.lvl-stars .dim{color:#29435e}
+
+.stage-card{gap:10px}
+.canvas-wrap{
+  position:relative;width:100%;aspect-ratio:16/10;min-height:320px;
+  background:#040c15;border:1px solid var(--border);border-radius:10px;overflow:hidden;
+}
+#mainCanvas,#sandboxCanvas{width:100%;height:100%;display:block}
+.canvas-hud{
+  position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;
+  pointer-events:none;font-size:11px;font-family:var(--mono);color:var(--muted);
+}
+.hud-chip{
+  background:rgba(6,17,28,.82);border:1px solid rgba(35,70,105,.85);padding:4px 8px;border-radius:7px;
+  backdrop-filter:blur(4px);
+}
+.formula-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:8px 12px;border-radius:9px;background:var(--bg2);border:1px solid var(--border);
+  font-family:var(--mono);font-size:12px;color:#cbd5e1;
+}
+.formula-strip strong{color:#5eead4}
+.prompt-box{
+  padding:12px;border-radius:10px;background:rgba(11,27,43,.92);border:1px solid var(--border);
+  font-size:13px;line-height:1.65;color:var(--text);
+}
+.prompt-box .scenario-tag{
+  display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;
+  background:rgba(20,184,166,.18);color:#5eead4;margin-right:6px;
+}
+
+.inputs-group{display:flex;flex-direction:column;gap:10px}
+.input-row{
+  background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px;
+  display:flex;flex-direction:column;gap:6px;
+}
+.input-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.input-head label{font-weight:600;color:var(--text)}
+.input-head .unit{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.input-controls{display:flex;align-items:center;gap:8px}
+.input-controls input[type=range]{flex:1;accent-color:var(--teal);cursor:pointer}
+.num-box{
+  width:98px;padding:6px 8px;border-radius:7px;border:1px solid var(--border);background:var(--bg);
+  font-family:var(--mono);font-size:13px;font-weight:700;color:#5eead4;text-align:right;
+}
+.num-box:focus{outline:none;border-color:var(--teal)}
+.nudge-row{display:flex;gap:4px;flex-wrap:wrap}
+.nudge-btn{
+  padding:3px 7px;border-radius:6px;border:1px solid var(--border);background:var(--panel);
+  font-size:11px;font-family:var(--mono);cursor:pointer;color:var(--muted);
+}
+.nudge-btn:hover{border-color:var(--teal);color:var(--text)}
+
+.action-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn-primary{
+  grid-column:1 / -1;padding:10px 14px;border-radius:9px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;font-size:13px;font-weight:700;
+  transition:.15s;
+}
+.btn-primary:hover{filter:brightness(1.12)}
+.btn-sec{
+  padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);
+  color:var(--text);font-size:12px;font-weight:600;cursor:pointer;transition:.15s;
+}
+.btn-sec:hover{border-color:var(--teal);color:#5eead4}
+.btn-danger{
+  padding:7px 10px;border-radius:8px;border:1px solid rgba(244,63,94,.4);background:rgba(244,63,94,.12);
+  color:#fda4af;font-size:11px;font-weight:600;cursor:pointer;
+}
+.btn-danger:hover{background:rgba(244,63,94,.22)}
+
+.feedback-box{
+  padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);
+  font-size:12px;line-height:1.6;min-height:66px;
+}
+.feedback-box.ok{border-color:rgba(16,185,129,.6);background:rgba(16,185,129,.12);color:#a7f3d0}
+.feedback-box.err{border-color:rgba(244,63,94,.6);background:rgba(244,63,94,.12);color:#fecdd3}
+.feedback-box.hint{border-color:rgba(245,158,11,.6);background:rgba(245,158,11,.12);color:#fde68a}
+
+.history-list{display:flex;flex-direction:column;gap:4px;font-size:11px;font-family:var(--mono);color:var(--muted)}
+.history-row{
+  display:flex;justify-content:space-between;padding:4px 7px;border-radius:6px;background:var(--bg2);
+  border:1px solid rgba(35,70,105,.5);
+}
+
+.full-view{max-width:1400px;margin:0 auto;padding:14px 16px 24px;display:none}
+.full-view.active{display:block}
+.sandbox-grid{display:grid;grid-template-columns:1fr 360px;gap:14px}
+@media(max-width:960px){.sandbox-grid{grid-template-columns:1fr}}
+.codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.codex-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.codex-card h3{font-size:14px;color:#5eead4}
+.codex-formula{
+  font-family:var(--mono);font-size:12px;background:var(--bg2);border:1px solid var(--border);
+  padding:8px 10px;border-radius:8px;color:#e2e8f0;line-height:1.5;
+}
+.codex-note{font-size:12px;color:var(--muted);line-height:1.6}
+.codex-trap{font-size:11px;color:#fda4af;background:rgba(244,63,94,.1);padding:6px 8px;border-radius:7px;border:1px solid rgba(244,63,94,.28)}
+
+.overlay{
+  position:fixed;inset:0;background:rgba(4,12,21,.86);backdrop-filter:blur(7px);
+  display:flex;align-items:center;justify-content:center;z-index:60;padding:16px;
+}
+.overlay.hidden{display:none}
+.modal{
+  max-width:560px;width:100%;background:var(--panel);border:1px solid var(--border);
+  border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);
+}
+.modal h2{font-size:20px;font-weight:800;color:var(--text)}
+.modal p{font-size:13px;color:var(--muted);line-height:1.65}
+.feature-pills{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fpill{
+  padding:9px 10px;border-radius:9px;background:var(--bg2);border:1px solid var(--border);
+  font-size:12px;color:#cbd5e1;
+}
+.fpill b{color:#5eead4;display:block;margin-bottom:2px}
+.modal-actions{display:flex;gap:10px;margin-top:4px}
+.modal-actions button{flex:1}
+.kbd-hint{font-size:11px;color:var(--muted);text-align:center;font-family:var(--mono)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="back-btn" href="../../index.html" id="backLink">← <span data-i18n="back">图谱主页</span></a>
+    <div class="title-wrap">
+      <h1 data-i18n="appTitle">阿基米德浮沉与液面耦合工程台</h1>
+      <div class="sub" data-i18n="appSub">初中物理 · p-g8s2-05 · 浮力、阿基米德原理、浮沉条件与液面变化</div>
+    </div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="campaign" data-i18n="tabCampaign">18关战役</button>
+    <button class="tab-btn" data-tab="sandbox" data-i18n="tabSandbox">自由沙盒</button>
+    <button class="tab-btn" data-tab="codex" data-i18n="tabCodex">规律图鉴</button>
+  </nav>
+  <div class="tools">
+    <span class="pill-stat"><span class="star">★</span> <span id="statStars">0/54</span></span>
+    <span class="pill-stat"><span id="statCleared">0/18</span></span>
+    <button class="icon-btn" id="btnPause" title="Space">⏸</button>
+    <button class="icon-btn" id="btnMute" title="Audio">🔊</button>
+    <button class="icon-btn" id="btnLang">EN</button>
+  </div>
+</header>
+
+<main class="app-shell" id="viewCampaign">
+  <aside class="card">
+    <div class="card-title">
+      <span data-i18n="levelSelect">关卡序列 (L1–L4)</span>
+      <span class="badge">18 关</span>
+    </div>
+    <div class="tier-filters">
+      <button class="tier-pill active" data-tier="ALL">ALL</button>
+      <button class="tier-pill" data-tier="L1">L1</button>
+      <button class="tier-pill" data-tier="L2">L2</button>
+      <button class="tier-pill" data-tier="L3">L3</button>
+      <button class="tier-pill" data-tier="L4">L4</button>
+    </div>
+    <div class="level-list" id="levelList"></div>
+    <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--border)">
+      <span style="font-size:11px;color:var(--muted)" data-i18n="autoSaved">本地自动存档</span>
+      <button class="btn-danger" id="btnClearSave" data-i18n="clearSave">清除存档</button>
+    </div>
+  </aside>
+
+  <section class="card stage-card">
+    <div class="card-title">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0">
+        <span class="badge l1" id="lvlBadge">L1-1</span>
+        <span id="lvlTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">加载中...</span>
+      </div>
+      <span class="badge" id="engineTag">SCALE ENGINE</span>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="mainCanvas"></canvas>
+      <div class="canvas-hud">
+        <span class="hud-chip" id="hudTimer">00:00</span>
+        <span class="hud-chip" id="hudPar">Par: 1 试 / 50s</span>
+      </div>
+    </div>
+    <div class="formula-strip">
+      <span>物理内核：<strong id="formulaText">F浮 = G - F拉 = ρ液 g V排</strong></span>
+      <span id="liveMetric">g = 10 N/kg · ρ水 = 1.0 g/cm³</span>
+    </div>
+    <div class="prompt-box" id="promptBox"></div>
+  </section>
+
+  <aside class="card">
+    <div class="card-title">
+      <span data-i18n="consoleTitle">水静力学参数核验台</span>
+      <span style="font-size:11px;font-family:var(--mono);color:var(--muted)" id="attemptLabel">尝试: 0</span>
+    </div>
+    <div class="inputs-group" id="inputsGroup"></div>
+    <div class="action-bar">
+      <button class="btn-primary" id="btnSubmit" data-i18n="submitBtn">验证并提交方案 (Enter)</button>
+      <button class="btn-sec" id="btnHint" data-i18n="hintBtn">阶梯提示 (H)</button>
+      <button class="btn-sec" id="btnRetry" data-i18n="retryBtn">重置本关 (R)</button>
+      <button class="btn-sec" id="btnNext" style="grid-column:1/-1;display:none" data-i18n="nextBtn">进入下一关 →</button>
+    </div>
+    <div class="feedback-box" id="feedbackBox" data-i18n="readyMsg">调节参数或输入精确数值，观察左侧水槽受力矢量与液面变化后提交。</div>
+    <div class="card-title" style="margin-top:4px;font-size:12px">
+      <span data-i18n="recentRuns">最近 5 次通关记录</span>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </aside>
+</main>
+
+<section class="full-view" id="viewSandbox">
+  <div class="sandbox-grid">
+    <div class="card">
+      <div class="card-title">
+        <span data-i18n="sbTitle">水静力学双模自由实验室</span>
+        <div style="display:flex;gap:6px">
+          <button class="tab-btn active" id="sbModeTank" data-i18n="sbTank">水槽浮沉与液面台</button>
+          <button class="tab-btn" id="sbModeSub" data-i18n="sbSub">潜艇压载调平舱</button>
+        </div>
+      </div>
+      <div class="canvas-wrap" style="aspect-ratio:16/10;min-height:380px">
+        <canvas id="sandboxCanvas"></canvas>
+      </div>
+      <div class="formula-strip" id="sbFormula"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" data-i18n="sbControls">实时密度/体积/压载调节</div>
+      <div class="inputs-group" id="sbInputs"></div>
+      <div class="action-bar">
+        <button class="btn-primary" id="sbDropBtn" data-i18n="sbDrop">释放重测 / 触发浮沉动画</button>
+        <button class="btn-sec" id="sbResetBtn" style="grid-column:1/-1" data-i18n="sbReset">恢复默认参数</button>
+      </div>
+      <div class="feedback-box" id="sbReadout"></div>
+    </div>
+  </div>
+</section>
+
+<section class="full-view" id="viewCodex">
+  <div class="codex-grid" id="codexGrid"></div>
+</section>
+
+<div class="overlay" id="startOverlay">
+  <div class="modal">
+    <h2 data-i18n="startTitle">阿基米德浮沉与液面耦合工程台</h2>
+    <p data-i18n="startDesc">
+      欢迎进入初中物理《浮力与阿基米德原理》沉浸式工程工坊（统一取 g = 10 N/kg，ρ水 = 1.0 g/cm³）。你将通过弹簧测力计浸入曲线、密度计刻度、潜艇压载舱、冰块包铁融化液面悖论、溢水杯台秤守恒与深海打捞 Boss 18 道关卡，彻底掌握浮力与液面耦合规律。
+    </p>
+    <div class="feature-pills">
+      <div class="fpill"><b data-i18n="f1t">4 大实时水静力引擎</b><span data-i18n="f1d">称重 F-h 曲线 / 浮沉吃水 / 冰石液面 / 油水与打捞</span></div>
+      <div class="fpill"><b data-i18n="f2t">18 关 L1–L4 战役</b><span data-i18n="f2d">深度无关陷阱、空心鉴伪、抛石悖论与深海浮筒 Boss</span></div>
+      <div class="fpill"><b data-i18n="f3t">双模自由实验室</b><span data-i18n="f3d">自由配比密度与液面升降 / 潜艇中性悬浮调平</span></div>
+      <div class="fpill"><b data-i18n="f4t">三星 Par + 误区诊断</b><span data-i18n="f4d">精准拦截典型物理错解并本地自动存档</span></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="btnStartGame" data-i18n="startBtn">启动实验台 / 继续进度</button>
+    </div>
+    <div class="kbd-hint">Enter 提交 · H 提示 · R 重置 · Space 暂停</div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pauseOverlay">
+  <div class="modal" style="max-width:400px;text-align:center">
+    <h2 data-i18n="pauseTitle">实验台已暂停</h2>
+    <p data-i18n="pauseDesc">计时器已冻结，你可以随时返回继续实验或进入自由沙盒。</p>
+    <div class="modal-actions">
+      <button class="btn-primary" id="btnResume" data-i18n="resumeBtn">继续实验 (Space)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const I18N = {
+    zh: {
+      back: '图谱主页',
+      appTitle: '阿基米德浮沉与液面耦合工程台',
+      appSub: '初中物理 · p-g8s2-05 · 浮力、阿基米德原理、浮沉条件与液面变化',
+      tabCampaign: '18关战役', tabSandbox: '自由沙盒', tabCodex: '规律图鉴',
+      levelSelect: '关卡序列 (L1–L4)', autoSaved: '本地自动存档', clearSave: '清除存档',
+      consoleTitle: '水静力学参数核验台', submitBtn: '验证并提交方案 (Enter)',
+      hintBtn: '阶梯提示 (H)', retryBtn: '重置本关 (R)', nextBtn: '进入下一关 →',
+      readyMsg: '调节参数或输入精确数值，观察左侧水槽受力矢量与液面变化后提交。',
+      recentRuns: '最近 5 次通关记录',
+      sbTitle: '水静力学双模自由实验室', sbTank: '水槽浮沉与液面台', sbSub: '潜艇压载调平舱',
+      sbControls: '实时密度/体积/压载调节', sbDrop: '释放重测 / 触发浮沉动画', sbReset: '恢复默认参数',
+      startTitle: '阿基米德浮沉与液面耦合工程台',
+      startDesc: '欢迎进入初中物理《浮力与阿基米德原理》沉浸式工程工坊（统一取 g = 10 N/kg，ρ水 = 1.0 g/cm³）。你将通过弹簧测力计浸入曲线、密度计刻度、潜艇压载舱、冰块包铁融化液面悖论、溢水杯台秤守恒与深海打捞 Boss 18 道关卡，彻底掌握浮力与液面耦合规律。',
+      f1t: '4 大实时水静力引擎', f1d: '称重 F-h 曲线 / 浮沉吃水 / 冰石液面 / 油水与打捞',
+      f2t: '18 关 L1–L4 战役', f2d: '深度无关陷阱、空心鉴伪、抛石悖论与深海浮筒 Boss',
+      f3t: '双模自由实验室', f3d: '自由配比密度与液面升降 / 潜艇中性悬浮调平',
+      f4t: '三星 Par + 误区诊断', f4d: '精准拦截典型物理错解并本地自动存档',
+      startBtn: '启动实验台 / 继续进度', pauseTitle: '实验台已暂停',
+      pauseDesc: '计时器已冻结，你可以随时返回继续实验或进入自由沙盒。', resumeBtn: '继续实验 (Space)',
+      attempts: '尝试', noRuns: '暂无通关记录，完成任意关卡后自动写入。',
+      confirmClear: '确定清除所有星级与通关记录吗？',
+      clearedAll: '恭喜！你已通关全部 18 关阿基米德浮力与液面耦合挑战！'
+    },
+    en: {
+      back: 'Graph Home',
+      appTitle: 'Archimedes Buoyancy & Hydrostatic Lab',
+      appSub: 'Middle School Physics · p-g8s2-05 · Buoyancy, Archimedes Principle & Liquid Level Coupling',
+      tabCampaign: '18 Levels', tabSandbox: 'Sandbox', tabCodex: 'Law Codex',
+      levelSelect: 'Mission Track (L1–L4)', autoSaved: 'Auto-saved locally', clearSave: 'Clear Save',
+      consoleTitle: 'Hydrostatic Verification Console', submitBtn: 'Verify & Submit (Enter)',
+      hintBtn: 'Hint (H)', retryBtn: 'Reset Level (R)', nextBtn: 'Next Level →',
+      readyMsg: 'Adjust sliders or enter exact values, observe live force vectors & water levels, then submit.',
+      recentRuns: 'Recent 5 Clears',
+      sbTitle: 'Dual-Mode Hydrostatic Sandbox', sbTank: 'Buoyancy & Tank Level Lab', sbSub: 'Submarine Ballast Rig',
+      sbControls: 'Live Density / Volume / Ballast Controls', sbDrop: 'Drop / Re-simulate Physics', sbReset: 'Reset Defaults',
+      startTitle: 'Archimedes Buoyancy & Hydrostatic Lab',
+      startDesc: 'Welcome to the interactive workshop for Buoyancy & Archimedes Principle (g = 10 N/kg, ρ_water = 1.0 g/cm³). Master weighing F-h curves, hydrometers, submarine ballast, melting-ice & boat-stone paradoxes, overflow cup scales, and deep-sea pontoon salvage across 18 progressive missions.',
+      f1t: '4 Live Hydrostatic Engines', f1d: 'Spring Scale / Waterline / Ice-Stone Level / Oil-Water & Salvage',
+      f2t: '18 L1–L4 Missions', f2d: 'Depth-independence trap, hollow sphere, stone drop & salvage Boss',
+      f3t: 'Dual Sandbox', f3d: 'Free density-buoyancy tank + submarine neutral-buoyancy trim',
+      f4t: '3-Star Par & Diagnostics', f4d: 'Instant physics misconception checks with auto-save',
+      startBtn: 'Launch Lab / Resume', pauseTitle: 'Lab Paused',
+      pauseDesc: 'Timer frozen. Resume your mission or explore the Sandbox anytime.', resumeBtn: 'Resume (Space)',
+      attempts: 'Tries', noRuns: 'No cleared runs yet. Complete any level to log it here.',
+      confirmClear: 'Clear all saved stars and progress?',
+      clearedAll: 'Congratulations! You cleared all 18 Archimedes Buoyancy missions!'
+    }
+  };
+
+  /* ==================== 18 PYTHON-VERIFIED LEVELS ==================== */
+  const LEVELS = [
+    // ---- L1 (5) ----
+    {
+      id: 'L1-1', tier: 'L1', engine: 'scale', parSec: 50,
+      titleZh: '称重法测浮力与排开体积', titleEn: 'Weighing Method & Displaced Volume',
+      formula: 'F浮 = G - F拉,  V排 = F浮 / (ρ水 g)',
+      scenarioZh: '弹簧测力计实验', scenarioEn: 'Spring Scale Test',
+      promptZh: '一金属块在空气中用弹簧测力计测得重力 G = 8.0 N，将其完全浸没在水中时测力计示数变为 F拉 = 5.0 N（g=10 N/kg，ρ水=1.0 g/cm³）。求所受浮力 F浮 及金属块体积 V。',
+      promptEn: 'A metal block weighs G = 8.0 N in air and reads F_pull = 5.0 N fully submerged in water (g=10 N/kg). Find buoyant force F_b and volume V (cm³).',
+      vis: { mode: 'immersed', G: 8.0, Fpull: 5.0, liq: 'water' },
+      inputs: [
+        { key: 'fb', labelZh: '浮力 F浮 (N)', labelEn: 'Buoyancy F_b (N)', min: 0, max: 10, step: 0.5, def: 5.0, target: 3.0, tol: 0.05, nudges: [3.0, 5.0, 8.0] },
+        { key: 'vol', labelZh: '体积 V (cm³)', labelEn: 'Volume V (cm³)', min: 0, max: 1000, step: 50, def: 500, target: 300, tol: 5, nudges: [300, 500, 800] }
+      ],
+      hintsZh: [
+        '提示1：浸没时受力平衡 G = F拉 + F浮，因此 F浮 = 8.0 - 5.0 = 3.0 N。',
+        '提示2：V = V排 = F浮 / (ρ水 g) = 3.0 / 10⁴ m³ = 300 cm³（每 1 N 水浮力对应 100 cm³）。'
+      ],
+      hintsEn: [
+        'Hint 1: Equilibrium gives F_b = G - F_pull = 8.0 - 5.0 = 3.0 N.',
+        'Hint 2: V = F_b / (ρ_w g) = 300 cm³ (each 1 N in water equals 100 cm³).'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.fb - 5.0) < 0.1) return lang === 'zh' ? '误区：5.0 N 是水中弹簧测力计的拉力示数 F拉，浮力是示数减少量 G - F拉 = 3.0 N！' : 'Trap: 5.0 N is the tension reading F_pull; buoyancy is the reduction G - F_pull = 3.0 N!';
+        return null;
+      }
+    },
+    {
+      id: 'L1-2', tier: 'L1', engine: 'scale', parSec: 50,
+      titleZh: '阿基米德原理：清水 vs 煤油', titleEn: 'Archimedes: Water vs Kerosene',
+      formula: 'F浮 = ρ液 g V排',
+      scenarioZh: '液体密度影响', scenarioEn: 'Fluid Density Scaling',
+      promptZh: '体积为 V = 500 cm³ 的实心铁块先后完全浸没在清水（ρ水 = 1.0 g/cm³）和煤油（ρ油 = 0.8 g/cm³）中。分别求铁块在水中所受浮力 F水 与煤油中所受浮力 F油。',
+      promptEn: 'A solid 500 cm³ iron block is fully submerged in water (1.0 g/cm³) and kerosene (0.8 g/cm³). Find F_water and F_oil.',
+      vis: { mode: 'dual_liq', V: 500, rho1: 1.0, rho2: 0.8 },
+      inputs: [
+        { key: 'fw', labelZh: '水中浮力 F水 (N)', labelEn: 'F_water (N)', min: 0, max: 10, step: 0.5, def: 5.0, target: 5.0, tol: 0.05, nudges: [4.0, 5.0, 6.0] },
+        { key: 'fo', labelZh: '煤油浮力 F油 (N)', labelEn: 'F_oil (N)', min: 0, max: 10, step: 0.5, def: 5.0, target: 4.0, tol: 0.05, nudges: [4.0, 5.0] }
+      ],
+      hintsZh: [
+        '提示1：500 cm³ = 5×10⁻⁴ m³，水中 F水 = 1000 × 10 × 5×10⁻⁴ = 5.0 N。',
+        '提示2：煤油密度为水的 0.8 倍，同体积浸没时 F油 = 0.8 × 5.0 = 4.0 N。'
+      ],
+      hintsEn: [
+        'Hint 1: 500 cm³ = 5×10⁻⁴ m³ gives F_water = 1000×10×5e-4 = 5.0 N.',
+        'Hint 2: Oil density is 0.8× water, so F_oil = 0.8 × 5.0 = 4.0 N.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.fo - 5.0) < 0.1) return lang === 'zh' ? '误区：V排 相同但液体密度 ρ液 不同，煤油更轻（0.8 g/cm³），浮力更小！' : 'Trap: Same V_sub but lower fluid density (0.8 g/cm³) yields smaller buoyancy!';
+        return null;
+      }
+    },
+    {
+      id: 'L1-3', tier: 'L1', engine: 'float', parSec: 55,
+      titleZh: '漂浮平衡与吃水体积', titleEn: 'Floating Equilibrium & Draft',
+      formula: 'ρ物 < ρ水 → 漂浮: F浮 = G,  V排 / V物 = ρ物 / ρ水',
+      scenarioZh: '木块吃水分析', scenarioEn: 'Wood Block Waterline',
+      promptZh: '一块质量 m = 0.6 kg、体积 V = 1000 cm³ 的均匀木块轻放入足够深的水中。求木块密度 ρ木、静止漂浮时所受浮力 F浮，以及浸入水下的体积 V排。',
+      promptEn: 'A wood block of mass 0.6 kg and volume 1000 cm³ is placed in water. Find density ρ (g/cm³), floating buoyancy F_b (N), and submerged volume V_sub (cm³).',
+      vis: { mode: 'block', rhoObj: 0.6, rhoLiq: 1.0, V: 1000 },
+      inputs: [
+        { key: 'rho', labelZh: '木块密度 ρ木 (g/cm³)', labelEn: 'Density ρ (g/cm³)', min: 0.1, max: 2.0, step: 0.1, def: 0.6, target: 0.6, tol: 0.02, nudges: [0.6, 0.8, 1.0] },
+        { key: 'fb', labelZh: '漂浮浮力 F浮 (N)', labelEn: 'Buoyancy F_b (N)', min: 0, max: 12, step: 0.5, def: 10.0, target: 6.0, tol: 0.05, nudges: [6.0, 10.0] },
+        { key: 'vsub', labelZh: '浸入体积 V排 (cm³)', labelEn: 'Submerged V (cm³)', min: 0, max: 1000, step: 50, def: 1000, target: 600, tol: 10, nudges: [400, 600, 1000] }
+      ],
+      hintsZh: [
+        '提示1：ρ木 = 600 g / 1000 cm³ = 0.6 g/cm³ < 1.0，木块会上浮直至漂浮。',
+        '提示2：漂浮时 F浮 = G = mg = 6.0 N，故只需排开 600 cm³ 的水（占总体积 60%）。'
+      ],
+      hintsEn: [
+        'Hint 1: ρ = 600g / 1000cm³ = 0.6 g/cm³ < 1.0, so it floats.',
+        'Hint 2: Floating means F_b = G = 6.0 N, displacing only 600 cm³ (60% submerged).'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.fb - 10.0) < 0.2) return lang === 'zh' ? '经典陷阱！10 N 是“完全按入水底”时的最大浮力，木块密度小于水会自动漂浮，静止时 F浮 = G = 6.0 N！' : 'Classic trap! 10 N is full-submersion buoyancy; since ρ < 1.0 it floats with F_b = G = 6.0 N!';
+        return null;
+      }
+    },
+    {
+      id: 'L1-4', tier: 'L1', engine: 'float', parSec: 55,
+      titleZh: '沉底受力平衡与支持力', titleEn: 'Sunken Block & Normal Force',
+      formula: 'ρ物 > ρ水 → 沉底: F浮 = ρ水 g V物,  F支 = G - F浮',
+      scenarioZh: '容器底支持力', scenarioEn: 'Bottom Normal Force',
+      promptZh: '将质量 m = 2.7 kg、体积 V = 1000 cm³ 的实心铝块（ρ铝 = 2.7 g/cm³）放入水中，铝块沉至池底。求铝块所受浮力 F浮 以及池底对它的支持力 F支。',
+      promptEn: 'A solid aluminum block (m=2.7 kg, V=1000 cm³) sinks to the bottom of a water tank. Find buoyant force F_b and bottom normal force F_N.',
+      vis: { mode: 'block', rhoObj: 2.7, rhoLiq: 1.0, V: 1000 },
+      inputs: [
+        { key: 'fb', labelZh: '浮力 F浮 (N)', labelEn: 'Buoyancy F_b (N)', min: 0, max: 30, step: 1, def: 10, target: 10, tol: 0.1, nudges: [10, 17, 27] },
+        { key: 'fn', labelZh: '池底支持力 F支 (N)', labelEn: 'Normal Force F_N (N)', min: 0, max: 30, step: 1, def: 27, target: 17, tol: 0.1, nudges: [10, 17, 27] }
+      ],
+      hintsZh: [
+        '提示1：沉底时 V排 = V物 = 1000 cm³，故 F浮 = 10 N；铝块重力 G = 27 N。',
+        '提示2：竖直方向三力平衡 F浮 + F支 = G，得 F支 = 27 - 10 = 17 N。'
+      ],
+      hintsEn: [
+        'Hint 1: Fully submerged V_sub = 1000 cm³ gives F_b = 10 N; weight G = 27 N.',
+        'Hint 2: Vertical balance F_b + F_N = G gives F_N = 27 - 10 = 17 N.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.fn - 27) < 0.2) return lang === 'zh' ? '误区：27 N 是总重力 G，水已经帮池底分担了 10 N 的浮力！' : 'Trap: 27 N is total weight G; water already supports 10 N via buoyancy!';
+        return null;
+      }
+    },
+    {
+      id: 'L1-5', tier: 'L1', engine: 'scale', parSec: 55,
+      titleZh: '深度无关性陷阱：潜得越深浮力越大？', titleEn: 'Depth-Independence Trap',
+      formula: '完全浸没后 F浮 恒定，而液体压强 p = ρ液 g h 随深度增大',
+      scenarioZh: '深潜对比实验', scenarioEn: 'Deep Dive Misconception',
+      promptZh: '体积 V = 400 cm³ 的实心铁块完全浸没在水中，从水深 h₁ = 20 cm 处匀速下放至水深 h₂ = 50 cm 处。求在 h₂ = 50 cm 处铁块所受浮力 F浮，以及该深度处的水压强 p（Pa）。',
+      promptEn: 'A 400 cm³ iron block is lowered while fully submerged from depth h₁=20 cm to h₂=50 cm. Find buoyancy F_b (N) and hydrostatic pressure p (Pa) at h₂=50 cm.',
+      vis: { mode: 'depth', V: 400, h1: 20, h2: 50 },
+      inputs: [
+        { key: 'fb', labelZh: '50cm深处浮力 F浮 (N)', labelEn: 'F_b at 50cm (N)', min: 0, max: 12, step: 0.5, def: 10.0, target: 4.0, tol: 0.05, nudges: [4.0, 8.0, 10.0] },
+        { key: 'p', labelZh: '50cm深处水压强 p (Pa)', labelEn: 'Pressure p (Pa)', min: 0, max: 10000, step: 500, def: 2000, target: 5000, tol: 50, nudges: [2000, 4000, 5000] }
+      ],
+      hintsZh: [
+        '提示1：完全浸没后 V排 恒等于 400 cm³，上下表面压强差不变，因此浮力 F浮 恒为 4.0 N！',
+        '提示2：液体压强 p = ρ水 g h₂ = 1000 × 10 × 0.50 = 5000 Pa。'
+      ],
+      hintsEn: [
+        'Hint 1: Once submerged, V_sub stays 400 cm³ and top-bottom pressure difference is constant: F_b = 4.0 N!',
+        'Hint 2: Hydrostatic pressure p = ρgh = 1000 × 10 × 0.50 = 5000 Pa.'
+      ],
+      diagnose(v, lang) {
+        if (v.fb > 4.5) return lang === 'zh' ? '经典误区！浮力只取决于 ρ液 和 V排，完全浸没后无论潜多深，上下表面压力差恒定，浮力绝不会随深度增大！' : 'Classic misconception! Once fully submerged, buoyancy is independent of depth!';
+        return null;
+      }
+    },
+
+    // ---- L2 (5) ----
+    {
+      id: 'L2-1', tier: 'L2', engine: 'scale', parSec: 60,
+      titleZh: '无量筒双称法测固体密度', titleEn: 'Dual-Weigh Solid Density',
+      formula: 'ρ物 = [G / (G - F拉)] · ρ水',
+      scenarioZh: '阿基米德皇冠法', scenarioEn: 'Archimedes Crown Method',
+      promptZh: '没有量筒，只有弹簧测力计和一杯水。测得某矿石在空气中重 G = 5.0 N，完全浸没在水中时测力计示数 F拉 = 3.0 N。求水中浮力 F浮 与矿石密度 ρ石（g/cm³）。',
+      promptEn: 'Using only a spring scale and water: an ore sample weighs G=5.0 N in air and reads F=3.0 N submerged in water. Find F_b and ore density ρ (g/cm³).',
+      vis: { mode: 'immersed', G: 5.0, Fpull: 3.0, liq: 'water' },
+      inputs: [
+        { key: 'fb', labelZh: '浮力 F浮 (N)', labelEn: 'F_b (N)', min: 0, max: 5, step: 0.5, def: 2.0, target: 2.0, tol: 0.05, nudges: [2.0, 3.0] },
+        { key: 'rho', labelZh: '矿石密度 ρ石 (g/cm³)', labelEn: 'Density ρ (g/cm³)', min: 1.0, max: 5.0, step: 0.1, def: 1.6, target: 2.5, tol: 0.05, nudges: [1.67, 2.5, 3.0] }
+      ],
+      hintsZh: [
+        '提示1：F浮 = 5.0 - 3.0 = 2.0 N，对应排开水体积 V = 200 cm³。',
+        '提示2：矿石质量 m = 500 g，密度 ρ = 500 / 200 = 2.5 g/cm³（或直接 G/F浮 = 5/2 = 2.5）。'
+      ],
+      hintsEn: [
+        'Hint 1: F_b = 5.0 - 3.0 = 2.0 N, so V = 200 cm³.',
+        'Hint 2: ρ = (G / F_b) × ρ_water = (5.0 / 2.0) × 1.0 = 2.5 g/cm³.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.rho - 1.67) < 0.15) return lang === 'zh' ? '误区：你算成了 G/F拉 = 5/3！分母应是浮力 F浮 = G - F拉 = 2.0 N。' : 'Trap: Divide G by F_b (2.0 N), not by F_pull (3.0 N)!';
+        return null;
+      }
+    },
+    {
+      id: 'L2-2', tier: 'L2', engine: 'scale', parSec: 75,
+      titleZh: 'F拉-h 浸入图像逆推圆柱体', titleEn: 'Reverse-Engineer F-h Curve',
+      formula: '拐点深度 = 圆柱高 H,  平台下降量 = F浮max,  S = V / H',
+      scenarioZh: '图像解构实验', scenarioEn: 'Graph Telemetry Analysis',
+      promptZh: '一实心圆柱体从刚接触水面开始匀速竖直下放，左侧 F拉-h 曲线显示：h=0 时 F拉 = 12 N；随浸入深度增大线性下降，当 h ≥ 10 cm 后示数恒定为 8 N。求完全浸没浮力 F浮、圆柱密度 ρ 及底面积 S。',
+      promptEn: 'A solid cylinder lowers into water: F=12 N at h=0, decreases linearly, and plateaus at F=8 N for h ≥ 10 cm. Find F_b (N), density ρ (g/cm³), and base area S (cm²).',
+      vis: { mode: 'fh_graph', G: 12, Fmin: 8, H: 10 },
+      inputs: [
+        { key: 'fb', labelZh: '最大浮力 F浮 (N)', labelEn: 'Max F_b (N)', min: 0, max: 12, step: 0.5, def: 4, target: 4.0, tol: 0.1, nudges: [4, 8] },
+        { key: 'rho', labelZh: '圆柱密度 ρ (g/cm³)', labelEn: 'Density ρ (g/cm³)', min: 1.0, max: 6.0, step: 0.1, def: 1.5, target: 3.0, tol: 0.05, nudges: [1.5, 3.0, 4.0] },
+        { key: 's', labelZh: '底面积 S (cm²)', labelEn: 'Base Area S (cm²)', min: 10, max: 100, step: 5, def: 40, target: 40, tol: 1, nudges: [30, 40, 80] }
+      ],
+      hintsZh: [
+        '提示1：平台值 8 N 说明完全浸没浮力 F浮 = 12 - 8 = 4 N，拐点 h = 10 cm 即为圆柱高度 H。',
+        '提示2：ρ = (G/F浮)·ρ水 = (12/4) = 3.0 g/cm³；V = 400 cm³，故 S = V / H = 400 / 10 = 40 cm²。'
+      ],
+      hintsEn: [
+        'Hint 1: Plateau at 8 N gives F_b = 12 - 8 = 4 N; knee at h = 10 cm is cylinder height H.',
+        'Hint 2: ρ = 12/4 = 3.0 g/cm³; V = 400 cm³ so S = 400 / 10 = 40 cm².'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.rho - 1.5) < 0.1) return lang === 'zh' ? '误区：1.5 = 12/8 用错了分母，应除以浮力 4 N 而非拉力 8 N！' : 'Trap: 12/8 uses F_pull; divide G=12 by F_b=4!';
+        return null;
+      }
+    },
+    {
+      id: 'L2-3', tier: 'L2', engine: 'float', parSec: 60,
+      titleZh: '密度计刻度：为何上小下大？', titleEn: 'Hydrometer Scale Principle',
+      formula: '始终漂浮: F浮 = G (恒定) → ρ液 V排 = m (反比)',
+      scenarioZh: '比重计校准', scenarioEn: 'Hydrometer Calibration',
+      promptZh: '一支总质量 m = 20 g 的玻璃密度计分别漂浮在清水（1.0 g/cm³）和浓盐水（1.25 g/cm³）中。求它在盐水中所受浮力 F浮，以及在盐水中浸入的体积 V₂（对比清水的 20 cm³）。',
+      promptEn: 'A 20 g hydrometer floats in water (1.0 g/cm³) and brine (1.25 g/cm³). Find its buoyancy F_b (N) in brine and submerged volume V₂ (cm³).',
+      vis: { mode: 'hydro', m: 20, rho1: 1.0, rho2: 1.25 },
+      inputs: [
+        { key: 'fb', labelZh: '盐水中浮力 F浮 (N)', labelEn: 'F_b in Brine (N)', min: 0.05, max: 0.5, step: 0.05, def: 0.25, target: 0.2, tol: 0.01, nudges: [0.2, 0.25] },
+        { key: 'v2', labelZh: '盐水浸入体积 V₂ (cm³)', labelEn: 'V₂ in Brine (cm³)', min: 5, max: 30, step: 1, def: 20, target: 16, tol: 0.5, nudges: [16, 20, 25] }
+      ],
+      hintsZh: [
+        '提示1：同一支密度计在任何液体中都漂浮，浮力始终等于自身重力 G = 0.02 kg × 10 = 0.2 N！',
+        '提示2：V₂ = m / ρ盐 = 20 / 1.25 = 16 cm³，浸入更浅所以高密度刻度在下方。'
+      ],
+      hintsEn: [
+        'Hint 1: A floating hydrometer always has F_b = G = 0.2 N regardless of fluid density!',
+        'Hint 2: V₂ = 20 / 1.25 = 16 cm³ (floats higher, so higher-density ticks sit lower).'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.fb - 0.25) < 0.02) return lang === 'zh' ? '经典陷阱！盐水密度虽大，但密度计会上浮减小 V排，漂浮时 F浮 永远等于 G = 0.2 N！' : 'Classic trap! Denser brine makes the hydrometer rise; floating buoyancy stays equal to G = 0.2 N!';
+        return null;
+      }
+    },
+    {
+      id: 'L2-4', tier: 'L2', engine: 'float', parSec: 70,
+      titleZh: '潜艇压载水舱中性悬浮', titleEn: 'Submarine Neutral Buoyancy Trim',
+      formula: '悬浮条件: (m₀ + m水)g = ρ海 g V艇',
+      scenarioZh: '潜艇水舱配重', scenarioEn: 'Ballast Tank Trim',
+      promptZh: '某潜艇排水总体积 V = 2000 m³，空载艇体质量 m₀ = 1600 吨，潜航在海水中（ρ海 = 1.03×10³ kg/m³）。求完全潜入时的总浮力 F浮（单位 MN，1 MN = 10⁶ N），以及实现水中悬浮需向压载舱注水的质量 m水（吨）。',
+      promptEn: 'A submarine (V=2000 m³, hull mass 1600 t) dives in seawater (1030 kg/m³). Find submerged buoyancy F_b (MN) and ballast water mass m_w (tons) for neutral suspension.',
+      vis: { mode: 'sub', V: 2000, m0: 1600, rhoSea: 1030 },
+      inputs: [
+        { key: 'fb', labelZh: '总浮力 F浮 (MN)', labelEn: 'Buoyancy F_b (MN)', min: 15, max: 25, step: 0.1, def: 20.0, target: 20.6, tol: 0.1, nudges: [20.0, 20.6] },
+        { key: 'mw', labelZh: '注入压载水 m水 (吨)', labelEn: 'Ballast Water (tons)', min: 0, max: 1000, step: 10, def: 400, target: 460, tol: 5, nudges: [400, 460, 500] }
+      ],
+      hintsZh: [
+        '提示1：F浮 = 1030 × 10 × 2000 = 2.06×10⁷ N = 20.6 MN，对应总排水质量 2060 吨。',
+        '提示2：悬浮要求总质量 = 2060 吨，故需注水 m水 = 2060 - 1600 = 460 吨。'
+      ],
+      hintsEn: [
+        'Hint 1: F_b = 1030 × 10 × 2000 = 20.6 MN, matching 2060 tons of seawater.',
+        'Hint 2: Ballast mass = 2060 - 1600 = 460 tons.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.mw - 400) < 15) return lang === 'zh' ? '误区：400 吨是按淡水密度 1000 kg/m³ 算的，海水密度为 1030 kg/m³！' : 'Trap: 400 tons used freshwater 1000 kg/m³ instead of seawater 1030 kg/m³!';
+        return null;
+      }
+    },
+    {
+      id: 'L2-5', tier: 'L2', engine: 'float', parSec: 70,
+      titleZh: '空心铜球鉴伪与水底浮力', titleEn: 'Hollow Copper Sphere Audit',
+      formula: 'V实 = m / ρ铜,  V空 = V总 - V实,  ρ均 = m / V总',
+      scenarioZh: '空心结构检测', scenarioEn: 'Cavity & Sink Check',
+      promptZh: '一个质量 m = 178 g、外观总体积 V = 40 cm³ 的铜球（ρ铜 = 8.9 g/cm³）投入水中。请计算其内部实心铜体积 V实、空心部分体积 V空，并判断沉浮后求出水中静止时的浮力 F浮（N）。',
+      promptEn: 'A copper sphere (m=178 g, outer V=40 cm³, ρ_Cu=8.9 g/cm³) is dropped into water. Find solid copper volume V_solid, cavity volume V_cav, and resting buoyancy F_b (N).',
+      vis: { mode: 'hollow', m: 178, V: 40, rhoMat: 8.9 },
+      inputs: [
+        { key: 'vsol', labelZh: '实心铜体积 V实 (cm³)', labelEn: 'Solid Cu V (cm³)', min: 0, max: 40, step: 1, def: 20, target: 20, tol: 0.5, nudges: [20, 25] },
+        { key: 'vcav', labelZh: '空心体积 V空 (cm³)', labelEn: 'Cavity V (cm³)', min: 0, max: 40, step: 1, def: 20, target: 20, tol: 0.5, nudges: [15, 20] },
+        { key: 'fb', labelZh: '水中静止浮力 F浮 (N)', labelEn: 'Buoyancy F_b (N)', min: 0, max: 2.0, step: 0.02, def: 1.78, target: 0.4, tol: 0.02, nudges: [0.2, 0.4, 1.78] }
+      ],
+      hintsZh: [
+        '提示1：V实 = 178 / 8.9 = 20 cm³，故空心体积 V空 = 40 - 20 = 20 cm³。',
+        '提示2：平均密度 ρ均 = 178 / 40 = 4.45 g/cm³ > 1.0，铜球仍会沉底！故 V排 = 40 cm³，F浮 = 0.4 N。'
+      ],
+      hintsEn: [
+        'Hint 1: V_solid = 178 / 8.9 = 20 cm³, leaving V_cav = 20 cm³.',
+        'Hint 2: Mean density 178/40 = 4.45 g/cm³ > 1.0 so it still sinks! V_sub = 40 cm³ → F_b = 0.4 N.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.fb - 1.78) < 0.08) return lang === 'zh' ? '陷阱！空心球不一定能漂浮，它的平均密度 4.45 > 1.0 仍会沉底，浮力按总外体积 40 cm³ 算得 0.4 N，而非重力 1.78 N！' : 'Trap! Hollow does not guarantee floating: mean density 4.45 > 1.0 still sinks, so F_b = 0.4 N, not G=1.78 N!';
+        return null;
+      }
+    },
+
+    // ---- L3 (4) ----
+    {
+      id: 'L3-1', tier: 'L3', engine: 'layered', parSec: 75,
+      titleZh: '油水双液层界面平衡', titleEn: 'Oil-Water Interface Balance',
+      formula: 'ρ物 V = ρ油 (V - V水) + ρ水 V水',
+      scenarioZh: '双液分层浮力', scenarioEn: 'Two-Fluid Stratification',
+      promptZh: '体积 V = 500 cm³、密度 ρ物 = 0.9 g/cm³ 的匀质立方体静止在煤油（0.8 g/cm³，上层）与清水（1.0 g/cm³，下层）的交界面上且完全被液体覆盖。求浸入下层水中的体积 V水 与总浮力 F浮。',
+      promptEn: 'A 500 cm³ cube (ρ=0.9 g/cm³) rests fully covered at the interface of oil (0.8) and water (1.0). Find volume submerged in water V_w (cm³) and total buoyancy F_b (N).',
+      vis: { mode: 'oil_water', V: 500, rhoObj: 0.9, rhoTop: 0.8, rhoBot: 1.0 },
+      inputs: [
+        { key: 'vw', labelZh: '浸入水中体积 V水 (cm³)', labelEn: 'Volume in Water (cm³)', min: 0, max: 500, step: 25, def: 450, target: 250, tol: 5, nudges: [250, 450] },
+        { key: 'fb', labelZh: '总浮力 F浮 (N)', labelEn: 'Total F_b (N)', min: 0, max: 6, step: 0.1, def: 4.5, target: 4.5, tol: 0.05, nudges: [4.0, 4.5, 5.0] }
+      ],
+      hintsZh: [
+        '提示1：上层煤油也提供浮力！平衡方程：0.8(500 - V水) + 1.0·V水 = 0.9 × 500。',
+        '提示2：解得 0.2 V水 = 50 → V水 = 250 cm³（油水各占一半），悬浮总浮力 F浮 = G = 4.5 N。'
+      ],
+      hintsEn: [
+        'Hint 1: Both fluids push upward: 0.8(500 - V_w) + 1.0·V_w = 0.9 × 500.',
+        'Hint 2: V_w = 250 cm³ (50/50 split), total buoyancy F_b = G = 4.5 N.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.vw - 450) < 15) return lang === 'zh' ? '误区：450 cm³ 是暴露在空气中时的吃水体积，上层煤油也提供了向上浮力，帮水托起了一半！' : 'Trap: 450 cm³ ignores the upward buoyancy from the top oil layer!';
+        return null;
+      }
+    },
+    {
+      id: 'L3-2', tier: 'L3', engine: 'layered', parSec: 75,
+      titleZh: '水底系绳木块剪断后液面下降', titleEn: 'Tethered Wood Snap & Level Drop',
+      formula: 'T = F浮 - G,  Δh = (V物 - V漂) / S容',
+      scenarioZh: '张力与液面联动', scenarioEn: 'Tether Release Coupling',
+      promptZh: '底面积 S容 = 200 cm² 的柱形水槽中，体积 V = 500 cm³、密度 0.6 g/cm³ 的木块被细线拉在池底完全浸没。求细线拉力 T；若剪断细线木块上浮至稳定漂浮，水面将下降多少 Δh（cm）？',
+      promptEn: 'In a 200 cm² tank, a 500 cm³ wood block (ρ=0.6) is tethered fully submerged. Find tether tension T (N) and water level drop Δh (cm) after cutting the cord.',
+      vis: { mode: 'tether', V: 500, rhoObj: 0.6, Stank: 200 },
+      inputs: [
+        { key: 't', labelZh: '细线拉力 T (N)', labelEn: 'Tension T (N)', min: 0, max: 6, step: 0.5, def: 3.0, target: 2.0, tol: 0.05, nudges: [2.0, 3.0, 5.0] },
+        { key: 'dh', labelZh: '水面下降 Δh (cm)', labelEn: 'Level Drop Δh (cm)', min: 0, max: 3, step: 0.1, def: 1.5, target: 1.0, tol: 0.05, nudges: [1.0, 1.5, 2.5] }
+      ],
+      hintsZh: [
+        '提示1：浸没时 F浮 = 5.0 N，木块重力 G = 3.0 N，故绳拉力 T = 5.0 - 3.0 = 2.0 N。',
+        '提示2：剪断后漂浮只需排开 V漂 = 300 cm³，排开体积减少 200 cm³，故 Δh = 200 / 200 = 1.0 cm。'
+      ],
+      hintsEn: [
+        'Hint 1: F_b = 5.0 N, G = 3.0 N, so T = 5.0 - 3.0 = 2.0 N.',
+        'Hint 2: Floating displaces 300 cm³ instead of 500 cm³, so Δh = 200 / 200 = 1.0 cm.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.dh - 1.5) < 0.1) return lang === 'zh' ? '误区：1.5 = 300/200 用的是留下的吃水体积，水面下降量对应“露出水面的体积” 500 - 300 = 200 cm³！' : 'Trap: Drop depends on the exposed volume (500 - 300 = 200 cm³), not the remaining submerged volume!';
+        return null;
+      }
+    },
+    {
+      id: 'L3-3', tier: 'L3', engine: 'ice', parSec: 80,
+      titleZh: '液面悖论：纯冰 vs 冰包铁块融化', titleEn: 'Melting Ice & Iron Inclusion Paradox',
+      formula: '纯冰: V化 = V排 → Δh=0;  包铁: ΔV = V排铁 - V铁 > 0 → 液面下降',
+      scenarioZh: '经典熔冰液面题', scenarioEn: 'Ice-Melt Meniscus Test',
+      promptZh: '底面积 S = 100 cm² 的圆柱烧杯盛水：① 漂浮一块 90 g 纯冰，完全融化后水面变化 Δh₁（cm）是多少？② 若换为“90 g 冰内冻着一块 78 g、体积 10 cm³ 的铁块”漂浮，冰全融化铁块沉底后，水面下降 Δh₂（cm）是多少？',
+      promptEn: 'In a 100 cm² beaker: (1) 90 g pure ice floats and melts—find level change Δh₁ (cm). (2) 90 g ice enclosing a 78 g, 10 cm³ iron block floats then melts—find level drop Δh₂ (cm).',
+      vis: { mode: 'ice_iron', S: 100, mIce: 90, mIron: 78, vIron: 10 },
+      inputs: [
+        { key: 'dh1', labelZh: '① 纯冰融化 Δh₁ (cm)', labelEn: '1. Pure Ice Δh₁ (cm)', min: -1, max: 1, step: 0.1, def: 0.1, target: 0.0, tol: 0.02, nudges: [0.0, 0.1] },
+        { key: 'dh2', labelZh: '② 冰包铁下降 Δh₂ (cm)', labelEn: '2. Ice+Iron Drop Δh₂ (cm)', min: 0, max: 1.5, step: 0.02, def: 0.78, target: 0.68, tol: 0.02, nudges: [0.68, 0.78, 0.9] }
+      ],
+      hintsZh: [
+        '提示1：90 g 纯冰漂浮排开 90 cm³ 水，化水后恰好也是 90 cm³，故 Δh₁ = 0！',
+        '提示2：铁块在冰里时靠浮力支承排开 78 cm³ 水；沉底后只排开自身 10 cm³，减少 68 cm³ → Δh₂ = 68 / 100 = 0.68 cm。'
+      ],
+      hintsEn: [
+        'Hint 1: 90 g floating ice displaces 90 cm³ water and melts into 90 cm³ water → Δh₁ = 0.',
+        'Hint 2: Iron displaced 78 cm³ while floating, then only 10 cm³ after sinking → drop = (78-10)/100 = 0.68 cm.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.dh2 - 0.78) < 0.03) return lang === 'zh' ? '误区：铁块沉入杯底后仍占据自身 10 cm³ 的体积，减少量是 78 - 10 = 68 cm³，不是 78！' : 'Trap: The sunken iron still displaces its own 10 cm³ volume; net reduction is 78 - 10 = 68 cm³!';
+        return null;
+      }
+    },
+    {
+      id: 'L3-4', tier: 'L3', engine: 'ice', parSec: 75,
+      titleZh: '阿基米德抛石悖论：船上石头投入水池', titleEn: 'Boat-Stone Throw Paradox',
+      formula: 'V₁ = m石 / ρ水,  V₂ = m石 / ρ石,  Δh = (V₁ - V₂) / S',
+      scenarioZh: '船石抛投实验', scenarioEn: 'Boat-to-Pool Stone Drop',
+      promptZh: '面积 S = 400 cm² 的水槽中，小船载着一块质量 m = 400 g、密度 ρ = 2.5 g/cm³ 的石块漂浮。现将石块从船上取出直接投入水中沉底。求石块在船上时额外排开的水体积 V₁、沉底后自身体积 V₂，以及水面下降 Δh（cm）。',
+      promptEn: 'In a 400 cm² pool, a boat carries a 400 g stone (ρ=2.5 g/cm³). Throw the stone overboard so it sinks. Find extra displaced water V₁ on boat, stone volume V₂, and level drop Δh (cm).',
+      vis: { mode: 'boat_stone', S: 400, mStone: 400, rhoStone: 2.5 },
+      inputs: [
+        { key: 'v1', labelZh: '在船上额外 V₁ (cm³)', labelEn: 'On-Boat V₁ (cm³)', min: 100, max: 600, step: 20, def: 400, target: 400, tol: 5, nudges: [160, 400] },
+        { key: 'v2', labelZh: '沉底后排开 V₂ (cm³)', labelEn: 'Sunken V₂ (cm³)', min: 50, max: 400, step: 10, def: 160, target: 160, tol: 5, nudges: [160, 200] },
+        { key: 'dh', labelZh: '水面下降 Δh (cm)', labelEn: 'Level Drop Δh (cm)', min: 0, max: 2.0, step: 0.05, def: 0.4, target: 0.6, tol: 0.02, nudges: [0.4, 0.6, 1.0] }
+      ],
+      hintsZh: [
+        '提示1：石块在船上时被完全托起，需额外排开等重的水 V₁ = 400 g / 1.0 = 400 cm³。',
+        '提示2：投入水中沉底后只排开自身体积 V₂ = 400 / 2.5 = 160 cm³，故 Δh = (400 - 160) / 400 = 0.60 cm。'
+      ],
+      hintsEn: [
+        'Hint 1: On the boat it displaces its weight in water: V₁ = 400 cm³.',
+        'Hint 2: Sunk it displaces its volume: V₂ = 400/2.5 = 160 cm³, so Δh = 240/400 = 0.60 cm.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.dh - 0.4) < 0.05) return lang === 'zh' ? '误区：0.4 = 160/400 算的是 V₂/S，应使用差值 (V₁ - V₂)/S = 240/400 = 0.60 cm！' : 'Trap: Use the difference (V₁ - V₂)/S = 240/400 = 0.60 cm!';
+        return null;
+      }
+    },
+
+    // ---- L4 (4) ----
+    {
+      id: 'L4-1', tier: 'L4', engine: 'scale', parSec: 75,
+      titleZh: '无量筒双液法测未知液体密度', titleEn: 'Dual-Fluid Unknown Density',
+      formula: 'ρ液 = [(G - F₂) / (G - F₁)] · ρ水',
+      scenarioZh: '等体积浮力比', scenarioEn: 'Equal-Volume Buoyancy Ratio',
+      promptZh: '一金属块在空气中重 G = 10 N，完全浸没在水中测力计示数 F₁ = 6.0 N，完全浸没在未知液体中示数 F₂ = 5.2 N。求水中浮力 F浮1、未知液浮力 F浮2 及未知液体密度 ρ液（g/cm³）。',
+      promptEn: 'A metal block weighs G=10 N in air, reads F₁=6.0 N in water, and F₂=5.2 N in an unknown liquid. Find F_b1, F_b2, and unknown liquid density ρ_liq (g/cm³).',
+      vis: { mode: 'dual_scale', G: 10, F1: 6.0, F2: 5.2 },
+      inputs: [
+        { key: 'fb1', labelZh: '水中浮力 F浮1 (N)', labelEn: 'F_b1 in Water (N)', min: 0, max: 10, step: 0.2, def: 4.0, target: 4.0, tol: 0.05, nudges: [4.0, 6.0] },
+        { key: 'fb2', labelZh: '未知液浮力 F浮2 (N)', labelEn: 'F_b2 in Liquid (N)', min: 0, max: 10, step: 0.2, def: 4.8, target: 4.8, tol: 0.05, nudges: [4.8, 5.2] },
+        { key: 'rho', labelZh: '未知液密度 ρ液 (g/cm³)', labelEn: 'Density ρ_liq (g/cm³)', min: 0.5, max: 2.0, step: 0.05, def: 0.85, target: 1.2, tol: 0.02, nudges: [0.87, 1.2, 1.5] }
+      ],
+      hintsZh: [
+        '提示1：F浮1 = 10 - 6.0 = 4.0 N，F浮2 = 10 - 5.2 = 4.8 N。',
+        '提示2：同一金属块完全浸没时 V排 相同，故 ρ液 / ρ水 = F浮2 / F浮1 = 4.8 / 4.0 = 1.2 g/cm³。'
+      ],
+      hintsEn: [
+        'Hint 1: F_b1 = 4.0 N, F_b2 = 4.8 N.',
+        'Hint 2: Same V_sub implies ρ_liq = (4.8 / 4.0) × 1.0 = 1.2 g/cm³.'
+      ],
+      diagnose(v, lang) {
+        if (v.rho < 1.0) return lang === 'zh' ? '误区：未知液体中测力计示数更小，说明浮力更大，因此未知液体密度必大于水（1.2 > 1.0）！' : 'Trap: Smaller scale reading means larger buoyancy, so liquid is denser than water (1.2 > 1.0)!';
+        return null;
+      }
+    },
+    {
+      id: 'L4-2', tier: 'L4', engine: 'layered', parSec: 85,
+      titleZh: '注水临界上浮与最小加水量', titleEn: 'Water-Pour Liftoff Threshold',
+      formula: 'h₀ = (ρ物 / ρ水) H,  V水 = (S容 - S物) · h₀',
+      scenarioZh: '底部脱离临界点', scenarioEn: 'Critical Liftoff Volume',
+      promptZh: '底面积 S容 = 200 cm² 的柱形容器底面静置着高 H = 10 cm、底面积 S物 = 100 cm²、密度 ρ物 = 0.6 g/cm³ 的柱体木块（底部不密合）。缓慢倒水，求木块刚要离开底面时的临界水深 h₀（cm），以及此时总共倒入的水体积 V水（cm³）。',
+      promptEn: 'In a 200 cm² cylindrical tank sits a wooden block (H=10 cm, S_obj=100 cm², ρ=0.6). Pour water slowly: find critical liftoff depth h₀ (cm) and minimum water volume V_w (cm³).',
+      vis: { mode: 'liftoff', Stank: 200, Sobj: 100, H: 10, rhoObj: 0.6 },
+      inputs: [
+        { key: 'h0', labelZh: '临界水深 h₀ (cm)', labelEn: 'Liftoff Depth h₀ (cm)', min: 0, max: 10, step: 0.5, def: 6.0, target: 6.0, tol: 0.1, nudges: [5.0, 6.0, 8.0] },
+        { key: 'vw', labelZh: '倒入水体积 V水 (cm³)', labelEn: 'Water Volume V_w (cm³)', min: 0, max: 1500, step: 50, def: 1200, target: 600, tol: 10, nudges: [600, 1000, 1200] }
+      ],
+      hintsZh: [
+        '提示1：刚要脱离底面时 F浮 = G → ρ水 S物 h₀ = ρ物 S物 H → h₀ = 0.6 × 10 = 6.0 cm。',
+        '提示2：水只填充在容器与木块之间的环隙中：V水 = (200 - 100) × 6.0 = 600 cm³（不是 200×6）！'
+      ],
+      hintsEn: [
+        'Hint 1: Liftoff occurs when F_b = G → h₀ = (0.6/1.0) × 10 = 6.0 cm.',
+        'Hint 2: Water fills only the annular gap: V_w = (200 - 100) × 6.0 = 600 cm³!'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.vw - 1200) < 30) return lang === 'zh' ? '经典陷阱！1200 = 200×6 忘了减去木块本身占据的截面积 S物 = 100 cm²！' : 'Classic trap! Subtract the block cross-section S_obj = 100 cm² from S_tank = 200 cm²!';
+        return null;
+      }
+    },
+    {
+      id: 'L4-3', tier: 'L4', engine: 'layered', parSec: 85,
+      titleZh: '溢水杯电子台秤示数守恒', titleEn: 'Overflow Beaker Scale Conservation',
+      formula: 'N = G₀ + G物 - G溢  (漂浮: G物=G溢 → 不变; 沉底: G物>G溢 → 增大)',
+      scenarioZh: '溢水台秤实验', scenarioEn: 'Overflow Scale Dynamics',
+      promptZh: '装满水的溢水杯放在电子台秤上，总重 G₀ = 15 N。① 轻放重 3 N 的木块（漂浮，溢水流出台秤外），求台秤示数 N₁；② 取出木块补满水后，轻放重 5 N、体积 200 cm³ 的石块（沉底），求此时台秤示数 N₂。',
+      promptEn: 'A full overflow beaker on a scale weighs G₀ = 15 N. (1) Float a 3 N wood block (overflow exits scale)—find scale reading N₁. (2) Refill and drop a 5 N, 200 cm³ stone (sinks)—find N₂.',
+      vis: { mode: 'overflow', G0: 15, Gwood: 3, Gstone: 5, Vstone: 200 },
+      inputs: [
+        { key: 'n1', labelZh: '① 放木块后示数 N₁ (N)', labelEn: '1. With Wood N₁ (N)', min: 12, max: 22, step: 0.5, def: 18, target: 15.0, tol: 0.1, nudges: [15, 18] },
+        { key: 'n2', labelZh: '② 放石块后示数 N₂ (N)', labelEn: '2. With Stone N₂ (N)', min: 12, max: 22, step: 0.5, def: 20, target: 18.0, tol: 0.1, nudges: [15, 18, 20] }
+      ],
+      hintsZh: [
+        '提示1：木块漂浮时 G溢 = F浮 = G木 = 3 N，放进 3 N 溢出 3 N，台秤示数 N₁ 仍为 15 N！',
+        '提示2：石块沉底时排开 200 cm³ 水（G溢 = 2 N），净增 5 - 2 = 3 N，故 N₂ = 15 + 3 = 18 N。'
+      ],
+      hintsEn: [
+        'Hint 1: Floating wood spills G_spill = F_b = 3 N, so net change is 0 → N₁ = 15 N.',
+        'Hint 2: Sinking stone spills only 200 cm³ (2 N), so N₂ = 15 + 5 - 2 = 18 N.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.n1 - 18) < 0.2) return lang === 'zh' ? '误区：满溢水杯放漂浮物时，溢出水的重力恰好等于物重，台秤示数保持 15 N 不变！' : 'Trap: A floating object in a full overflow cup spills its own weight—scale stays 15 N!';
+        if (Math.abs(v.n2 - 20) < 0.2) return lang === 'zh' ? '误区：20 N 忘记扣掉石块排开溢出的 2 N 水重了！' : 'Trap: Subtract the 2 N of spilled water from 15 + 5!';
+        return null;
+      }
+    },
+    {
+      id: 'L4-4', tier: 'L4', engine: 'layered', parSec: 95,
+      titleZh: 'BOSS：深海沉船充气浮筒打捞', titleEn: 'BOSS: Deep-Sea Pontoon Salvage',
+      formula: 'F浮0 = ρ水 g V₀,  F支 = G - F浮0,  V气 ≥ F支 / (ρ水 g)',
+      scenarioZh: '终极打捞实战', scenarioEn: 'Final Salvage Boss',
+      promptZh: '深水打捞池底有一件质量 m = 3000 kg、体积 V₀ = 0.5 m³ 的沉船遗物（ρ水 = 1000 kg/m³, g = 10 N/kg）。潜水员为其绑上可充气浮筒（自重不计）。请计算：① 遗物自身所受浮力 F浮0（kN）；② 未充气时池底支持力 F支（kN）；③ 至少需向浮筒充入多大体积空气 V气（m³）才能刚好离底上浮？',
+      promptEn: 'A 3000 kg shipwreck relic (V₀=0.5 m³) rests on the seabed (ρ=1000 kg/m³, g=10). Compute: (1) relic buoyancy F_b0 (kN), (2) seabed normal force F_N (kN), (3) minimum pontoon air volume V_air (m³) for liftoff.',
+      vis: { mode: 'boss_salvage', m: 3000, V0: 0.5 },
+      inputs: [
+        { key: 'fb0', labelZh: '① 遗物浮力 F浮0 (kN)', labelEn: '1. Relic F_b0 (kN)', min: 0, max: 30, step: 0.5, def: 5.0, target: 5.0, tol: 0.1, nudges: [5.0, 10.0] },
+        { key: 'fn', labelZh: '② 池底支持力 F支 (kN)', labelEn: '2. Seabed F_N (kN)', min: 0, max: 35, step: 0.5, def: 30.0, target: 25.0, tol: 0.1, nudges: [25.0, 30.0] },
+        { key: 'vair', labelZh: '③ 最小充气体积 V气 (m³)', labelEn: '3. Min Air V_air (m³)', min: 0, max: 5.0, step: 0.1, def: 3.0, target: 2.5, tol: 0.05, nudges: [2.5, 3.0] }
+      ],
+      hintsZh: [
+        '提示1：遗物重力 G = 30 kN，自身浮力 F浮0 = 1000×10×0.5 = 5 kN，故池底支持力 F支 = 30 - 5 = 25 kN。',
+        '提示2：浮筒只需补足 25 kN 浮力缺口：V气 = 25000 / (1000×10) = 2.5 m³（不要按总重 30 kN 算成 3.0 m³）。'
+      ],
+      hintsEn: [
+        'Hint 1: Weight G = 30 kN, relic F_b0 = 5 kN, so seabed supports F_N = 25 kN.',
+        'Hint 2: Pontoon only needs to supply the remaining 25 kN → V_air = 2.5 m³.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.vair - 3.0) < 0.1) return lang === 'zh' ? '误区：3.0 m³ 忽略了遗物自身已有的 0.5 m³ 排开体积（5 kN 浮力），浮筒只需补足 2.5 m³！' : 'Trap: 3.0 m³ ignores the relic’s own 0.5 m³ buoyancy; pontoon only needs 2.5 m³!';
+        return null;
+      }
+    }
+  ];
+
+  /* ==================== 8-LAW CODEX ==================== */
+  const CODEX = [
+    {
+      titleZh: '1. 称重法测浮力', titleEn: '1. Weighing Method',
+      formula: 'F浮 = G - F拉',
+      noteZh: '物体挂在弹簧测力计下浸入液体中，弹簧测力计示数的减少量就是液体施加的向上浮力。',
+      noteEn: 'The drop in spring-scale tension upon immersion equals the upward buoyant force.',
+      trapZh: '误区：把水中测力计示数 F拉 直接当成浮力。',
+      trapEn: 'Trap: Mistaking the underwater scale reading F_pull for F_b.'
+    },
+    {
+      titleZh: '2. 阿基米德原理', titleEn: '2. Archimedes Principle',
+      formula: 'F浮 = G排 = ρ液 g V排',
+      noteZh: '浸在液体（或气体）中的物体受到向上的浮力，大小等于它排开液体所受的重力。',
+      noteEn: 'Upward buoyant force equals the weight of fluid displaced by the submerged volume.',
+      trapZh: '误区：完全浸没后仍认为“潜得越深浮力越大”——其实深度只增大压强，不改变浮力。',
+      trapEn: 'Trap: Thinking deeper submersion increases buoyancy; depth only increases pressure.'
+    },
+    {
+      titleZh: '3. 物体浮沉条件（实心密度判据）', titleEn: '3. Float / Suspend / Sink Criteria',
+      formula: 'ρ物 < ρ液 漂浮(F浮=G) | ρ物 = ρ液 悬浮(F浮=G) | ρ物 > ρ液 沉底(F浮<G)',
+      noteZh: '比较物体平均密度与液体密度即可预判最终状态；注意空心物体必须用平均密度 m/V总 判断。',
+      noteEn: 'Compare mean density m/V_total to fluid density to predict floating, neutral suspension, or sinking.',
+      trapZh: '误区：以为“只要是空心球就一定能漂浮”。',
+      trapEn: 'Trap: Assuming any hollow sphere automatically floats.'
+    },
+    {
+      titleZh: '4. 密度计刻度规律', titleEn: '4. Hydrometer Scale Law',
+      formula: 'F浮 = G 恒定  ⇒  V排 = m / ρ液  (上小下大、上疏下密)',
+      noteZh: '同一支密度计在任何液体中都漂浮，液体密度越大，排开体积越小、露出越多，高密度刻度在下方。',
+      noteEn: 'Always floating with F_b = G, denser liquids require less submerged volume, putting high values lower.',
+      trapZh: '误区：误以为液体密度越大，漂浮密度计所受浮力越大。',
+      trapEn: 'Trap: Thinking denser liquid increases a floating hydrometer’s buoyant force.'
+    },
+    {
+      titleZh: '5. 潜艇压载舱原理', titleEn: '5. Submarine Ballast Principle',
+      formula: 'V排 恒定 (F浮 恒定) → 通过改变自身重力 G 控制上浮/悬浮/下潜',
+      noteZh: '与轮船（改变 V排）不同，潜艇完全浸没后浮力恒定，靠压载水舱吸水/排水改变总重力实现沉浮。',
+      noteEn: 'Submerged submarines keep constant buoyancy and regulate depth by adjusting ballast weight.',
+      trapZh: '误区：忽略海水密度 1.03 g/cm³ 与淡水 1.0 g/cm³ 的差异。',
+      trapEn: 'Trap: Using freshwater density instead of seawater 1030 kg/m³.'
+    },
+    {
+      titleZh: '6. 双液层与系绳耦合', titleEn: '6. Two-Fluid & Tether Coupling',
+      formula: 'F浮 = ρ上 g V上 + ρ下 g V下  |  Δh = ΔV排 / S容',
+      noteZh: '跨油水界面的物体同时受两层液体浮力；剪断系绳或释放重物时，液面变化量严格等于 ΔV排 / S容。',
+      noteEn: 'Both layers contribute buoyancy; any water-level shift equals ΔV_displaced / S_tank.',
+      trapZh: '误区：油水界面忽略上层油的浮力，或向含物容器倒水忘记减去 S物。',
+      trapEn: 'Trap: Ignoring top-layer oil buoyancy or forgetting S_tank - S_obj when pouring water.'
+    },
+    {
+      titleZh: '7. 熔冰与抛石液面悖论', titleEn: '7. Melting Ice & Boat-Stone Paradox',
+      formula: '纯冰入清水: Δh = 0 | 包铁冰/船抛石: V排前 = m/ρ水 > V排后 = m/ρ物 → 液面下降',
+      noteZh: '高密度物体被托浮时排开“等重水”，沉底后只排开“等体积水”，因 ρ物 > ρ水 故液面必然下降。',
+      noteEn: 'A dense object displaces its weight while afloat but only its smaller volume when sunk, dropping the level.',
+      trapZh: '误区：认为“冰块融化水一定溢出”或“石头入水液面一定上升”。',
+      trapEn: 'Trap: Assuming melting floating ice raises the level or dropping a stone overboard raises the pool.'
+    },
+    {
+      titleZh: '8. 溢水杯电子台秤守恒', titleEn: '8. Overflow Beaker Scale Conservation',
+      formula: 'ΔN = G物 - G溢 = G物 - F浮',
+      noteZh: '满溢水杯放漂浮/悬浮物时 G物 = G溢，台秤示数不变；放沉底物时 G物 > G溢，台秤示数增大 G物 - F浮。',
+      noteEn: 'Floating/suspended objects spill their own weight (ΔN = 0); sinking objects increase scale reading by G - F_b.',
+      trapZh: '误区：认为只要放入物体台秤示数一定增加 G物。',
+      trapEn: 'Trap: Adding full object weight without subtracting spilled water.'
+    }
+  ];
+
+  /* ==================== AUDIO SYNTH ==================== */
+  let audioCtx = null, muted = false;
+  function playTone(freqs, dur = 0.12, type = 'sine', gainVal = 0.08) {
+    if (muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f, now + idx * 0.07);
+        g.gain.setValueAtTime(gainVal, now + idx * 0.07);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.07 + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + idx * 0.07); osc.stop(now + idx * 0.07 + dur + 0.02);
+      });
+    } catch (_) {}
+  }
+
+  /* ==================== STATE & PERSISTENCE ==================== */
+  const SAVE_KEY = 'ga_p_g8s2_05_v1';
+  const state = {
+    lang: 'zh', tab: 'campaign', tierFilter: 'ALL',
+    levelIdx: 0, started: false, paused: false,
+    elapsedSec: 0, attempts: 0, hintStep: 0,
+    values: {}, cleared: {}, recentRuns: [],
+    sbMode: 'tank', // 'tank' | 'sub'
+    sbParams: { rhoObj: 0.6, Vobj: 500, rhoLiq: 1.0, Stank: 200, subV: 2000, subM0: 1600, subSea: 1030, ballast: 460 },
+    wavePhase: 0, sbBounce: 0
+  };
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d.cleared) state.cleared = d.cleared;
+      if (Array.isArray(d.recentRuns)) state.recentRuns = d.recentRuns.slice(0, 5);
+      if (typeof d.levelIdx === 'number' && d.levelIdx >= 0 && d.levelIdx < LEVELS.length) state.levelIdx = d.levelIdx;
+      if (d.lang === 'en' || d.lang === 'zh') state.lang = d.lang;
+    } catch (_) {}
+  }
+  function saveState() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        cleared: state.cleared, recentRuns: state.recentRuns.slice(0, 5),
+        levelIdx: state.levelIdx, lang: state.lang
+      }));
+    } catch (_) {}
+  }
+
+  const $ = id => document.getElementById(id);
+  const mainCanvas = $('mainCanvas');
+  const sbCanvas = $('sandboxCanvas');
+
+  function applyI18n() {
+    const dict = I18N[state.lang];
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (dict[k]) el.textContent = dict[k];
+    });
+    $('btnLang').textContent = state.lang === 'zh' ? 'EN' : '中文';
+    renderLevelList(); renderCurrentLevel(false); renderCodex(); renderSandboxControls();
+    drawMain(); drawSandbox();
+  }
+
+  function updateStats() {
+    let stars = 0, cnt = 0;
+    LEVELS.forEach(l => { if (state.cleared[l.id]) { cnt++; stars += state.cleared[l.id].stars; } });
+    $('statStars').textContent = `${stars}/${LEVELS.length * 3}`;
+    $('statCleared').textContent = `${cnt}/${LEVELS.length}`;
+    const h = $('historyList');
+    if (!state.recentRuns.length) {
+      h.innerHTML = `<div class="history-row"><span>${I18N[state.lang].noRuns}</span></div>`;
+    } else {
+      h.innerHTML = state.recentRuns.map(r =>
+        `<div class="history-row"><span>${r.id}</span><span style="color:var(--amber)">${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</span><span>${r.sec}s</span></div>`
+      ).join('');
+    }
+  }
+
+  function renderLevelList() {
+    const list = $('levelList');
+    list.innerHTML = '';
+    LEVELS.forEach((lvl, idx) => {
+      if (state.tierFilter !== 'ALL' && lvl.tier !== state.tierFilter) return;
+      const rec = state.cleared[lvl.id], stars = rec ? rec.stars : 0;
+      const btn = document.createElement('button');
+      btn.className = 'lvl-item' + (idx === state.levelIdx ? ' active' : '') + (rec ? ' done' : '');
+      btn.innerHTML = `
+        <div class="lvl-meta">
+          <span class="lvl-code">${lvl.id}</span>
+          <span class="lvl-name">${state.lang === 'zh' ? lvl.titleZh : lvl.titleEn}</span>
+        </div>
+        <span class="lvl-stars">${'★'.repeat(stars)}<span class="dim">${'★'.repeat(3 - stars)}</span></span>
+      `;
+      btn.onclick = () => selectLevel(idx);
+      list.appendChild(btn);
+    });
+  }
+
+  function selectLevel(idx, resetVals = true) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    state.elapsedSec = 0; state.attempts = 0; state.hintStep = 0;
+    const lvl = LEVELS[state.levelIdx];
+    if (resetVals) {
+      state.values = {};
+      lvl.inputs.forEach(inp => { state.values[inp.key] = inp.def; });
+    }
+    saveState(); renderLevelList(); renderCurrentLevel(true); drawMain();
+  }
+
+  function renderCurrentLevel(resetFeedback) {
+    const lvl = LEVELS[state.levelIdx];
+    const badge = $('lvlBadge');
+    badge.textContent = lvl.id; badge.className = 'badge ' + lvl.tier.toLowerCase();
+    $('lvlTitle').textContent = state.lang === 'zh' ? lvl.titleZh : lvl.titleEn;
+    $('engineTag').textContent = lvl.engine.toUpperCase() + ' ENGINE';
+    $('formulaText').textContent = lvl.formula;
+    $('hudPar').textContent = `Par: 1 ${state.lang === 'zh' ? '试' : 'try'} / ${lvl.parSec}s`;
+    $('attemptLabel').textContent = `${I18N[state.lang].attempts}: ${state.attempts}`;
+    $('promptBox').innerHTML = `<span class="scenario-tag">${state.lang === 'zh' ? lvl.scenarioZh : lvl.scenarioEn}</span>${state.lang === 'zh' ? lvl.promptZh : lvl.promptEn}`;
+    $('btnNext').style.display = state.cleared[lvl.id] && state.levelIdx < LEVELS.length - 1 ? 'block' : 'none';
+
+    const ig = $('inputsGroup');
+    ig.innerHTML = '';
+    lvl.inputs.forEach(inp => {
+      if (state.values[inp.key] === undefined) state.values[inp.key] = inp.def;
+      const row = document.createElement('div');
+      row.className = 'input-row';
+      const val = state.values[inp.key];
+      const nudgesHtml = (inp.nudges || []).map(nv =>
+        `<button class="nudge-btn" type="button" data-key="${inp.key}" data-val="${nv}">${nv}</button>`
+      ).join('');
+      row.innerHTML = `
+        <div class="input-head">
+          <label>${state.lang === 'zh' ? inp.labelZh : inp.labelEn}</label>
+          <span class="unit">[${inp.min} .. ${inp.max}]</span>
+        </div>
+        <div class="input-controls">
+          <input type="range" min="${inp.min}" max="${inp.max}" step="${inp.step}" value="${val}">
+          <input type="number" class="num-box" min="${inp.min}" max="${inp.max}" step="${inp.step}" value="${val}">
+        </div>
+        <div class="nudge-row">${nudgesHtml}</div>
+      `;
+      const rng = row.querySelector('input[type=range]'), num = row.querySelector('input[type=number]');
+      const sync = v => {
+        const parsed = parseFloat(v);
+        if (!Number.isNaN(parsed)) { state.values[inp.key] = parsed; rng.value = parsed; num.value = parsed; drawMain(); }
+      };
+      rng.addEventListener('input', e => { sync(e.target.value); playTone([480], 0.03, 'triangle', 0.02); });
+      num.addEventListener('input', e => sync(e.target.value));
+      row.querySelectorAll('.nudge-btn').forEach(b => b.onclick = () => { sync(b.getAttribute('data-val')); playTone([600], 0.04, 'triangle', 0.03); });
+      ig.appendChild(row);
+    });
+
+    if (resetFeedback) {
+      const fb = $('feedbackBox'); fb.className = 'feedback-box'; fb.textContent = I18N[state.lang].readyMsg;
+    }
+  }
+
+  function submitCurrent() {
+    const lvl = LEVELS[state.levelIdx];
+    state.attempts++;
+    $('attemptLabel').textContent = `${I18N[state.lang].attempts}: ${state.attempts}`;
+    let allOk = true; const misses = [];
+    lvl.inputs.forEach(inp => {
+      const v = Number(state.values[inp.key]);
+      if (Number.isNaN(v) || Math.abs(v - inp.target) > inp.tol) {
+        allOk = false; misses.push(state.lang === 'zh' ? inp.labelZh : inp.labelEn);
+      }
+    });
+    const fb = $('feedbackBox');
+    if (allOk) {
+      const stars = (state.attempts === 1 && state.hintStep === 0 && state.elapsedSec <= lvl.parSec) ? 3
+        : (state.attempts <= 2 && state.hintStep <= 1) ? 2 : 1;
+      const prev = state.cleared[lvl.id];
+      if (!prev || stars > prev.stars || (stars === prev.stars && state.elapsedSec < prev.bestSec)) {
+        state.cleared[lvl.id] = { stars, bestSec: state.elapsedSec };
+      }
+      state.recentRuns.unshift({ id: lvl.id, stars, sec: state.elapsedSec });
+      state.recentRuns = state.recentRuns.slice(0, 5);
+      saveState(); updateStats(); renderLevelList();
+      fb.className = 'feedback-box ok';
+      const msg = state.lang === 'zh'
+        ? `✔ 物理核验通过！获得 ${'★'.repeat(stars)}（用时 ${state.elapsedSec}s，尝试 ${state.attempts} 次）。`
+        : `✔ Verified! Earned ${'★'.repeat(stars)} (${state.elapsedSec}s, ${state.attempts} tries).`;
+      fb.textContent = state.levelIdx === LEVELS.length - 1 ? msg + ' ' + I18N[state.lang].clearedAll : msg;
+      $('btnNext').style.display = state.levelIdx < LEVELS.length - 1 ? 'block' : 'none';
+      playTone(lvl.id === 'L4-4' ? [523, 659, 784, 1046] : [523, 659, 784], 0.16, 'triangle', 0.09);
+      drawMain(); return true;
+    } else {
+      fb.className = 'feedback-box err';
+      const diag = lvl.diagnose ? lvl.diagnose(state.values, state.lang) : null;
+      fb.textContent = diag || (state.lang === 'zh'
+        ? `✘ 未匹配理论值（偏差项：${misses.join('、')}）。请观察水槽受力矢量或点击「阶梯提示」。`
+        : `✘ Mismatch on: ${misses.join(', ')}. Inspect force vectors or click Hint.`);
+      playTone([210, 175], 0.14, 'sawtooth', 0.06);
+      return false;
+    }
+  }
+
+  function showHint() {
+    const lvl = LEVELS[state.levelIdx];
+    const hints = state.lang === 'zh' ? lvl.hintsZh : lvl.hintsEn;
+    const idx = Math.min(state.hintStep, hints.length - 1);
+    state.hintStep = Math.min(state.hintStep + 1, hints.length);
+    const fb = $('feedbackBox'); fb.className = 'feedback-box hint'; fb.textContent = hints[idx];
+    playTone([440, 554], 0.1, 'sine', 0.05);
+  }
+
+  /* ==================== CANVAS DRAWING HELPERS ==================== */
+  function fitCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(320, Math.floor(rect.width)), h = Math.max(220, Math.floor(rect.height));
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function drawTank(ctx, x, y, w, h, waterFrac, color = 'rgba(14,165,233,0.32)', phase = 0) {
+    const wy = y + h * (1 - waterFrac);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, wy);
+    for (let px = 0; px <= w; px += 8) {
+      ctx.lineTo(x + px, wy + Math.sin(px * 0.06 + phase) * 2.5);
+    }
+    ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x, wy); ctx.lineTo(x + w, wy); ctx.stroke();
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y); ctx.stroke();
+    return wy;
+  }
+
+  function drawArrow(ctx, x, y, dy, col, label) {
+    const y2 = y + dy;
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y2); ctx.stroke();
+    const dir = dy >= 0 ? 1 : -1;
+    ctx.beginPath();
+    ctx.moveTo(x, y2); ctx.lineTo(x - 5, y2 - dir * 8); ctx.lineTo(x + 5, y2 - dir * 8); ctx.closePath(); ctx.fill();
+    ctx.font = 'bold 11px monospace';
+    ctx.fillText(label, x + 8, (y + y2) / 2 + 4);
+  }
+
+  function drawMain() {
+    const { ctx, w, h } = fitCanvas(mainCanvas);
+    ctx.fillStyle = '#040c15'; ctx.fillRect(0, 0, w, h);
+    const lvl = LEVELS[state.levelIdx], vis = lvl.vis, v = state.values;
+    const ph = state.wavePhase;
+
+    if (lvl.engine === 'scale') {
+      if (vis.mode === 'fh_graph') {
+        // Left tank + Right F-h plot
+        const tx = 36, ty = 78, tw = w * 0.34, th = h - 110;
+        drawTank(ctx, tx, ty, tw, th, 0.72, 'rgba(14,165,233,0.32)', ph);
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(tx + tw / 2 - 20, ty + 35, 40, 64);
+        ctx.strokeStyle = '#e2e8f0'; ctx.strokeRect(tx + tw / 2 - 20, ty + 35, 40, 64);
+        ctx.fillStyle = '#5eead4'; ctx.font = '11px monospace';
+        ctx.fillText(`H = ${vis.H} cm`, tx + tw / 2 - 26, ty + 115);
+
+        const gx = w * 0.48, gy = 56, gw = w * 0.46, gh = h - 102;
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
+        // F-h curve: (0, 12) -> (10, 8) -> (18, 8)
+        const mapX = hv => gx + (hv / 18) * gw;
+        const mapY = fv => gy + gh - (fv / 14) * gh;
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(mapX(0), mapY(12)); ctx.lineTo(mapX(10), mapY(8)); ctx.lineTo(mapX(18), mapY(8));
+        ctx.stroke();
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(mapX(10), mapY(8), 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '11px monospace';
+        ctx.fillText('F拉(N)', gx - 40, gy + 10); ctx.fillText('h(cm)', gx + gw - 34, gy + gh + 18);
+        ctx.fillText('12N', gx - 28, mapY(12) + 4); ctx.fillText('8N', gx - 22, mapY(8) + 4);
+        ctx.fillText('10cm', mapX(10) - 14, gy + gh + 16);
+        $('liveMetric').textContent = `拐点 (10cm, 8N) | 起点 (0, 12N)`;
+      } else if (vis.mode === 'dual_liq' || vis.mode === 'dual_scale') {
+        const tw = w * 0.34, th = h - 120, ty = 80;
+        const x1 = w * 0.12, x2 = w * 0.54;
+        drawTank(ctx, x1, ty, tw, th, 0.72, 'rgba(14,165,233,0.34)', ph);
+        drawTank(ctx, x2, ty, tw, th, 0.72, vis.mode === 'dual_liq' ? 'rgba(245,158,11,0.28)' : 'rgba(168,85,247,0.32)', ph + 1);
+        [x1, x2].forEach((tx, idx) => {
+          const cx = tx + tw / 2, by = ty + th * 0.55;
+          ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(cx, ty - 24); ctx.lineTo(cx, by - 22); ctx.stroke();
+          ctx.fillStyle = '#64748b'; ctx.fillRect(cx - 22, by - 22, 44, 44);
+          ctx.strokeStyle = '#e2e8f0'; ctx.strokeRect(cx - 22, by - 22, 44, 44);
+          ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 12px monospace';
+          if (vis.mode === 'dual_liq') {
+            ctx.fillText(idx === 0 ? '清水 ρ=1.0' : '煤油 ρ=0.8', tx + 8, ty - 8);
+          } else {
+            ctx.fillText(idx === 0 ? `水: F₁=${vis.F1}N` : `未知液: F₂=${vis.F2}N`, tx + 8, ty - 8);
+          }
+        });
+        $('liveMetric').textContent = vis.mode === 'dual_liq' ? `同体积 V=500 cm³ 浸没对比` : `空气中 G=10N | 水中 6.0N | 未知液 5.2N`;
+      } else {
+        // Single tank with spring scale
+        const tw = w * 0.44, th = h - 120, tx = w * 0.28, ty = 86;
+        drawTank(ctx, tx, ty, tw, th, 0.75, 'rgba(14,165,233,0.34)', ph);
+        const cx = tx + tw / 2;
+        const by = vis.mode === 'depth' ? ty + th * 0.72 : ty + th * 0.52;
+        // Spring scale box
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.fillRect(cx - 28, 22, 56, 36); ctx.strokeRect(cx - 28, 22, 56, 36);
+        ctx.fillStyle = '#5eead4'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(vis.Fpull ? `${vis.Fpull}N` : 'h₂=50cm', cx, 44); ctx.textAlign = 'left';
+        ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(cx, 58); ctx.lineTo(cx, by - 22); ctx.stroke();
+        ctx.fillStyle = '#64748b'; ctx.fillRect(cx - 24, by - 22, 48, 44);
+        ctx.strokeStyle = '#f8fafc'; ctx.strokeRect(cx - 24, by - 22, 48, 44);
+        drawArrow(ctx, cx + 34, by, -46, '#10b981', `F浮`);
+        drawArrow(ctx, cx - 36, by, 54, '#f43f5e', `G`);
+        $('liveMetric').textContent = vis.mode === 'depth' ? `深度 h₂=50cm | V排=400cm³ (恒定)` : `空气 G=${vis.G}N | 水中 F拉=${vis.Fpull}N`;
+      }
+    } else if (lvl.engine === 'float') {
+      const tw = w * 0.56, th = h - 110, tx = w * 0.22, ty = 74;
+      const wy = drawTank(ctx, tx, ty, tw, th, 0.72, 'rgba(14,165,233,0.34)', ph);
+      const cx = tx + tw / 2;
+      if (vis.mode === 'block') {
+        const sinks = vis.rhoObj > vis.rhoLiq;
+        const bh = 64, bw = 84;
+        const by = sinks ? (ty + th - bh - 2) : (wy - bh * (1 - vis.rhoObj / vis.rhoLiq));
+        ctx.fillStyle = sinks ? '#94a3b8' : '#b45309';
+        ctx.fillRect(cx - bw / 2, by, bw, bh);
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.strokeRect(cx - bw / 2, by, bw, bh);
+        drawArrow(ctx, cx - 54, by + bh / 2, 44, '#f43f5e', 'G');
+        drawArrow(ctx, cx + 54, by + bh / 2, -38, '#10b981', 'F浮');
+        if (sinks) drawArrow(ctx, cx + 10, ty + th, -32, '#f59e0b', 'F支');
+        $('liveMetric').textContent = sinks ? `ρ物=${vis.rhoObj} > 1.0 → 沉底` : `ρ物=${vis.rhoObj} < 1.0 → 漂浮吃水 ${(vis.rhoObj * 100).toFixed(0)}%`;
+      } else if (vis.mode === 'hydro') {
+        // Side-by-side water & brine hydrometer
+        const x1 = tx + tw * 0.30, x2 = tx + tw * 0.70;
+        [x1, x2].forEach((hx, i) => {
+          const depth = i === 0 ? 74 : 58;
+          ctx.fillStyle = '#e2e8f0'; ctx.fillRect(hx - 6, wy - 44 + (74 - depth) * 0.4, 12, 95);
+          ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(hx, wy + depth - 20, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f8fafc'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+          ctx.fillText(i === 0 ? '清水 1.0' : '盐水 1.25', hx, ty + th - 10);
+        });
+        ctx.textAlign = 'left';
+        $('liveMetric').textContent = `同一密度计 m=20g → 始终漂浮 F浮=G=0.2N`;
+      } else if (vis.mode === 'sub') {
+        const sy = ty + th * 0.56;
+        ctx.fillStyle = '#334155'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(cx - 86, sy - 26, 172, 52, 26); ctx.fill(); ctx.stroke();
+        ctx.fillRect(cx - 18, sy - 46, 36, 22);
+        // Ballast water fill inside sub
+        const fillFrac = Math.max(0, Math.min(1, (v.mw || 0) / 600));
+        ctx.fillStyle = 'rgba(14,165,233,0.75)';
+        ctx.fillRect(cx - 48, sy + 20 - 36 * fillFrac, 96, 36 * fillFrac);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`压载水: ${v.mw || 0} t`, cx, sy + 4); ctx.textAlign = 'left';
+        drawArrow(ctx, cx + 102, sy, -42, '#10b981', 'F浮=20.6MN');
+        drawArrow(ctx, cx - 104, sy, 42, '#f43f5e', `G总`);
+        $('liveMetric').textContent = `艇体 1600t + 压载 ${v.mw || 0}t vs 排水 2060t`;
+      } else if (vis.mode === 'hollow') {
+        const sy = ty + th - 36;
+        ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, sy, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#040c15'; ctx.beginPath(); ctx.arc(cx, sy, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fde68a'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('空腔', cx, sy + 4); ctx.textAlign = 'left';
+        $('liveMetric').textContent = `m=178g, V总=40cm³ → ρ均=4.45 g/cm³ (沉底)`;
+      }
+    } else if (lvl.engine === 'ice') {
+      // Split Before / After water level comparison
+      const tw = w * 0.36, th = h - 114, ty = 78;
+      const x1 = w * 0.09, x2 = w * 0.55;
+      const wy1 = drawTank(ctx, x1, ty, tw, th, 0.72, 'rgba(14,165,233,0.34)', ph);
+      const wy2 = drawTank(ctx, x2, ty, tw, th, 0.58, 'rgba(14,165,233,0.34)', ph + 1);
+      // Dashed initial waterline across right tank
+      ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x1, wy1); ctx.lineTo(x2 + tw, wy1); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px monospace';
+      ctx.fillText('原液面参考线', x2 + 6, wy1 - 6);
+      ctx.fillText('↓ Δh 下降', x2 + tw - 76, (wy1 + wy2) / 2 + 4);
+
+      if (vis.mode === 'ice_iron') {
+        ctx.fillStyle = 'rgba(224,242,254,0.85)'; ctx.fillRect(x1 + tw / 2 - 28, wy1 - 12, 56, 42);
+        ctx.fillStyle = '#475569'; ctx.fillRect(x1 + tw / 2 - 10, wy1 + 4, 20, 16);
+        ctx.fillStyle = '#475569'; ctx.fillRect(x2 + tw / 2 - 12, ty + th - 20, 24, 18);
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '12px sans-serif';
+        ctx.fillText('融化前：冰包铁漂浮', x1 + 10, ty - 8);
+        ctx.fillText('融化后：铁沉底液面降', x2 + 10, ty - 8);
+      } else {
+        // Boat + stone
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath(); ctx.moveTo(x1 + tw / 2 - 42, wy1 - 10); ctx.lineTo(x1 + tw / 2 + 42, wy1 - 10);
+        ctx.lineTo(x1 + tw / 2 + 28, wy1 + 18); ctx.lineTo(x1 + tw / 2 - 28, wy1 + 18); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(x1 + tw / 2, wy1 - 12, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath(); ctx.moveTo(x2 + tw / 2 - 42, wy2 - 16); ctx.lineTo(x2 + tw / 2 + 42, wy2 - 16);
+        ctx.lineTo(x2 + tw / 2 + 28, wy2 + 6); ctx.lineTo(x2 + tw / 2 - 28, wy2 + 6); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(x2 + tw / 2, ty + th - 14, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '12px sans-serif';
+        ctx.fillText('抛石前：石在船中', x1 + 12, ty - 8);
+        ctx.fillText('抛石后：石沉池底', x2 + 12, ty - 8);
+      }
+      $('liveMetric').textContent = `对比前后排开水体积差 ΔV排 / S`;
+    } else if (lvl.engine === 'layered') {
+      const tw = w * 0.48, th = h - 114, tx = w * 0.26, ty = 74;
+      const cx = tx + tw / 2;
+      if (vis.mode === 'oil_water') {
+        drawTank(ctx, tx, ty, tw, th, 0.85, 'rgba(245,158,11,0.28)', ph);
+        drawTank(ctx, tx, ty, tw, th, 0.45, 'rgba(14,165,233,0.42)', ph + 1);
+        const ifaceY = ty + th * 0.55;
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(cx - 32, ifaceY - 32, 64, 64);
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.strokeRect(cx - 32, ifaceY - 32, 64, 64);
+        ctx.fillStyle = '#fde68a'; ctx.font = '11px monospace'; ctx.fillText('上层煤油 ρ=0.8', tx + 8, ty + 46);
+        ctx.fillStyle = '#7dd3fc'; ctx.fillText('下层清水 ρ=1.0', tx + 8, ty + th - 14);
+        $('liveMetric').textContent = `油水双层联合托举 | ρ物=0.9`;
+      } else if (vis.mode === 'tether') {
+        drawTank(ctx, tx, ty, tw, th, 0.78, 'rgba(14,165,233,0.34)', ph);
+        const by = ty + th * 0.48;
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(cx, by + 26); ctx.lineTo(cx, ty + th); ctx.stroke();
+        ctx.fillStyle = '#b45309'; ctx.fillRect(cx - 28, by - 26, 56, 52);
+        ctx.strokeStyle = '#f8fafc'; ctx.strokeRect(cx - 28, by - 26, 56, 52);
+        drawArrow(ctx, cx + 38, by, -44, '#10b981', 'F浮=5N');
+        drawArrow(ctx, cx - 38, by, 32, '#f43f5e', 'G=3N');
+        drawArrow(ctx, cx - 38, by + 34, 24, '#f59e0b', 'T');
+        $('liveMetric').textContent = `S容=200cm² | V木=500cm³ | 剪断后上浮`;
+      } else if (vis.mode === 'liftoff') {
+        const hFrac = Math.min(0.85, ((v.h0 || 0) / 12) * 0.85);
+        drawTank(ctx, tx, ty, tw, th, hFrac, 'rgba(14,165,233,0.36)', ph);
+        const bh = th * (10 / 12) * 0.85, bw = tw * 0.5;
+        ctx.fillStyle = '#b45309'; ctx.fillRect(cx - bw / 2, ty + th - bh, bw, bh);
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.strokeRect(cx - bw / 2, ty + th - bh, bw, bh);
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '11px monospace';
+        ctx.fillText(`环隙截面积 = S容 - S物 = 100 cm²`, tx + 8, ty - 8);
+        $('liveMetric').textContent = `当前水深预览 h₀=${(v.h0 || 0).toFixed(1)} cm`;
+      } else if (vis.mode === 'overflow') {
+        // Overflow beaker on electronic scale
+        drawTank(ctx, tx, ty, tw * 0.72, th - 36, 0.88, 'rgba(14,165,233,0.36)', ph);
+        // Spout
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(tx + tw * 0.72, ty + 20); ctx.lineTo(tx + tw * 0.92, ty + 48); ctx.stroke();
+        // Digital scale base
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#14b8a6'; ctx.lineWidth = 2;
+        ctx.fillRect(tx - 16, ty + th - 34, tw * 0.72 + 32, 34); ctx.strokeRect(tx - 16, ty + th - 34, tw * 0.72 + 32, 34);
+        ctx.fillStyle = '#5eead4'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`台秤: N₁=${v.n1 || 0}N | N₂=${v.n2 || 0}N`, tx + tw * 0.36, ty + th - 12); ctx.textAlign = 'left';
+        $('liveMetric').textContent = `满水溢水杯原重 G₀ = 15 N`;
+      } else if (vis.mode === 'boss_salvage') {
+        drawTank(ctx, tx - 30, ty, tw + 60, th, 0.88, 'rgba(2,132,199,0.38)', ph);
+        // Relic on seabed
+        ctx.fillStyle = '#475569'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+        ctx.fillRect(cx - 36, ty + th - 44, 72, 42); ctx.strokeRect(cx - 36, ty + th - 44, 72, 42);
+        // Inflatable pontoon above relic
+        const airScale = Math.max(0.3, Math.min(1.4, (v.vair || 1) / 2.5));
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx - 18, ty + th - 44); ctx.lineTo(cx - 18, ty + th - 90);
+        ctx.moveTo(cx + 18, ty + th - 44); ctx.lineTo(cx + 18, ty + th - 90); ctx.stroke();
+        ctx.fillStyle = 'rgba(245,158,11,0.75)';
+        ctx.beginPath(); ctx.ellipse(cx, ty + th - 108, 36 * airScale, 20 * airScale, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`充气浮筒 V气=${(v.vair || 0).toFixed(1)} m³`, cx, ty + th - 104);
+        ctx.fillText('沉船遗物 3000kg', cx, ty + th - 20); ctx.textAlign = 'left';
+        $('liveMetric').textContent = `总重力 30 kN | 遗物浮力 5 kN | 浮筒补浮 ${(v.vair * 10 || 0).toFixed(1)} kN`;
+      }
+    }
+  }
+
+  /* ==================== SANDBOX ==================== */
+  function renderSandboxControls() {
+    const box = $('sbInputs'); box.innerHTML = '';
+    const p = state.sbParams;
+    const defs = state.sbMode === 'tank' ? [
+      { key: 'rhoObj', labelZh: '物体密度 ρ物 (g/cm³)', labelEn: 'Object ρ (g/cm³)', min: 0.2, max: 3.0, step: 0.1 },
+      { key: 'Vobj', labelZh: '物体体积 V (cm³)', labelEn: 'Object V (cm³)', min: 100, max: 1000, step: 50 },
+      { key: 'rhoLiq', labelZh: '液体密度 ρ液 (g/cm³)', labelEn: 'Fluid ρ (g/cm³)', min: 0.6, max: 2.0, step: 0.1 },
+      { key: 'Stank', labelZh: '水槽底面积 S (cm²)', labelEn: 'Tank Area S (cm²)', min: 100, max: 400, step: 25 }
+    ] : [
+      { key: 'subM0', labelZh: '潜艇艇体质量 (吨)', labelEn: 'Hull Mass (t)', min: 1000, max: 2200, step: 50 },
+      { key: 'subV', labelZh: '潜艇总体积 (m³)', labelEn: 'Total Volume (m³)', min: 1500, max: 2800, step: 100 },
+      { key: 'subSea', labelZh: '海水密度 (kg/m³)', labelEn: 'Seawater ρ (kg/m³)', min: 1000, max: 1060, step: 5 },
+      { key: 'ballast', labelZh: '压载水质量 (吨)', labelEn: 'Ballast Water (t)', min: 0, max: 1200, step: 10 }
+    ];
+    defs.forEach(d => {
+      const row = document.createElement('div'); row.className = 'input-row';
+      row.innerHTML = `
+        <div class="input-head"><label>${state.lang === 'zh' ? d.labelZh : d.labelEn}</label><span class="unit">${p[d.key]}</span></div>
+        <div class="input-controls"><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${p[d.key]}"></div>
+      `;
+      const rng = row.querySelector('input'), unit = row.querySelector('.unit');
+      rng.addEventListener('input', e => { p[d.key] = parseFloat(e.target.value); unit.textContent = p[d.key]; drawSandbox(); });
+      box.appendChild(row);
+    });
+  }
+
+  function drawSandbox() {
+    if (state.tab !== 'sandbox') return;
+    const { ctx, w, h } = fitCanvas(sbCanvas);
+    ctx.fillStyle = '#040c15'; ctx.fillRect(0, 0, w, h);
+    const p = state.sbParams, ph = state.wavePhase;
+    const tw = w * 0.56, th = h - 104, tx = w * 0.22, ty = 64;
+    if (state.sbMode === 'tank') {
+      const G = p.rhoObj * p.Vobj * 0.01; // N
+      const Fmax = p.rhoLiq * p.Vobj * 0.01;
+      let status = '', Fb = 0, Fn = 0, Vsub = 0;
+      if (p.rhoObj < p.rhoLiq) { status = '漂浮 Floating'; Fb = G; Vsub = G / (p.rhoLiq * 0.01); }
+      else if (Math.abs(p.rhoObj - p.rhoLiq) < 0.001) { status = '悬浮 Suspended'; Fb = G; Vsub = p.Vobj; }
+      else { status = '沉底 Sunk'; Fb = Fmax; Fn = G - Fb; Vsub = p.Vobj; }
+      const dh = Vsub / p.Stank;
+      const baseFrac = Math.min(0.88, 0.55 + (dh / 25));
+      const wy = drawTank(ctx, tx, ty, tw, th, baseFrac, 'rgba(14,165,233,0.36)', ph);
+      const bh = 68, bw = 88, cx = tx + tw / 2;
+      let by = wy - bh * (1 - Vsub / p.Vobj);
+      if (p.rhoObj > p.rhoLiq) by = ty + th - bh - 2;
+      else if (Math.abs(p.rhoObj - p.rhoLiq) < 0.001) by = ty + th * 0.52;
+      by += Math.sin(state.sbBounce) * 14 * Math.exp(-state.sbBounce * 0.2);
+
+      ctx.fillStyle = p.rhoObj > p.rhoLiq ? '#94a3b8' : '#d97706';
+      ctx.fillRect(cx - bw / 2, by, bw, bh);
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.strokeRect(cx - bw / 2, by, bw, bh);
+      drawArrow(ctx, cx - 60, by + bh / 2, Math.min(70, G * 4), '#f43f5e', `G=${G.toFixed(1)}N`);
+      drawArrow(ctx, cx + 60, by + bh / 2, -Math.min(70, Fb * 4), '#10b981', `F浮=${Fb.toFixed(1)}N`);
+      if (Fn > 0.01) drawArrow(ctx, cx + 10, ty + th, -Math.min(50, Fn * 3), '#f59e0b', `F支=${Fn.toFixed(1)}N`);
+
+      $('sbFormula').innerHTML = `<span>状态：<strong>${status}</strong> | V排=<strong>${Vsub.toFixed(0)} cm³</strong> | Δh=<strong>+${dh.toFixed(2)} cm</strong></span><span>F浮=${Fb.toFixed(2)}N</span>`;
+      $('sbReadout').textContent = `重力 G=${G.toFixed(2)} N，浮力 F浮=${Fb.toFixed(2)} N，池底支持力 F支=${Fn.toFixed(2)} N；排开液体使液面上升 Δh = V排/S = ${dh.toFixed(2)} cm。`;
+    } else {
+      const Fb_t = (p.subSea * p.subV) / 1000; // equivalent tons
+      const G_t = p.subM0 + p.ballast;
+      const net = Fb_t - G_t; // positive = rise
+      drawTank(ctx, tx, ty, tw, th, 0.88, 'rgba(2,132,199,0.42)', ph);
+      const cx = tx + tw / 2;
+      const sy = ty + th * (net > 15 ? 0.25 : net < -15 ? 0.78 : 0.52);
+      ctx.fillStyle = '#334155'; ctx.strokeStyle = '#5eead4'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(cx - 88, sy - 26, 176, 52, 26); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(Math.abs(net) <= 15 ? '中性悬浮 NEUTRAL' : net > 0 ? '上浮 RISING ↑' : '下潜 DIVING ↓', cx, sy + 5);
+      ctx.textAlign = 'left';
+      const idealBallast = Math.max(0, Fb_t - p.subM0);
+      $('sbFormula').innerHTML = `<span>排水等效 <strong>${Fb_t.toFixed(0)} t</strong> vs 总重 <strong>${G_t.toFixed(0)} t</strong></span><span>理想悬浮压载=${idealBallast.toFixed(0)} t</span>`;
+      $('sbReadout').textContent = `净力等效 ${net >= 0 ? '+' : ''}${net.toFixed(0)} 吨力（${net > 15 ? '浮力大于重力，上浮' : net < -15 ? '重力大于浮力，下潜' : '近似中性悬浮'}）。将压载水调至 ${idealBallast.toFixed(0)} 吨即可精准悬浮。`;
+    }
+  }
+
+  function renderCodex() {
+    $('codexGrid').innerHTML = CODEX.map(c => `
+      <article class="codex-card">
+        <h3>${state.lang === 'zh' ? c.titleZh : c.titleEn}</h3>
+        <div class="codex-formula">${c.formula}</div>
+        <p class="codex-note">${state.lang === 'zh' ? c.noteZh : c.noteEn}</p>
+        <div class="codex-trap">${state.lang === 'zh' ? c.trapZh : c.trapEn}</div>
+      </article>
+    `).join('');
+  }
+
+  /* ==================== EVENTS & LOOP ==================== */
+  function setTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll('.nav-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+    $('viewCampaign').style.display = tab === 'campaign' ? 'grid' : 'none';
+    $('viewSandbox').classList.toggle('active', tab === 'sandbox');
+    $('viewCodex').classList.toggle('active', tab === 'codex');
+    if (tab === 'campaign') drawMain();
+    if (tab === 'sandbox') { renderSandboxControls(); drawSandbox(); }
+  }
+
+  document.querySelectorAll('.nav-tabs .tab-btn').forEach(b => b.onclick = () => setTab(b.getAttribute('data-tab')));
+  document.querySelectorAll('.tier-pill').forEach(p => {
+    p.onclick = () => {
+      state.tierFilter = p.getAttribute('data-tier');
+      document.querySelectorAll('.tier-pill').forEach(x => x.classList.toggle('active', x === p));
+      renderLevelList();
+    };
+  });
+  $('btnSubmit').onclick = submitCurrent;
+  $('btnHint').onclick = showHint;
+  $('btnRetry').onclick = () => selectLevel(state.levelIdx, true);
+  $('btnNext').onclick = () => { if (state.levelIdx < LEVELS.length - 1) selectLevel(state.levelIdx + 1, true); };
+  $('btnStartGame').onclick = () => { state.started = true; $('startOverlay').classList.add('hidden'); playTone([440, 554, 659], 0.12, 'triangle', 0.06); drawMain(); };
+  $('btnPause').onclick = () => { state.paused = !state.paused; $('pauseOverlay').classList.toggle('hidden', !state.paused); };
+  $('btnResume').onclick = () => { state.paused = false; $('pauseOverlay').classList.add('hidden'); };
+  $('btnMute').onclick = () => { muted = !muted; $('btnMute').textContent = muted ? '🔇' : '🔊'; };
+  $('btnLang').onclick = () => { state.lang = state.lang === 'zh' ? 'en' : 'zh'; saveState(); applyI18n(); };
+  $('btnClearSave').onclick = () => {
+    if (confirm(I18N[state.lang].confirmClear)) {
+      localStorage.removeItem(SAVE_KEY); state.cleared = {}; state.recentRuns = []; state.levelIdx = 0;
+      updateStats(); selectLevel(0, true);
+    }
+  };
+  $('sbModeTank').onclick = () => { state.sbMode = 'tank'; $('sbModeTank').classList.add('active'); $('sbModeSub').classList.remove('active'); renderSandboxControls(); drawSandbox(); };
+  $('sbModeSub').onclick = () => { state.sbMode = 'sub'; $('sbModeSub').classList.add('active'); $('sbModeTank').classList.remove('active'); renderSandboxControls(); drawSandbox(); };
+  $('sbDropBtn').onclick = () => { state.sbBounce = 0.01; playTone([320, 480], 0.1, 'sine', 0.06); };
+  $('sbResetBtn').onclick = () => {
+    state.sbParams = { rhoObj: 0.6, Vobj: 500, rhoLiq: 1.0, Stank: 200, subV: 2000, subM0: 1600, subSea: 1030, ballast: 460 };
+    renderSandboxControls(); drawSandbox();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (!state.started) return;
+    if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('btnPause').click(); }
+    else if (e.key === 'Enter' && state.tab === 'campaign' && !state.paused) submitCurrent();
+    else if ((e.key === 'h' || e.key === 'H') && document.activeElement.tagName !== 'INPUT') showHint();
+    else if ((e.key === 'r' || e.key === 'R') && document.activeElement.tagName !== 'INPUT') selectLevel(state.levelIdx, true);
+  });
+  window.addEventListener('resize', () => { drawMain(); drawSandbox(); });
+
+  setInterval(() => {
+    if (state.started && !state.paused && state.tab === 'campaign') {
+      state.elapsedSec++;
+      $('hudTimer').textContent = `${String(Math.floor(state.elapsedSec / 60)).padStart(2, '0')}:${String(state.elapsedSec % 60).padStart(2, '0')}`;
+    }
+  }, 1000);
+
+  function animate() {
+    state.wavePhase += 0.05;
+    if (state.sbBounce > 0 && state.sbBounce < 18) state.sbBounce += 0.25;
+    if (state.tab === 'campaign') drawMain();
+    else if (state.tab === 'sandbox') drawSandbox();
+    requestAnimationFrame(animate);
+  }
+
+  /* ==================== DETERMINISTIC AGENT CONTRACT ==================== */
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'p-g8s2-05',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    getState() {
+      const lvl = LEVELS[state.levelIdx];
+      return {
+        gameId: 'p-g8s2-05', tab: state.tab, levelIndex: state.levelIdx,
+        levelId: lvl.id, tier: lvl.tier, engine: lvl.engine,
+        values: { ...state.values }, attempts: state.attempts, elapsedSec: state.elapsedSec,
+        clearedCount: Object.keys(state.cleared).length,
+        totalStars: Object.values(state.cleared).reduce((s, r) => s + r.stars, 0)
+      };
+    },
+    selectLevel(idx) { selectLevel(idx, true); return this.getState(); },
+    setMode(tab) { setTab(tab); return this.getState(); },
+    step(action) {
+      if (!state.started) { state.started = true; $('startOverlay').classList.add('hidden'); }
+      if (action && action.values) { Object.assign(state.values, action.values); renderCurrentLevel(false); drawMain(); }
+      if (action && action.submit) { const ok = submitCurrent(); return { ok, state: this.getState() }; }
+      return { ok: true, state: this.getState() };
+    },
+    submitAnswer(vals) {
+      if (vals) Object.assign(state.values, vals);
+      renderCurrentLevel(false); drawMain();
+      const ok = submitCurrent();
+      return { ok, state: this.getState() };
+    },
+    reset() { selectLevel(0, true); return this.getState(); }
+  };
+  window.__GA_READY__ = true;
+
+  loadSave(); updateStats(); applyI18n(); selectLevel(state.levelIdx, true);
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

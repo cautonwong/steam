@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>全等工坊：尺规锁定与 SSA 反例构造局 | Congruence Forge</title>
+<style>
+  :root {
+    --bg: #0a101d;
+    --panel: #10192d;
+    --card: #16233d;
+    --hover: #1e2f52;
+    --border: #2a4270;
+    --text: #eef4ff;
+    --muted: #93a9cf;
+    --violet: #a78bfa;
+    --violet-dim: rgba(167, 139, 250, 0.17);
+    --cyan: #38bdf8;
+    --cyan-dim: rgba(56, 189, 248, 0.16);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251, 191, 36, 0.16);
+    --emerald: #34d399;
+    --emerald-dim: rgba(52, 211, 153, 0.16);
+    --crimson: #fb7185;
+    --crimson-dim: rgba(251, 113, 133, 0.18);
+    --radius: 14px;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh; color: var(--text); font-family: var(--sans);
+    background: radial-gradient(circle at 20% 10%, #1c1b42 0%, var(--bg) 56%);
+  }
+  button, input { font-family: inherit; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 16px; background: rgba(10,16,29,0.92); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 30; backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px;
+    border-radius: 9px; border: 1px solid var(--border); background: var(--card);
+    color: var(--violet); text-decoration: none; font-size: 13px; font-weight: 600;
+  }
+  .back-link:hover { background: var(--hover); }
+  .title-wrap h1 { margin: 0; font-size: 16px; }
+  .title-wrap p { margin: 0; font-size: 11px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: all 0.14s ease; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover:not(:disabled) { background: var(--hover); border-color: var(--violet); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-violet { background: linear-gradient(135deg, #7c3aed, #a78bfa); border-color: #c4b5fd; color: #120826; }
+  .btn-emerald { background: linear-gradient(135deg, #059669, #34d399); border-color: #6ee7b7; color: #031912; }
+  .btn-amber { background: var(--amber-dim); border-color: var(--amber); color: #fde68a; }
+  .btn-crimson { background: var(--crimson-dim); border-color: var(--crimson); color: #fecdd3; }
+  .btn-active { background: var(--violet-dim); border-color: var(--violet); color: #ddd6fe; }
+
+  .shell { max-width: 1340px; margin: 0 auto; padding: 14px 16px 32px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; }
+  @media (max-width: 980px) { .shell { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; box-shadow: 0 12px 34px rgba(0,0,0,0.34);
+  }
+  .panel-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .panel-title { font-size: 13.5px; font-weight: 700; color: var(--violet); display: flex; align-items: center; gap: 6px; }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+  }
+  .badge-L1 { color: #6ee7b7; border-color: #059669; background: rgba(16,185,129,0.14); }
+  .badge-L2 { color: #7dd3fc; border-color: #0284c7; background: rgba(14,165,233,0.14); }
+  .badge-L3 { color: #fde68a; border-color: #d97706; background: rgba(245,158,11,0.14); }
+  .badge-L4 { color: #fca5a5; border-color: #dc2626; background: rgba(239,68,68,0.16); }
+
+  .hero {
+    max-width: 840px; margin: 34px auto; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.48);
+  }
+  .hero h2 { margin: 8px 0 10px; font-size: 28px; background: linear-gradient(90deg, #c4b5fd, #38bdf8, #34d399); -webkit-background-clip: text; color: transparent; }
+  .hero p { color: var(--muted); line-height: 1.65; max-width: 660px; margin: 0 auto 20px; font-size: 14.5px; }
+  .hero-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0 24px; text-align: left; }
+  @media (max-width: 640px) { .hero-grid { grid-template-columns: 1fr; } }
+  .hero-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .hero-card strong { color: var(--violet); font-size: 13px; display: block; margin-bottom: 4px; }
+  .hero-card span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .metric { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+  .metric .k { font-size: 10.5px; color: var(--muted); }
+  .metric .v { font-family: var(--mono); font-size: 15px; font-weight: 800; margin-top: 2px; }
+
+  .stage {
+    background: linear-gradient(180deg, #0c1426, #13203b);
+    border: 1px solid #3c548a; border-radius: 12px; padding: 13px; margin-bottom: 12px;
+  }
+  .stage-story { font-size: 12.5px; color: var(--amber); margin-bottom: 8px; line-height: 1.55; }
+  .cond-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .cond-pill {
+    font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 4px 9px;
+    border-radius: 8px; border: 1px solid var(--cyan); background: var(--cyan-dim); color: #bae6fd;
+  }
+  .cond-pill.extra { border-color: var(--amber); background: var(--amber-dim); color: #fde68a; }
+
+  .workbench {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 10px;
+  }
+  .workbench h4 { margin: 0 0 10px; font-size: 13px; }
+  .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 580px) { .opt-grid { grid-template-columns: 1fr; } }
+  .opt-btn {
+    text-align: left; background: #0e172a; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 11px; color: var(--text); cursor: pointer; transition: all 0.13s;
+  }
+  .opt-btn:hover { border-color: var(--violet); background: var(--hover); }
+  .opt-btn .code { font-family: var(--mono); font-size: 13.5px; font-weight: 800; color: #ddd6fe; display: block; margin-bottom: 2px; }
+  .opt-btn .desc { font-size: 11.5px; color: var(--muted); }
+  .opt-btn.picked-ok { border-color: var(--emerald); background: var(--emerald-dim); }
+  .opt-btn.picked-bad { border-color: var(--crimson); background: var(--crimson-dim); }
+
+  .slider-row { display: grid; grid-template-columns: 118px 1fr 68px; align-items: center; gap: 8px; margin-bottom: 9px; font-size: 12.5px; }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--violet); }
+  .slider-val { font-family: var(--mono); text-align: right; color: var(--amber); font-weight: 800; }
+
+  .feedback {
+    border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.55; margin-top: 8px;
+    border: 1px solid var(--border); background: #0e172a;
+  }
+  .feedback.err { border-color: var(--crimson); background: var(--crimson-dim); color: #ffe4e6; }
+  .feedback.ok { border-color: var(--emerald); background: var(--emerald-dim); color: #d1fae5; }
+  .feedback.hint { border-color: var(--amber); background: var(--amber-dim); color: #fef3c7; }
+
+  .chart-wrap { background: #070d1a; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 325px; touch-action: none; }
+  .chart-legend {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 7px 10px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--border); background: #0b1324;
+  }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(4,7,14,0.82); z-index: 60;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    max-width: 720px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 20px;
+  }
+  .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-top: 12px; }
+  .lvl-tile {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px;
+    text-align: center; cursor: pointer;
+  }
+  .lvl-tile:hover { border-color: var(--violet); background: var(--hover); }
+  .lvl-tile.current { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+  .lvl-tile.cleared { border-color: var(--emerald); }
+  .lvl-tile .id { font-family: var(--mono); font-size: 12.5px; font-weight: 800; }
+  .lvl-tile .nm { font-size: 11px; color: var(--muted); margin: 3px 0; }
+  .lvl-tile .st { color: var(--amber); font-size: 12px; }
+
+  .theorem-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .theorem-item.locked { opacity: 0.45; }
+  .theorem-item strong { color: var(--violet); font-size: 13px; }
+  .theorem-item p { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .history-list { font-size: 11.5px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .history-row { display: flex; justify-content: space-between; background: var(--card); padding: 5px 8px; border-radius: 7px; border: 1px solid var(--border); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="back-link" href="../../index.html" data-i18n="back">← 返回图谱</a>
+    <div class="title-wrap">
+      <h1 data-i18n="appTitle">全等工坊：尺规锁定与 SSA 反例构造局</h1>
+      <p data-i18n="appSub">初二上·数学 m-g8s1-02 · SSS/SAS/ASA/AAS/HL 刚体匹配 × 圆规摇臂 SSA 双解演示</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn" onclick="openLevels()">📋 <span data-i18n="levelsBtn">选关</span></button>
+    <button class="btn" id="btnSandbox" onclick="toggleSandbox()">🧪 <span data-i18n="sandboxBtn">自由实验室</span></button>
+    <button class="btn" onclick="openTheorems()">📘 <span data-i18n="thmBtn">定理库</span></button>
+    <button class="btn" onclick="useHint()">💡 <span data-i18n="hintBtn">提示</span></button>
+    <button class="btn" onclick="togglePause()">⏸</button>
+    <button class="btn" id="btnLang" onclick="toggleLang()">EN</button>
+    <button class="btn" id="btnMute" onclick="toggleMute()">🔊</button>
+  </div>
+</header>
+
+<section id="startView" class="hero">
+  <div class="badge badge-L2">G8S1 · MATH · NODE #32 · 18 LEVELS</div>
+  <h2 data-i18n="heroTitle">亲手摇动圆规，看懂为什么 SSA 会“一式两解”</h2>
+  <p data-i18n="heroDesc">
+    死记硬背“边边角不能判全等”？在这里，你把半径为 a 的圆规绕顶点 C 甩出一道弧，亲眼看见它与射线 AB 撞出 B₁、B₂ 两个截然不同的三角形！从五大判定刚体锁定到公共边/角模型，再到补全最小条件 Boss！
+  </p>
+  <div class="hero-grid">
+    <div class="hero-card">
+      <strong data-i18n="f1t">① 圆规摇臂 SSA 双解仪</strong>
+      <span data-i18n="f1d">实时绘制以 C 为圆心、a 为半径的作图弧，直观对比 0 解、1 解（HL/切点）与 2 解（SSA 反例）！</span>
+    </div>
+    <div class="hero-card">
+      <strong data-i18n="f2t">② AAA 相似缩放反例</strong>
+      <span data-i18n="f2d">仅给三个角时，拖动缩放滑块可生成无穷多个大小不同的相似三角形，永远锁不住全等。</span>
+    </div>
+    <div class="hero-card">
+      <strong data-i18n="f3t">③ 五大判定与辅助线思维</strong>
+      <span data-i18n="f3d">涵盖公共边、对顶角、平行内错角、手拉手旋转与直角 HL 救援，逐关解锁 8 条核心几何定理。</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+    <button class="btn btn-violet" style="padding:11px 24px;font-size:15px;" onclick="startGame()" data-i18n="startPlay">▶ 开始几何战役（18 关）</button>
+    <button class="btn btn-amber" style="padding:11px 20px;font-size:14px;" onclick="startSandbox()" data-i18n="openSandbox">🧪 打开圆规反例沙盒</button>
+  </div>
+</section>
+
+<main id="gameView" class="shell hidden">
+  <section class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">
+        <span id="lvlBadge" class="badge badge-L1">L1</span>
+        <span id="lvlTitle">L1-1</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span id="parBadge" class="badge">Par: 1</span>
+        <button class="btn" onclick="resetLevel()">↻ <span data-i18n="retry">重玩</span></button>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="k" data-i18n="mMoves">判定步数</div><div class="v" id="mMoves">0</div></div>
+      <div class="metric"><div class="k" data-i18n="mErr">误判/反例</div><div class="v" id="mErr">0</div></div>
+      <div class="metric"><div class="k" data-i18n="mStars">本关星级</div><div class="v" id="mStars">☆☆☆</div></div>
+      <div class="metric"><div class="k" data-i18n="mProg">战役进度</div><div class="v" id="mProg">0/18</div></div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-story" id="lvlStory"></div>
+      <div class="cond-row" id="condRow"></div>
+    </div>
+
+    <div class="workbench">
+      <h4 id="promptTitle">请选择正确的全等判定结论或最小补全条件：</h4>
+      <div class="opt-grid" id="optGrid"></div>
+    </div>
+
+    <div id="feedbackBox" class="feedback hidden"></div>
+  </section>
+
+  <aside class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">📐 <span id="canvasTitle">实时尺规构造与反例画板</span></div>
+      <span id="canvasBadge" class="badge" style="font-family:var(--mono);">—</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="geoCanvas" width="560" height="330"></canvas>
+      <div class="chart-legend">
+        <span><i class="dot" style="background:var(--cyan);"></i>主解 △AB₁C</span>
+        <span><i class="dot" style="background:var(--crimson);"></i>反例/第二解 △AB₂C</span>
+        <span><i class="dot" style="background:var(--amber);"></i>圆规弧 / 缩放线</span>
+      </div>
+    </div>
+
+    <div class="panel-hdr" style="margin-top:12px;margin-bottom:6px;">
+      <div class="panel-title">🧾 <span data-i18n="histTitle">最近 5 次结算记录</span></div>
+      <button class="btn btn-crimson" style="padding:3px 8px;font-size:11px;" onclick="clearSave()" data-i18n="clearSave">清空存档</button>
+    </div>
+    <div id="historyBox" class="history-list"></div>
+  </aside>
+</main>
+
+<!-- Sandbox -->
+<main id="sandboxView" class="shell hidden">
+  <section class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">🧪 圆规自由沙盒：亲手制造 SSA 双解、HL 唯一解与 AAA 缩放</div>
+      <button class="btn" onclick="toggleSandbox()">← 返回战役</button>
+    </div>
+    <div class="workbench">
+      <h4><span>拖动参数，实时计算余弦定理方程 a² = b² + c² − 2bc·cosA 的正根个数：</span></h4>
+      <div class="slider-row"><span>固定边 b (AC)</span><input type="range" id="sbB" min="4" max="12" step="0.5" value="10" oninput="renderSandbox()"><span class="slider-val" id="sbBv">10.0</span></div>
+      <div class="slider-row"><span>圆规半径 a (BC)</span><input type="range" id="sbA" min="2" max="14" step="0.5" value="7" oninput="renderSandbox()"><span class="slider-val" id="sbAv">7.0</span></div>
+      <div class="slider-row"><span>夹角/对角 ∠A</span><input type="range" id="sbAng" min="15" max="120" step="1" value="30" oninput="renderSandbox()"><span class="slider-val" id="sbAngv">30°</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+        <button class="btn btn-crimson" onclick="sbPreset(10,7,30)">预设：SSA 双解反例</button>
+        <button class="btn btn-emerald" onclick="sbPreset(10,5,30)">预设：恰好相切唯一解</button>
+        <button class="btn btn-violet" onclick="sbPreset(6,10,90)">预设：直角 HL 唯一解</button>
+        <button class="btn" onclick="sbPreset(10,4,30)">预设：够不到（0 解）</button>
+      </div>
+    </div>
+    <div id="sbReport" class="feedback ok" style="font-family:var(--mono);"></div>
+  </section>
+  <aside class="panel">
+    <div class="panel-hdr">
+      <div class="panel-title">📐 实时圆规交点与双三角形画板</div>
+      <span id="sbSolBadge" class="badge">—</span>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="sbCanvas" width="560" height="350"></canvas>
+      <div class="chart-legend">
+        <span><i class="dot" style="background:var(--cyan);"></i>△AB₁C</span>
+        <span><i class="dot" style="background:var(--crimson);"></i>△AB₂C（反例）</span>
+        <span><i class="dot" style="background:var(--amber);"></i>圆规弧 r = a</span>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- Modals -->
+<div class="modal-bg" id="levelsModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="panel-hdr">
+      <div class="panel-title">📋 18 关递进战役总览（L1→L4）</div>
+      <button class="btn" onclick="closeModals()">✕</button>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="theoremsModal" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <div class="panel-hdr">
+      <div class="panel-title">📘 全等三角形核心判定与反例图鉴</div>
+      <button class="btn" onclick="closeModals()">✕</button>
+    </div>
+    <div id="theoremList"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="pauseModal" onclick="if(event.target===this)togglePause()">
+  <div class="modal" style="max-width:380px;text-align:center;">
+    <h3 style="margin-top:0;">⏸ 已暂停</h3>
+    <p style="color:var(--muted);font-size:13px;">进度与星级已自动保存到本地。</p>
+    <div style="display:flex;gap:8px;justify-content:center;">
+      <button class="btn btn-violet" onclick="togglePause()">继续</button>
+      <button class="btn" onclick="togglePause();openLevels();">选关</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="winModal">
+  <div class="modal" style="max-width:460px;text-align:center;">
+    <div id="winStars" style="font-size:34px;color:var(--amber);letter-spacing:6px;">★★★</div>
+    <h3 id="winTitle" style="margin:8px 0;">判定精准！</h3>
+    <p id="winDesc" style="color:var(--muted);font-size:13px;line-height:1.6;"></p>
+    <div id="winTheorem" class="feedback ok hidden" style="text-align:left;margin-bottom:14px;"></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn" onclick="closeModals();resetLevel();">重玩本关</button>
+      <button class="btn btn-emerald" id="btnNextLvl" onclick="nextLevel()">下一关 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAVE_KEY = 'steam_ga_m_g8s1_02_v1';
+
+const I18N = {
+  zh: {
+    back: '← 返回图谱',
+    appTitle: '全等工坊：尺规锁定与 SSA 反例构造局',
+    appSub: '初二上·数学 m-g8s1-02 · SSS/SAS/ASA/AAS/HL 刚体匹配 × 圆规摇臂 SSA 双解演示',
+    levelsBtn: '选关', sandboxBtn: '自由实验室', thmBtn: '定理库', hintBtn: '提示',
+    heroTitle: '亲手摇动圆规，看懂为什么 SSA 会“一式两解”',
+    heroDesc: '死记硬背“边边角不能判全等”？在这里，你把半径为 a 的圆规绕顶点 C 甩出一道弧，亲眼看见它与射线 AB 撞出 B₁、B₂ 两个截然不同的三角形！从五大判定刚体锁定到公共边/角模型，再到补全最小条件 Boss！',
+    f1t: '① 圆规摇臂 SSA 双解仪', f1d: '实时绘制以 C 为圆心、a 为半径的作图弧，直观对比 0 解、1 解（HL/切点）与 2 解（SSA 反例）！',
+    f2t: '② AAA 相似缩放反例', f2d: '仅给三个角时，拖动缩放滑块可生成无穷多个大小不同的相似三角形，永远锁不住全等。',
+    f3t: '③ 五大判定与辅助线思维', f3d: '涵盖公共边、对顶角、平行内错角、手拉手旋转与直角 HL 救援，逐关解锁 8 条核心几何定理。',
+    startPlay: '▶ 开始几何战役（18 关）', openSandbox: '🧪 打开圆规反例沙盒',
+    retry: '重玩', mMoves: '判定步数', mErr: '误判/反例', mStars: '本关星级', mProg: '战役进度',
+    histTitle: '最近 5 次结算记录', clearSave: '清空存档'
+  },
+  en: {
+    back: '← Graph Hub',
+    appTitle: 'Congruence Forge: SSA Counterexample Lab',
+    appSub: 'G8S1 Math m-g8s1-02 · SSS/SAS/ASA/AAS/HL × Live Compass Arc Proof',
+    levelsBtn: 'Levels', sandboxBtn: 'Sandbox', thmBtn: 'Theorems', hintBtn: 'Hint',
+    heroTitle: 'Swing the Compass. See Why SSA Breaks Congruence.',
+    heroDesc: 'Stop memorizing "SSA fails." Swing radius a from C and watch it hit ray AB at TWO distinct triangles B₁ and B₂! Master SSS, SAS, ASA, AAS, HL, and minimal missing conditions across 18 levels.',
+    f1t: '① Live SSA Compass Arc', f1d: 'Watch 0-solution, tangent unique (HL), and 2-solution ambiguous cases live.',
+    f2t: '② AAA Scaling Trap', f2d: 'Three equal angles lock shape (similarity), never size (congruence).',
+    f3t: '③ Classic Proof Models', f3d: 'Shared sides, vertical angles, parallel lines, and right-triangle HL.',
+    startPlay: '▶ Start Campaign (18 Levels)', openSandbox: '🧪 Open Compass Sandbox',
+    retry: 'Retry', mMoves: 'Steps', mErr: 'Errors', mStars: 'Stars', mProg: 'Progress',
+    histTitle: 'Last 5 Runs', clearSave: 'Reset Save'
+  }
+};
+
+const THEOREMS = [
+  { id:'T1', unlockAt:0, title:'SSS 刚体三角形稳定性', body:'三边对应相等的两个三角形全等；三角形是最具刚性的平面图形，三边长度唯一锁定所有内角。' },
+  { id:'T2', unlockAt:2, title:'SAS 夹角铁律', body:'必须是“两边及其夹角”对应相等！若相等的角不是两边夹角（变成 SSA），三角形可能不再唯一。' },
+  { id:'T3', unlockAt:4, title:'SSA 为什么失效？', body:'当 b·sinA < a < b 时，以 C 为圆心、a 为半径画弧会与射线 AB 相交于 B₁、B₂ 两点，得到一大一小两个不全等的三角形！' },
+  { id:'T4', unlockAt:6, title:'AAA 仅保证相似', body:'三个内角对应相等只能锁定形状（相似三角形），按比例放大缩小仍满足相同三个角，绝不能判全等！' },
+  { id:'T5', unlockAt:9, title:'ASA 与 AAS 的等价性', body:'三角形内角和恒为 180°，已知任意两角即自动确定第三角，所以两角加任意一条对应边都能唯一锁定全等。' },
+  { id:'T6', unlockAt:11, title:'HL 直角三角形的奇迹', body:'当角为 90° 时（直角三角形），斜边与一条直角边唯一决定另一条直角边（勾股定理），SSA 的双解陷阱彻底消失！' },
+  { id:'T7', unlockAt:14, title:'隐藏条件：公共边/对顶角', body:'证明全等时先找图中自带的相等条件：公共边、公共角、对顶角、平行线的内错角/同位角。' },
+  { id:'T8', unlockAt:17, title:'三角形三边不等式前置', body:'任何全等构造之前先验算“两边之和大于第三边”：若 3+4<8，连三角形都拼不出来，更谈不上全等！' }
+];
+
+// All 18 levels (L1:5, L2:5, L3:4, L4:4)
+const LEVELS = [
+  // L1 (5)
+  { id:'L1-1', tier:'L1', title:'三边刚体锁定', par:1, viz:'sss',
+    story:'已知两个三角形的三条边长度分别相等：3, 4, 5。这能否唯一锁定全等？',
+    conds:['AB = DE = 4','BC = EF = 5','AC = DF = 3'],
+    options:[
+      {label:'✓ 必全等（SSS）', desc:'三边长度唯一决定形状与大小', ok:true},
+      {label:'✕ 无法判定', desc:'认为还会晃动变形', ok:false, proof:'三角形具有稳定性，给定三边长度无法改变任何内角！'}
+    ],
+    hints:['三条对应边都相等。','使用 SSS 判定定理！'] },
+  { id:'L1-2', tier:'L1', title:'两边与夹角', par:1, viz:'sas',
+    story:'已知 AB=DE=8，AC=DF=6，且它们的【夹角】∠A=∠D=60°。',
+    conds:['AB = DE = 8','∠A = ∠D = 60°','AC = DF = 6'],
+    options:[
+      {label:'✓ 必全等（SAS）', desc:'夹角夹在两已知边正中间', ok:true},
+      {label:'✕ 是 SSA 反例', desc:'误判角位置', ok:false, proof:'∠A 正好是边 AB 与 AC 的夹角，由余弦定理唯一决定第三边 BC！'}
+    ],
+    hints:['检查 ∠A 是否夹在 AB 与 AC 之间。','满足两边及夹角：SAS！'] },
+  { id:'L1-3', tier:'L1', title:'直击 SSA 双解陷阱', par:1, viz:'ssa', b:10, a:7, A:30,
+    story:'观察右侧圆规画板！已知 AC=10，∠A=30°，对边 BC=7。它能唯一锁定一个三角形吗？',
+    conds:['AC = 10','BC = 7','∠A = 30°（非夹角！）'],
+    options:[
+      {label:'✕ 不能判定（SSA 双解）', desc:'圆规弧与底边交出 B₁、B₂ 两点！', ok:true},
+      {label:'✓ 必全等（SAS）', desc:'误把非夹角当夹角', ok:false, proof:'算出来有两个解：AB₁≈3.76（钝角）与 AB₂≈13.56（锐角），明显不全等！'}
+    ],
+    hints:['10·sin30°=5 < 7 < 10，圆弧两次穿过底边射线。','这是最经典的 SSA 反例，不能判全等！'] },
+  { id:'L1-4', tier:'L1', title:'两角与夹边', par:1, viz:'asa',
+    story:'已知 ∠A=∠D=50°，夹边 AB=DE=8，∠B=∠E=60°。',
+    conds:['∠A = ∠D = 50°','AB = DE = 8（夹边）','∠B = ∠E = 60°'],
+    options:[
+      {label:'✓ 必全等（ASA）', desc:'两条射线交点 C 唯一确定', ok:true},
+      {label:'✕ 仅相似不全等', desc:'误以为没有锁定大小', ok:false, proof:'夹边 AB=8 已经锁定了尺寸，两条射线只在唯一一点 C 相交！'}
+    ],
+    hints:['两角中间夹着一条边。','使用 ASA 判定定理！'] },
+  { id:'L1-5', tier:'L1', title:'AAA 缩放陷阱', par:1, viz:'aaa',
+    story:'两个三角形的三个内角完全一样：50°、60°、70°，但没给任何一条边长！',
+    conds:['∠A = ∠D = 50°','∠B = ∠E = 60°','∠C = ∠F = 70°'],
+    options:[
+      {label:'✕ 不全等（AAA 仅相似）', desc:'可任意等比放大/缩小', ok:true},
+      {label:'✓ 必全等（AAA）', desc:'误把相似当全等', ok:false, proof:'右侧虚线三角形与主三角形三角全同，但边长放大了 1.5 倍！'}
+    ],
+    hints:['没有哪怕一条边锁定尺度。','AAA 只能判相似，不能判全等！'] },
+
+  // L2 (5)
+  { id:'L2-1', tier:'L2', title:'AAS 对边锁定', par:1, viz:'asa',
+    story:'已知 ∠A=∠D=45°，∠B=∠E=75°，非夹边 BC=EF=6。这是否足够？',
+    conds:['∠A = ∠D = 45°','∠B = ∠E = 75°','BC = EF = 6'],
+    options:[
+      {label:'✓ 必全等（AAS）', desc:'内角和定出第三角后等价 ASA', ok:true},
+      {label:'✕ 缺夹边不能判', desc:'忘了内角和 180°', ok:false, proof:'∠C = 180°−45°−75° = 60° 自动确定，故必全等！'}
+    ],
+    hints:['已知两角就能算出第三角。','符合 AAS（角角边）判定！'] },
+  { id:'L2-2', tier:'L2', title:'直角 HL 救援', par:1, viz:'ssa', b:6, a:10, A:90,
+    story:'奇迹发生了！同样是“边边角”，当已知角升级为 90°（直角），直角边 b=6、斜边 h=10！',
+    conds:['∠A = ∠D = 90°','直角边 AC = 6','斜边 BC = 10'],
+    options:[
+      {label:'✓ 必全等（HL）', desc:'勾股定理唯一算出另一边=8', ok:true},
+      {label:'✕ 仍是 SSA 无效', desc:'忽略了直角的特殊性', ok:false, proof:'右图中圆弧与正射线只有一个交点 AB = √(10²−6²) = 8！'}
+    ],
+    hints:['直角三角形中有专属判定定理。','斜边-直角边：HL 必全等！'] },
+  { id:'L2-3', tier:'L2', title:'补全条件：已给 AB, AC', par:1, viz:'sas',
+    story:'在 △ABC 与 △DEF 中已给 AB=DE、AC=DF。再补【哪一个条件】能用 SAS 锁定全等？',
+    conds:['AB = DE','AC = DF','待补最小条件 = ?'],
+    options:[
+      {label:'∠A = ∠D（夹角）', desc: '构成 SAS', ok:true},
+      {label:'∠B = ∠E（非夹角）', desc: '变成 SSA 陷阱！', ok:false, proof:'∠B 不是 AB 与 AC 的夹角，补它会落入 SSA 双解陷阱！'},
+      {label:'∠C = ∠F（非夹角）', desc: '仍是 SSA 陷阱！', ok:false, proof:'∠C 同样不是两边夹角！'}
+    ],
+    hints:['找 AB 与 AC 的公共顶点。','夹角是 ∠A = ∠D！'] },
+  { id:'L2-4', tier:'L2', title:'隐形公共边', par:1, viz:'sss',
+    story:'两个三角形共有一条对角线 AC，且已知 AB=AD、CB=CD。用哪条定理证全等？',
+    conds:['AB = AD','CB = CD','隐藏：AC = AC（公共边）'],
+    options:[
+      {label:'✓ SSS（含公共边 AC）', desc:'自带一条相等边', ok:true},
+      {label:'✕ 条件不足', desc:'忽略了公共边', ok:false, proof:'公共边 AC=AC 是默认已知的相等条件！'}
+    ],
+    hints:['图形自带 AC = AC。','三边相等：SSS！'] },
+  { id:'L2-5', tier:'L2', title:'又一组 SSA 反例', par:1, viz:'ssa', b:8, a:5, A:30,
+    story:'AC=8，∠A=30°，对边 BC=5。算一算 8·sin30° = 4 < 5 < 8，看看圆规弧画出了什么！',
+    conds:['AC = 8','BC = 5','∠A = 30°'],
+    options:[
+      {label:'✕ 不能判定（SSA 双解）', desc:'锐角解与钝角解同时存在', ok:true},
+      {label:'✓ 必全等（SAS）', desc:'误判', ok:false, proof:'因为 b·sinA=4 < a=5 < b=8，必有两个不等三角形！'}
+    ],
+    hints:['只要满足 b·sinA < a < b 就会出现双解。','判定为 SSA 双解反例！'] },
+
+  // L3 (4)
+  { id:'L3-1', tier:'L3', title:'恰好相切的唯一解', par:1, viz:'ssa', b:10, a:5, A:30,
+    story:'AC=10，∠A=30°，这次圆规半径恰好等于高 a = 10·sin30° = 5！',
+    conds:['AC = 10','BC = 5（= 10·sin30°）','∠A = 30°'],
+    options:[
+      {label:'✓ 唯一锁定（恰好直角）', desc:'圆弧与射线 AB 相切于唯一点！', ok:true},
+      {label:'✕ 依然有两个解', desc:'未看清相切关系', ok:false, proof:'圆弧恰好与 AB 垂直相切，∠B=90° 唯一，AB=5√3≈8.66！'}
+    ],
+    hints:['此时 BC ⊥ AB，正好退化为唯一的直角三角形！','选择：唯一锁定。'] },
+  { id:'L3-2', tier:'L3', title:'对顶角隐身术', par:1, viz:'asa',
+    story:'线段 AB 与 CD 相交于点 O，已知 OA=OB 且 ∠A=∠B。直接利用对顶角可证 △OAC ≅ △OBD，依据是？',
+    conds:['OA = OB','∠A = ∠B','隐藏：∠AOC = ∠BOD（对顶角）'],
+    options:[
+      {label:'✓ ASA（夹边 OA/OB）', desc:'两角夹一边', ok:true},
+      {label:'✕ AAS', desc:'边位置判断有误', ok:false, proof:'OA 正好夹在 ∠A 与对顶角 ∠AOC 之间，是 ASA！'}
+    ],
+    hints:['OA 的两个端点分别是顶点 A 和顶点 O。','标准 ASA 夹边模型！'] },
+  { id:'L3-3', tier:'L3', title:'三边不等式防伪', par:1, viz:'bad',
+    story:'有人号称给定三边 a=3、b=4、c=8 就能用 SSS 造出一对全等三角形！你怎么判断？',
+    conds:['a = 3','b = 4','c = 8'],
+    options:[
+      {label:'✕ 根本无法构成三角形', desc:'3 + 4 = 7 < 8（两条短边够不着）', ok:true},
+      {label:'✓ 满足 SSS 必全等', desc:'忘了存在性前提！', ok:false, proof:'两边之和必须严格大于第三边，3+4<8 连封闭图形都不存在！'}
+    ],
+    hints:['检查两条较短边之和是否大于最长边。','3 + 4 < 8，无法构成三角形！'] },
+  { id:'L3-4', tier:'L3', title:'大边对大角唯一 SSA', par:1, viz:'ssa', b:6, a:9, A:30,
+    story:'当对边 a=9 严格大于邻边 b=6（∠A=30°）时，以 C 为圆心画弧还会交出第二个正根吗？',
+    conds:['AC = 6','BC = 9（a > b！）','∠A = 30°'],
+    options:[
+      {label:'✓ 仅 1 个正解（唯一锁定）', desc:'另一交点落在射线反向延长线上', ok:true},
+      {label:'✕ 仍有 2 个三角形', desc:'误判圆弧交点', ok:false, proof:'因为 a > b，圆心到 A 的距离小于半径，只有一个交点在正射线 AB 上！'}
+    ],
+    hints:['看右图红点是不是跑到 A 点左边去了！','当 a ≥ b 时 SSA 唯一锁定。'] },
+
+  // L4 (4)
+  { id:'L4-1', tier:'L4', title:'足够长？还是够不到？', par:1, viz:'ssa', b:10, a:4, A:30,
+    story:'AC=10，∠A=30°，对边 BC=4。高 h=10·sin30°=5。圆规画弧能碰到射线 AB 吗？',
+    conds:['AC = 10','BC = 4（< 高 h=5）','∠A = 30°'],
+    options:[
+      {label:'✕ 0 解（够不到射线）', desc:'半径小于垂线段长度', ok:true},
+      {label:'✕ 2 解（SSA）', desc:'未比较 a 与 b·sinA', ok:false, proof:'垂线段最短为 5，半径 4 永远碰不到底边射线！'}
+    ],
+    hints:['比较 a=4 与 b·sinA=5 的大小。','4 < 5，0 个交点！'] },
+  { id:'L4-2', tier:'L4', title:'钝角 SSA 唯一性', par:1, viz:'ssa', b:5, a:8, A:110,
+    story:'奥赛进阶：∠A=110°（钝角），AC=5，对边 BC=8。三角形中最多有几个钝角？这决定了几个解？',
+    conds:['∠A = 110°（钝角）','AC = 5','BC = 8'],
+    options:[
+      {label:'✓ 唯一锁定（仅 1 解）', desc:'钝角对边最长，不可能出现双解', ok:true},
+      {label:'✕ 存在双解反例', desc:'忽略了钝角约束', ok:false, proof:'a=8 > b=5 且 ∠A 为钝角，射线正向只有唯一交点！'}
+    ],
+    hints:['110° 已经是钝角，BC=8 > AC=5。','唯一 1 解锁定！'] },
+  { id:'L4-3', tier:'L4', title:'平行线内错角全等', par:1, viz:'asa',
+    story:'已知 AB∥CD、AB=CD，连接 AD、BC 交于 O。由内错角相等 + 对顶角 + AB=CD 可直接用？',
+    conds:['AB ∥ CD ⇒ 两对内错角相等','AB = CD（夹边）'],
+    options:[
+      {label:'✓ ASA（夹边 AB/CD）', desc:'两边各自夹在两对内错角之间', ok:true},
+      {label:'✕ AAA 无法判全等', desc:'忘了已知 AB=CD！', ok:false, proof:'已给 AB=CD 锁定尺度，配合两对内错角就是标准 ASA！'}
+    ],
+    hints:['∠A=∠D、∠B=∠C 且夹边 AB=CD。','ASA 完美闭环！'] },
+  { id:'L4-4', tier:'L4', title:'章节Boss：综合反例辨析', par:1, viz:'ssa', b:10, a:7, A:30,
+    story:'终极判定 Boss！以下四组关于 △ABC 与 △DEF 的条件中，哪一组【绝对不能】推出 △ABC ≅ △DEF？',
+    conds:['四选一真伪辨析','严防 SSA / AAA 潜伏'],
+    options:[
+      {label:'AB=DE, AC=DF, ∠B=∠E', desc: '潜伏的 SSA 陷阱！', ok:true},
+      {label:'AB=DE, ∠A=∠D, ∠B=∠E', desc: '标准 ASA', ok:false, proof:'这是合法的 ASA，必全等！'},
+      {label:'∠A=∠D=90°, AC=DF, BC=EF', desc: '标准直角 HL', ok:false, proof:'这是合法的 HL，必全等！'},
+      {label:'AB=DE, ∠A=∠D, ∠C=∠F', desc: '标准 AAS', ok:false, proof:'这是合法的 AAS，必全等！'}
+    ],
+    hints:['逐一画草图检查角是否夹在两边之间。','第一组 ∠B 不是 AB 与 AC 的夹角，属于 SSA 陷阱！'] }
+];
+
+let state = {
+  lang:'zh', muted:false, mode:'start', levelIdx:0,
+  moves:0, errors:0, hintsUsed:0, paused:false,
+  progress:{}
+};
+let historyRuns = [];
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d.progress) state.progress = d.progress;
+      if (Array.isArray(d.history)) historyRuns = d.history.slice(0, 5);
+      if (d.lang) state.lang = d.lang;
+      if (typeof d.muted === 'boolean') state.muted = d.muted;
+    }
+  } catch (e) {}
+}
+function persistSave() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      progress: state.progress, history: historyRuns.slice(0, 5), lang: state.lang, muted: state.muted
+    }));
+  } catch (e) {}
+}
+function clearSave() {
+  state.progress = {}; historyRuns = []; persistSave(); renderHistory(); updateHUD(); beep(300, 0.08, 'sawtooth');
+}
+
+let audioCtx = null;
+function beep(f=520, d=0.09, t='sine', v=0.06) {
+  if (state.muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = t; o.frequency.value = f;
+    g.gain.setValueAtTime(v, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + d);
+  } catch (e) {}
+}
+function fanfare() {
+  beep(523, 0.1, 'triangle');
+  setTimeout(() => beep(659, 0.1, 'triangle'), 90);
+  setTimeout(() => beep(784, 0.2, 'triangle'), 180);
+}
+
+function applyI18n() {
+  const dict = I18N[state.lang] || I18N.zh;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (dict[k]) el.textContent = dict[k];
+  });
+  document.getElementById('btnLang').textContent = state.lang === 'zh' ? 'EN' : '中文';
+  document.getElementById('btnMute').textContent = state.muted ? '🔇' : '🔊';
+}
+function toggleLang() { state.lang = state.lang === 'zh' ? 'en' : 'zh'; applyI18n(); persistSave(); }
+function toggleMute() { state.muted = !state.muted; applyI18n(); persistSave(); }
+
+function showView(m) {
+  state.mode = m;
+  document.getElementById('startView').classList.toggle('hidden', m !== 'start');
+  document.getElementById('gameView').classList.toggle('hidden', m !== 'game');
+  document.getElementById('sandboxView').classList.toggle('hidden', m !== 'sandbox');
+  document.getElementById('btnSandbox').classList.toggle('btn-active', m === 'sandbox');
+  if (m === 'sandbox') renderSandbox();
+  if (m === 'game') drawLevelViz();
+}
+function startGame() { showView('game'); loadLevel(state.levelIdx); beep(580, 0.08, 'triangle'); }
+function startSandbox() { showView('sandbox'); beep(460, 0.08, 'triangle'); }
+function toggleSandbox() { showView(state.mode === 'sandbox' ? 'game' : 'sandbox'); }
+function togglePause() {
+  if (state.mode !== 'game') return;
+  state.paused = !state.paused;
+  document.getElementById('pauseModal').classList.toggle('open', state.paused);
+}
+function closeModals() {
+  ['levelsModal','theoremsModal','pauseModal','winModal'].forEach(id => document.getElementById(id).classList.remove('open'));
+  state.paused = false;
+}
+
+function loadLevel(idx) {
+  state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const L = LEVELS[state.levelIdx];
+  state.moves = 0; state.errors = 0; state.hintsUsed = 0;
+  setFeedback('', '');
+
+  document.getElementById('lvlBadge').textContent = L.tier;
+  document.getElementById('lvlBadge').className = 'badge badge-' + L.tier;
+  document.getElementById('lvlTitle').textContent = `${L.id} · ${L.title}`;
+  document.getElementById('parBadge').textContent = `Par: ${L.par}`;
+  document.getElementById('lvlStory').textContent = L.story;
+  document.getElementById('condRow').innerHTML = L.conds.map(c => `<span class="cond-pill">${c}</span>`).join('');
+
+  const og = document.getElementById('optGrid'); og.innerHTML = '';
+  L.options.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.innerHTML = `<span class="code">${opt.label}</span><span class="desc">${opt.desc}</span>`;
+    b.onclick = () => pickOption(opt, b);
+    og.appendChild(b);
+  });
+
+  updateHUD();
+  renderHistory();
+  drawLevelViz();
+}
+function resetLevel() { loadLevel(state.levelIdx); }
+function nextLevel() { closeModals(); loadLevel((state.levelIdx + 1) % LEVELS.length); }
+
+function pickOption(opt, btn) {
+  const L = LEVELS[state.levelIdx];
+  state.moves++;
+  if (opt.ok) {
+    btn.classList.add('picked-ok');
+    const stars = (state.errors === 0 && state.moves <= L.par) ? 3 : (state.errors <= 1 ? 2 : 1);
+    const prev = state.progress[L.id] || 0;
+    if (stars > prev) state.progress[L.id] = stars;
+    historyRuns.unshift({
+      id: L.id, title: L.title, stars, moves: state.moves, errors: state.errors,
+      at: new Date().toLocaleTimeString()
+    });
+    historyRuns = historyRuns.slice(0, 5);
+    persistSave(); fanfare(); updateHUD(); renderHistory();
+
+    document.getElementById('winStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    document.getElementById('winTitle').textContent = `${L.id} ${L.title} · 判定正确！`;
+    document.getElementById('winDesc').textContent = `步数 ${state.moves}，误判 ${state.errors} 次。结论：${opt.label} — ${opt.desc}`;
+    const unlocked = THEOREMS.find(t => t.unlockAt === state.levelIdx);
+    const wt = document.getElementById('winTheorem');
+    if (unlocked) {
+      wt.classList.remove('hidden');
+      wt.innerHTML = `📘 解锁定律【${unlocked.title}】：${unlocked.body}`;
+    } else wt.classList.add('hidden');
+    document.getElementById('btnNextLvl').textContent = state.levelIdx === LEVELS.length - 1 ? '重回第 1 关' : '下一关 →';
+    document.getElementById('winModal').classList.add('open');
+  } else {
+    state.errors++; btn.classList.add('picked-bad');
+    beep(180, 0.16, 'sawtooth');
+    setFeedback('err', `⚠ 判定有误：${opt.proof}`);
+    updateHUD();
+  }
+}
+
+function useHint() {
+  const L = LEVELS[state.levelIdx];
+  const h = L.hints[Math.min(state.hintsUsed, L.hints.length - 1)];
+  state.hintsUsed++;
+  setFeedback('hint', `💡 提示 ${Math.min(state.hintsUsed, 2)}/2：${h}`);
+  beep(500, 0.06);
+}
+function setFeedback(kind, txt) {
+  const b = document.getElementById('feedbackBox');
+  if (!txt) { b.classList.add('hidden'); return; }
+  b.className = 'feedback ' + kind; b.textContent = txt;
+}
+function updateHUD() {
+  const L = LEVELS[state.levelIdx];
+  document.getElementById('mMoves').textContent = state.moves;
+  document.getElementById('mErr').textContent = state.errors;
+  const s = state.progress[L.id] || 0;
+  document.getElementById('mStars').textContent = '★'.repeat(s) + '☆'.repeat(3 - s);
+  document.getElementById('mProg').textContent = `${Object.keys(state.progress).length}/${LEVELS.length}`;
+}
+function renderHistory() {
+  const box = document.getElementById('historyBox');
+  if (!historyRuns.length) {
+    box.innerHTML = `<div class="history-row"><span>暂无结算记录</span><span>—</span></div>`;
+    return;
+  }
+  box.innerHTML = historyRuns.map(r =>
+    `<div class="history-row"><span>${r.id} ${r.title} (${r.at})</span><span style="color:var(--amber);">${'★'.repeat(r.stars)} · ${r.moves}步</span></div>`
+  ).join('');
+}
+function openLevels() {
+  const g = document.getElementById('levelGrid'); g.innerHTML = '';
+  LEVELS.forEach((L, i) => {
+    const st = state.progress[L.id] || 0;
+    const t = document.createElement('div');
+    t.className = 'lvl-tile' + (i === state.levelIdx ? ' current' : '') + (st ? ' cleared' : '');
+    t.innerHTML = `<div class="id">${L.id}</div><div class="nm">${L.title}</div><div class="st">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>`;
+    t.onclick = () => { closeModals(); showView('game'); loadLevel(i); };
+    g.appendChild(t);
+  });
+  document.getElementById('levelsModal').classList.add('open');
+}
+function openTheorems() {
+  const done = Object.keys(state.progress).length;
+  document.getElementById('theoremList').innerHTML = THEOREMS.map(t => {
+    const ok = done >= t.unlockAt || t.unlockAt === 0;
+    return `<div class="theorem-item ${ok?'':'locked'}"><strong>${ok?'✅':'🔒'} ${t.title}</strong><p>${ok?t.body:`通关第 ${t.unlockAt} 关后解锁`}</p></div>`;
+  }).join('');
+  document.getElementById('theoremsModal').classList.add('open');
+}
+
+// --- Geometry Renderer ---
+function solveSSA(b, a, Adeg) {
+  const A = Adeg * Math.PI / 180;
+  const B = -2 * b * Math.cos(A);
+  const C = b * b - a * a;
+  const disc = B * B - 4 * C;
+  if (disc < -1e-6) return [];
+  const d = Math.sqrt(Math.max(0, disc));
+  const r1 = (-B - d) / 2, r2 = (-B + d) / 2;
+  const res = [];
+  if (r1 > 1e-4) res.push(r1);
+  if (r2 > 1e-4 && (res.length === 0 || Math.abs(r2 - r1) > 0.05)) res.push(r2);
+  return res;
+}
+
+function drawSSA(canvasId, b, a, Adeg) {
+  const c = document.getElementById(canvasId); if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#070d1a'; ctx.fillRect(0, 0, W, H);
+
+  const sc = 26;
+  const A = Adeg * Math.PI / 180;
+  const Ax = Adeg > 90 ? 185 : 110, Ay = H - 72;
+  const Cx = Ax + b * Math.cos(A) * sc;
+  const Cy = Ay - b * Math.sin(A) * sc;
+
+  // Baseline ray AB
+  ctx.strokeStyle = '#334e80'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(30, Ay); ctx.lineTo(W - 24, Ay); ctx.stroke();
+
+  // Compass arc centered at C, radius a
+  ctx.save();
+  ctx.strokeStyle = 'rgba(251,191,36,0.55)'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.arc(Cx, Cy, a * sc, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+
+  // Side b = AC
+  ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(Ax, Ay); ctx.lineTo(Cx, Cy); ctx.stroke();
+
+  const sols = solveSSA(b, a, Adeg);
+  sols.forEach((len, idx) => {
+    const Bx = Ax + len * sc;
+    const col = idx === 0 ? '#38bdf8' : '#fb7185';
+    ctx.fillStyle = idx === 0 ? 'rgba(56,189,248,0.14)' : 'rgba(251,113,133,0.14)';
+    ctx.beginPath(); ctx.moveTo(Ax, Ay); ctx.lineTo(Cx, Cy); ctx.lineTo(Bx, Ay); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(Cx, Cy); ctx.lineTo(Bx, Ay); ctx.stroke();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(Bx, Ay, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText(`B${idx+1} (${len.toFixed(1)})`, Bx - 22, Ay + 20 + idx * 14);
+  });
+
+  // Vertices A, C
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(Ax, Ay, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(Cx, Cy, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.font = 'bold 13px monospace';
+  ctx.fillText(`A (${Adeg}°)`, Ax - 16, Ay + 22);
+  ctx.fillText(`C (r=${a})`, Cx - 10, Cy - 12);
+
+  return sols;
+}
+
+function drawStaticGeo(canvasId, kind) {
+  const c = document.getElementById(canvasId); if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#070d1a'; ctx.fillRect(0, 0, W, H);
+
+  if (kind === 'aaa') {
+    // Two similar triangles
+    const drawTri = (x, y, s, col, lbl) => {
+      ctx.fillStyle = col + '22'; ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 110*s, y); ctx.lineTo(x + 45*s, y - 95*s); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = col; ctx.font = 'bold 12px monospace';
+      ctx.fillText(lbl, x + 20*s, y + 20);
+    };
+    drawTri(60, 240, 1.0, '#38bdf8', '△ABC (1.0×)');
+    drawTri(260, 240, 1.55, '#fb7185', '△DEF (1.55× 同角不同大小!)');
+  } else if (kind === 'bad') {
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(90, 210); ctx.lineTo(470, 210); ctx.stroke();
+    ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(90, 210); ctx.lineTo(220, 165); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(470, 210); ctx.lineTo(295, 165); ctx.stroke();
+    ctx.fillStyle = '#fda4af'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('3 + 4 = 7 < 8  ⇒  永远够不着！无法闭合', W/2, 110);
+  } else {
+    // Clean congruent pair
+    const drawTri = (x, y, col, lbl) => {
+      ctx.fillStyle = col + '24'; ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 150, y); ctx.lineTo(x + 55, y - 125); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = col; ctx.font = 'bold 13px monospace';
+      ctx.fillText(lbl, x + 38, y + 24);
+    };
+    drawTri(60, 240, '#38bdf8', '△ABC（原图形）');
+    drawTri(300, 240, '#34d399', '△DEF（唯一锁定全等）');
+  }
+}
+
+function drawLevelViz() {
+  const L = LEVELS[state.levelIdx];
+  if (L.viz === 'ssa') {
+    const sols = drawSSA('geoCanvas', L.b, L.a, L.A);
+    document.getElementById('canvasBadge').textContent = `${sols.length} 个正解`;
+  } else {
+    drawStaticGeo('geoCanvas', L.viz);
+    document.getElementById('canvasBadge').textContent = L.viz.toUpperCase();
+  }
+}
+
+function sbPreset(b, a, ang) {
+  sbB.value = b; sbA.value = a; sbAng.value = ang;
+  renderSandbox();
+}
+function renderSandbox() {
+  const b = +sbB.value, a = +sbA.value, ang = +sbAng.value;
+  sbBv.textContent = b.toFixed(1); sbAv.textContent = a.toFixed(1); sbAngv.textContent = ang + '°';
+  const sols = drawSSA('sbCanvas', b, a, ang);
+  const h = b * Math.sin(ang * Math.PI / 180);
+  const badge = document.getElementById('sbSolBadge');
+  const rep = document.getElementById('sbReport');
+  if (sols.length === 2) {
+    badge.textContent = '2 解（SSA 反例!）';
+    rep.className = 'feedback err';
+    rep.textContent = `⚠ 双解反例！垂高 h=${h.toFixed(2)} < a=${a.toFixed(1)} < b=${b.toFixed(1)}，圆弧交射线 AB 于 B₁(${sols[0].toFixed(2)}) 与 B₂(${sols[1].toFixed(2)})！`;
+  } else if (sols.length === 1) {
+    badge.textContent = '1 解（唯一锁定）';
+    rep.className = 'feedback ok';
+    rep.textContent = `✓ 唯一锁定！AB = ${sols[0].toFixed(2)}（${ang===90?'直角 HL 定理生效！':'仅 1 个正根交点'}）`;
+  } else {
+    badge.textContent = '0 解（够不到）';
+    rep.className = 'feedback hint';
+    rep.textContent = `无法构成三角形：圆规半径 a=${a.toFixed(1)} < 垂线段高 h=${h.toFixed(2)}。`;
+  }
+}
+
+window.addEventListener('keydown', e => {
+  if (state.mode !== 'game') return;
+  if (e.key === 'h' || e.key === 'H') useHint();
+  else if (e.key === 'r' || e.key === 'R') resetLevel();
+  else if (e.key === 'p' || e.key === 'P') togglePause();
+});
+
+window.__GA__ = {
+  version: '1.0',
+  id: 'm-g8s1-02',
+  title: '全等工坊：尺规锁定与 SSA 反例构造局',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  getState: () => ({
+    mode: state.mode, levelIdx: state.levelIdx, levelId: LEVELS[state.levelIdx].id,
+    moves: state.moves, errors: state.errors, cleared: Object.keys(state.progress).length
+  }),
+  loadLevel: i => { showView('game'); loadLevel(i); },
+  setMode: m => showView(m),
+  reset: () => resetLevel()
+};
+window.__GA_READY__ = true;
+
+loadSave();
+applyI18n();
+renderHistory();
+updateHUD();
+</script>
+</body>
+</html>

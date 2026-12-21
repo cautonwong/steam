@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>集合脉络与逻辑闸门：韦恩图、德摩根与充要条件工坊</title>
+<style>
+:root{
+  --bg:#0b1120; --panel:#111a2e; --panel2:#16223b; --border:#253556;
+  --text:#e2e8f0; --muted:#94a3b8; --cyan:#38bdf8; --emerald:#34d399;
+  --amber:#fbbf24; --rose:#fb7185; --violet:#a78bfa; --blue:#60a5fa;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:radial-gradient(circle at 20% 0%,#15223d 0%,#0b1120 65%);
+  color:var(--text); min-height:100vh; display:flex; flex-direction:column; overflow-x:hidden;
+}
+header{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  padding:10px 16px; background:rgba(17,26,46,.92); border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:20; backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand a{
+  color:var(--cyan); text-decoration:none; font-size:13px; padding:5px 10px;
+  border:1px solid rgba(56,189,248,.35); border-radius:8px; background:rgba(56,189,248,.08);
+}
+.brand a:hover{background:rgba(56,189,248,.18);}
+.brand h1{font-size:16px;font-weight:700;letter-spacing:.3px;}
+.brand .sub{font-size:11px;color:var(--muted);}
+.top-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+button{
+  font-family:inherit; cursor:pointer; border:1px solid var(--border);
+  background:var(--panel2); color:var(--text); border-radius:8px;
+  padding:6px 11px; font-size:13px; transition:all .15s ease;
+}
+button:hover:not(:disabled){border-color:var(--cyan);background:#1c2c4d;}
+button:disabled{opacity:.42;cursor:not-allowed;}
+button.primary{background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#38bdf8;color:#fff;font-weight:600;}
+button.primary:hover:not(:disabled){filter:brightness(1.1);}
+button.success{background:linear-gradient(135deg,#059669,#10b981);border-color:#34d399;color:#052e16;font-weight:700;}
+button.warn{background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.45);color:var(--amber);}
+button.danger{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.45);color:var(--rose);}
+button.active-tab{background:rgba(56,189,248,.18);border-color:var(--cyan);color:var(--cyan);font-weight:600;}
+
+.hud-bar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding:8px 16px; background:rgba(15,23,42,.78); border-bottom:1px solid rgba(37,53,86,.7);
+  font-size:13px;
+}
+.hud-group{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--panel);
+}
+.badge.L1{color:#34d399;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1);}
+.badge.L2{color:#38bdf8;border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.1);}
+.badge.L3{color:#fbbf24;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1);}
+.badge.L4{color:#fb7185;border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.1);}
+
+main{
+  flex:1; display:grid; grid-template-columns:1.35fr 1fr; gap:14px;
+  padding:14px 16px; max-width:1420px; width:100%; margin:0 auto;
+}
+@media(max-width:960px){main{grid-template-columns:1fr;}}
+
+.card{
+  background:rgba(17,26,46,.9); border:1px solid var(--border); border-radius:14px;
+  padding:14px; display:flex; flex-direction:column; gap:12px;
+  box-shadow:0 12px 30px rgba(0,0,0,.32);
+}
+.canvas-wrap{
+  position:relative; width:100%; aspect-ratio:16/11; min-height:320px;
+  background:#070d1a; border:1px solid var(--border); border-radius:12px; overflow:hidden;
+}
+canvas{width:100%;height:100%;display:block;touch-action:none;}
+
+.mission-box{
+  background:rgba(22,34,59,.8); border-left:3px solid var(--cyan);
+  border-radius:8px; padding:10px 12px; font-size:13.5px; line-height:1.55;
+}
+.mission-box .title{font-weight:700;color:#fff;margin-bottom:4px;font-size:15px;}
+.mission-box .constraint{
+  margin-top:6px; font-size:12px; color:var(--amber);
+  background:rgba(251,191,36,.1); padding:4px 8px; border-radius:6px; display:inline-block;
+}
+
+.controls-area{display:flex;flex-direction:column;gap:10px;}
+.formula-display{
+  font-family:"JetBrains Mono","Fira Code",ui-monospace,monospace;
+  font-size:18px; font-weight:700; letter-spacing:.5px;
+  background:#070d1a; border:1px solid var(--cyan); border-radius:10px;
+  padding:10px 14px; min-height:48px; display:flex; align-items:center; justify-content:space-between;
+  color:#e0f2fe;
+}
+.formula-display.error{border-color:var(--rose);color:var(--rose);}
+.keypad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;}
+.keypad button{padding:9px 4px;font-size:15px;font-weight:700;font-family:ui-monospace,monospace;}
+.keypad button.op{color:var(--cyan);background:rgba(56,189,248,.08);}
+.keypad button.set-btn{color:var(--emerald);background:rgba(52,211,153,.08);}
+.keypad button.banned{opacity:.25;text-decoration:line-through;border-color:var(--rose);color:var(--rose);}
+
+.slider-row{
+  display:flex;flex-direction:column;gap:6px;background:rgba(15,23,42,.65);
+  border:1px solid var(--border);border-radius:10px;padding:10px 12px;
+}
+.slider-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;}
+.slider-head .val{font-family:ui-monospace,monospace;font-weight:700;color:var(--cyan);font-size:15px;}
+input[type=range]{width:100%;accent-color:var(--cyan);height:6px;cursor:pointer;}
+.bracket-row{display:flex;gap:8px;flex-wrap:wrap;}
+.bracket-btn{flex:1;min-width:110px;font-weight:600;}
+.bracket-btn.closed{border-color:var(--emerald);background:rgba(52,211,153,.14);color:var(--emerald);}
+.bracket-btn.open{border-color:var(--amber);background:rgba(251,191,36,.14);color:var(--amber);}
+
+.diag-panel{
+  background:#081020; border:1px solid var(--border); border-radius:10px;
+  padding:10px 12px; font-size:12.5px; line-height:1.5;
+}
+.diag-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed rgba(37,53,86,.6);}
+.diag-row:last-child{border-bottom:none;}
+.truth-grid{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:6px;
+  font-family:ui-monospace,monospace; font-size:11px;
+}
+.truth-cell{
+  padding:4px; border-radius:6px; text-align:center; border:1px solid var(--border);
+  background:rgba(15,23,42,.7); color:var(--muted);
+}
+.truth-cell.match{border-color:var(--emerald);background:rgba(52,211,153,.16);color:#a7f3d0;}
+.truth-cell.extra{border-color:var(--rose);background:rgba(251,113,133,.18);color:#fecdd3;}
+.truth-cell.miss{border-color:var(--amber);background:rgba(251,191,36,.16);color:#fde68a;}
+
+.feedback-banner{
+  padding:9px 12px; border-radius:10px; font-size:13px; line-height:1.45; display:none;
+}
+.feedback-banner.show{display:block;}
+.feedback-banner.ok{background:rgba(52,211,153,.14);border:1px solid var(--emerald);color:#a7f3d0;}
+.feedback-banner.err{background:rgba(251,113,133,.14);border:1px solid var(--rose);color:#fecdd3;}
+.feedback-banner.hint{background:rgba(251,191,36,.13);border:1px solid var(--amber);color:#fde68a;}
+
+.action-row{display:flex;gap:8px;flex-wrap:wrap;}
+.action-row button{flex:1;min-width:95px;padding:9px 12px;}
+
+/* Modals */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(3,7,18,.82);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;z-index:50;padding:16px;
+}
+.modal-backdrop.open{display:flex;}
+.modal{
+  background:var(--panel);border:1px solid var(--border);border-radius:16px;
+  max-width:740px;width:100%;max-height:88vh;overflow-y:auto;padding:20px;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:14px;
+}
+.modal h2{font-size:20px;color:#fff;}
+.level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;}
+.lvl-card{
+  padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);
+  text-align:left;display:flex;flex-direction:column;gap:4px;
+}
+.lvl-card.current{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan);}
+.lvl-card.cleared{border-color:rgba(52,211,153,.5);}
+.lvl-card .l-top{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);}
+.lvl-card .l-name{font-size:12.5px;font-weight:600;color:#fff;}
+.stars{color:var(--amber);letter-spacing:1px;}
+
+.codex-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;}
+.codex-item{
+  padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);font-size:12.5px;
+}
+.codex-item.locked{opacity:.45;filter:grayscale(.7);}
+.codex-item .c-formula{font-family:ui-monospace,monospace;color:var(--cyan);font-weight:700;margin:4px 0;}
+
+.history-list{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px;}
+.history-item{
+  display:flex;justify-content:space-between;padding:5px 8px;border-radius:6px;background:rgba(15,23,42,.6);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a href="../../index.html" id="backLink">← 返回知识图谱</a>
+    <div>
+      <h1 id="gameTitle">集合脉络与逻辑闸门</h1>
+      <div class="sub" id="gameSub">韦恩图 · 德摩根律 · 充要条件门 · 量词反例工坊</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnCampaign" class="active-tab" onclick="setMode('campaign')">🎯 18关战役</button>
+    <button id="btnSandbox" onclick="setMode('sandbox')">🧪 自由沙盒</button>
+    <button id="btnLevels" onclick="openModal('levelsModal')">🗺 选关</button>
+    <button id="btnCodex" onclick="openModal('codexModal')">📜 定理库</button>
+    <button id="btnPause" onclick="openModal('pauseModal')">⏸ 暂停</button>
+    <button id="btnMute" onclick="toggleMute()">🔊</button>
+    <button id="btnLang" onclick="toggleLang()">EN</button>
+  </div>
+</header>
+
+<div class="hud-bar" id="hudBar">
+  <div class="hud-group">
+    <span class="badge L1" id="tierBadge">L1 基础</span>
+    <strong id="hudLevel">第 1 / 18 关</strong>
+    <span id="hudModeTag" style="color:var(--muted)">模式：韦恩图代数</span>
+  </div>
+  <div class="hud-group">
+    <span id="hudSteps">操作步数：0 (三星 ≤ 2)</span>
+    <span id="hudStars" class="stars">★ 0 / 54</span>
+  </div>
+</div>
+
+<main>
+  <!-- Left: Interactive Canvas + Live Diagnostics -->
+  <section class="card">
+    <div class="canvas-wrap">
+      <canvas id="mainCanvas" width="760" height="520"></canvas>
+    </div>
+    <div class="diag-panel" id="diagPanel"></div>
+  </section>
+
+  <!-- Right: Mission + Engine Controls -->
+  <section class="card">
+    <div class="mission-box" id="missionBox">
+      <div class="title" id="missionTitle">加载中...</div>
+      <div id="missionDesc"></div>
+      <div id="missionConstraint"></div>
+    </div>
+
+    <div class="controls-area" id="controlsArea"></div>
+
+    <div class="feedback-banner" id="feedbackBanner"></div>
+
+    <div class="action-row" id="campaignActions">
+      <button class="primary" id="btnVerify" onclick="verifyLevel()">✅ 提交验证 (Enter)</button>
+      <button class="warn" id="btnHint" onclick="showNextHint()">💡 提示 (H)</button>
+      <button id="btnReset" onclick="resetLevel()">↺ 重置 (R)</button>
+    </div>
+
+    <div class="diag-panel" id="recentPanel">
+      <div style="font-weight:600;margin-bottom:6px;color:var(--cyan)" id="recentTitle">最近 5 次结算记录</div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Start Overlay Modal -->
+<div class="modal-backdrop open" id="startModal">
+  <div class="modal">
+    <h2 id="startTitle">集合脉络与逻辑闸门 · 深度工坊</h2>
+    <p id="startDesc" style="color:var(--muted);font-size:14px;line-height:1.65;">
+      本游戏围绕高中数学必修一《集合与常用逻辑用语》核心结构打造：通过真实布尔集合代数解析器、实数轴区间与充要条件逻辑门（含空集陷阱与反例证人高亮）、以及全称/存在量词函数曲线，带你从直觉彻底掌握 18 个递进关卡。
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;font-size:12.5px;">
+      <div class="codex-item"><strong style="color:var(--emerald)">L1 基础 (5关)</strong><br>交并补差、闭开端点与“小推大”充分条件</div>
+      <div class="codex-item"><strong style="color:var(--cyan)">L2 进阶 (5关)</strong><br>对称差、德摩根禁用符、三集合与必要不充分</div>
+      <div class="codex-item"><strong style="color:var(--amber)">L3 强基 (4关)</strong><br>空集陷阱 ∅⊆Q、恰好双集合、∀与∃量词边界</div>
+      <div class="codex-item"><strong style="color:var(--rose)">L4 BOSS (4关)</strong><br>三元奇偶、三元德摩根、二次函数全称极值与充要闭环</div>
+    </div>
+    <div class="action-row">
+      <button class="primary" onclick="closeModal('startModal');playSfx('click');" id="btnStartPlay">🚀 开始 / 继续挑战</button>
+      <button onclick="closeModal('startModal');setMode('sandbox');" id="btnStartSandbox">🧪 直接进入自由沙盒</button>
+    </div>
+  </div>
+</div>
+
+<!-- Level Select Modal -->
+<div class="modal-backdrop" id="levelsModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 id="levelsModalTitle">选择关卡 (18 关战役)</h2>
+      <button onclick="closeModal('levelsModal')">✕</button>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+    <div class="action-row">
+      <button class="danger" onclick="clearAllProgress()" id="btnClearSave">🗑 清空本地存档</button>
+      <button onclick="closeModal('levelsModal')" id="btnCloseLevels">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Modal -->
+<div class="modal-backdrop" id="codexModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 id="codexModalTitle">集合与逻辑定理图鉴 (8 条)</h2>
+      <button onclick="closeModal('codexModal')">✕</button>
+    </div>
+    <div class="codex-list" id="codexList"></div>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="modal-backdrop" id="pauseModal">
+  <div class="modal" style="max-width:460px;">
+    <h2 id="pauseTitle">游戏已暂停</h2>
+    <p style="color:var(--muted);font-size:13.5px;" id="pauseInfo">进度已自动保存至浏览器本地存储。</p>
+    <div class="action-row">
+      <button class="primary" onclick="closeModal('pauseModal')" id="btnResume">▶ 继续游戏</button>
+      <button onclick="closeModal('pauseModal');resetLevel();" id="btnPauseReset">↺ 重置本关</button>
+      <button onclick="closeModal('pauseModal');openModal('levelsModal');" id="btnPauseLevels">🗺 选关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Victory Modal -->
+<div class="modal-backdrop" id="winModal">
+  <div class="modal" style="max-width:520px;">
+    <h2 id="winTitle">🎉 关卡通过！</h2>
+    <div id="winStars" class="stars" style="font-size:28px;">★★★</div>
+    <p id="winSummary" style="color:var(--text);font-size:14px;line-height:1.6;"></p>
+    <div id="winTheorem" class="mission-box" style="display:none;"></div>
+    <div class="action-row">
+      <button class="primary" id="btnNextLevel" onclick="nextLevel()">下一关 →</button>
+      <button onclick="closeModal('winModal');resetLevel();" id="btnReplay">重玩刷三星</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================
+// 1. i18n Dictionary
+// ============================================================
+let lang = 'zh';
+const I18N = {
+  zh: {
+    back: '← 返回知识图谱',
+    title: '集合脉络与逻辑闸门',
+    sub: '韦恩图 · 德摩根律 · 充要条件门 · 量词反例工坊',
+    campaign: '🎯 18关战役', sandbox: '🧪 自由沙盒', levels: '🗺 选关', codex: '📜 定理库', pause: '⏸ 暂停',
+    verify: '✅ 提交验证 (Enter)', hint: '💡 提示 (H)', reset: '↺ 重置 (R)',
+    recent: '最近 5 次结算记录', noRecent: '暂无通关记录，完成任意关卡后自动写入。',
+    lvlFmt: (i,n) => `第 ${i} / ${n} 关`,
+    stepFmt: (s,p) => `操作步数：${s} (三星 ≤ ${p})`,
+    modeVenn: '模式：韦恩图集合代数', modeInt: '模式：实数轴区间与充要门', modeQuant: '模式：量词与函数曲线', modeSand: '模式：自由沙盒实验室',
+    tierNames: { L1:'L1 基础', L2:'L2 进阶', L3:'L3 强基', L4:'L4 BOSS' },
+    sandVenn: '韦恩图代数沙盒', sandInt: '数轴与充要门沙盒',
+    iff: '充要条件 (p ⇔ q)', suffOnly: '充分不必要 (p ⇒ q)', necOnly: '必要不充分 (q ⇒ p)', neither: '既不充分也不必要',
+    clearConfirm: '确定清空所有关卡进度、星级和记录吗？',
+    parseErr: '表达式语法有误，请检查括号与运算符搭配。',
+    bannedErr: (ops) => `本关禁用运算符：${ops.join('、')}，请换用等价定律构造！`,
+    emptyExpr: '请先使用下方按钮输入集合表达式。'
+  },
+  en: {
+    back: '← Back to Graph',
+    title: 'Set Lattice & Logic Gates',
+    sub: 'Venn Algebra · De Morgan · Implication Gates · Quantifier Lab',
+    campaign: '🎯 18-Level Campaign', sandbox: '🧪 Sandbox', levels: '🗺 Levels', codex: '📜 Theorems', pause: '⏸ Pause',
+    verify: '✅ Verify (Enter)', hint: '💡 Hint (H)', reset: '↺ Reset (R)',
+    recent: 'Recent 5 Cleared Runs', noRecent: 'No cleared runs yet. Clear any level to record.',
+    lvlFmt: (i,n) => `Level ${i} / ${n}`,
+    stepFmt: (s,p) => `Steps: ${s} (3★ ≤ ${p})`,
+    modeVenn: 'Mode: Venn Set Algebra', modeInt: 'Mode: Interval & Implication Gate', modeQuant: 'Mode: Quantifier & Curve', modeSand: 'Mode: Free Sandbox',
+    tierNames: { L1:'L1 Basic', L2:'L2 Variant', L3:'L3 Deep', L4:'L4 BOSS' },
+    sandVenn: 'Venn Algebra Lab', sandInt: 'Interval & Gate Lab',
+    iff: 'Necessary & Sufficient (p ⇔ q)', suffOnly: 'Sufficient Only (p ⇒ q)', necOnly: 'Necessary Only (q ⇒ p)', neither: 'Neither',
+    clearConfirm: 'Reset all saved stars, progress and run history?',
+    parseErr: 'Syntax error in set expression. Check parentheses and operators.',
+    bannedErr: (ops) => `Banned operator(s) in this level: ${ops.join(', ')}. Use an equivalent law!`,
+    emptyExpr: 'Build a set expression using the keypad below first.'
+  }
+};
+const T = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v; };
+
+// ============================================================
+// 2. Web Audio Synth SFX
+// ============================================================
+let muted = false;
+let audioCtx = null;
+function playSfx(type) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    if (type === 'click') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(680, now + 0.05);
+      gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.start(now); osc.stop(now + 0.06);
+    } else if (type === 'err') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(190, now);
+      osc.frequency.linearRampToValueAtTime(135, now + 0.18);
+      gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.start(now); osc.stop(now + 0.2);
+    } else if (type === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(freq, now + idx * 0.075);
+        g.gain.setValueAtTime(0.11, now + idx * 0.075);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.24);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + idx * 0.075); o.stop(now + idx * 0.075 + 0.25);
+      });
+    }
+  } catch (e) {}
+}
+
+// ============================================================
+// 3. Exact Boolean Set Algebra Engine (8-bit Minterms)
+// Bit i (0..7): A=(i>>2)&1, B=(i>>1)&1, C=i&1
+// ============================================================
+const MASK_ALL = 0xFF;
+const MASK_A = 0b11110000;
+const MASK_B = 0b11001100;
+const MASK_C = 0b10101010;
+const MINTERM_LABELS_3 = ['∅(外)','C','B','BC','A','AC','AB','ABC'];
+const MINTERM_LABELS_2 = ['∅(外)','B独','A独','A∩B'];
+
+function tokenizeExpr(expr) {
+  const tokens = [];
+  const s = expr.replace(/\s+/g, '');
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if ('ABC∪∩−⊕∁()U∅'.includes(ch)) tokens.push(ch);
+    else if (ch === '-') tokens.push('−');
+    else if (ch === '~' || ch === '!') tokens.push('∁');
+    else return null;
+  }
+  return tokens;
+}
+
+function evalSetExpr(expr) {
+  const tokens = tokenizeExpr(expr);
+  if (!tokens || tokens.length === 0) return { ok: false, mask: 0, ops: 0 };
+  let pos = 0, ops = 0;
+  function peek() { return tokens[pos]; }
+  function consume() { return tokens[pos++]; }
+  function parseUnion() {
+    let left = parseDiffXor();
+    while (peek() === '∪') {
+      consume(); ops++;
+      const right = parseDiffXor();
+      left = left | right;
+    }
+    return left;
+  }
+  function parseDiffXor() {
+    let left = parseInter();
+    while (peek() === '−' || peek() === '⊕') {
+      const op = consume(); ops++;
+      const right = parseInter();
+      left = op === '−' ? (left & (~right & MASK_ALL)) : (left ^ right);
+    }
+    return left;
+  }
+  function parseInter() {
+    let left = parseUnary();
+    while (peek() === '∩') {
+      consume(); ops++;
+      const right = parseUnary();
+      left = left & right;
+    }
+    return left;
+  }
+  function parseUnary() {
+    if (peek() === '∁') {
+      consume(); ops++;
+      return (~parseUnary()) & MASK_ALL;
+    }
+    return parsePrimary();
+  }
+  function parsePrimary() {
+    const tk = consume();
+    if (tk === 'A') return MASK_A;
+    if (tk === 'B') return MASK_B;
+    if (tk === 'C') return MASK_C;
+    if (tk === 'U') return MASK_ALL;
+    if (tk === '∅') return 0;
+    if (tk === '(') {
+      const val = parseUnion();
+      if (consume() !== ')') throw new Error('Unclosed paren');
+      return val;
+    }
+    throw new Error('Unexpected token: ' + tk);
+  }
+  try {
+    const mask = parseUnion();
+    if (pos !== tokens.length) return { ok: false, mask: 0, ops };
+    return { ok: true, mask, ops, tokens };
+  } catch (e) {
+    return { ok: false, mask: 0, ops };
+  }
+}
+
+// ============================================================
+// 4. Exact Interval & Logic Gate Engine
+// Interval: { l, r, lc, rc } (lc/rc: true=closed, false=open)
+// ============================================================
+function isEmptyInterval(I) {
+  if (I.l > I.r) return true;
+  if (I.l === I.r && !(I.lc && I.rc)) return true;
+  return false;
+}
+function inInterval(x, I) {
+  if (isEmptyInterval(I)) return false;
+  const okL = I.lc ? (x >= I.l - 1e-9) : (x > I.l + 1e-9);
+  const okR = I.rc ? (x <= I.r + 1e-9) : (x < I.r - 1e-9);
+  return okL && okR;
+}
+function isSubsetInterval(P, Q) {
+  if (isEmptyInterval(P)) return true; // ∅ ⊆ Q always!
+  if (isEmptyInterval(Q)) return false;
+  const leftOk = (P.l > Q.l) || (P.l === Q.l && (!P.lc || Q.lc));
+  const rightOk = (P.r < Q.r) || (P.r === Q.r && (!P.rc || Q.rc));
+  return leftOk && rightOk;
+}
+function findWitness(P, Q) {
+  // Returns a concrete x0 ∈ P \ Q, or null if P ⊆ Q
+  if (isSubsetInterval(P, Q)) return null;
+  if (isEmptyInterval(Q)) return Number(((P.l + P.r) / 2).toFixed(2));
+  // Check left spillover
+  if (P.l < Q.l) {
+    const hi = Math.min(P.r, Q.l);
+    if (P.l < hi) return Number(((P.l + hi) / 2).toFixed(2));
+    return P.l;
+  }
+  if (P.l === Q.l && P.lc && !Q.lc) return P.l;
+  // Check right spillover
+  if (P.r > Q.r) {
+    const lo = Math.max(P.l, Q.r);
+    if (lo < P.r) return Number(((lo + P.r) / 2).toFixed(2));
+    return P.r;
+  }
+  if (P.r === Q.r && P.rc && !Q.rc) return P.r;
+  return Number(((P.l + P.r) / 2).toFixed(2));
+}
+function intersectIntervals(P, Q) {
+  if (isEmptyInterval(P) || isEmptyInterval(Q)) return { l: 1, r: 0, lc: false, rc: false };
+  let l, lc, r, rc;
+  if (P.l > Q.l) { l = P.l; lc = P.lc; }
+  else if (Q.l > P.l) { l = Q.l; lc = Q.lc; }
+  else { l = P.l; lc = P.lc && Q.lc; }
+  if (P.r < Q.r) { r = P.r; rc = P.rc; }
+  else if (Q.r < P.r) { r = Q.r; rc = Q.rc; }
+  else { r = P.r; rc = P.rc && Q.rc; }
+  return { l, r, lc, rc };
+}
+function fmtInterval(I) {
+  if (isEmptyInterval(I)) return '∅';
+  if (I.l === I.r && I.lc && I.rc) return `{${I.l}}`;
+  return `${I.lc ? '[' : '('}${I.l}, ${I.r}${I.rc ? ']' : ')'}`;
+}
+function logicRelation(P, Q) {
+  const pq = isSubsetInterval(P, Q);
+  const qp = isSubsetInterval(Q, P);
+  if (pq && qp) return { code: 'iff', pq, qp };
+  if (pq && !qp) return { code: 'suffOnly', pq, qp };
+  if (!pq && qp) return { code: 'necOnly', pq, qp };
+  return { code: 'neither', pq, qp };
+}
+
+// ============================================================
+// 5. Unlockable Theorems (8)
+// ============================================================
+const THEOREMS = [
+  { id: 1, unlockAt: 1, zh: '交集与并集定义', en: 'Intersection & Union', formula: 'x ∈ A ∩ B ⇔ x∈A 且 x∈B', desc: '交集取公共部分，并集取全部覆盖区域。' },
+  { id: 2, unlockAt: 2, zh: '差集与补集转换', en: 'Difference & Complement', formula: 'A − B = A ∩ ∁B', desc: '属于 A 且不属于 B，等价于 A 与 B 补集的交集。' },
+  { id: 3, unlockAt: 3, zh: '德摩根第一定律', en: 'De Morgan Law I', formula: '∁(A ∪ B) = ∁A ∩ ∁B', desc: '“既不在 A 也不在 B”等价于“不在 A 且不在 B”。' },
+  { id: 4, unlockAt: 5, zh: '充要条件“小推大”法则', en: 'Subset Implication Rule', formula: 'p ⇒ q ⇔ P ⊆ Q', desc: '小范围能推出大范围：P ⊊ Q 则 p 是 q 的充分不必要条件。' },
+  { id: 5, unlockAt: 7, zh: '德摩根第二定律', en: 'De Morgan Law II', formula: '∁(A ∩ B) = ∁A ∪ ∁B', desc: '“不同时在 A 和 B”等价于“不在 A 或不在 B”。' },
+  { id: 6, unlockAt: 11, zh: '空集普适包含律', en: 'Empty Set Inclusion', formula: '∀Q, ∅ ⊆ Q (且 a > b ⇒ [a,b]=∅)', desc: '含参区间求 P(a) ⊆ Q 时，务必优先检验 P(a)=∅ 的情形！' },
+  { id: 7, unlockAt: 13, zh: '全称与存在量词否定', en: 'Quantifier Negation', formula: '¬(∀x, f(x)≥0) ⇔ ∃x, f(x)<0', desc: '∀x∈D, f(x)≥0 只需最小值 ≥0；∃x∈D, f(x)≤0 只需最小值 ≤0。' },
+  { id: 8, unlockAt: 15, zh: '三元对称差奇偶律', en: '3-Set Symmetric Parity', formula: 'A ⊕ B ⊕ C = {奇数个集合覆盖区}', desc: '异或运算满足结合律，恰好选中属于 1 个或 3 个集合的原子区域。' }
+];
+
+// ============================================================
+// 6. 18 Python-Verified Levels (L1:5, L2:5, L3:4, L4:4)
+// ============================================================
+const LEVELS = [
+  // --- L1 (5 levels) ---
+  {
+    id: 1, tier: 'L1', mode: 'venn', sets: 2, par: 1,
+    zhTitle: '交集核心', enTitle: 'Intersection Core',
+    zhDesc: '构造集合表达式，精准选中同时属于集合 A 和集合 B 的公共区域。',
+    enDesc: 'Build a set expression selecting elements belonging to BOTH A and B.',
+    targetMask: MASK_A & MASK_B, banned: [],
+    hints: ['公共区域对应“且”关系，使用交集符号 ∩。', '直接输入表达式：A ∩ B。'],
+    theoremId: 1
+  },
+  {
+    id: 2, tier: 'L1', mode: 'venn', sets: 2, par: 1,
+    zhTitle: '纯属 A 区', enTitle: 'Pure A Region',
+    zhDesc: '选中属于 A 但不属于 B 的月牙区域（支持差集 − 或交补 ∩∁）。',
+    enDesc: 'Select the crescent inside A but outside B (using − or ∩∁).',
+    targetMask: MASK_A & (~MASK_B & MASK_ALL), banned: [],
+    hints: ['从 A 中剔除 B 的部分，可以用差集 −。', '输入 A − B 或 A ∩ ∁B 均可完美匹配。'],
+    theoremId: 2
+  },
+  {
+    id: 3, tier: 'L1', mode: 'venn', sets: 2, par: 1,
+    zhTitle: '双圆之外的补集', enTitle: 'Outside Both Circles',
+    zhDesc: '选中既不属于 A 也不属于 B 的外部区域（体会德摩根律的直觉）。',
+    enDesc: 'Select the outer region belonging to NEITHER A nor B.',
+    targetMask: (~(MASK_A | MASK_B)) & MASK_ALL, banned: [],
+    hints: ['先取 A 与 B 的并集 A ∪ B，再在前面加上补集符 ∁。', '输入 ∁(A ∪ B) 或 ∁A ∩ ∁B。'],
+    theoremId: 3
+  },
+  {
+    id: 4, tier: 'L1', mode: 'interval', par: 5,
+    zhTitle: '数轴交集与闭开端点', enTitle: 'Interval Endpoints',
+    zhDesc: '已知 Q = [-2, 4]。调节区间 P 的左右端点及闭/开括号，使得 P ∩ Q = (1, 4] 且 P ∪ Q = [-2, 6)。',
+    enDesc: 'Given Q = [-2, 4], tune P (endpoints & brackets) so P ∩ Q = (1, 4] and P ∪ Q = [-2, 6).',
+    Q: { l: -2, r: 4, lc: true, rc: true },
+    initP: { l: -1, r: 5, lc: true, rc: true },
+    checkInt: (P, Q) => {
+      const inter = intersectIntervals(P, Q);
+      const okInter = !isEmptyInterval(inter) && inter.l === 1 && !inter.lc && inter.r === 4 && inter.rc;
+      const okP = P.l === 1 && !P.lc && P.r === 6 && !P.rc;
+      return okInter && okP;
+    },
+    hints: ['P ∩ Q 左端点是开括号 (1，说明 P 的左端点必须是 1 且为空心开端点。', '要让 P ∪ Q 右端延伸到 6)，P 必须为 (1, 6)。']
+  },
+  {
+    id: 5, tier: 'L1', mode: 'interval', par: 4,
+    zhTitle: '小推大：充分不必要门', enTitle: 'Sufficient Not Necessary',
+    zhDesc: '已知条件 q 对应集合 Q = [-3, 5]。调节闭区间 P，使 p 是 q 的【充分不必要条件】(P ⊊ Q)，同时 P 覆盖 [0, 3] 且长度恰好为 4。',
+    enDesc: 'Given Q = [-3, 5], tune closed interval P so p is Sufficient-Only for q (P ⊊ Q), covers [0, 3], with length 4.',
+    Q: { l: -3, r: 5, lc: true, rc: true },
+    initP: { l: -4, r: 6, lc: true, rc: true },
+    checkInt: (P, Q) => {
+      const rel = logicRelation(P, Q);
+      return rel.code === 'suffOnly' && P.lc && P.rc && P.l <= 0 && P.r >= 3 && Math.abs((P.r - P.l) - 4) < 1e-6;
+    },
+    hints: ['“充分不必要”意味着小推大：P 必须真包含于 Q（完全落在 [-3, 5] 内部）。', '取闭区间 P = [0, 4] 或 P = [-1, 3]，长度均为 4 且覆盖 [0, 3]。'],
+    theoremId: 4
+  },
+
+  // --- L2 (5 levels) ---
+  {
+    id: 6, tier: 'L2', mode: 'venn', sets: 2, par: 2,
+    zhTitle: '对称差工坊', enTitle: 'Symmetric Difference',
+    zhDesc: '构造“只属于 A 或只属于 B（不同时属于两者）”的对称差区域。本关禁用 ⊕ 符号！',
+    enDesc: 'Build the XOR region (in A or B, not both) WITHOUT using ⊕!',
+    targetMask: MASK_A ^ MASK_B, banned: ['⊕'],
+    hints: ['思考两种拆法：“并集减去交集”或“纯 A 并上纯 B”。', '输入 (A ∪ B) − (A ∩ B) 或 (A − B) ∪ (B − A)。']
+  },
+  {
+    id: 7, tier: 'L2', mode: 'venn', sets: 2, par: 2,
+    zhTitle: '德摩根禁令转换', enTitle: 'De Morgan Ban',
+    zhDesc: '目标区域为 ∁(A ∩ B)（除公共交集外的所有区域），但本关严格禁用交集符 ∩！',
+    enDesc: 'Match ∁(A ∩ B) while the intersection operator ∩ is BANNED!',
+    targetMask: (~(MASK_A & MASK_B)) & MASK_ALL, banned: ['∩'],
+    hints: ['根据德摩根第二定律，交集的补等于补集的并。', '输入表达式：∁A ∪ ∁B。'],
+    theoremId: 5
+  },
+  {
+    id: 8, tier: 'L2', mode: 'venn', sets: 3, par: 2,
+    zhTitle: '三圆精准狙击', enTitle: '3-Set Precision Slice',
+    zhDesc: '进入三集合韦恩图！选中同时属于 A 和 B、但不在 C 中的唯一交叠区块。',
+    enDesc: 'Select the region inside both A and B, but excluded from C.',
+    targetMask: (MASK_A & MASK_B) & (~MASK_C & MASK_ALL), banned: [],
+    hints: ['先锁定 A 与 B 的交集 (A ∩ B)，再剔除集合 C。', '输入 (A ∩ B) − C 或 A ∩ B ∩ ∁C。']
+  },
+  {
+    id: 9, tier: 'L2', mode: 'interval', par: 5,
+    zhTitle: '必要不充分与反例证人', enTitle: 'Necessary Not Sufficient',
+    zhDesc: '已知 Q = (0, 4)。调节闭区间 P，使 p 是 q 的【必要不充分条件】(Q ⊊ P)，且 P ∩ [-5, 0] = [-2, 0]，并且 5 ∈ P、6 ∉ P。',
+    enDesc: 'Given Q = (0, 4), tune closed P so p is Necessary-Only (Q ⊊ P), P ∩ [-5, 0] = [-2, 0], 5 ∈ P and 6 ∉ P.',
+    Q: { l: 0, r: 4, lc: false, rc: false },
+    initP: { l: 1, r: 3, lc: true, rc: true },
+    checkInt: (P, Q) => {
+      const rel = logicRelation(P, Q);
+      return rel.code === 'necOnly' && P.lc && P.rc && P.l === -2 && P.r === 5;
+    },
+    hints: ['必要不充分要求 P 完全包住 Q=(0,4)。P ∩ [-5,0]=[-2,0] 锁定左端点为 -2（闭）。', '要使 5 ∈ P 且 6 ∉ P（整数闭端点），右端点取 5，即 P = [-2, 5]。']
+  },
+  {
+    id: 10, tier: 'L2', mode: 'interval', paramMode: true, par: 3,
+    zhTitle: '含参包含的端点生死线', enTitle: 'Parameter Inclusion Edge',
+    zhDesc: '已知动态区间 P(a) = [a, a + 3]，目标 Q = [-1, 6]。拖动参数 a 到满足 P(a) ⊆ Q 的【最大边界值】（再大 0.5 就会触发红色反例证人！）。',
+    enDesc: 'P(a) = [a, a+3], Q = [-1, 6]. Tune a to the EXACT maximum keeping P(a) ⊆ Q.',
+    Q: { l: -1, r: 6, lc: true, rc: true },
+    paramRange: { min: -3, max: 5, step: 0.5, init: 0, label: 'P(a) = [a, a + 3]' },
+    makeP: (a) => ({ l: a, r: a + 3, lc: true, rc: true }),
+    checkParam: (a) => Math.abs(a - 3) < 1e-6,
+    hints: ['要让 [a, a+3] ⊆ [-1, 6]，必须同时满足 a ≥ -1 且 a + 3 ≤ 6。', '解得 a ≤ 3，因此最大边界值是 a = 3，此时 P = [3, 6]。']
+  },
+
+  // --- L3 (4 levels) ---
+  {
+    id: 11, tier: 'L3', mode: 'interval', paramMode: true, par: 3,
+    zhTitle: '高考头号陷阱：空集 ∅ ⊆ Q', enTitle: 'The Empty Set Trap',
+    zhDesc: '已知 P(a) = [a, 2a − 3]，Q = [5, 7]。要求：在【a < 4】的限制下，调节参数 a 使 P(a) ⊆ Q 依然成立！（提示：什么时候区间会坍缩成空集？）',
+    enDesc: 'P(a) = [a, 2a − 3], Q = [5, 7]. Find a value with a < 4 so that P(a) ⊆ Q STILL holds!',
+    Q: { l: 5, r: 7, lc: true, rc: true },
+    paramRange: { min: 0, max: 6, step: 0.5, init: 3.5, label: 'P(a) = [a, 2a − 3]' },
+    makeP: (a) => ({ l: a, r: 2 * a - 3, lc: true, rc: true }),
+    checkParam: (a) => a < 4 && isSubsetInterval({ l: a, r: 2 * a - 3, lc: true, rc: true }, { l: 5, r: 7, lc: true, rc: true }),
+    hints: ['当 a ∈ [3, 4) 时 P(a) 非空却落在 Q 外。想想：空集是不是任何集合的子集？', '令左端点 > 右端点：a > 2a − 3 ⇒ a < 3，此时 P(a) = ∅ ⊆ Q 恒成立！取 a = 2.5 或更小即可。'],
+    theoremId: 6
+  },
+  {
+    id: 12, tier: 'L3', mode: 'venn', sets: 3, par: 3,
+    zhTitle: '恰好属于两个集合', enTitle: 'Exactly Two Sets',
+    zhDesc: '选中“恰好属于 A、B、C 中任意两个集合，但不属于三者公共中心”的 3 块花瓣区域。',
+    enDesc: 'Select the 3 petals belonging to EXACTLY TWO of A, B, C (excluding A∩B∩C).',
+    targetMask: (((MASK_A & MASK_B) | (MASK_B & MASK_C) | (MASK_C & MASK_A)) & (~(MASK_A & MASK_B & MASK_C) & MASK_ALL)),
+    banned: [],
+    hints: ['先将三个两两交集并起来：(A ∩ B) ∪ (B ∩ C) ∪ (C ∩ A)，再挖去中心 A ∩ B ∩ C。', '输入 ((A ∩ B) ∪ (B ∩ C) ∪ (C ∩ A)) − (A ∩ B ∩ C)。']
+  },
+  {
+    id: 13, tier: 'L3', mode: 'quantifier', par: 3,
+    zhTitle: '全称量词恒成立 (∀)', enTitle: 'Universal Quantifier ∀',
+    zhDesc: '命题 p：∀x ∈ [1, 4]，x² − 4x + a ≥ 0。观察曲线最低点，将参数 a 调至使该全称命题为真的【精确最小值】。',
+    enDesc: '∀x ∈ [1, 4], x² − 4x + a ≥ 0. Tune a to the EXACT minimum making this universal statement TRUE.',
+    domain: [1, 4], quant: 'forall', cmp: '>=',
+    fn: (x, a) => x * x - 4 * x + a,
+    fnLabel: (a) => `f(x) = x² − 4x + (${a})`,
+    paramRange: { min: 0, max: 8, step: 0.5, init: 1 },
+    targetA: 4,
+    hints: ['全称命题 ∀x∈[1,4], f(x)≥0 等价于区间上的最小值 min f(x) ≥ 0。', 'x²−4x = (x−2)²−4 在 x=2 处取最小值 −4，因此精确最小值 a = 4。'],
+    theoremId: 7
+  },
+  {
+    id: 14, tier: 'L3', mode: 'quantifier', par: 3,
+    zhTitle: '存在量词与否命题反例 (∃)', enTitle: 'Existential Quantifier ∃',
+    zhDesc: '命题 p：∃x ∈ [0, 3]，x² − 2x + a ≤ 0。只需曲线至少有一点触及或低于 0 线即可！将 a 调至使 p 为真的【精确最大值】。',
+    enDesc: '∃x ∈ [0, 3], x² − 2x + a ≤ 0. Tune a to the EXACT maximum so at least one x satisfies f(x) ≤ 0.',
+    domain: [0, 3], quant: 'exists', cmp: '<=',
+    fn: (x, a) => x * x - 2 * x + a,
+    fnLabel: (a) => `f(x) = x² − 2x + (${a})`,
+    paramRange: { min: -2, max: 5, step: 0.5, init: 3 },
+    targetA: 1,
+    hints: ['存在命题 ∃x∈[0,3], f(x)≤0 等价于区间上的最小值 min f(x) ≤ 0。', 'x²−2x 在 x=1 处取最小值 −1，故 −1 + a ≤ 0 ⇒ 精确最大值 a = 1。']
+  },
+
+  // --- L4 BOSS (4 levels) ---
+  {
+    id: 15, tier: 'L4', mode: 'venn', sets: 3, par: 2,
+    zhTitle: '三元奇偶校验', enTitle: '3-Set Odd Parity',
+    zhDesc: '选中属于“奇数个集合（恰好 1 个或全部 3 个）”的 4 块区域，且运算符总数不超过 2 个！',
+    enDesc: 'Select regions in an ODD number of sets (1 or 3) using AT MOST 2 operators!',
+    targetMask: MASK_A ^ MASK_B ^ MASK_C, banned: [], maxOps: 2,
+    hints: ['对称差（异或 ⊕）满足结合律，每多异或一个集合就翻转一次奇偶性。', '仅需 2 个运算符：A ⊕ B ⊕ C。'],
+    theoremId: 8
+  },
+  {
+    id: 16, tier: 'L4', mode: 'venn', sets: 3, par: 2,
+    zhTitle: '三元德摩根双重禁令', enTitle: 'Triple De Morgan Ban',
+    zhDesc: '目标区域为 A − (B ∪ C)（只属于 A，既不在 B 也不在 C），但本关同时禁用 ∪ 和 −！',
+    enDesc: 'Match A − (B ∪ C) while BOTH ∪ and − are BANNED!',
+    targetMask: MASK_A & (~(MASK_B | MASK_C) & MASK_ALL), banned: ['∪', '−'],
+    hints: ['先将差集化为交补：A ∩ ∁(B ∪ C)，再对 ∁(B ∪ C) 应用德摩根定律。', '输入：A ∩ ∁B ∩ ∁C。']
+  },
+  {
+    id: 17, tier: 'L4', mode: 'quantifier', par: 3,
+    zhTitle: '倒抛物线端点陷阱 (∀)', enTitle: 'Inverted Parabola Trap',
+    zhDesc: '命题 p：∀x ∈ [1, 5]，−x² + 6x − a ≥ 0。小心！顶点处是最大值而非最小值。将 a 调至使 p 恒成立的【精确最大值】。',
+    enDesc: '∀x ∈ [1, 5], −x² + 6x − a ≥ 0. Watch the endpoints! Tune a to the EXACT maximum keeping ∀ true.',
+    domain: [1, 5], quant: 'forall', cmp: '>=',
+    fn: (x, a) => -x * x + 6 * x - a,
+    fnLabel: (a) => `f(x) = −x² + 6x − (${a})`,
+    paramRange: { min: 0, max: 11, step: 0.5, init: 9 },
+    targetA: 5,
+    hints: ['开口向下的抛物线在闭区间 [1, 5] 上的最小值出现在两端点 x=1 与 x=5！', '当 x=1 或 5 时，−x²+6x = 5，所以必须满足 5 − a ≥ 0 ⇒ 精确最大值 a = 5。']
+  },
+  {
+    id: 18, tier: 'L4', mode: 'interval', par: 5,
+    zhTitle: '终极 BOSS：德摩根充要闭环', enTitle: 'FINAL BOSS: De Morgan Iff Gate',
+    zhDesc: '已知 A = [-3, 4)，B = (1, 6]，定义目标集合 Q = ∁(∁A ∪ ∁B)。请先用德摩根律推出 Q 的精确区间，再调节 P 的端点与闭/开括号，点亮【充要条件 p ⇔ q】双绿灯！',
+    enDesc: 'A = [-3, 4), B = (1, 6], Q = ∁(∁A ∪ ∁B). Deduce Q via De Morgan and tune P (endpoints & brackets) to light up p ⇔ q!',
+    Q: { l: 1, r: 4, lc: false, rc: false },
+    hideQFormula: 'Q = ∁(∁[-3,4) ∪ ∁(1,6])',
+    initP: { l: -2, r: 5, lc: true, rc: true },
+    checkInt: (P, Q) => logicRelation(P, Q).code === 'iff',
+    hints: ['由德摩根律：∁(∁A ∪ ∁B) = A ∩ B = [-3, 4) ∩ (1, 6] = (1, 4)。', '充要条件要求 P 与 Q 完全相等，包括两端点严格开区间：P = (1, 4)！']
+  }
+];
+
+// ============================================================
+// 7. State & Persistence (localStorage)
+// ============================================================
+const SAVE_KEY = 'steam_ga_m_g10s1_01_v1';
+let save = {
+  currentIdx: 0,
+  stars: {},       // { levelId: 1..3 }
+  recentRuns: []   // last 5 { levelId, title, stars, steps, ts }
+};
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        save.currentIdx = Math.min(LEVELS.length - 1, Math.max(0, parsed.currentIdx || 0));
+        save.stars = parsed.stars || {};
+        save.recentRuns = Array.isArray(parsed.recentRuns) ? parsed.recentRuns.slice(0, 5) : [];
+      }
+    }
+  } catch (e) {}
+}
+function persistSave() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+}
+
+let appMode = 'campaign'; // 'campaign' | 'sandbox'
+let sandboxSub = 'venn';  // 'venn' | 'interval'
+let curIdx = 0;
+let steps = 0;
+let hintStage = 0;
+
+// Active Interactive State
+let exprStr = '';
+let intP = { l: 0, r: 4, lc: true, rc: true };
+let intQ = { l: -2, r: 5, lc: true, rc: true };
+let paramA = 0;
+
+// Sandbox State
+let sandExpr = '(A ∪ B) − C';
+let sandP = { l: -1, r: 4, lc: true, rc: false };
+let sandQ = { l: -3, r: 5, lc: true, rc: true };
+
+// ============================================================
+// 8. Canvas Renderer
+// ============================================================
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+
+function draw() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  // Subtle grid background
+  ctx.fillStyle = '#070d1a';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(37,53,86,0.28)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  if (appMode === 'sandbox') {
+    if (sandboxSub === 'venn') drawVennScene(3, evalSetExpr(sandExpr), null, true);
+    else drawIntervalScene(sandP, sandQ, null, true);
+    return;
+  }
+  const lvl = LEVELS[curIdx];
+  if (lvl.mode === 'venn') {
+    drawVennScene(lvl.sets, evalSetExpr(exprStr), lvl.targetMask, false);
+  } else if (lvl.mode === 'interval') {
+    const P = lvl.paramMode ? lvl.makeP(paramA) : intP;
+    drawIntervalScene(P, lvl.Q, lvl.hideQFormula || null, false);
+  } else if (lvl.mode === 'quantifier') {
+    drawQuantifierScene(lvl, paramA);
+  }
+}
+
+function drawVennScene(numSets, res, targetMask, isSandbox) {
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = numSets === 3 ? H / 2 + 12 : H / 2 + 6;
+  const r = numSets === 3 ? 118 : 138;
+  const circles = numSets === 3 ? [
+    { name: 'A', x: cx - 68, y: cy - 42, r, color: '#38bdf8' },
+    { name: 'B', x: cx + 68, y: cy - 42, r, color: '#34d399' },
+    { name: 'C', x: cx,      y: cy + 68, r, color: '#fbbf24' }
+  ] : [
+    { name: 'A', x: cx - 80, y: cy, r, color: '#38bdf8' },
+    { name: 'B', x: cx + 80, y: cy, r, color: '#34d399' }
+  ];
+
+  // Universe box U
+  const ux = 66, uy = 42, uw = W - 132, uh = H - 84;
+  // Pixel-accurate offscreen minterm shading (4px step for fast smooth rendering)
+  const step = 4;
+  const pMask = res.ok ? res.mask : 0;
+  for (let py = uy; py < uy + uh; py += step) {
+    for (let px = ux; px < ux + uw; px += step) {
+      const inA = (px - circles[0].x) ** 2 + (py - circles[0].y) ** 2 <= r * r ? 1 : 0;
+      const inB = (px - circles[1].x) ** 2 + (py - circles[1].y) ** 2 <= r * r ? 1 : 0;
+      const inC = numSets === 3 ? ((px - circles[2].x) ** 2 + (py - circles[2].y) ** 2 <= r * r ? 1 : 0) : 0;
+      const idx = (inA << 2) | (inB << 1) | inC;
+      const bit = 1 << idx;
+      const inP = (pMask & bit) !== 0;
+      const inT = targetMask !== null ? ((targetMask & bit) !== 0) : false;
+
+      if (isSandbox) {
+        if (inP) { ctx.fillStyle = 'rgba(56,189,248,0.42)'; ctx.fillRect(px, py, step, step); }
+      } else {
+        if (inP && inT) { ctx.fillStyle = 'rgba(52,211,153,0.52)'; ctx.fillRect(px, py, step, step); }
+        else if (inP && !inT) { ctx.fillStyle = 'rgba(251,113,133,0.48)'; ctx.fillRect(px, py, step, step); }
+        else if (!inP && inT) {
+          // Blueprint diagonal hatch for target region not yet covered
+          if (((px + py) >> 2) % 3 === 0) {
+            ctx.fillStyle = 'rgba(251,191,36,0.42)';
+            ctx.fillRect(px, py, step, step);
+          } else {
+            ctx.fillStyle = 'rgba(251,191,36,0.12)';
+            ctx.fillRect(px, py, step, step);
+          }
+        }
+      }
+    }
+  }
+
+  // Draw Universe border
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+  ctx.strokeRect(ux, uy, uw, uh);
+  ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 15px ui-monospace,monospace';
+  ctx.fillText('U', ux + 10, uy + 22);
+
+  // Draw Circle Outlines & Labels
+  circles.forEach((c) => {
+    ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+    ctx.strokeStyle = c.color; ctx.lineWidth = 2.8; ctx.stroke();
+    ctx.fillStyle = c.color; ctx.font = 'bold 20px ui-monospace,monospace';
+    const lx = c.name === 'A' ? c.x - c.r + 16 : (c.name === 'B' ? c.x + c.r - 30 : c.x - 8);
+    const ly = c.name === 'C' ? c.y + c.r - 14 : c.y - c.r + 28;
+    ctx.fillText(c.name, lx, ly);
+  });
+
+  // Legend at top
+  ctx.font = '12.5px system-ui,sans-serif';
+  if (!isSandbox) {
+    const items = [
+      { col: '#34d399', txt: lang === 'zh' ? '绿：命中目标' : 'Green: Matched' },
+      { col: '#fbbf24', txt: lang === 'zh' ? '黄斜纹：待覆盖目标' : 'Gold Hatch: Target' },
+      { col: '#fb7185', txt: lang === 'zh' ? '红：多余溢出' : 'Red: Extra' }
+    ];
+    let lx = 70;
+    items.forEach(it => {
+      ctx.fillStyle = it.col; ctx.fillRect(lx, 14, 12, 12);
+      ctx.fillStyle = '#cbd5e1'; ctx.fillText(it.txt, lx + 17, 24);
+      lx += 155;
+    });
+  } else {
+    ctx.fillStyle = '#38bdf8'; ctx.fillText(lang === 'zh' ? '自由韦恩图实验室：实时渲染任意布尔集合表达式' : 'Free Venn Lab: Live Boolean Set Algebra Renderer', 70, 24);
+  }
+}
+
+function drawIntervalScene(P, Q, hideQFormula, isSandbox) {
+  const W = canvas.width, H = canvas.height;
+  const xMin = -8, xMax = 8;
+  const padL = 56, padR = 56;
+  const toX = (v) => padL + ((v - xMin) / (xMax - xMin)) * (W - padL - padR);
+
+  // Number line axis
+  const axisY = 235;
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(padL - 18, axisY); ctx.lineTo(W - padR + 18, axisY); ctx.stroke();
+  // Arrowhead
+  ctx.beginPath(); ctx.moveTo(W - padR + 18, axisY); ctx.lineTo(W - padR + 8, axisY - 6); ctx.lineTo(W - padR + 8, axisY + 6); ctx.closePath();
+  ctx.fillStyle = '#64748b'; ctx.fill();
+
+  ctx.font = '12px ui-monospace,monospace'; ctx.textAlign = 'center';
+  for (let v = xMin; v <= xMax; v++) {
+    const x = toX(v);
+    ctx.strokeStyle = v === 0 ? '#94a3b8' : '#334155';
+    ctx.beginPath(); ctx.moveTo(x, axisY - 6); ctx.lineTo(x, axisY + 6); ctx.stroke();
+    ctx.fillStyle = v === 0 ? '#e2e8f0' : '#94a3b8';
+    ctx.fillText(String(v), x, axisY + 22);
+  }
+  ctx.textAlign = 'left';
+
+  function drawBar(I, y, color, label) {
+    ctx.font = 'bold 13px ui-monospace,monospace';
+    ctx.fillStyle = color;
+    ctx.fillText(label, 14, y + 5);
+    if (isEmptyInterval(I)) {
+      ctx.fillStyle = 'rgba(167,139,250,0.18)';
+      ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.5;
+      ctx.fillRect(W / 2 - 90, y - 13, 180, 26);
+      ctx.strokeRect(W / 2 - 90, y - 13, 180, 26);
+      ctx.fillStyle = '#ddd6fe'; ctx.textAlign = 'center';
+      ctx.fillText('∅ (Empty Set / 空集)', W / 2, y + 5);
+      ctx.textAlign = 'left';
+      return;
+    }
+    const x1 = toX(Math.max(xMin, Math.min(xMax, I.l)));
+    const x2 = toX(Math.max(xMin, Math.min(xMax, I.r)));
+    // Vertical guide lines to axis
+    ctx.strokeStyle = color + '44'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x1, axisY); ctx.moveTo(x2, y); ctx.lineTo(x2, axisY); ctx.stroke();
+    ctx.setLineDash([]);
+    // Bar
+    ctx.strokeStyle = color; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+    // Endpoints
+    [[x1, I.lc], [x2, I.rc]].forEach(([ex, closed]) => {
+      ctx.beginPath(); ctx.arc(ex, y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = closed ? color : '#070d1a';
+      ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = 2.6; ctx.stroke();
+    });
+  }
+
+  // Draw P and Q bars
+  drawBar(P, 118, '#38bdf8', 'P');
+  if (hideQFormula && !isSandbox) {
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 13px ui-monospace,monospace';
+    ctx.fillText(hideQFormula + ' (请自行推导)', padL, 174);
+  } else {
+    drawBar(Q, 176, '#34d399', 'Q');
+  }
+
+  // Draw P ∩ Q strip below axis
+  const inter = intersectIntervals(P, Q);
+  if (!hideQFormula || isSandbox) {
+    drawBar(inter, 290, '#a78bfa', 'P∩Q');
+  }
+
+  // Counterexample witness x0 ∈ P \ Q
+  const wPQ = findWitness(P, Q);
+  if (wPQ !== null && (!hideQFormula || isSandbox)) {
+    const wx = toX(Math.max(xMin, Math.min(xMax, wPQ)));
+    ctx.fillStyle = '#fb7185';
+    ctx.beginPath(); ctx.arc(wx, axisY, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.font = 'bold 12px ui-monospace,monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`反例 x₀=${wPQ} ∈ P\\Q`, wx, axisY - 14);
+    ctx.textAlign = 'left';
+  }
+
+  // Logic Gate Panel at Bottom of Canvas
+  const rel = logicRelation(P, Q);
+  const gy = 345, gh = 148;
+  ctx.fillStyle = 'rgba(17,26,46,0.92)';
+  ctx.strokeStyle = '#253556'; ctx.lineWidth = 1.5;
+  ctx.fillRect(36, gy, W - 72, gh);
+  ctx.strokeRect(36, gy, W - 72, gh);
+
+  ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 13px system-ui,sans-serif';
+  ctx.fillText(lang === 'zh' ? '充要条件逻辑闸门 (p: x∈P, q: x∈Q)' : 'Necessary & Sufficient Condition Gates', 54, gy + 26);
+
+  // Two gate indicators: p ⇒ q and q ⇒ p
+  function drawGate(gx, gy2, title, ok, sub) {
+    ctx.fillStyle = ok ? 'rgba(52,211,153,0.16)' : 'rgba(251,113,133,0.14)';
+    ctx.strokeStyle = ok ? '#34d399' : '#fb7185'; ctx.lineWidth = 2;
+    ctx.fillRect(gx, gy2, 200, 56); ctx.strokeRect(gx, gy2, 200, 56);
+    ctx.fillStyle = ok ? '#34d399' : '#fb7185';
+    ctx.font = 'bold 16px ui-monospace,monospace';
+    ctx.fillText(`${title}  ${ok ? '● ON' : '○ OFF'}`, gx + 14, gy2 + 26);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '12px ui-monospace,monospace';
+    ctx.fillText(sub, gx + 14, gy2 + 46);
+  }
+  drawGate(54, gy + 42, 'p ⇒ q', rel.pq, rel.pq ? 'P ⊆ Q 成立' : (wPQ !== null ? `反例 x₀=${wPQ}` : 'P ⊈ Q'));
+  drawGate(276, gy + 42, 'q ⇒ p', rel.qp, rel.qp ? 'Q ⊆ P 成立' : 'Q ⊈ P');
+
+  // Verdict badge
+  const vColor = rel.code === 'iff' ? '#34d399' : (rel.code === 'neither' ? '#fb7185' : '#38bdf8');
+  ctx.fillStyle = 'rgba(15,23,42,0.9)'; ctx.strokeStyle = vColor; ctx.lineWidth = 2;
+  ctx.fillRect(498, gy + 42, 208, 56); ctx.strokeRect(498, gy + 42, 208, 56);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '11.5px system-ui,sans-serif';
+  ctx.fillText(lang === 'zh' ? '逻辑判定结论' : 'Logic Verdict', 512, gy + 61);
+  ctx.fillStyle = vColor; ctx.font = 'bold 14.5px system-ui,sans-serif';
+  ctx.fillText(T(rel.code), 512, gy + 84);
+
+  // Top summary strip
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px ui-monospace,monospace';
+  ctx.fillText(`P = ${fmtInterval(P)}`, 54, 44);
+  ctx.fillStyle = '#34d399';
+  ctx.fillText(hideQFormula && !isSandbox ? hideQFormula : `Q = ${fmtInterval(Q)}`, 320, 44);
+}
+
+function drawQuantifierScene(lvl, a) {
+  const W = canvas.width, H = canvas.height;
+  const [d1, d2] = lvl.domain;
+  const xMin = d1 - 1, xMax = d2 + 1;
+  const yMin = -6, yMax = 10;
+  const padL = 62, padR = 36, padT = 56, padB = 74;
+  const toX = (x) => padL + ((x - xMin) / (xMax - xMin)) * (W - padL - padR);
+  const toY = (y) => padT + ((yMax - y) / (yMax - yMin)) * (H - padT - padB);
+
+  // Domain shaded strip
+  ctx.fillStyle = 'rgba(56,189,248,0.08)';
+  ctx.fillRect(toX(d1), padT, toX(d2) - toX(d1), H - padT - padB);
+  ctx.strokeStyle = 'rgba(56,189,248,0.45)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(toX(d1), padT); ctx.lineTo(toX(d1), H - padB);
+  ctx.moveTo(toX(d2), padT); ctx.lineTo(toX(d2), H - padB);
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // Axes (y=0 line emphasized)
+  const y0 = toY(0);
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(W - padR, y0); ctx.stroke();
+  ctx.fillStyle = '#94a3b8'; ctx.font = '12px ui-monospace,monospace';
+  ctx.fillText('y = 0', W - padR - 42, y0 - 8);
+
+  // Y ticks
+  for (let y = yMin; y <= yMax; y += 2) {
+    const py = toY(y);
+    ctx.strokeStyle = 'rgba(51,65,85,0.45)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(W - padR, py); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.fillText(String(y), 24, py + 4);
+  }
+  for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+    const px = toX(x);
+    ctx.fillStyle = (x >= d1 && x <= d2) ? '#38bdf8' : '#64748b';
+    ctx.fillText(String(x), px - 4, H - padB + 18);
+  }
+
+  // Evaluate over domain [d1, d2]
+  const N = 240;
+  let minY = Infinity, minX = d1, maxY = -Infinity;
+  let allOk = true, anyOk = false;
+  for (let i = 0; i <= N; i++) {
+    const x = d1 + (d2 - d1) * (i / N);
+    const y = lvl.fn(x, a);
+    if (y < minY) { minY = y; minX = x; }
+    if (y > maxY) { maxY = y; }
+    const ok = lvl.cmp === '>=' ? (y >= -1e-9) : (y <= 1e-9);
+    if (!ok) allOk = false;
+    if (ok) anyOk = true;
+  }
+  const propTrue = lvl.quant === 'forall' ? allOk : anyOk;
+
+  // Shade violation or witness areas under curve on [d1, d2]
+  for (let i = 0; i < N; i++) {
+    const x1 = d1 + (d2 - d1) * (i / N);
+    const x2 = d1 + (d2 - d1) * ((i + 1) / N);
+    const ym = lvl.fn((x1 + x2) / 2, a);
+    const ok = lvl.cmp === '>=' ? (ym >= -1e-9) : (ym <= 1e-9);
+    ctx.fillStyle = ok ? 'rgba(52,211,153,0.22)' : 'rgba(251,113,133,0.32)';
+    const py = Math.max(padT, Math.min(H - padB, toY(ym)));
+    ctx.fillRect(toX(x1), Math.min(py, y0), Math.max(2, toX(x2) - toX(x1)), Math.abs(y0 - py));
+  }
+
+  // Plot curve across [xMin, xMax]
+  ctx.beginPath();
+  for (let i = 0; i <= 300; i++) {
+    const x = xMin + (xMax - xMin) * (i / 300);
+    const y = lvl.fn(x, a);
+    const px = toX(x), py = Math.max(padT - 10, Math.min(H - padB + 10, toY(y)));
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.strokeStyle = propTrue ? '#34d399' : '#fb7185';
+  ctx.lineWidth = 3.2; ctx.stroke();
+
+  // Mark extremum point on [d1, d2]
+  const ex = toX(minX), ey = Math.max(padT, Math.min(H - padB, toY(minY)));
+  ctx.beginPath(); ctx.arc(ex, ey, 7, 0, Math.PI * 2);
+  ctx.fillStyle = '#fbbf24'; ctx.fill(); ctx.strokeStyle = '#070d1a'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#fde68a'; ctx.font = 'bold 12.5px ui-monospace,monospace';
+  ctx.fillText(`min f(${minX.toFixed(1)}) = ${minY.toFixed(2)}`, Math.min(W - 195, ex + 10), Math.max(padT + 18, ey - 10));
+
+  // Header & Truth Banner
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 14px ui-monospace,monospace';
+  ctx.fillText(`${lvl.quant === 'forall' ? '∀' : '∃'}x ∈ [${d1}, ${d2}],  ${lvl.fnLabel(a)} ${lvl.cmp === '>=' ? '≥ 0' : '≤ 0'}`, 40, 32);
+  ctx.fillStyle = propTrue ? '#34d399' : '#fb7185';
+  ctx.fillText(propTrue ? '● TRUE (成立)' : '○ FALSE (不成立)', W - 185, 32);
+
+  // Negation Box at bottom
+  ctx.fillStyle = '#cbd5e1'; ctx.font = '12.5px ui-monospace,monospace';
+  const negSym = lvl.quant === 'forall' ? '∃' : '∀';
+  const negCmp = lvl.cmp === '>=' ? '< 0' : '> 0';
+  ctx.fillText(`否命题 ¬p：${negSym}x ∈ [${d1}, ${d2}], f(x) ${negCmp}   →   ${!propTrue ? '真 (已捕获反例)' : '假'}`, 40, H - 22);
+}
+
+// ============================================================
+// 9. UI Controls Builder & Diagnostics
+// ============================================================
+function renderUI() {
+  // Header & HUD translations
+  document.getElementById('backLink').textContent = T('back');
+  document.getElementById('gameTitle').textContent = T('title');
+  document.getElementById('gameSub').textContent = T('sub');
+  document.getElementById('btnCampaign').textContent = T('campaign');
+  document.getElementById('btnSandbox').textContent = T('sandbox');
+  document.getElementById('btnLevels').textContent = T('levels');
+  document.getElementById('btnCodex').textContent = T('codex');
+  document.getElementById('btnPause').textContent = T('pause');
+  document.getElementById('btnVerify').textContent = T('verify');
+  document.getElementById('btnHint').textContent = T('hint');
+  document.getElementById('btnReset').textContent = T('reset');
+  document.getElementById('recentTitle').textContent = T('recent');
+  document.getElementById('btnCampaign').classList.toggle('active-tab', appMode === 'campaign');
+  document.getElementById('btnSandbox').classList.toggle('active-tab', appMode === 'sandbox');
+  document.getElementById('campaignActions').style.display = appMode === 'campaign' ? 'flex' : 'none';
+
+  const totalStars = Object.values(save.stars).reduce((a, b) => a + b, 0);
+  document.getElementById('hudStars').textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
+
+  const controls = document.getElementById('controlsArea');
+  const diag = document.getElementById('diagPanel');
+
+  if (appMode === 'sandbox') {
+    document.getElementById('tierBadge').className = 'badge L2';
+    document.getElementById('tierBadge').textContent = 'SANDBOX';
+    document.getElementById('hudLevel').textContent = T('sandbox');
+    document.getElementById('hudModeTag').textContent = T('modeSand');
+    document.getElementById('hudSteps').textContent = '';
+    document.getElementById('missionTitle').textContent = lang === 'zh' ? '自由实验室：任意构造与实时推演' : 'Free Sandbox Lab';
+    document.getElementById('missionDesc').textContent = lang === 'zh'
+      ? '在三集合韦恩图代数与实数轴充要条件门之间自由切换，实时观察原子区域真值表、交并运算与反例证人。'
+      : 'Switch between 3-Set Venn Algebra and Real-Line Implication Gates with live truth tables and counterexamples.';
+    document.getElementById('missionConstraint').innerHTML = `
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="${sandboxSub === 'venn' ? 'active-tab' : ''}" onclick="setSandboxSub('venn')">${T('sandVenn')}</button>
+        <button class="${sandboxSub === 'interval' ? 'active-tab' : ''}" onclick="setSandboxSub('interval')">${T('sandInt')}</button>
+      </div>`;
+
+    if (sandboxSub === 'venn') {
+      buildVennControls(controls, sandExpr, [], 3, true);
+      buildVennDiag(diag, evalSetExpr(sandExpr), null, 3, true);
+    } else {
+      buildSandboxIntervalControls(controls);
+      buildIntervalDiag(diag, sandP, sandQ, false);
+    }
+  } else {
+    const lvl = LEVELS[curIdx];
+    const badge = document.getElementById('tierBadge');
+    badge.className = `badge ${lvl.tier}`;
+    badge.textContent = T('tierNames')[lvl.tier];
+    document.getElementById('hudLevel').textContent = T('lvlFmt', curIdx + 1, LEVELS.length);
+    document.getElementById('hudModeTag').textContent = lvl.mode === 'venn' ? T('modeVenn') : (lvl.mode === 'interval' ? T('modeInt') : T('modeQuant'));
+    document.getElementById('hudSteps').textContent = T('stepFmt', steps, lvl.par);
+
+    document.getElementById('missionTitle').textContent = `${lvl.tier}-${curIdx + 1} · ${lang === 'zh' ? lvl.zhTitle : lvl.enTitle}`;
+    document.getElementById('missionDesc').textContent = lang === 'zh' ? lvl.zhDesc : lvl.enDesc;
+    let cHtml = '';
+    if (lvl.banned && lvl.banned.length) cHtml += `<span class="constraint">🚫 禁用符号：${lvl.banned.join('  ')}</span> `;
+    if (lvl.maxOps) cHtml += `<span class="constraint">⚡ 运算符上限：≤ ${lvl.maxOps}</span>`;
+    document.getElementById('missionConstraint').innerHTML = cHtml;
+
+    if (lvl.mode === 'venn') {
+      buildVennControls(controls, exprStr, lvl.banned || [], lvl.sets, false);
+      buildVennDiag(diag, evalSetExpr(exprStr), lvl.targetMask, lvl.sets, false);
+    } else if (lvl.mode === 'interval') {
+      if (lvl.paramMode) {
+        buildParamControls(controls, lvl.paramRange, paramA, lvl.paramRange.label);
+        buildIntervalDiag(diag, lvl.makeP(paramA), lvl.Q, false);
+      } else {
+        buildIntervalControls(controls, intP);
+        buildIntervalDiag(diag, intP, lvl.Q, !!lvl.hideQFormula);
+      }
+    } else if (lvl.mode === 'quantifier') {
+      buildParamControls(controls, lvl.paramRange, paramA, lvl.fnLabel(paramA));
+      buildQuantDiag(diag, lvl, paramA);
+    }
+  }
+
+  renderHistory();
+  draw();
+}
+
+function buildVennControls(container, currentExpr, banned, numSets, isSand) {
+  const res = evalSetExpr(currentExpr);
+  const keys = [
+    { t: 'A', cls: 'set-btn' }, { t: 'B', cls: 'set-btn' },
+    { t: 'C', cls: 'set-btn', dis: numSets < 3 },
+    { t: '(', cls: '' }, { t: ')', cls: '' }, { t: '⌫', cls: 'danger', act: 'back' },
+    { t: '∪', cls: 'op' }, { t: '∩', cls: 'op' }, { t: '−', cls: 'op' },
+    { t: '⊕', cls: 'op' }, { t: '∁', cls: 'op' }, { t: '清空', cls: 'warn', act: 'clear' }
+  ];
+  container.innerHTML = `
+    <div class="formula-display ${currentExpr && !res.ok ? 'error' : ''}">
+      <span>${currentExpr || '<span style="color:#475569">点击下方符号构造表达式...</span>'}</span>
+      <span style="font-size:12px;color:var(--muted)">${res.ok ? `ops:${res.ops}` : (currentExpr ? '语法未完' : '')}</span>
+    </div>
+    <div class="keypad">
+      ${keys.map(k => {
+        const isBan = banned.includes(k.t);
+        const dis = k.dis || isBan ? 'disabled' : '';
+        const cls = `${k.cls} ${isBan ? 'banned' : ''}`;
+        const onclick = k.act === 'back' ? `editExpr('back',${isSand})` : (k.act === 'clear' ? `editExpr('clear',${isSand})` : `editExpr('${k.t}',${isSand})`);
+        return `<button class="${cls}" ${dis} onclick="${onclick}">${k.t}</button>`;
+      }).join('')}
+    </div>`;
+}
+
+function buildVennDiag(container, res, targetMask, numSets, isSand) {
+  const pMask = res.ok ? res.mask : 0;
+  let cells = '';
+  const totalRegions = numSets === 3 ? 8 : 4;
+  let matched = 0;
+  for (let i = 0; i < totalRegions; i++) {
+    const bitIdx = numSets === 3 ? i : (i << 1);
+    const bit = 1 << bitIdx;
+    const inP = (pMask & bit) !== 0;
+    const inT = targetMask !== null ? ((targetMask & bit) !== 0) : false;
+    let cls = '';
+    if (isSand) cls = inP ? 'match' : '';
+    else {
+      if (inP === inT) { matched++; if (inP) cls = 'match'; }
+      else if (inP && !inT) cls = 'extra';
+      else cls = 'miss';
+    }
+    const label = numSets === 3 ? MINTERM_LABELS_3[i] : MINTERM_LABELS_2[i];
+    cells += `<div class="truth-cell ${cls}">${label}<br>${inP ? '1' : '0'}</div>`;
+  }
+  container.innerHTML = `
+    <div class="diag-row"><span>${lang === 'zh' ? '原子区域真值表' : 'Atomic Minterms'}</span><strong>${isSand ? `已选 ${pMask.toString(2).replace(/0/g,'').length}/${totalRegions} 区` : `匹配度 ${matched} / ${totalRegions}`}</strong></div>
+    <div class="truth-grid">${cells}</div>`;
+}
+
+function buildIntervalControls(container, P) {
+  container.innerHTML = `
+    <div class="slider-row">
+      <div class="slider-head"><span>P 左端点 l</span><span class="val">${P.l} (${P.lc ? '闭 [' : '开 ('})</span></div>
+      <input type="range" min="-7" max="7" step="0.5" value="${P.l}" oninput="updateIntP('l', parseFloat(this.value))">
+    </div>
+    <div class="slider-row">
+      <div class="slider-head"><span>P 右端点 r</span><span class="val">${P.r} (${P.rc ? '闭 ]' : '开 )'})</span></div>
+      <input type="range" min="-7" max="7" step="0.5" value="${P.r}" oninput="updateIntP('r', parseFloat(this.value))">
+    </div>
+    <div class="bracket-row">
+      <button class="bracket-btn ${P.lc ? 'closed' : 'open'}" onclick="toggleBracket('lc')">左端点：${P.lc ? '● 闭区间 [' : '○ 开区间 ('}</button>
+      <button class="bracket-btn ${P.rc ? 'closed' : 'open'}" onclick="toggleBracket('rc')">右端点：${P.rc ? '● 闭区间 ]' : '○ 开区间 )'}</button>
+    </div>`;
+}
+
+function buildSandboxIntervalControls(container) {
+  container.innerHTML = `
+    <div class="slider-row">
+      <div class="slider-head"><span>P = ${fmtInterval(sandP)}</span><span class="val">蓝条</span></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span style="font-size:12px;">l:</span><input type="range" min="-7" max="7" step="0.5" value="${sandP.l}" oninput="updateSandInt('P','l',parseFloat(this.value))">
+        <span style="font-size:12px;">r:</span><input type="range" min="-7" max="7" step="0.5" value="${sandP.r}" oninput="updateSandInt('P','r',parseFloat(this.value))">
+      </div>
+      <div class="bracket-row" style="margin-top:4px;">
+        <button class="bracket-btn ${sandP.lc?'closed':'open'}" onclick="toggleSandBracket('P','lc')">P左:${sandP.lc?'[':'('}</button>
+        <button class="bracket-btn ${sandP.rc?'closed':'open'}" onclick="toggleSandBracket('P','rc')">P右:${sandP.rc?']':')'}</button>
+      </div>
+    </div>
+    <div class="slider-row">
+      <div class="slider-head"><span>Q = ${fmtInterval(sandQ)}</span><span class="val" style="color:var(--emerald)">绿条</span></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span style="font-size:12px;">l:</span><input type="range" min="-7" max="7" step="0.5" value="${sandQ.l}" oninput="updateSandInt('Q','l',parseFloat(this.value))">
+        <span style="font-size:12px;">r:</span><input type="range" min="-7" max="7" step="0.5" value="${sandQ.r}" oninput="updateSandInt('Q','r',parseFloat(this.value))">
+      </div>
+      <div class="bracket-row" style="margin-top:4px;">
+        <button class="bracket-btn ${sandQ.lc?'closed':'open'}" onclick="toggleSandBracket('Q','lc')">Q左:${sandQ.lc?'[':'('}</button>
+        <button class="bracket-btn ${sandQ.rc?'closed':'open'}" onclick="toggleSandBracket('Q','rc')">Q右:${sandQ.rc?']':')'}</button>
+      </div>
+    </div>`;
+}
+
+function buildParamControls(container, range, val, label) {
+  container.innerHTML = `
+    <div class="slider-row">
+      <div class="slider-head"><span>${label}</span><span class="val">a = ${val}</span></div>
+      <input type="range" min="${range.min}" max="${range.max}" step="${range.step}" value="${val}" oninput="updateParamA(parseFloat(this.value))">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
+        <span>${range.min}</span><span>步长 ${range.step} (支持键盘 ←/→)</span><span>${range.max}</span>
+      </div>
+    </div>`;
+}
+
+function buildIntervalDiag(container, P, Q, hideQ) {
+  const rel = logicRelation(P, Q);
+  const inter = intersectIntervals(P, Q);
+  const w = findWitness(P, Q);
+  container.innerHTML = `
+    <div class="diag-row"><span>集合 P</span><strong style="color:var(--cyan)">${fmtInterval(P)} ${isEmptyInterval(P) ? '(空集 ∅)' : ''}</strong></div>
+    <div class="diag-row"><span>交集 P ∩ Q</span><strong style="color:var(--violet)">${hideQ ? '（推理隐藏）' : fmtInterval(inter)}</strong></div>
+    <div class="diag-row"><span>充要门状态</span><strong style="color:${rel.code==='iff'?'var(--emerald)':'var(--amber)'}">${T(rel.code)}</strong></div>
+    <div class="diag-row"><span>反例证人 (p⇒q)</span><strong style="color:${w!==null?'var(--rose)':'var(--emerald)'}">${w !== null ? (hideQ ? '存在反例 (P ⊈ Q)' : `x₀ = ${w} ∈ P \\ Q`) : '无反例 (P ⊆ Q 成立)'}</strong></div>`;
+}
+
+function buildQuantDiag(container, lvl, a) {
+  const [d1, d2] = lvl.domain;
+  let minY = Infinity, minX = d1;
+  for (let i = 0; i <= 200; i++) {
+    const x = d1 + (d2 - d1) * (i / 200);
+    const y = lvl.fn(x, a);
+    if (y < minY) { minY = y; minX = x; }
+  }
+  const ok = lvl.cmp === '>=' ? (minY >= -1e-9) : (minY <= 1e-9);
+  container.innerHTML = `
+    <div class="diag-row"><span>区间最低点</span><strong style="color:var(--amber)">x = ${minX.toFixed(2)}, min f(x) = ${minY.toFixed(2)}</strong></div>
+    <div class="diag-row"><span>命题真假</span><strong style="color:${ok?'var(--emerald)':'var(--rose)'}">${ok ? 'TRUE (成立)' : 'FALSE (存在违例区)'}</strong></div>
+    <div class="diag-row"><span>临界判据</span><strong>${lvl.quant === 'forall' ? '∀ 恒 ≥ 0 ⇔ min f(x) ≥ 0' : '∃ 存在 ≤ 0 ⇔ min f(x) ≤ 0'}</strong></div>`;
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!save.recentRuns.length) {
+    el.innerHTML = `<div style="color:var(--muted)">${T('noRecent')}</div>`;
+    return;
+  }
+  el.innerHTML = save.recentRuns.map(r => `
+    <div class="history-item">
+      <span>#${r.levelId} ${r.title}</span>
+      <span><span class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</span> · ${r.steps}步</span>
+    </div>`).join('');
+}
+
+// ============================================================
+// 10. Actions & Level Verification
+// ============================================================
+window.editExpr = function(tk, isSand) {
+  playSfx('click');
+  let cur = isSand ? sandExpr : exprStr;
+  if (tk === 'back') cur = cur.slice(0, -1);
+  else if (tk === 'clear') cur = '';
+  else cur += tk;
+  if (isSand) sandExpr = cur; else exprStr = cur;
+  hideFeedback();
+  renderUI();
+};
+window.updateIntP = function(k, v) {
+  intP[k] = v; steps++; hideFeedback(); renderUI();
+};
+window.toggleBracket = function(k) {
+  playSfx('click'); intP[k] = !intP[k]; steps++; hideFeedback(); renderUI();
+};
+window.updateParamA = function(v) {
+  paramA = v; steps++; hideFeedback(); renderUI();
+};
+window.updateSandInt = function(which, k, v) {
+  (which === 'P' ? sandP : sandQ)[k] = v; renderUI();
+};
+window.toggleSandBracket = function(which, k) {
+  playSfx('click');
+  const obj = which === 'P' ? sandP : sandQ;
+  obj[k] = !obj[k]; renderUI();
+};
+
+function showFeedback(type, msg) {
+  const el = document.getElementById('feedbackBanner');
+  el.className = `feedback-banner show ${type}`;
+  el.textContent = msg;
+}
+function hideFeedback() {
+  document.getElementById('feedbackBanner').className = 'feedback-banner';
+}
+
+window.verifyLevel = function() {
+  if (appMode !== 'campaign') return;
+  const lvl = LEVELS[curIdx];
+  let passed = false;
+  let errMsg = '';
+
+  if (lvl.mode === 'venn') {
+    steps++;
+    if (!exprStr.trim()) { playSfx('err'); showFeedback('err', T('emptyExpr')); renderUI(); return; }
+    const usedBanned = (lvl.banned || []).filter(op => exprStr.includes(op));
+    if (usedBanned.length) { playSfx('err'); showFeedback('err', T('bannedErr', usedBanned)); renderUI(); return; }
+    const res = evalSetExpr(exprStr);
+    if (!res.ok) { playSfx('err'); showFeedback('err', T('parseErr')); renderUI(); return; }
+    if (lvl.maxOps && res.ops > lvl.maxOps) {
+      playSfx('err'); showFeedback('err', `区域正确但运算符用了 ${res.ops} 个（本关要求 ≤ ${lvl.maxOps} 个），请化简！`); renderUI(); return;
+    }
+    const compareMask = lvl.sets === 2 ? 0b01010101 : 0xFF; // actually for 2 sets, C=0 bits are 0,2,4,6 => 0b01010101
+    if (lvl.sets === 2) {
+      passed = ((res.mask & 0b01010101) === (lvl.targetMask & 0b01010101));
+    } else {
+      passed = (res.mask === lvl.targetMask);
+    }
+    if (!passed) errMsg = '韦恩图尚未完全吻合：黄色斜纹是漏选区，红色是多余溢出区，请调整表达式！';
+  } else if (lvl.mode === 'interval') {
+    if (lvl.paramMode) {
+      passed = lvl.checkParam(paramA);
+      if (!passed) errMsg = `当前 a = ${paramA}，P(a) = ${fmtInterval(lvl.makeP(paramA))}，尚未满足本关精确条件，请观察数轴反例或空集边界！`;
+    } else {
+      passed = lvl.checkInt(intP, lvl.Q);
+      if (!passed) errMsg = `当前 P = ${fmtInterval(intP)}（${T(logicRelation(intP, lvl.Q).code)}），请检查端点数值及开/闭括号！`;
+    }
+  } else if (lvl.mode === 'quantifier') {
+    passed = Math.abs(paramA - lvl.targetA) < 1e-6;
+    if (!passed) {
+      const dir = paramA < lvl.targetA ? '偏小' : '偏大';
+      errMsg = `当前 a = ${paramA}（${dir}），请盯紧曲线在定义域上的最低点与 y=0 线的临界相切位置！`;
+    }
+  }
+
+  if (!passed) {
+    playSfx('err');
+    showFeedback('err', errMsg);
+    renderUI();
+    return;
+  }
+
+  // Victory!
+  playSfx('win');
+  const earned = steps <= lvl.par ? 3 : (steps <= lvl.par + 3 ? 2 : 1);
+  save.stars[lvl.id] = Math.max(save.stars[lvl.id] || 0, earned);
+  save.recentRuns.unshift({
+    levelId: lvl.id, title: lvl.zhTitle, stars: earned, steps,
+    ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  });
+  save.recentRuns = save.recentRuns.slice(0, 5);
+  if (curIdx + 1 < LEVELS.length) save.currentIdx = Math.max(save.currentIdx, curIdx + 1);
+  persistSave();
+
+  document.getElementById('winTitle').textContent = `🎉 第 ${lvl.id} 关通过：${lvl.zhTitle}`;
+  document.getElementById('winStars').textContent = '★'.repeat(earned) + '☆'.repeat(3 - earned);
+  document.getElementById('winSummary').textContent = `本次操作 ${steps} 步（三星标准 ≤ ${lvl.par} 步），已自动存档！`;
+  const thBox = document.getElementById('winTheorem');
+  if (lvl.theoremId) {
+    const th = THEOREMS.find(t => t.id === lvl.theoremId);
+    thBox.style.display = 'block';
+    thBox.innerHTML = `<div class="title">📜 解锁定理：${th.zh}</div><div style="color:var(--cyan);font-family:ui-monospace,monospace;">${th.formula}</div><div>${th.desc}</div>`;
+  } else {
+    thBox.style.display = 'none';
+  }
+  document.getElementById('btnNextLevel').style.display = curIdx + 1 < LEVELS.length ? 'inline-block' : 'none';
+  openModal('winModal');
+  renderUI();
+};
+
+window.showNextHint = function() {
+  if (appMode !== 'campaign') return;
+  playSfx('click');
+  const lvl = LEVELS[curIdx];
+  const idx = Math.min(hintStage, lvl.hints.length - 1);
+  showFeedback('hint', `💡 提示 ${idx + 1}/${lvl.hints.length}：${lvl.hints[idx]}`);
+  if (hintStage < lvl.hints.length - 1) hintStage++;
+};
+
+function loadLevel(index) {
+  curIdx = Math.max(0, Math.min(LEVELS.length - 1, index));
+  appMode = 'campaign';
+  steps = 0;
+  hintStage = 0;
+  exprStr = '';
+  const lvl = LEVELS[curIdx];
+  if (lvl.mode === 'interval') {
+    if (lvl.paramMode) paramA = lvl.paramRange.init;
+    else intP = { ...lvl.initP };
+  } else if (lvl.mode === 'quantifier') {
+    paramA = lvl.paramRange.init;
+  }
+  hideFeedback();
+  renderUI();
+}
+
+window.resetLevel = function() { playSfx('click'); loadLevel(curIdx); };
+window.nextLevel = function() { closeModal('winModal'); loadLevel(curIdx + 1); };
+window.setMode = function(m) { playSfx('click'); appMode = m; hideFeedback(); renderUI(); };
+window.setSandboxSub = function(s) { playSfx('click'); sandboxSub = s; renderUI(); };
+window.toggleMute = function() { muted = !muted; document.getElementById('btnMute').textContent = muted ? '🔇' : '🔊'; };
+window.toggleLang = function() {
+  lang = lang === 'zh' ? 'en' : 'zh';
+  document.getElementById('btnLang').textContent = lang === 'zh' ? 'EN' : '中文';
+  renderUI();
+};
+
+window.openModal = function(id) {
+  if (id === 'levelsModal') renderLevelGrid();
+  if (id === 'codexModal') renderCodex();
+  document.getElementById(id).classList.add('open');
+};
+window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
+
+function renderLevelGrid() {
+  const grid = document.getElementById('levelGrid');
+  grid.innerHTML = LEVELS.map((l, i) => {
+    const st = save.stars[l.id] || 0;
+    return `<button class="lvl-card ${i === curIdx ? 'current' : ''} ${st > 0 ? 'cleared' : ''}" onclick="closeModal('levelsModal');window.__jumpLevel(${i});">
+      <div class="l-top"><span class="badge ${l.tier}" style="padding:1px 6px;font-size:10px;">${l.tier}</span><span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span></div>
+      <div class="l-name">${l.id}. ${lang === 'zh' ? l.zhTitle : l.enTitle}</div>
+    </button>`;
+  }).join('');
+}
+window.__jumpLevel = (i) => { playSfx('click'); loadLevel(i); };
+
+function renderCodex() {
+  const clearedCount = Object.keys(save.stars).length;
+  document.getElementById('codexList').innerHTML = THEOREMS.map(t => {
+    const unlocked = clearedCount >= t.unlockAt || (save.stars[t.unlockAt] > 0);
+    return `<div class="codex-item ${unlocked ? '' : 'locked'}">
+      <strong>${unlocked ? '🔓' : '🔒'} ${lang === 'zh' ? t.zh : t.en}</strong>
+      <div class="c-formula">${unlocked ? t.formula : '通关第 ' + t.unlockAt + ' 关解锁'}</div>
+      <div style="color:var(--muted)">${unlocked ? t.desc : '...'}</div>
+    </div>`;
+  }).join('');
+}
+
+window.clearAllProgress = function() {
+  if (!confirm(T('clearConfirm'))) return;
+  save = { currentIdx: 0, stars: {}, recentRuns: [] };
+  persistSave();
+  renderLevelGrid();
+  loadLevel(0);
+};
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  if (document.querySelector('.modal-backdrop.open')) {
+    if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    return;
+  }
+  if (e.key === 'Enter') verifyLevel();
+  else if (e.key === 'h' || e.key === 'H') showNextHint();
+  else if (e.key === 'r' || e.key === 'R') resetLevel();
+  else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') openModal('pauseModal');
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    const lvl = LEVELS[curIdx];
+    if (appMode === 'campaign' && (lvl.paramMode || lvl.mode === 'quantifier')) {
+      const delta = e.key === 'ArrowRight' ? lvl.paramRange.step : -lvl.paramRange.step;
+      const next = Math.max(lvl.paramRange.min, Math.min(lvl.paramRange.max, Number((paramA + delta).toFixed(2))));
+      updateParamA(next);
+    }
+  }
+});
+
+// ============================================================
+// 11. Deterministic window.__GA__ v1 Interface
+// ============================================================
+window.__GA__ = {
+  version: 1,
+  gameId: 'm-g10s1-01',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  getState: () => ({
+    mode: appMode,
+    levelIndex: curIdx,
+    levelId: LEVELS[curIdx].id,
+    tier: LEVELS[curIdx].tier,
+    steps,
+    stars: { ...save.stars },
+    totalStars: Object.values(save.stars).reduce((a, b) => a + b, 0),
+    exprStr,
+    intP: { ...intP },
+    paramA
+  }),
+  setLevel: (idx) => { loadLevel(idx); return window.__GA__.getState(); },
+  setMode: (m) => { setMode(m); return window.__GA__.getState(); },
+  evalExpr: (expr) => evalSetExpr(expr)
+};
+window.__GA_READY__ = true;
+
+// Boot
+loadSave();
+loadLevel(save.currentIdx);
+})();
+</script>
+</body>
+</html>

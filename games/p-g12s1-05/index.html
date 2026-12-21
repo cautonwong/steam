@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>理想气体状态方程与热力学 P-V 引擎台 · 分子动理论与气体实验定律</title>
+<style>
+:root{
+  --bg:#0b0a14;--bg2:#131122;--panel:#19172d;--panel2:#23203d;--border:#35305c;
+  --text:#f0eefc;--muted:#a49ec7;--amber:#f59e0b;--rose:#f43f5e;--cyan:#38bdf8;
+  --emerald:#10b981;--violet:#a855f7;
+  --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden}
+button,input,select{font-family:inherit;color:inherit}
+a{color:var(--amber);text-decoration:none}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:10px 16px;background:rgba(19,17,34,.95);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:30;backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.back-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;
+  background:var(--panel2);border:1px solid var(--border);font-size:12px;color:var(--text);
+  transition:.15s;white-space:nowrap;
+}
+.back-btn:hover{border-color:var(--amber);color:var(--amber)}
+.title-wrap h1{font-size:15px;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title-wrap .sub{font-size:11px;color:var(--muted)}
+.nav-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab-btn{
+  padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--panel);
+  font-size:12px;font-weight:600;cursor:pointer;transition:.15s;color:var(--muted);
+}
+.tab-btn:hover{color:var(--text);border-color:#534b8a}
+.tab-btn.active{background:rgba(245,158,11,.18);border-color:var(--amber);color:#fcd34d}
+.tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.icon-btn{
+  padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--panel);
+  font-size:12px;cursor:pointer;transition:.15s;color:var(--text);
+}
+.icon-btn:hover{border-color:var(--amber)}
+.pill-stat{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  background:var(--panel2);border:1px solid var(--border);font-size:12px;font-family:var(--mono);
+}
+.pill-stat .star{color:var(--amber)}
+
+.app-shell{
+  display:grid;grid-template-columns:270px 1fr 340px;gap:12px;
+  padding:12px 16px 20px;max-width:1600px;margin:0 auto;min-height:calc(100vh - 58px);
+}
+@media(max-width:1180px){.app-shell{grid-template-columns:240px 1fr;}}
+@media(max-width:860px){.app-shell{grid-template-columns:1fr;}}
+
+.card{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:12px;display:flex;flex-direction:column;gap:10px;
+}
+.card-title{
+  font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;
+  color:var(--text);padding-bottom:6px;border-bottom:1px solid rgba(53,48,92,.75);
+}
+.badge{
+  font-size:11px;padding:2px 7px;border-radius:999px;font-family:var(--mono);font-weight:600;
+  background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.35);
+}
+.badge.l1{background:rgba(16,185,129,.15);color:var(--emerald);border-color:rgba(16,185,129,.35)}
+.badge.l2{background:rgba(56,189,248,.15);color:var(--cyan);border-color:rgba(56,189,248,.35)}
+.badge.l3{background:rgba(168,85,247,.15);color:var(--violet);border-color:rgba(168,85,247,.35)}
+.badge.l4{background:rgba(244,63,94,.16);color:var(--rose);border-color:rgba(244,63,94,.4)}
+
+.tier-filters{display:flex;gap:4px;flex-wrap:wrap}
+.tier-pill{
+  flex:1;min-width:44px;padding:5px 6px;border-radius:7px;border:1px solid var(--border);
+  background:var(--bg2);font-size:11px;font-weight:600;cursor:pointer;text-align:center;color:var(--muted);
+}
+.tier-pill.active{background:rgba(245,158,11,.2);border-color:var(--amber);color:#fcd34d}
+.level-list{display:flex;flex-direction:column;gap:5px;max-height:520px;overflow-y:auto;padding-right:2px}
+.lvl-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--bg2);
+  cursor:pointer;transition:.15s;text-align:left;width:100%;
+}
+.lvl-item:hover{border-color:#534b8a;background:#1d1a35}
+.lvl-item.active{border-color:var(--amber);background:rgba(245,158,11,.14)}
+.lvl-item.done{border-color:rgba(16,185,129,.45)}
+.lvl-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lvl-code{font-size:11px;font-family:var(--mono);color:#fcd34d;font-weight:700}
+.lvl-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvl-stars{font-size:12px;letter-spacing:1px;color:var(--amber);white-space:nowrap}
+.lvl-stars .dim{color:#3c3663}
+
+.stage-card{gap:10px}
+.canvas-wrap{
+  position:relative;width:100%;aspect-ratio:16/10;min-height:320px;
+  background:#07060d;border:1px solid var(--border);border-radius:10px;overflow:hidden;
+}
+#mainCanvas,#sandboxCanvas{width:100%;height:100%;display:block}
+.canvas-hud{
+  position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;
+  pointer-events:none;font-size:11px;font-family:var(--mono);color:var(--muted);
+}
+.hud-chip{
+  background:rgba(11,10,20,.82);border:1px solid rgba(53,48,92,.85);padding:4px 8px;border-radius:7px;
+  backdrop-filter:blur(4px);
+}
+.formula-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:8px 12px;border-radius:9px;background:var(--bg2);border:1px solid var(--border);
+  font-family:var(--mono);font-size:12px;color:#e2dff2;
+}
+.formula-strip strong{color:#fcd34d}
+.prompt-box{
+  padding:12px;border-radius:10px;background:rgba(19,17,34,.92);border:1px solid var(--border);
+  font-size:13px;line-height:1.65;color:var(--text);
+}
+.prompt-box .scenario-tag{
+  display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;
+  background:rgba(245,158,11,.18);color:#fcd34d;margin-right:6px;
+}
+
+.inputs-group{display:flex;flex-direction:column;gap:10px}
+.input-row{
+  background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px;
+  display:flex;flex-direction:column;gap:6px;
+}
+.input-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.input-head label{font-weight:600;color:var(--text)}
+.input-head .unit{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.input-controls{display:flex;align-items:center;gap:8px}
+.input-controls input[type=range]{flex:1;accent-color:var(--amber);cursor:pointer}
+.num-box{
+  width:98px;padding:6px 8px;border-radius:7px;border:1px solid var(--border);background:var(--bg);
+  font-family:var(--mono);font-size:13px;font-weight:700;color:#fcd34d;text-align:right;
+}
+.num-box:focus{outline:none;border-color:var(--amber)}
+.nudge-row{display:flex;gap:4px;flex-wrap:wrap}
+.nudge-btn{
+  padding:3px 7px;border-radius:6px;border:1px solid var(--border);background:var(--panel);
+  font-size:11px;font-family:var(--mono);cursor:pointer;color:var(--muted);
+}
+.nudge-btn:hover{border-color:var(--amber);color:var(--text)}
+
+.action-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn-primary{
+  grid-column:1 / -1;padding:10px 14px;border-radius:9px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#d97706,#e11d48);color:#fff;font-size:13px;font-weight:700;
+  transition:.15s;
+}
+.btn-primary:hover{filter:brightness(1.12)}
+.btn-sec{
+  padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);
+  color:var(--text);font-size:12px;font-weight:600;cursor:pointer;transition:.15s;
+}
+.btn-sec:hover{border-color:var(--amber);color:#fcd34d}
+.btn-danger{
+  padding:7px 10px;border-radius:8px;border:1px solid rgba(244,63,94,.4);background:rgba(244,63,94,.12);
+  color:#fda4af;font-size:11px;font-weight:600;cursor:pointer;
+}
+.btn-danger:hover{background:rgba(244,63,94,.22)}
+
+.feedback-box{
+  padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);
+  font-size:12px;line-height:1.6;min-height:66px;
+}
+.feedback-box.ok{border-color:rgba(16,185,129,.6);background:rgba(16,185,129,.12);color:#a7f3d0}
+.feedback-box.err{border-color:rgba(244,63,94,.6);background:rgba(244,63,94,.12);color:#fecdd3}
+.feedback-box.hint{border-color:rgba(245,158,11,.6);background:rgba(245,158,11,.12);color:#fde68a}
+
+.history-list{display:flex;flex-direction:column;gap:4px;font-size:11px;font-family:var(--mono);color:var(--muted)}
+.history-row{
+  display:flex;justify-content:space-between;padding:4px 7px;border-radius:6px;background:var(--bg2);
+  border:1px solid rgba(53,48,92,.5);
+}
+
+.full-view{max-width:1400px;margin:0 auto;padding:14px 16px 24px;display:none}
+.full-view.active{display:block}
+.sandbox-grid{display:grid;grid-template-columns:1fr 360px;gap:14px}
+@media(max-width:960px){.sandbox-grid{grid-template-columns:1fr}}
+.codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.codex-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.codex-card h3{font-size:14px;color:#fcd34d}
+.codex-formula{
+  font-family:var(--mono);font-size:12px;background:var(--bg2);border:1px solid var(--border);
+  padding:8px 10px;border-radius:8px;color:#e2e8f0;line-height:1.5;
+}
+.codex-note{font-size:12px;color:var(--muted);line-height:1.6}
+.codex-trap{font-size:11px;color:#fda4af;background:rgba(244,63,94,.1);padding:6px 8px;border-radius:7px;border:1px solid rgba(244,63,94,.28)}
+
+.overlay{
+  position:fixed;inset:0;background:rgba(7,6,13,.86);backdrop-filter:blur(7px);
+  display:flex;align-items:center;justify-content:center;z-index:60;padding:16px;
+}
+.overlay.hidden{display:none}
+.modal{
+  max-width:560px;width:100%;background:var(--panel);border:1px solid var(--border);
+  border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);
+}
+.modal h2{font-size:20px;font-weight:800;color:var(--text)}
+.modal p{font-size:13px;color:var(--muted);line-height:1.65}
+.feature-pills{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fpill{
+  padding:9px 10px;border-radius:9px;background:var(--bg2);border:1px solid var(--border);
+  font-size:12px;color:#e2dff2;
+}
+.fpill b{color:#fcd34d;display:block;margin-bottom:2px}
+.modal-actions{display:flex;gap:10px;margin-top:4px}
+.modal-actions button{flex:1}
+.kbd-hint{font-size:11px;color:var(--muted);text-align:center;font-family:var(--mono)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="back-btn" href="../../index.html">← <span data-i18n="back">图谱主页</span></a>
+    <div class="title-wrap">
+      <h1 data-i18n="appTitle">理想气体状态方程与热力学 P-V 引擎台</h1>
+      <div class="sub" data-i18n="appSub">高中物理 · p-g12s1-05 · 分子动理论、气体实验定律、水银柱与热机循环</div>
+    </div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="campaign" data-i18n="tabCampaign">18关战役</button>
+    <button class="tab-btn" data-tab="sandbox" data-i18n="tabSandbox">自由沙盒</button>
+    <button class="tab-btn" data-tab="codex" data-i18n="tabCodex">规律图鉴</button>
+  </nav>
+  <div class="tools">
+    <span class="pill-stat"><span class="star">★</span> <span id="statStars">0/54</span></span>
+    <span class="pill-stat"><span id="statCleared">0/18</span></span>
+    <button class="icon-btn" id="btnPause" title="Space">⏸</button>
+    <button class="icon-btn" id="btnMute" title="Audio">🔊</button>
+    <button class="icon-btn" id="btnLang">EN</button>
+  </div>
+</header>
+
+<main class="app-shell" id="viewCampaign">
+  <aside class="card">
+    <div class="card-title">
+      <span data-i18n="levelSelect">关卡序列 (L1–L4)</span>
+      <span class="badge">18 关</span>
+    </div>
+    <div class="tier-filters">
+      <button class="tier-pill active" data-tier="ALL">ALL</button>
+      <button class="tier-pill" data-tier="L1">L1</button>
+      <button class="tier-pill" data-tier="L2">L2</button>
+      <button class="tier-pill" data-tier="L3">L3</button>
+      <button class="tier-pill" data-tier="L4">L4</button>
+    </div>
+    <div class="level-list" id="levelList"></div>
+    <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--border)">
+      <span style="font-size:11px;color:var(--muted)" data-i18n="autoSaved">本地自动存档</span>
+      <button class="btn-danger" id="btnClearSave" data-i18n="clearSave">清除存档</button>
+    </div>
+  </aside>
+
+  <section class="card stage-card">
+    <div class="card-title">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0">
+        <span class="badge l1" id="lvlBadge">L1-1</span>
+        <span id="lvlTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">加载中...</span>
+      </div>
+      <span class="badge" id="engineTag">KINETIC ENGINE</span>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="mainCanvas"></canvas>
+      <div class="canvas-hud">
+        <span class="hud-chip" id="hudTimer">00:00</span>
+        <span class="hud-chip" id="hudPar">Par: 1 试 / 55s</span>
+      </div>
+    </div>
+    <div class="formula-strip">
+      <span>热学内核：<strong id="formulaText">PV / T = C</strong></span>
+      <span id="liveMetric">T(K) = t(°C) + 273 · 1 kPa·L = 1 J</span>
+    </div>
+    <div class="prompt-box" id="promptBox"></div>
+  </section>
+
+  <aside class="card">
+    <div class="card-title">
+      <span data-i18n="consoleTitle">热力学状态核验台</span>
+      <span style="font-size:11px;font-family:var(--mono);color:var(--muted)" id="attemptLabel">尝试: 0</span>
+    </div>
+    <div class="inputs-group" id="inputsGroup"></div>
+    <div class="action-bar">
+      <button class="btn-primary" id="btnSubmit" data-i18n="submitBtn">验证并提交状态 (Enter)</button>
+      <button class="btn-sec" id="btnHint" data-i18n="hintBtn">阶梯提示 (H)</button>
+      <button class="btn-sec" id="btnRetry" data-i18n="retryBtn">重置本关 (R)</button>
+      <button class="btn-sec" id="btnNext" style="grid-column:1/-1;display:none" data-i18n="nextBtn">进入下一关 →</button>
+    </div>
+    <div class="feedback-box" id="feedbackBox" data-i18n="readyMsg">调整参数或输入精确数值，观察左侧气缸分子碰撞与 P-V 状态曲线后提交。</div>
+    <div class="card-title" style="margin-top:4px;font-size:12px">
+      <span data-i18n="recentRuns">最近 5 次通关记录</span>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </aside>
+</main>
+
+<section class="full-view" id="viewSandbox">
+  <div class="sandbox-grid">
+    <div class="card">
+      <div class="card-title">
+        <span data-i18n="sbTitle">热学与气体状态双模自由沙盒</span>
+        <div style="display:flex;gap:6px">
+          <button class="tab-btn active" id="sbModePiston" data-i18n="sbPiston">气缸分子与 P-V 实时台</button>
+          <button class="tab-btn" id="sbModePump" data-i18n="sbPump">变质量充放气模拟器</button>
+        </div>
+      </div>
+      <div class="canvas-wrap" style="aspect-ratio:16/10;min-height:380px">
+        <canvas id="sandboxCanvas"></canvas>
+      </div>
+      <div class="formula-strip" id="sbFormula"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" data-i18n="sbControls">实时体积/温度/充气次数调节</div>
+      <div class="inputs-group" id="sbInputs"></div>
+      <div class="action-bar">
+        <button class="btn-primary" id="sbActionBtn" data-i18n="sbAction">注入热脉冲 / 执行一次充抽气</button>
+        <button class="btn-sec" id="sbResetBtn" style="grid-column:1/-1" data-i18n="sbReset">恢复默认状态</button>
+      </div>
+      <div class="feedback-box" id="sbReadout"></div>
+    </div>
+  </div>
+</section>
+
+<section class="full-view" id="viewCodex">
+  <div class="codex-grid" id="codexGrid"></div>
+</section>
+
+<div class="overlay" id="startOverlay">
+  <div class="modal">
+    <h2 data-i18n="startTitle">理想气体状态方程与热力学 P-V 引擎台</h2>
+    <p data-i18n="startDesc">
+      欢迎进入高中物理《分子动理论与气体实验定律》深度交互工坊（采用 T = t + 273 K，1 kPa·L = 1 J）。你将实时操控微观分子碰撞气缸、分子势能阱、玻璃管与 U 型管水银柱、变质量充抽气与闭合 P-V 热机循环，通关 18 道递进式热学决策挑战。
+    </p>
+    <div class="feature-pills">
+      <div class="fpill"><b data-i18n="f1t">4 大实时热学引擎</b><span data-i18n="f1d">分子势能阱 / 碰撞气缸 P-V / 水银柱静压 / 热机循环</span></div>
+      <div class="fpill"><b data-i18n="f2t">18 关 L1–L4 战役</b><span data-i18n="f2d">开尔文温标陷阱、U型管 2ΔL、双室活塞与热机 Boss</span></div>
+      <div class="fpill"><b data-i18n="f3t">双模自由实验室</b><span data-i18n="f3d">实时调温压缩看分子速率与等温线 / 充抽气压强演化</span></div>
+      <div class="fpill"><b data-i18n="f4t">三星 Par + 误区诊断</b><span data-i18n="f4d">精准拦截符号与温标错解并自动本地存档</span></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="btnStartGame" data-i18n="startBtn">启动热学引擎 / 继续进度</button>
+    </div>
+    <div class="kbd-hint">Enter 提交 · H 提示 · R 重置 · Space 暂停</div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pauseOverlay">
+  <div class="modal" style="max-width:400px;text-align:center">
+    <h2 data-i18n="pauseTitle">热学引擎已暂停</h2>
+    <p data-i18n="pauseDesc">计时器已冻结，你可以随时继续实验或切换至自由沙盒。</p>
+    <div class="modal-actions">
+      <button class="btn-primary" id="btnResume" data-i18n="resumeBtn">继续挑战 (Space)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const I18N = {
+    zh: {
+      back: '图谱主页',
+      appTitle: '理想气体状态方程与热力学 P-V 引擎台',
+      appSub: '高中物理 · p-g12s1-05 · 分子动理论、气体实验定律、水银柱与热机循环',
+      tabCampaign: '18关战役', tabSandbox: '自由沙盒', tabCodex: '规律图鉴',
+      levelSelect: '关卡序列 (L1–L4)', autoSaved: '本地自动存档', clearSave: '清除存档',
+      consoleTitle: '热力学状态核验台', submitBtn: '验证并提交状态 (Enter)',
+      hintBtn: '阶梯提示 (H)', retryBtn: '重置本关 (R)', nextBtn: '进入下一关 →',
+      readyMsg: '调整参数或输入精确数值，观察左侧气缸分子碰撞与 P-V 状态曲线后提交。',
+      recentRuns: '最近 5 次通关记录',
+      sbTitle: '热学与气体状态双模自由沙盒', sbPiston: '气缸分子与 P-V 实时台', sbPump: '变质量充放气模拟器',
+      sbControls: '实时体积/温度/充气次数调节', sbAction: '注入热脉冲 / 执行一次充抽气', sbReset: '恢复默认状态',
+      startTitle: '理想气体状态方程与热力学 P-V 引擎台',
+      startDesc: '欢迎进入高中物理《分子动理论与气体实验定律》深度交互工坊（采用 T = t + 273 K，1 kPa·L = 1 J）。你将实时操控微观分子碰撞气缸、分子势能阱、玻璃管与 U 型管水银柱、变质量充抽气与闭合 P-V 热机循环，通关 18 道递进式热学决策挑战。',
+      f1t: '4 大实时热学引擎', f1d: '分子势能阱 / 碰撞气缸 P-V / 水银柱静压 / 热机循环',
+      f2t: '18 关 L1–L4 战役', f2d: '开尔文温标陷阱、U型管 2ΔL、双室活塞与热机 Boss',
+      f3t: '双模自由实验室', f3d: '实时调温压缩看分子速率与等温线 / 充抽气压强演化',
+      f4t: '三星 Par + 误区诊断', f4d: '精准拦截符号与温标错解并自动本地存档',
+      startBtn: '启动热学引擎 / 继续进度', pauseTitle: '热学引擎已暂停',
+      pauseDesc: '计时器已冻结，你可以随时继续实验或切换至自由沙盒。', resumeBtn: '继续挑战 (Space)',
+      attempts: '尝试', noRuns: '暂无通关记录，完成任意关卡后自动写入。',
+      confirmClear: '确定清除所有星级与通关记录吗？',
+      clearedAll: '恭喜！你已通关全部 18 关分子动理论与热力学引擎挑战！'
+    },
+    en: {
+      back: 'Graph Home',
+      appTitle: 'Ideal Gas Law & Kinetic Theory P-V Engine',
+      appSub: 'High School Physics · p-g12s1-05 · Kinetic Theory, Gas Laws, Mercury Columns & Heat Cycles',
+      tabCampaign: '18 Levels', tabSandbox: 'Sandbox', tabCodex: 'Law Codex',
+      levelSelect: 'Mission Track (L1–L4)', autoSaved: 'Auto-saved locally', clearSave: 'Clear Save',
+      consoleTitle: 'Thermodynamic Verification Console', submitBtn: 'Verify & Submit (Enter)',
+      hintBtn: 'Hint (H)', retryBtn: 'Reset Level (R)', nextBtn: 'Next Level →',
+      readyMsg: 'Adjust sliders or enter exact values, observe live particle collisions & P-V plots, then submit.',
+      recentRuns: 'Recent 5 Clears',
+      sbTitle: 'Dual-Mode Gas & Thermal Sandbox', sbPiston: 'Piston & Live P-V Lab', sbPump: 'Variable-Mass Pump Lab',
+      sbControls: 'Live Volume / Temp / Pump Strokes', sbAction: 'Thermal Pulse / Pump Stroke', sbReset: 'Reset Defaults',
+      startTitle: 'Ideal Gas Law & Kinetic Theory P-V Engine',
+      startDesc: 'Welcome to the interactive workshop for Kinetic Theory & Ideal Gas Laws (T = t + 273 K, 1 kPa·L = 1 J). Master Lennard-Jones potential wells, animated piston P-V plots, mercury U-tubes, pumping/venting, and closed heat-engine cycles across 18 progressive missions.',
+      f1t: '4 Live Thermal Engines', f1d: 'Potential Well / Kinetic Piston / Mercury Tube / P-V Cycle',
+      f2t: '18 L1–L4 Missions', f2d: 'Kelvin trap, U-tube 2ΔL, twin-chamber piston & Heat Engine Boss',
+      f3t: 'Dual Sandbox', f3d: 'Live isothermal/isobaric piston + variable-mass pumping curves',
+      f4t: '3-Star Par & Diagnostics', f4d: 'Instant sign/unit misconception feedback with auto-save',
+      startBtn: 'Ignite Engine / Resume', pauseTitle: 'Engine Paused',
+      pauseDesc: 'Timer frozen. Resume your mission or explore the Sandbox anytime.', resumeBtn: 'Resume (Space)',
+      attempts: 'Tries', noRuns: 'No cleared runs yet. Complete any level to log it here.',
+      confirmClear: 'Clear all saved stars and progress?',
+      clearedAll: 'Congratulations! You cleared all 18 Kinetic Theory & Gas Law missions!'
+    }
+  };
+
+  /* ==================== 18 PYTHON-VERIFIED LEVELS ==================== */
+  const LEVELS = [
+    // ---- L1 (5) ----
+    {
+      id: 'L1-1', tier: 'L1', engine: 'kinetic', parSec: 50,
+      titleZh: '油膜法估测分子直径', titleEn: 'Oil-Film Molecular Diameter',
+      formula: 'd = V纯油酸 / S油膜',
+      scenarioZh: '单分子油膜', scenarioEn: 'Monolayer Measurement',
+      promptZh: '将纯油酸体积 V = 6.0×10⁻¹¹ m³ 滴在水面形成单分子油膜，测得油膜面积 S = 0.12 m²（1200 cm²）。估测油酸分子的直径 d（单位：10⁻¹⁰ m，即 Å）。',
+      promptEn: 'Pure oleic acid volume V = 6.0×10⁻¹¹ m³ spreads into a monolayer of area S = 0.12 m². Estimate the molecular diameter d (in 10⁻¹⁰ m = Å).',
+      vis: { mode: 'oil_film', V: 6e-11, S: 0.12 },
+      inputs: [
+        { key: 'd', labelZh: '分子直径 d (×10⁻¹⁰ m)', labelEn: 'Diameter d (×10⁻¹⁰ m)', min: 1, max: 10, step: 0.5, def: 3.0, target: 5.0, tol: 0.1, nudges: [2.0, 5.0, 7.2] }
+      ],
+      hintsZh: [
+        '提示1：把单分子油膜看作厚度等于分子直径 d 的扁平圆柱，V = S·d。',
+        '提示2：d = 6.0×10⁻¹¹ / 0.12 = 5.0×10⁻¹⁰ m，故输入 5.0。'
+      ],
+      hintsEn: [
+        'Hint 1: Model the monolayer as a flat sheet of thickness d: V = S · d.',
+        'Hint 2: d = 6.0×10⁻¹¹ / 0.12 = 5.0×10⁻¹⁰ m → enter 5.0.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.d - 7.2) < 0.2) return lang === 'zh' ? '误区：把除法算成了乘法 6×0.12！厚度应为体积除以面积 d = V/S。' : 'Trap: Divide volume by area (d = V/S), do not multiply!';
+        return null;
+      }
+    },
+    {
+      id: 'L1-2', tier: 'L1', engine: 'kinetic', parSec: 55,
+      titleZh: '分子力 F-r 与分子势能阱', titleEn: 'Molecular Force & Potential Well',
+      formula: 'r = r₀ 时 F合 = 0 且 Ep 最小;  ΔEp = -W分子力',
+      scenarioZh: '势能阱压缩', scenarioEn: 'Lennard-Jones Well',
+      promptZh: '两分子在平衡间距 r = r₀ 处分子势能最低为 Ep(r₀) = -2.0 eV。求 r = r₀ 处的分子合力 F；若继续压缩至 r = 0.8r₀ 过程中分子斥力做负功 W = -1.5 eV，求此时分子势能 Ep（eV）。',
+      promptEn: 'At equilibrium spacing r = r₀, molecular potential energy is minimum Ep(r₀) = -2.0 eV. Find net force F(r₀), and Ep (eV) after compressing to 0.8r₀ where molecular repulsion does W = -1.5 eV.',
+      vis: { mode: 'lj_well', ep0: -2.0, wRep: -1.5 },
+      inputs: [
+        { key: 'f0', labelZh: '平衡处合力 F(r₀)', labelEn: 'Net Force F(r₀)', min: -2, max: 2, step: 0.5, def: 0, target: 0, tol: 0.05, nudges: [-1, 0, 1] },
+        { key: 'ep', labelZh: '压缩后势能 Ep (eV)', labelEn: 'Potential Ep (eV)', min: -4, max: 2, step: 0.5, def: -3.5, target: -0.5, tol: 0.05, nudges: [-3.5, -0.5, 0.5] }
+      ],
+      hintsZh: [
+        '提示1：r = r₀ 处引力与斥力大小相等方向相反，合力 F = 0，此时分子势能位于势阱最低谷。',
+        '提示2：分子力做负功（-1.5 eV），分子势能增大 +1.5 eV：Ep = -2.0 + 1.5 = -0.5 eV。'
+      ],
+      hintsEn: [
+        'Hint 1: At r = r₀ attraction equals repulsion so F = 0 at the bottom of the well.',
+        'Hint 2: Negative work by molecular force raises Ep by +1.5 eV: -2.0 + 1.5 = -0.5 eV.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.ep - (-3.5)) < 0.1) return lang === 'zh' ? '经典陷阱！r < r₀ 时压缩需克服斥力，分子力做负功，势能是增大（向 0 靠近，-2.0 → -0.5），绝不会跌破势阱最低点！' : 'Trap! Compressing below r₀ fights repulsion so Ep increases (-2.0 → -0.5), never drops below the minimum!';
+        return null;
+      }
+    },
+    {
+      id: 'L1-3', tier: 'L1', engine: 'gaslaw', parSec: 45,
+      titleZh: '玻意耳定律：等温压缩', titleEn: 'Boyle Law: Isothermal Compression',
+      formula: 'T 恒定:  P₁V₁ = P₂V₂',
+      scenarioZh: '等温双曲线', scenarioEn: 'Isothermal Hyperbola',
+      promptZh: '气缸内封闭一定质量的理想气体，初态压强 P₁ = 100 kPa，体积 V₁ = 6.0 L。保持温度恒定，缓慢推动活塞将气体体积压缩至 V₂ = 2.0 L，求末态压强 P₂（kPa）。',
+      promptEn: 'An ideal gas starts at P₁ = 100 kPa, V₁ = 6.0 L. Compress it isothermally to V₂ = 2.0 L. Find final pressure P₂ (kPa).',
+      vis: { mode: 'boyle', P1: 100, V1: 6, V2: 2, T: 300 },
+      inputs: [
+        { key: 'p2', labelZh: '末态压强 P₂ (kPa)', labelEn: 'Final P₂ (kPa)', min: 50, max: 400, step: 10, def: 200, target: 300, tol: 2, nudges: [150, 200, 300] }
+      ],
+      hintsZh: [
+        '提示1：等温过程 P 与 V 成反比，体积压缩为原来的 1/3，压强变为 3 倍。',
+        '提示2：P₂ = P₁V₁ / V₂ = 100 × 6.0 / 2.0 = 300 kPa。'
+      ],
+      hintsEn: [
+        'Hint 1: At constant T, P is inversely proportional to V (1/3 volume → 3× pressure).',
+        'Hint 2: P₂ = 100 × 6.0 / 2.0 = 300 kPa.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.p2 - 33) < 10) return lang === 'zh' ? '误区：压缩气体时分子数密度增大，压强必然增大，不是减小！' : 'Trap: Compressing gas increases pressure, not decreases it!';
+        return null;
+      }
+    },
+    {
+      id: 'L1-4', tier: 'L1', engine: 'gaslaw', parSec: 55,
+      titleZh: '查理定律：摄氏转开尔文陷阱', titleEn: 'Charles Law: Kelvin Scale Trap',
+      formula: 'V 恒定:  P₁/T₁ = P₂/T₂,   T = t + 273 K',
+      scenarioZh: '刚性钢瓶升温', scenarioEn: 'Isochoric Heating',
+      promptZh: '刚性密闭钢瓶内充有理想气体，初态压强 P₁ = 200 kPa，温度 t₁ = 27°C（T₁ = 300 K）。现将其加热至 t₂ = 177°C，求末态热力学温度 T₂（K）与钢瓶内压强 P₂（kPa）。',
+      promptEn: 'A rigid cylinder holds gas at P₁ = 200 kPa and t₁ = 27°C (300 K). Heat it to t₂ = 177°C. Find absolute temperature T₂ (K) and final pressure P₂ (kPa).',
+      vis: { mode: 'charles', P1: 200, T1: 300, T2: 450, V: 4 },
+      inputs: [
+        { key: 't2', labelZh: '热力学温度 T₂ (K)', labelEn: 'Kelvin Temp T₂ (K)', min: 150, max: 600, step: 10, def: 450, target: 450, tol: 2, nudges: [177, 450] },
+        { key: 'p2', labelZh: '末态压强 P₂ (kPa)', labelEn: 'Final P₂ (kPa)', min: 100, max: 500, step: 10, def: 350, target: 300, tol: 2, nudges: [250, 300, 350] }
+      ],
+      hintsZh: [
+        '提示1：气体实验定律必须使用绝对温标开尔文！T₁ = 27 + 273 = 300 K，T₂ = 177 + 273 = 450 K。',
+        '提示2：P₂ = P₁ · (T₂ / T₁) = 200 × (450 / 300) = 300 kPa。'
+      ],
+      hintsEn: [
+        'Hint 1: Always convert to Kelvin: T₁ = 300 K, T₂ = 177 + 273 = 450 K.',
+        'Hint 2: P₂ = 200 × (450 / 300) = 300 kPa.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.t2 - 177) < 5) return lang === 'zh' ? '温标陷阱！177 是摄氏度 t₂，热力学温度 T₂ = 177 + 273 = 450 K！' : 'Kelvin trap! Add 273 to Celsius: T₂ = 177 + 273 = 450 K!';
+        return null;
+      }
+    },
+    {
+      id: 'L1-5', tier: 'L1', engine: 'gaslaw', parSec: 55,
+      titleZh: '盖-吕萨克定律与等压做功', titleEn: 'Gay-Lussac & Isobaric Work',
+      formula: 'P 恒定:  V₁/T₁ = V₂/T₂,   W对外 = P · ΔV',
+      scenarioZh: '等压膨胀做功', scenarioEn: 'Isobaric Expansion',
+      promptZh: '光滑可动活塞气缸内气体在恒定压强 P = 100 kPa 下，初态体积 V₁ = 4.0 L、温度 T₁ = 300 K。缓慢加热至 T₂ = 375 K，求末态体积 V₂（L）以及气体膨胀对外做的功 W对外（J，注意 1 kPa·L = 1 J）。',
+      promptEn: 'Gas in a frictionless piston cylinder at constant P = 100 kPa starts at V₁ = 4.0 L, T₁ = 300 K. Heat to T₂ = 375 K. Find V₂ (L) and work done by the gas W_out (J).',
+      vis: { mode: 'isobar', P: 100, V1: 4, V2: 5, T1: 300, T2: 375 },
+      inputs: [
+        { key: 'v2', labelZh: '末态体积 V₂ (L)', labelEn: 'Final V₂ (L)', min: 2, max: 8, step: 0.2, def: 5.0, target: 5.0, tol: 0.05, nudges: [4.5, 5.0, 6.0] },
+        { key: 'w', labelZh: '对外做功 W对外 (J)', labelEn: 'Work Out W (J)', min: 0, max: 500, step: 10, def: 200, target: 100, tol: 2, nudges: [100, 400, 500] }
+      ],
+      hintsZh: [
+        '提示1：等压过程 V₂ = V₁ · (T₂/T₁) = 4.0 × (375 / 300) = 5.0 L，增量 ΔV = 1.0 L。',
+        '提示2：W对外 = P·ΔV = 100 kPa × 1.0 L = 100 J（不要误乘总体积 V₂ = 5.0 L）。'
+      ],
+      hintsEn: [
+        'Hint 1: V₂ = 4.0 × (375 / 300) = 5.0 L, so ΔV = 1.0 L.',
+        'Hint 2: W = P·ΔV = 100 kPa × 1.0 L = 100 J.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.w - 500) < 15) return lang === 'zh' ? '误区：500 J 是 P·V₂，做功只与体积变化量 ΔV = 5.0 - 4.0 = 1.0 L 有关！' : 'Trap: Work uses volume change ΔV = 1.0 L, not total volume V₂ = 5.0 L!';
+        return null;
+      }
+    },
+
+    // ---- L2 (5) ----
+    {
+      id: 'L2-1', tier: 'L2', engine: 'gaslaw', parSec: 60,
+      titleZh: '理想气体状态方程联合求解', titleEn: 'Combined Ideal Gas EOS',
+      formula: 'P₁V₁ / T₁ = P₂V₂ / T₂',
+      scenarioZh: '温压体三变联动', scenarioEn: 'Full State Transition',
+      promptZh: '一定质量的理想气体初态为 P₁ = 100 kPa、V₁ = 6.0 L、T₁ = 300 K。经过某热力学过程后，体积变为 V₂ = 4.0 L，热力学温度升至 T₂ = 400 K。求末态压强 P₂（kPa）。',
+      promptEn: 'An ideal gas moves from (100 kPa, 6.0 L, 300 K) to (V₂ = 4.0 L, T₂ = 400 K). Find final pressure P₂ (kPa).',
+      vis: { mode: 'eos', P1: 100, V1: 6, T1: 300, P2: 200, V2: 4, T2: 400 },
+      inputs: [
+        { key: 'p2', labelZh: '末态压强 P₂ (kPa)', labelEn: 'Final P₂ (kPa)', min: 50, max: 350, step: 10, def: 150, target: 200, tol: 2, nudges: [150, 200, 250] }
+      ],
+      hintsZh: [
+        '提示1：先算初态不变量 P₁V₁/T₁ = 100 × 6 / 300 = 2.0 kPa·L/K。',
+        '提示2：P₂ = 2.0 × T₂ / V₂ = 2.0 × 400 / 4.0 = 200 kPa。'
+      ],
+      hintsEn: [
+        'Hint 1: Invariant P₁V₁/T₁ = 100×6 / 300 = 2.0.',
+        'Hint 2: P₂ = 2.0 × 400 / 4.0 = 200 kPa.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.p2 - 150) < 5) return lang === 'zh' ? '误区：150 kPa 只算了体积压缩（6→4），忘记温度也从 300 K 升到了 400 K！' : 'Trap: 150 kPa accounts for compression only and ignores the 300K→400K heating!';
+        return null;
+      }
+    },
+    {
+      id: 'L2-2', tier: 'L2', engine: 'mercury', parSec: 55,
+      titleZh: '玻璃管水银柱静压平衡', titleEn: 'Mercury Column Hydrostatics',
+      formula: '开口向上: P上 = P₀ + h;   开口向下: P下 = P₀ - h',
+      scenarioZh: '水银柱封气', scenarioEn: 'Vertical Mercury Seal',
+      promptZh: '粗细均匀的玻璃管内有一段长 h = 15 cm 的水银柱封闭着一段空气（外界大气压 P₀ = 75 cmHg）。求：① 开口向上竖直放置时管内气压 P上；② 开口向下竖直放置（水银未流出）时管内气压 P下（单位 cmHg）。',
+      promptEn: 'A 15 cm mercury column seals air inside a uniform glass tube (P₀ = 75 cmHg). Find trapped gas pressure P_up (open end up) and P_down (open end down) in cmHg.',
+      vis: { mode: 'tube_ud', P0: 75, h: 15 },
+      inputs: [
+        { key: 'pup', labelZh: '① 开口向上 P上 (cmHg)', labelEn: '1. Open Up P_up (cmHg)', min: 40, max: 110, step: 1, def: 90, target: 90, tol: 0.5, nudges: [75, 90] },
+        { key: 'pdn', labelZh: '② 开口向下 P下 (cmHg)', labelEn: '2. Open Down P_down (cmHg)', min: 40, max: 110, step: 1, def: 75, target: 60, tol: 0.5, nudges: [60, 75, 90] }
+      ],
+      hintsZh: [
+        '提示1：对水银柱受力平衡：开口向上时大气压与水银重力都向下压气体，故 P上 = 75 + 15 = 90 cmHg。',
+        '提示2：开口向下时大气压向上托着水银柱和管内气体：P下 + h = P₀ → P下 = 75 - 15 = 60 cmHg。'
+      ],
+      hintsEn: [
+        'Hint 1: Open up: atmosphere + mercury weight press down → P_up = 75 + 15 = 90 cmHg.',
+        'Hint 2: Open down: P_down + h = P₀ → P_down = 75 - 15 = 60 cmHg.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.pdn - 90) < 2) return lang === 'zh' ? '误区：开口向下时水银柱重力向下拉，使管内气压低于大气压（75 - 15 = 60 cmHg）！' : 'Trap: When open-end down, mercury weight lowers trapped pressure below P₀ (60 cmHg)!';
+        return null;
+      }
+    },
+    {
+      id: 'L2-3', tier: 'L2', engine: 'mercury', parSec: 60,
+      titleZh: '玻璃管倒置 180° 气柱伸长', titleEn: 'Inverted Glass Tube Air Expansion',
+      formula: '等温倒置:  (P₀ + h)·L₁ = (P₀ - h)·L₂',
+      scenarioZh: '旋转倒置实验', scenarioEn: '180° Tube Inversion',
+      promptZh: '承接 L2-2：P₀ = 75 cmHg，水银柱长 h = 15 cm。开口向上时管内封闭空气柱长 L₁ = 20 cm。恒温下将玻璃管缓慢倒置 180° 至开口向下（水银未溢出），求平衡后气柱的新长度 L₂（cm）。',
+      promptEn: 'Continuing L2-2 (P₀=75 cmHg, h=15 cm): air column length is L₁=20 cm when open-end up. Slowly invert 180° isothermally. Find new air column length L₂ (cm).',
+      vis: { mode: 'tube_invert', P0: 75, h: 15, L1: 20, L2: 30 },
+      inputs: [
+        { key: 'l2', labelZh: '倒置后气柱长 L₂ (cm)', labelEn: 'Inverted Length L₂ (cm)', min: 10, max: 45, step: 1, def: 25, target: 30, tol: 0.5, nudges: [20, 25, 30] }
+      ],
+      hintsZh: [
+        '提示1：截面积 S 相同，玻意耳定律可写为 P₁L₁ = P₂L₂。',
+        '提示2：90 × 20 = 60 × L₂ → L₂ = 1800 / 60 = 30 cm。'
+      ],
+      hintsEn: [
+        'Hint 1: Uniform cross-section gives P₁L₁ = P₂L₂.',
+        'Hint 2: 90 × 20 = 60 × L₂ → L₂ = 30 cm.'
+      ],
+      diagnose(v, lang) {
+        if (v.l2 <= 20) return lang === 'zh' ? '误区：倒置后气压从 90 降到 60 cmHg，气体必然膨胀变长（大于 20 cm）！' : 'Trap: Pressure drops from 90 to 60 cmHg, so the air column must expand beyond 20 cm!';
+        return null;
+      }
+    },
+    {
+      id: 'L2-4', tier: 'L2', engine: 'gaslaw', parSec: 70,
+      titleZh: 'P-V 折线多过程与做功面积', titleEn: 'Multi-Step P-V Path & Work Area',
+      formula: 'A→B等容: W=0;  B→C等压: W = P_B(V_C - V_B)',
+      scenarioZh: 'P-V 图像读解', scenarioEn: 'P-V Telemetry Path',
+      promptZh: '定量理想气体沿 P-V 折线经历 A(100 kPa, 2 L) → B(200 kPa, 2 L) → C(200 kPa, 4 L)。已知初态温度 T_A = 200 K，求状态 B 温度 T_B、状态 C 温度 T_C，以及 A→B→C 全过程对外做的总功 W（J）。',
+      promptEn: 'Gas follows A(100 kPa, 2 L, 200 K) → B(200 kPa, 2 L) → C(200 kPa, 4 L). Find T_B (K), T_C (K), and total work done by the gas W (J).',
+      vis: { mode: 'pv_abc', A: [100, 2], B: [200, 2], C: [200, 4], TA: 200 },
+      inputs: [
+        { key: 'tb', labelZh: '状态 B 温度 T_B (K)', labelEn: 'Temp T_B (K)', min: 100, max: 1000, step: 20, def: 400, target: 400, tol: 5, nudges: [200, 400] },
+        { key: 'tc', labelZh: '状态 C 温度 T_C (K)', labelEn: 'Temp T_C (K)', min: 200, max: 1200, step: 20, def: 600, target: 800, tol: 5, nudges: [400, 600, 800] },
+        { key: 'w', labelZh: '对外总功 W (J)', labelEn: 'Total Work W (J)', min: 0, max: 800, step: 20, def: 400, target: 400, tol: 5, nudges: [200, 400, 600] }
+      ],
+      hintsZh: [
+        '提示1：A→B 等容压强加倍 → T_B = 400 K；B→C 等压体积加倍 → T_C = 800 K。',
+        '提示2：A→B 体积不变做功为 0；B→C 矩形面积 W = 200 kPa × (4 - 2) L = 400 J。'
+      ],
+      hintsEn: [
+        'Hint 1: A→B isochoric doubles P → T_B=400 K; B→C isobaric doubles V → T_C=800 K.',
+        'Hint 2: W_AB = 0; W_BC = 200 kPa × 2 L = 400 J.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.w - 600) < 20) return lang === 'zh' ? '误区：A→B 是竖直等容线（ΔV=0），不对外做功，面积只在 B→C 下方！' : 'Trap: Vertical segment A→B has ΔV=0 and zero work!';
+        return null;
+      }
+    },
+    {
+      id: 'L2-5', tier: 'L2', engine: 'mercury', parSec: 80,
+      titleZh: 'U 型管加水银的 2ΔL 经典陷阱', titleEn: 'U-Tube Mercury 2ΔL Trap',
+      formula: 'P₂ = P₀ + Δh,   H注入 = Δh + 2(L₁ - L₂)',
+      scenarioZh: 'U 型管压气实验', scenarioEn: 'U-Tube Compression',
+      promptZh: '粗细均匀的 U 型管左闭右开，P₀ = 75 cmHg。初始两侧水银面相平，左管封闭气柱长 L₁ = 20 cm。恒温下从右管缓慢注入水银，使左管气柱压缩至 L₂ = 15 cm。求左管新气压 P₂（cmHg）、右管高出左管的液面差 Δh（cm）及总共注入的水银柱长度 H注（cm）。',
+      promptEn: 'A uniform U-tube (left closed, right open, P₀=75 cmHg) starts level with left air L₁=20 cm. Pour mercury into right arm until L₂=15 cm. Find P₂ (cmHg), level difference Δh (cm), and total mercury length poured H_add (cm).',
+      vis: { mode: 'utube', P0: 75, L1: 20, L2: 15 },
+      inputs: [
+        { key: 'p2', labelZh: '左管新气压 P₂ (cmHg)', labelEn: 'Left P₂ (cmHg)', min: 75, max: 130, step: 1, def: 100, target: 100, tol: 0.5, nudges: [90, 100] },
+        { key: 'dh', labelZh: '液面高度差 Δh (cm)', labelEn: 'Level Diff Δh (cm)', min: 0, max: 50, step: 1, def: 25, target: 25, tol: 0.5, nudges: [20, 25, 30] },
+        { key: 'hadd', labelZh: '注入总长度 H注 (cm)', labelEn: 'Total Poured H (cm)', min: 15, max: 50, step: 1, def: 30, target: 35, tol: 0.5, nudges: [25, 30, 35] }
+      ],
+      hintsZh: [
+        '提示1：玻意耳定律 75×20 = P₂×15 → P₂ = 100 cmHg，因此右管比左管高 Δh = 100 - 75 = 25 cm。',
+        '提示2：左管水银面上升了 5 cm，右管不仅要跟着上升 5 cm 保持齐平，还要再高出 25 cm，故 H注 = 25 + 2×5 = 35 cm！'
+      ],
+      hintsEn: [
+        'Hint 1: 75×20 = P₂×15 → P₂ = 100 cmHg, so Δh = 25 cm.',
+        'Hint 2: Left rose 5 cm, so right must rise 5 cm + 25 cm, plus the 5 cm that moved left → H_add = 25 + 2×5 = 35 cm!'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.hadd - 30) < 1 || Math.abs(v.hadd - 25) < 1) return lang === 'zh' ? '经典 2ΔL 陷阱！左管气柱缩短 5 cm（水银进左管 5 cm），右管基线也要上移 5 cm 再叠 25 cm 高度差，总共需 25 + 2×5 = 35 cm！' : 'Classic 2ΔL trap! You must add both the 5 cm entering the left arm and 5 cm raising the right baseline: 25 + 2×5 = 35 cm!';
+        return null;
+      }
+    },
+
+    // ---- L3 (4) ----
+    {
+      id: 'L3-1', tier: 'L3', engine: 'cycle', parSec: 65,
+      titleZh: '变质量打气：等温等效体积法', titleEn: 'Variable-Mass Air Pumping',
+      formula: 'P₂V = P₁V + n · P₀ΔV',
+      scenarioZh: '高压气瓶充气', scenarioEn: 'Isothermal Pumping',
+      promptZh: '容积 V = 20 L 的气瓶初始气压 P₁ = 100 kPa。现用每次吸入外界 P₀ = 100 kPa 空气 ΔV = 2 L 的打气筒向瓶内恒温打气 n = 15 次。求充气完成后气瓶内的压强 P₂（kPa）。',
+      promptEn: 'A 20 L tank starts at P₁ = 100 kPa. An air pump draws ΔV = 2 L of ambient air (P₀ = 100 kPa) per stroke for n = 15 isothermal strokes. Find final tank pressure P₂ (kPa).',
+      vis: { mode: 'pump_in', V: 20, P1: 100, dV: 2, n: 15 },
+      inputs: [
+        { key: 'p2', labelZh: '打气后压强 P₂ (kPa)', labelEn: 'Final P₂ (kPa)', min: 100, max: 400, step: 10, def: 150, target: 250, tol: 2, nudges: [150, 200, 250] }
+      ],
+      hintsZh: [
+        '提示1：将瓶内原有气体与 15 次打入的空气合并为一个整体应用玻意耳定律。',
+        '提示2：总等效体积 V总 = 20 + 15×2 = 50 L（在 100 kPa 下），压入 20 L 后 P₂ = 100 × 50 / 20 = 250 kPa。'
+      ],
+      hintsEn: [
+        'Hint 1: Combine initial gas + 15 strokes as one fixed mass at 100 kPa: total volume = 20 + 30 = 50 L.',
+        'Hint 2: Compressing 50 L into 20 L yields P₂ = 100 × 50 / 20 = 250 kPa.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.p2 - 150) < 5) return lang === 'zh' ? '误区：150 kPa 只是新打入气体贡献的增量，别忘了加上瓶内原有的 100 kPa！' : 'Trap: 150 kPa is only the added pressure; include the initial 100 kPa!';
+        return null;
+      }
+    },
+    {
+      id: 'L3-2', tier: 'L3', engine: 'cycle', parSec: 65,
+      titleZh: '变质量抽气：等比衰减定律', titleEn: 'Vacuum Pump Geometric Decay',
+      formula: 'P_n = P₀ · [V / (V + ΔV)]ⁿ',
+      scenarioZh: '真空泵抽气', scenarioEn: 'Geometric Evacuation',
+      promptZh: '容积 V = 4 L 的真空罩内初始气压 P₀ = 81 kPa，连接容积 ΔV = 2 L 的活塞抽气筒恒温抽气。每次抽气气体先膨胀至 V+ΔV = 6 L 再排出。求连续抽气 2 次后罩内剩余压强 P₂（kPa）。',
+      promptEn: 'A 4 L chamber at P₀ = 81 kPa is evacuated isothermally by a ΔV = 2 L vacuum pump. Each stroke expands gas to 6 L. Find remaining pressure P₂ (kPa) after 2 strokes.',
+      vis: { mode: 'pump_out', V: 4, dV: 2, P0: 81, strokes: 2 },
+      inputs: [
+        { key: 'p2', labelZh: '抽气 2 次后 P₂ (kPa)', labelEn: 'After 2 Strokes P₂ (kPa)', min: 0, max: 81, step: 1, def: 27, target: 36, tol: 0.5, nudges: [27, 36, 54] }
+      ],
+      hintsZh: [
+        '提示1：每次抽气压强衰减因子为 V / (V + ΔV) = 4 / 6 = 2/3。',
+        '提示2：第 1 次后 81 × 2/3 = 54 kPa；第 2 次后 54 × 2/3 = 36 kPa（不是直接减掉 2×27）。'
+      ],
+      hintsEn: [
+        'Hint 1: Each stroke multiplies pressure by V/(V+ΔV) = 4/6 = 2/3.',
+        'Hint 2: After 2 strokes: P₂ = 81 × (2/3)² = 36 kPa.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.p2 - 27) < 1) return lang === 'zh' ? '误区：27 kPa 是按等差扣除算的！抽气后罩内气体变稀薄，第 2 次抽走的分子更少，应按等比 (2/3)² 计算！' : 'Trap: Vacuum pumping is geometric decay (2/3)², not linear subtraction!';
+        return null;
+      }
+    },
+    {
+      id: 'L3-3', tier: 'L3', engine: 'gaslaw', parSec: 65,
+      titleZh: '热力学第一定律 ΔU = Q + W 符号判据', titleEn: 'First Law ΔU = Q + W Sign Audit',
+      formula: 'ΔU = Q + W   (吸热 Q>0, 膨胀对外做功 → 外界对气体 W<0)',
+      scenarioZh: '能量守恒符号', scenarioEn: 'First Law Sign Convention',
+      promptZh: '一定质量的理想气体在 P = 200 kPa 恒压下从 V₁ = 2.0 L 膨胀至 V₂ = 5.0 L，同时从外界吸收热量 Q = +1500 J。按高中教材规范（W 表示外界对气体做的功），求 W（J）与内能增量 ΔU（J）。',
+      promptEn: 'Gas expands isobarically at P = 200 kPa from 2.0 L to 5.0 L while absorbing Q = +1500 J. Using ΔU = Q + W (W = work ON gas), find W (J) and ΔU (J).',
+      vis: { mode: 'first_law', P: 200, V1: 2, V2: 5, Q: 1500 },
+      inputs: [
+        { key: 'w', labelZh: '外界对气体做功 W (J)', labelEn: 'Work ON Gas W (J)', min: -1000, max: 1000, step: 50, def: 600, target: -600, tol: 10, nudges: [-600, 600] },
+        { key: 'du', labelZh: '内能增量 ΔU (J)', labelEn: 'Internal Energy ΔU (J)', min: 0, max: 2500, step: 50, def: 2100, target: 900, tol: 10, nudges: [900, 1500, 2100] }
+      ],
+      hintsZh: [
+        '提示1：体积膨胀时气体推动外界做功 200 × (5 - 2) = 600 J，因此“外界对气体做功” W = -600 J。',
+        '提示2：ΔU = Q + W = 1500 + (-600) = +900 J。'
+      ],
+      hintsEn: [
+        'Hint 1: Gas expands and does +600 J on surroundings, so work ON gas is W = -600 J.',
+        'Hint 2: ΔU = Q + W = 1500 - 600 = +900 J.'
+      ],
+      diagnose(v, lang) {
+        if (v.w > 0 || Math.abs(v.du - 2100) < 30) return lang === 'zh' ? '符号陷阱！气体膨胀是对外消耗能量，W = -600 J，吸热的 1500 J 中有 600 J 用来对外做功，仅剩 900 J 增加内能！' : 'Sign trap! Expansion consumes 600 J (W = -600 J), leaving ΔU = 900 J!';
+        return null;
+      }
+    },
+    {
+      id: 'L3-4', tier: 'L3', engine: 'cycle', parSec: 80,
+      titleZh: '双气室光滑活塞等压联动', titleEn: 'Twin-Chamber Piston Coupling',
+      formula: 'P\'L₁ / T₁ = P₀L₀ / T₀,   P\'(L - L₁) / T₀ = P₀L₀ / T₀',
+      scenarioZh: '双室耦合平衡', scenarioEn: 'Coupled Chambers',
+      promptZh: '总长 L = 60 cm 的水平封闭气缸中间有光滑绝热轻活塞，左右两室初态对称：各长 30 cm、P₀ = 100 kPa、T₀ = 300 K。保持右室 300 K 不变，将左室加热至 T₁ = 600 K。求新平衡时左室长度 L₁（cm）与两室共同压强 P\'（kPa）。',
+      promptEn: 'A 60 cm sealed cylinder has a frictionless adiabatic piston splitting two symmetric chambers (30 cm each, 100 kPa, 300 K). Heat left chamber to 600 K while right stays 300 K. Find new left length L₁ (cm) and shared pressure P\' (kPa).',
+      vis: { mode: 'twin', Ltot: 60, L1: 40, T1: 600, T2: 300, Pnew: 150 },
+      inputs: [
+        { key: 'l1', labelZh: '平衡后左室长 L₁ (cm)', labelEn: 'Left Length L₁ (cm)', min: 20, max: 55, step: 1, def: 45, target: 40, tol: 0.5, nudges: [30, 40, 45] },
+        { key: 'pnew', labelZh: '两室共同压强 P\' (kPa)', labelEn: 'Shared P\' (kPa)', min: 100, max: 250, step: 5, def: 150, target: 150, tol: 2, nudges: [120, 150, 200] }
+      ],
+      hintsZh: [
+        '提示1：两室初态物质的量相等且末态压强相等，故体积比等于温度比：L₁ / (60 - L₁) = 600 / 300 = 2。',
+        '提示2：解得 L₁ = 40 cm、右室 L₂ = 20 cm；对右室用等温定律 100×30 = P\'×20 → P\' = 150 kPa。'
+      ],
+      hintsEn: [
+        'Hint 1: Equal moles and equal final pressure imply L₁ / (60 - L₁) = T₁ / T₂ = 2 → L₁ = 40 cm.',
+        'Hint 2: Right chamber is isothermal: 100 × 30 = P\' × 20 → P\' = 150 kPa.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.pnew - 200) < 5) return lang === 'zh' ? '误区：200 kPa 是假设活塞不动（等容）的结果！活塞右移会缓解左室压强并压缩右室，平衡在 150 kPa。' : 'Trap: 200 kPa assumes a locked piston; sliding right settles both chambers at 150 kPa!';
+        return null;
+      }
+    },
+
+    // ---- L4 (4) ----
+    {
+      id: 'L4-1', tier: 'L4', engine: 'mercury', parSec: 75,
+      titleZh: '竖直气缸带质量活塞加载', titleEn: 'Weighted Vertical Piston Cylinder',
+      formula: 'P = P₀ + mg / S,   P₁h₁ = P₂h₂',
+      scenarioZh: '活塞力学耦合', scenarioEn: 'Piston Load Balance',
+      promptZh: '截面积 S = 20 cm²（2×10⁻³ m²）的竖直开口气缸，用质量 m = 4 kg 的光滑活塞封住高 h₁ = 20 cm 的气体（P₀ = 100 kPa, g = 10 N/kg）。求初始气压 P₁；若恒温下在活塞上再放 6 kg 重物，求新气压 P₂（kPa）与新高度 h₂（cm）。',
+      promptEn: 'A vertical open cylinder (S = 20 cm²) uses a 4 kg piston to trap air of height h₁ = 20 cm (P₀ = 100 kPa, g = 10). Find P₁ (kPa), then after adding a 6 kg mass isothermally, find P₂ (kPa) and h₂ (cm).',
+      vis: { mode: 'weighted', P0: 100, m1: 4, mAdd: 6, h1: 20, h2: 16 },
+      inputs: [
+        { key: 'p1', labelZh: '初始气压 P₁ (kPa)', labelEn: 'Initial P₁ (kPa)', min: 100, max: 180, step: 5, def: 120, target: 120, tol: 1, nudges: [100, 120] },
+        { key: 'p2', labelZh: '加载后气压 P₂ (kPa)', labelEn: 'Loaded P₂ (kPa)', min: 100, max: 200, step: 5, def: 150, target: 150, tol: 1, nudges: [130, 150] },
+        { key: 'h2', labelZh: '新气柱高度 h₂ (cm)', labelEn: 'New Height h₂ (cm)', min: 10, max: 20, step: 0.5, def: 16, target: 16, tol: 0.2, nudges: [14, 16, 18] }
+      ],
+      hintsZh: [
+        '提示1：4 kg 活塞附加压强 mg/S = 40 / 0.002 = 20 kPa → P₁ = 120 kPa；总重 10 kg 时附加 50 kPa → P₂ = 150 kPa。',
+        '提示2：等温压缩 120 × 20 = 150 × h₂ → h₂ = 16 cm。'
+      ],
+      hintsEn: [
+        'Hint 1: 4 kg adds 40/0.002 = 20 kPa → P₁=120 kPa; 10 kg adds 50 kPa → P₂=150 kPa.',
+        'Hint 2: 120 × 20 = 150 × h₂ → h₂ = 16 cm.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.p2 - 130) < 2) return lang === 'zh' ? '误区：130 kPa 只算了新加的 6 kg 而丢掉了活塞自身的 4 kg！' : 'Trap: Include both the 4 kg piston and 6 kg load (10 kg total → +50 kPa)!';
+        return null;
+      }
+    },
+    {
+      id: 'L4-2', tier: 'L4', engine: 'cycle', parSec: 80,
+      titleZh: '开口热气球：定压加热与净升力', titleEn: 'Hot-Air Balloon Density & Lift',
+      formula: 'P 恒定: ρ₁T₁ = ρ₀T₀,   F净升 = (ρ₀ - ρ₁)Vg',
+      scenarioZh: '变质量热浮力', scenarioEn: 'Thermal Buoyancy',
+      promptZh: '容积 V = 400 m³ 的开口热气球，外界空气 T₀ = 300 K、密度 ρ₀ = 1.2 kg/m³。点燃燃烧器将球内空气加热至 T₁ = 400 K（部分热空气从底部开口逸出，内外气压相等）。求球内新密度 ρ₁（kg/m³）与热气球净升力 F升（N）。',
+      promptEn: 'An open 400 m³ hot-air balloon sits in 300 K air (ρ₀ = 1.2 kg/m³). Heat internal air to 400 K at constant ambient pressure. Find internal density ρ₁ (kg/m³) and net lift F_lift (N).',
+      vis: { mode: 'balloon', V: 400, T0: 300, T1: 400, rho0: 1.2 },
+      inputs: [
+        { key: 'rho1', labelZh: '球内密度 ρ₁ (kg/m³)', labelEn: 'Inner ρ₁ (kg/m³)', min: 0.5, max: 1.5, step: 0.05, def: 0.9, target: 0.9, tol: 0.02, nudges: [0.8, 0.9, 1.0] },
+        { key: 'lift', labelZh: '净升力 F升 (N)', labelEn: 'Net Lift (N)', min: 0, max: 3000, step: 100, def: 1200, target: 1200, tol: 20, nudges: [1200, 3600, 4800] }
+      ],
+      hintsZh: [
+        '提示1：等压时 ρ 与 T 成反比：ρ₁ = 1.2 × (300 / 400) = 0.9 kg/m³。',
+        '提示2：净升力 = 空气浮力 - 球内热空气重 = (1.2 - 0.9) × 400 × 10 = 1200 N。'
+      ],
+      hintsEn: [
+        'Hint 1: At constant P, ρ ∝ 1/T → ρ₁ = 1.2 × 300 / 400 = 0.9 kg/m³.',
+        'Hint 2: Net lift = (ρ₀ - ρ₁)Vg = 0.3 × 400 × 10 = 1200 N.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.lift - 4800) < 100) return lang === 'zh' ? '误区：4800 N 是外界冷空气的总浮力，还要减去球内 3600 N 热空气自身重力！' : 'Trap: 4800 N is gross buoyancy; subtract 3600 N of internal hot-air weight!';
+        return null;
+      }
+    },
+    {
+      id: 'L4-3', tier: 'L4', engine: 'mercury', parSec: 70,
+      titleZh: '绝热真空自由膨胀（焦耳实验）', titleEn: 'Adiabatic Free Expansion (Joule)',
+      formula: 'Q = 0, W = 0 ⇒ ΔU = 0 ⇒ 理想气体 T 不变!',
+      scenarioZh: '真空自由膨胀', scenarioEn: 'Joule Free Expansion',
+      promptZh: '绝热刚性双室容器：左室 V₁ = 2 L 充有理想气体（P₁ = 300 kPa, T₁ = 300 K），右室 V₂ = 4 L 为绝对真空。瞬间打开隔板阀门让气体自由膨胀充满总容积 6 L。求稳定后气体温度 T₂（K）与压强 P₂（kPa）。',
+      promptEn: 'An adiabatic rigid vessel has 2 L ideal gas (300 kPa, 300 K) on the left and 4 L vacuum on the right. Open the valve for free expansion to 6 L. Find equilibrium T₂ (K) and P₂ (kPa).',
+      vis: { mode: 'free_exp', V1: 2, V2: 4, P1: 300, T1: 300 },
+      inputs: [
+        { key: 't2', labelZh: '稳定后温度 T₂ (K)', labelEn: 'Final Temp T₂ (K)', min: 100, max: 400, step: 10, def: 200, target: 300, tol: 2, nudges: [100, 200, 300] },
+        { key: 'p2', labelZh: '稳定后压强 P₂ (kPa)', labelEn: 'Final P₂ (kPa)', min: 50, max: 300, step: 10, def: 100, target: 100, tol: 2, nudges: [100, 150] }
+      ],
+      hintsZh: [
+        '提示1：容器绝热（Q=0），且向真空膨胀没有阻力（W=0），故 ΔU = 0。理想气体内能只取决于温度，所以 T₂ = 300 K 不变！',
+        '提示2：初末态温度相同，直接用 P₁V₁ = P₂(V₁+V₂) → 300×2 = P₂×6 → P₂ = 100 kPa。'
+      ],
+      hintsEn: [
+        'Hint 1: Adiabatic (Q=0) into vacuum (W=0) gives ΔU=0, so ideal gas temperature stays T₂ = 300 K!',
+        'Hint 2: Same T means P₂ = 300 × 2 / 6 = 100 kPa.'
+      ],
+      diagnose(v, lang) {
+        if (v.t2 < 290) return lang === 'zh' ? '经典陷阱！向真空自由膨胀不做功（W=0），不同于推活塞的绝热膨胀，理想气体温度绝不会降低！' : 'Classic trap! Free expansion into vacuum does zero work (W=0), so ideal gas temperature does NOT drop!';
+        return null;
+      }
+    },
+    {
+      id: 'L4-4', tier: 'L4', engine: 'cycle', parSec: 95,
+      titleZh: 'BOSS：闭合矩形热机循环效率决战', titleEn: 'BOSS: Closed Rectangular Heat Engine',
+      formula: 'W净 = ∮ P dV = 闭合面积,   η = W净 / Q吸 × 100%',
+      scenarioZh: '热机循环 Boss', scenarioEn: 'Final Heat Engine Boss',
+      promptZh: '理想气体热机沿顺时针矩形循环运行：A(100 kPa, 2 L) → B(300 kPa, 2 L) → C(300 kPa, 6 L) → D(100 kPa, 6 L) → A。已知单循环总吸热 Q吸 = 3200 J。求：① 膨胀冲程 B→C 对外做功 W_BC（J）；② 整个循环对外净做功 W净（J）；③ 该热机的热效率 η（%）。',
+      promptEn: 'A clockwise engine cycle runs A(100 kPa, 2 L)→B(300, 2)→C(300, 6)→D(100, 6)→A with total heat absorbed Q_in = 3200 J. Find: (1) expansion work W_BC (J), (2) net cycle work W_net (J), (3) thermal efficiency η (%).',
+      vis: { mode: 'boss_cycle', P1: 100, P2: 300, V1: 2, V2: 6, Qin: 3200 },
+      inputs: [
+        { key: 'wbc', labelZh: '① B→C 对外做功 W_BC (J)', labelEn: '1. W_BC (J)', min: 400, max: 1800, step: 50, def: 1200, target: 1200, tol: 10, nudges: [800, 1200] },
+        { key: 'wnet', labelZh: '② 循环净功 W净 (J)', labelEn: '2. Net Work W_net (J)', min: 200, max: 1400, step: 50, def: 1200, target: 800, tol: 10, nudges: [400, 800, 1200] },
+        { key: 'eta', labelZh: '③ 热机效率 η (%)', labelEn: '3. Efficiency η (%)', min: 5, max: 60, step: 1, def: 37, target: 25, tol: 0.5, nudges: [25, 37.5] }
+      ],
+      hintsZh: [
+        '提示1：B→C 等压膨胀对外做功 W_BC = 300 × (6 - 2) = 1200 J；回程 D→A 压缩需外界做功 100 × 4 = 400 J。',
+        '提示2：净功等于矩形闭合面积 W净 = (300 - 100) × (6 - 2) = 800 J；效率 η = 800 / 3200 = 25%。'
+      ],
+      hintsEn: [
+        'Hint 1: W_BC = 300 × 4 = 1200 J; compression stroke D→A costs 100 × 4 = 400 J.',
+        'Hint 2: Net work is the enclosed area (300-100)×(6-2) = 800 J; η = 800/3200 = 25%.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.wnet - 1200) < 20) return lang === 'zh' ? '误区：1200 J 忘了扣掉回程 D→A 压缩气体消耗的 400 J！净功是闭合矩形面积 800 J。' : 'Trap: Subtract the 400 J compression work on D→A; net work is the enclosed area 800 J!';
+        return null;
+      }
+    }
+  ];
+
+  /* ==================== 8-LAW CODEX ==================== */
+  const CODEX = [
+    {
+      titleZh: '1. 油膜法与阿伏伽德罗桥梁', titleEn: '1. Oil-Film & Avogadro Bridge',
+      formula: 'd = V纯 / S油膜   |   N = (m/M)·N_A   |   V_mol = M / ρ',
+      noteZh: '通过宏观单分子油膜测分子直径（10⁻¹⁰ m 量级），阿伏伽德罗常数连接宏观质量/体积与微观分子数。',
+      noteEn: 'Monolayer oil film yields ~10⁻¹⁰ m diameter; N_A bridges macroscopic mass to microscopic molecule count.',
+      trapZh: '误区：忘记用纯油酸体积（溶液体积 × 浓度）来除以油膜面积。',
+      trapEn: 'Trap: Using total solution volume instead of pure oleic acid volume.'
+    },
+    {
+      titleZh: '2. 分子力 F-r 与分子势能 Ep-r', titleEn: '2. Molecular Force & Potential Energy',
+      formula: 'r = r₀: F合 = 0, Ep 最小  |  r < r₀ 显斥力  |  r > r₀ 显引力',
+      noteZh: '无论从 r₀ 拉开还是压缩，分子力均做负功，因此分子势能 Ep 均从最低点上升。',
+      noteEn: 'Moving either closer or farther from r₀ works against molecular force, raising Ep from its minimum.',
+      trapZh: '误区：以为分子间距越小分子势能越小。',
+      trapEn: 'Trap: Assuming smaller spacing always lowers potential energy.'
+    },
+    {
+      titleZh: '3. 理想气体三大实验定律', titleEn: '3. Three Ideal Gas Laws',
+      formula: '玻意耳 P₁V₁=P₂V₂ | 查理 P₁/T₁=P₂/T₂ | 盖-吕萨克 V₁/T₁=V₂/T₂',
+      noteZh: '三者统一于理想气体状态方程 PV/T = C；绝对温度 T = t + 273 K 不可用摄氏度替代。',
+      noteEn: 'All three unify into PV/T = C; absolute Kelvin temperature T = t + 273 K is mandatory.',
+      trapZh: '误区：把摄氏温度直接代入 P₁/t₁ = P₂/t₂。',
+      trapEn: 'Trap: Plugging Celsius directly into Charles or Gay-Lussac law.'
+    },
+    {
+      titleZh: '4. 液柱与活塞压强平衡', titleEn: '4. Mercury Column & Piston Pressure',
+      formula: 'P上 = P₀ + h | P下 = P₀ - h | P活塞 = P₀ + mg/S',
+      noteZh: '隔离水银柱或活塞做竖直受力分析，U 型管注水银时注意液面联动 2ΔL 关系。',
+      noteEn: 'Apply force equilibrium to the mercury slug or piston; remember the 2ΔL shift in U-tubes.',
+      trapZh: '误区：U 型管注水银计算总长度时漏掉左管上升引起右管基线同步上移的 ΔL。',
+      trapEn: 'Trap: Forgetting the 2ΔL baseline shift when pouring mercury into a U-tube.'
+    },
+    {
+      titleZh: '5. 变质量充气与抽气', titleEn: '5. Variable-Mass Pumping & Evacuation',
+      formula: '打气: P₂V = P₁V + nP₀ΔV   |   抽气: P_n = P₀[V/(V+ΔV)]ⁿ',
+      noteZh: '打气把所有气体合为定质量用玻意耳定律；抽气每次剩余比例固定，呈等比数列衰减。',
+      noteEn: 'Pumping adds equivalent volume linearly; evacuation decays pressure geometrically.',
+      trapZh: '误区：抽气按等差数列递减，或打气忘记加上瓶内原有气压。',
+      trapEn: 'Trap: Treating vacuum pumping as linear subtraction.'
+    },
+    {
+      titleZh: '6. 热力学第一定律符号规范', titleEn: '6. First Law of Thermodynamics',
+      formula: 'ΔU = Q + W   (吸热 Q>0, 放热 Q<0; 压缩 W>0, 膨胀 W<0)',
+      noteZh: '理想气体内能 U 仅是温度 T 的单调函数；等温过程 ΔU = 0，绝热过程 Q = 0。',
+      noteEn: 'Ideal gas internal energy depends only on T; isothermal has ΔU = 0, adiabatic has Q = 0.',
+      trapZh: '误区：把气体对外做功误代入正号，或认为真空自由膨胀会降温。',
+      trapEn: 'Trap: Using positive W for expansion or thinking free expansion cools an ideal gas.'
+    },
+    {
+      titleZh: '7. 双室活塞与开口热气球', titleEn: '7. Coupled Chambers & Hot-Air Balloons',
+      formula: '双室等压平衡: V₁/V₂ = (n₁T₁)/(n₂T₂)  |  开口定压: ρT = C',
+      noteZh: '双室耦合需分别对两室列状态方程并联合总长守恒与压强相等；热气球靠降温降密产生浮力差。',
+      noteEn: 'Couple both chambers via total length and shared pressure; hot-air balloons lift via ρ₀ - ρ₁.',
+      trapZh: '误区：开口热气球误按定质量闭口气体计算。',
+      trapEn: 'Trap: Treating an open hot-air balloon as fixed-mass gas.'
+    },
+    {
+      titleZh: '8. P-V 闭合循环与热机效率', titleEn: '8. Closed P-V Cycle & Efficiency',
+      formula: 'W净 = 闭合图形面积 (顺时针>0)  |  η = W净 / Q吸 × 100%',
+      noteZh: '一循环回到初态故 ΔU循环 = 0，净功等于总吸热减总放热，效率严格小于 100%。',
+      noteEn: 'Closed cycle has ΔU = 0; net work equals enclosed area (clockwise > 0) and η = W_net / Q_in.',
+      trapZh: '误区：把单段膨胀功直接当成整个循环的净功。',
+      trapEn: 'Trap: Confusing expansion-stroke work with net cycle work.'
+    }
+  ];
+
+  /* ==================== AUDIO SYNTH ==================== */
+  let audioCtx = null, muted = false;
+  function playTone(freqs, dur = 0.12, type = 'sine', gainVal = 0.08) {
+    if (muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f, now + idx * 0.07);
+        g.gain.setValueAtTime(gainVal, now + idx * 0.07);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.07 + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + idx * 0.07); osc.stop(now + idx * 0.07 + dur + 0.02);
+      });
+    } catch (_) {}
+  }
+
+  /* ==================== STATE & PARTICLES ==================== */
+  const SAVE_KEY = 'ga_p_g12s1_05_v1';
+  const state = {
+    lang: 'zh', tab: 'campaign', tierFilter: 'ALL',
+    levelIdx: 0, started: false, paused: false,
+    elapsedSec: 0, attempts: 0, hintStep: 0,
+    values: {}, cleared: {}, recentRuns: [],
+    sbMode: 'piston', // 'piston' | 'pump'
+    sbParams: { V: 4.0, T: 300, nMol: 1.6, pumpType: 1, strokes: 5, Vtank: 20, dV: 2 },
+    tick: 0
+  };
+  const particles = Array.from({ length: 34 }, (_, i) => ({
+    x: (i * 29) % 100 / 100, y: (i * 53) % 100 / 100,
+    vx: ((i % 7) - 3.2) * 0.004, vy: (((i * 3) % 7) - 3.1) * 0.004
+  }));
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d.cleared) state.cleared = d.cleared;
+      if (Array.isArray(d.recentRuns)) state.recentRuns = d.recentRuns.slice(0, 5);
+      if (typeof d.levelIdx === 'number' && d.levelIdx >= 0 && d.levelIdx < LEVELS.length) state.levelIdx = d.levelIdx;
+      if (d.lang === 'en' || d.lang === 'zh') state.lang = d.lang;
+    } catch (_) {}
+  }
+  function saveState() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        cleared: state.cleared, recentRuns: state.recentRuns.slice(0, 5),
+        levelIdx: state.levelIdx, lang: state.lang
+      }));
+    } catch (_) {}
+  }
+
+  const $ = id => document.getElementById(id);
+  const mainCanvas = $('mainCanvas');
+  const sbCanvas = $('sandboxCanvas');
+
+  function applyI18n() {
+    const dict = I18N[state.lang];
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (dict[k]) el.textContent = dict[k];
+    });
+    $('btnLang').textContent = state.lang === 'zh' ? 'EN' : '中文';
+    renderLevelList(); renderCurrentLevel(false); renderCodex(); renderSandboxControls();
+    drawMain(); drawSandbox();
+  }
+
+  function updateStats() {
+    let stars = 0, cnt = 0;
+    LEVELS.forEach(l => { if (state.cleared[l.id]) { cnt++; stars += state.cleared[l.id].stars; } });
+    $('statStars').textContent = `${stars}/${LEVELS.length * 3}`;
+    $('statCleared').textContent = `${cnt}/${LEVELS.length}`;
+    const h = $('historyList');
+    if (!state.recentRuns.length) {
+      h.innerHTML = `<div class="history-row"><span>${I18N[state.lang].noRuns}</span></div>`;
+    } else {
+      h.innerHTML = state.recentRuns.map(r =>
+        `<div class="history-row"><span>${r.id}</span><span style="color:var(--amber)">${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</span><span>${r.sec}s</span></div>`
+      ).join('');
+    }
+  }
+
+  function renderLevelList() {
+    const list = $('levelList'); list.innerHTML = '';
+    LEVELS.forEach((lvl, idx) => {
+      if (state.tierFilter !== 'ALL' && lvl.tier !== state.tierFilter) return;
+      const rec = state.cleared[lvl.id], stars = rec ? rec.stars : 0;
+      const btn = document.createElement('button');
+      btn.className = 'lvl-item' + (idx === state.levelIdx ? ' active' : '') + (rec ? ' done' : '');
+      btn.innerHTML = `
+        <div class="lvl-meta">
+          <span class="lvl-code">${lvl.id}</span>
+          <span class="lvl-name">${state.lang === 'zh' ? lvl.titleZh : lvl.titleEn}</span>
+        </div>
+        <span class="lvl-stars">${'★'.repeat(stars)}<span class="dim">${'★'.repeat(3 - stars)}</span></span>
+      `;
+      btn.onclick = () => selectLevel(idx);
+      list.appendChild(btn);
+    });
+  }
+
+  function selectLevel(idx, resetVals = true) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    state.elapsedSec = 0; state.attempts = 0; state.hintStep = 0;
+    const lvl = LEVELS[state.levelIdx];
+    if (resetVals) {
+      state.values = {};
+      lvl.inputs.forEach(inp => { state.values[inp.key] = inp.def; });
+    }
+    saveState(); renderLevelList(); renderCurrentLevel(true); drawMain();
+  }
+
+  function renderCurrentLevel(resetFeedback) {
+    const lvl = LEVELS[state.levelIdx];
+    const badge = $('lvlBadge');
+    badge.textContent = lvl.id; badge.className = 'badge ' + lvl.tier.toLowerCase();
+    $('lvlTitle').textContent = state.lang === 'zh' ? lvl.titleZh : lvl.titleEn;
+    $('engineTag').textContent = lvl.engine.toUpperCase() + ' ENGINE';
+    $('formulaText').textContent = lvl.formula;
+    $('hudPar').textContent = `Par: 1 ${state.lang === 'zh' ? '试' : 'try'} / ${lvl.parSec}s`;
+    $('attemptLabel').textContent = `${I18N[state.lang].attempts}: ${state.attempts}`;
+    $('promptBox').innerHTML = `<span class="scenario-tag">${state.lang === 'zh' ? lvl.scenarioZh : lvl.scenarioEn}</span>${state.lang === 'zh' ? lvl.promptZh : lvl.promptEn}`;
+    $('btnNext').style.display = state.cleared[lvl.id] && state.levelIdx < LEVELS.length - 1 ? 'block' : 'none';
+
+    const ig = $('inputsGroup'); ig.innerHTML = '';
+    lvl.inputs.forEach(inp => {
+      if (state.values[inp.key] === undefined) state.values[inp.key] = inp.def;
+      const row = document.createElement('div'); row.className = 'input-row';
+      const val = state.values[inp.key];
+      const nudgesHtml = (inp.nudges || []).map(nv =>
+        `<button class="nudge-btn" type="button" data-key="${inp.key}" data-val="${nv}">${nv}</button>`
+      ).join('');
+      row.innerHTML = `
+        <div class="input-head">
+          <label>${state.lang === 'zh' ? inp.labelZh : inp.labelEn}</label>
+          <span class="unit">[${inp.min} .. ${inp.max}]</span>
+        </div>
+        <div class="input-controls">
+          <input type="range" min="${inp.min}" max="${inp.max}" step="${inp.step}" value="${val}">
+          <input type="number" class="num-box" min="${inp.min}" max="${inp.max}" step="${inp.step}" value="${val}">
+        </div>
+        <div class="nudge-row">${nudgesHtml}</div>
+      `;
+      const rng = row.querySelector('input[type=range]'), num = row.querySelector('input[type=number]');
+      const sync = v => {
+        const parsed = parseFloat(v);
+        if (!Number.isNaN(parsed)) { state.values[inp.key] = parsed; rng.value = parsed; num.value = parsed; drawMain(); }
+      };
+      rng.addEventListener('input', e => { sync(e.target.value); playTone([500], 0.03, 'triangle', 0.02); });
+      num.addEventListener('input', e => sync(e.target.value));
+      row.querySelectorAll('.nudge-btn').forEach(b => b.onclick = () => { sync(b.getAttribute('data-val')); playTone([620], 0.04, 'triangle', 0.03); });
+      ig.appendChild(row);
+    });
+    if (resetFeedback) {
+      const fb = $('feedbackBox'); fb.className = 'feedback-box'; fb.textContent = I18N[state.lang].readyMsg;
+    }
+  }
+
+  function submitCurrent() {
+    const lvl = LEVELS[state.levelIdx];
+    state.attempts++;
+    $('attemptLabel').textContent = `${I18N[state.lang].attempts}: ${state.attempts}`;
+    let allOk = true; const misses = [];
+    lvl.inputs.forEach(inp => {
+      const v = Number(state.values[inp.key]);
+      if (Number.isNaN(v) || Math.abs(v - inp.target) > inp.tol) {
+        allOk = false; misses.push(state.lang === 'zh' ? inp.labelZh : inp.labelEn);
+      }
+    });
+    const fb = $('feedbackBox');
+    if (allOk) {
+      const stars = (state.attempts === 1 && state.hintStep === 0 && state.elapsedSec <= lvl.parSec) ? 3
+        : (state.attempts <= 2 && state.hintStep <= 1) ? 2 : 1;
+      const prev = state.cleared[lvl.id];
+      if (!prev || stars > prev.stars || (stars === prev.stars && state.elapsedSec < prev.bestSec)) {
+        state.cleared[lvl.id] = { stars, bestSec: state.elapsedSec };
+      }
+      state.recentRuns.unshift({ id: lvl.id, stars, sec: state.elapsedSec });
+      state.recentRuns = state.recentRuns.slice(0, 5);
+      saveState(); updateStats(); renderLevelList();
+      fb.className = 'feedback-box ok';
+      const msg = state.lang === 'zh'
+        ? `✔ 热力学状态核验通过！获得 ${'★'.repeat(stars)}（用时 ${state.elapsedSec}s，尝试 ${state.attempts} 次）。`
+        : `✔ Verified! Earned ${'★'.repeat(stars)} (${state.elapsedSec}s, ${state.attempts} tries).`;
+      fb.textContent = state.levelIdx === LEVELS.length - 1 ? msg + ' ' + I18N[state.lang].clearedAll : msg;
+      $('btnNext').style.display = state.levelIdx < LEVELS.length - 1 ? 'block' : 'none';
+      playTone(lvl.id === 'L4-4' ? [523, 659, 784, 1046] : [523, 659, 784], 0.16, 'triangle', 0.09);
+      drawMain(); return true;
+    } else {
+      fb.className = 'feedback-box err';
+      const diag = lvl.diagnose ? lvl.diagnose(state.values, state.lang) : null;
+      fb.textContent = diag || (state.lang === 'zh'
+        ? `✘ 未匹配理论状态（偏差项：${misses.join('、')}）。请核对温标、符号或点击「阶梯提示」。`
+        : `✘ Mismatch on: ${misses.join(', ')}. Check Kelvin/signs or click Hint.`);
+      playTone([210, 175], 0.14, 'sawtooth', 0.06);
+      return false;
+    }
+  }
+
+  function showHint() {
+    const lvl = LEVELS[state.levelIdx];
+    const hints = state.lang === 'zh' ? lvl.hintsZh : lvl.hintsEn;
+    const idx = Math.min(state.hintStep, hints.length - 1);
+    state.hintStep = Math.min(state.hintStep + 1, hints.length);
+    const fb = $('feedbackBox'); fb.className = 'feedback-box hint'; fb.textContent = hints[idx];
+    playTone([440, 554], 0.1, 'sine', 0.05);
+  }
+
+  /* ==================== CANVAS RENDERING ==================== */
+  function fitCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(320, Math.floor(rect.width)), h = Math.max(220, Math.floor(rect.height));
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function drawParticleBox(ctx, x, y, bw, bh, tempK, col = '#f59e0b') {
+    ctx.fillStyle = 'rgba(25,23,45,0.85)'; ctx.fillRect(x, y, bw, bh);
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.strokeRect(x, y, bw, bh);
+    const spd = Math.sqrt(Math.max(100, tempK) / 300);
+    ctx.fillStyle = col;
+    particles.forEach(p => {
+      const px = x + 6 + p.x * (bw - 12);
+      const py = y + 6 + p.y * (bh - 12);
+      ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
+    });
+    // Piston lid
+    ctx.fillStyle = '#94a3b8'; ctx.fillRect(x - 2, y - 10, bw + 4, 10);
+  }
+
+  function drawMain() {
+    const { ctx, w, h } = fitCanvas(mainCanvas);
+    ctx.fillStyle = '#07060d'; ctx.fillRect(0, 0, w, h);
+    const lvl = LEVELS[state.levelIdx], vis = lvl.vis, v = state.values;
+
+    if (lvl.engine === 'kinetic') {
+      if (vis.mode === 'oil_film') {
+        // Monolayer disk on water tray
+        const cx = w * 0.5, cy = h * 0.54;
+        ctx.fillStyle = 'rgba(56,189,248,0.16)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.36, h * 0.28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(245,158,11,0.45)'; ctx.strokeStyle = '#fcd34d';
+        ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.24, h * 0.18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`油膜面积 S = 0.12 m²`, cx, cy - 8);
+        ctx.fillText(`纯油酸 V = 6.0×10⁻¹¹ m³`, cx, cy + 14);
+        ctx.fillStyle = '#5eead4'; ctx.fillText(`估测厚度 d = ${(v.d || 0).toFixed(1)} × 10⁻¹⁰ m`, cx, cy + 44);
+        ctx.textAlign = 'left';
+        $('liveMetric').textContent = `单分子层模型: V = S · d`;
+      } else {
+        // Lennard-Jones Ep(r) curve
+        const padL = 56, padR = 30, padT = 54, padB = 44;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const zeroY = padT + ph * 0.42;
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(padL, zeroY); ctx.lineTo(padL + pw, zeroY); ctx.stroke();
+        // Curve Ep(r) = 2 * ((1/r)^12 - 2*(1/r)^6) scaled
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= 140; i++) {
+          const r = 0.72 + (i / 140) * 1.8;
+          const ep = 2.0 * (Math.pow(1 / r, 12) - 2 * Math.pow(1 / r, 6));
+          if (ep > 2.5) continue;
+          const px = padL + ((r - 0.7) / 1.85) * pw;
+          const py = zeroY - (ep / 2.6) * (ph * 0.48);
+          if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        const r0X = padL + ((1.0 - 0.7) / 1.85) * pw, r0Y = zeroY - (-2.0 / 2.6) * (ph * 0.48);
+        ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(r0X, r0Y, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#a7f3d0'; ctx.font = '11px monospace';
+        ctx.fillText('r₀ (F=0, Ep=-2.0eV 最低)', r0X + 10, r0Y + 4);
+        ctx.fillStyle = '#cbd5e1'; ctx.fillText('Ep(eV)', padL - 44, padT + 10); ctx.fillText('间距 r', padL + pw - 36, zeroY - 6);
+        $('liveMetric').textContent = `压缩 r < r₀ → 克服斥力 → Ep 从 -2.0 eV 上升`;
+      }
+    } else if (lvl.engine === 'gaslaw') {
+      // Left: Piston cylinder + Right: P-V graph
+      const cx = 42, cy = 86, cw = w * 0.30, ch = h - 120;
+      const tempVis = vis.T2 || vis.T || 300;
+      const vRatio = vis.mode === 'boyle' ? 0.45 : vis.mode === 'isobar' ? 0.78 : 0.65;
+      drawParticleBox(ctx, cx, cy + ch * (1 - vRatio), cw, ch * vRatio, tempVis, tempVis > 350 ? '#f43f5e' : '#f59e0b');
+      ctx.fillStyle = '#e2dff2'; ctx.font = 'bold 11px monospace';
+      ctx.fillText(`T ≈ ${tempVis} K`, cx + 8, cy - 10);
+
+      // Right P-V graph
+      const gx = w * 0.44, gy = 54, gw = w * 0.49, gh = h - 98;
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace';
+      ctx.fillText('P(kPa)', gx - 42, gy + 10); ctx.fillText('V(L)', gx + gw - 24, gy + gh + 16);
+
+      const mapV = V => gx + (V / 7) * gw;
+      const mapP = P => gy + gh - (P / 350) * gh;
+
+      if (vis.mode === 'boyle') {
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let V = 1.8; V <= 6.2; V += 0.1) {
+          const px = mapV(V), py = mapP(600 / V);
+          if (V === 1.8) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(mapV(6), mapP(100), 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(mapV(2), mapP(v.p2 || 200), 5, 0, Math.PI * 2); ctx.fill();
+      } else if (vis.mode === 'pv_abc') {
+        // Shade work under B->C
+        ctx.fillStyle = 'rgba(245,158,11,0.22)';
+        ctx.fillRect(mapV(2), mapP(200), mapV(4) - mapV(2), gy + gh - mapP(200));
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(mapV(2), mapP(100)); ctx.lineTo(mapV(2), mapP(200)); ctx.lineTo(mapV(4), mapP(200)); ctx.stroke();
+        ctx.fillStyle = '#fde68a'; ctx.font = '11px monospace';
+        ctx.fillText('A(100,2)', mapV(2) + 6, mapP(100) + 4);
+        ctx.fillText('B(200,2)', mapV(2) - 48, mapP(200) - 6);
+        ctx.fillText('C(200,4)', mapV(4) + 4, mapP(200) - 6);
+      } else {
+        const P1 = vis.P1 || vis.P || 100, V1 = vis.V1 || vis.V || 4;
+        const P2 = vis.P2 || v.p2 || P1, V2 = vis.V2 || v.v2 || V1;
+        ctx.fillStyle = 'rgba(16,185,129,0.22)';
+        if (V2 > V1) ctx.fillRect(mapV(V1), mapP(P1), mapV(V2) - mapV(V1), gy + gh - mapP(P1));
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(mapV(V1), mapP(P1)); ctx.lineTo(mapV(V2), mapP(P2)); ctx.stroke();
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(mapV(V1), mapP(P1), 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(mapV(V2), mapP(P2), 5, 0, Math.PI * 2); ctx.fill();
+      }
+      $('liveMetric').textContent = `P-V 曲线下面积 = 气体对外做功 W`;
+    } else if (lvl.engine === 'mercury') {
+      if (vis.mode === 'tube_ud' || vis.mode === 'tube_invert') {
+        const x1 = w * 0.28, x2 = w * 0.68, ty = 64, th = h - 108, tw = 44;
+        // Left: open up
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(x1 - tw / 2, ty); ctx.lineTo(x1 - tw / 2, ty + th); ctx.lineTo(x1 + tw / 2, ty + th); ctx.lineTo(x1 + tw / 2, ty); ctx.stroke();
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(x1 - tw / 2 + 2, ty + th * 0.35, tw - 4, th * 0.22);
+        ctx.fillStyle = 'rgba(245,158,11,0.25)'; ctx.fillRect(x1 - tw / 2 + 2, ty + th * 0.57, tw - 4, th * 0.43 - 2);
+        ctx.fillStyle = '#fde68a'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('开口向上', x1, ty - 10); ctx.fillText('Hg 15cm', x1, ty + th * 0.48);
+
+        // Right: open down
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(x2 - tw / 2, ty + th); ctx.lineTo(x2 - tw / 2, ty); ctx.lineTo(x2 + tw / 2, ty); ctx.lineTo(x2 + tw / 2, ty + th); ctx.stroke();
+        ctx.fillStyle = 'rgba(56,189,248,0.25)'; ctx.fillRect(x2 - tw / 2 + 2, ty + 2, tw - 4, th * 0.58);
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(x2 - tw / 2 + 2, ty + th * 0.58, tw - 4, th * 0.22);
+        ctx.fillStyle = '#7dd3fc'; ctx.fillText('开口向下', x2, ty - 10); ctx.fillText('Hg 15cm', x2, ty + th * 0.71);
+        ctx.textAlign = 'left';
+        $('liveMetric').textContent = `大气压 P₀ = 75 cmHg | 水银柱 h = 15 cm`;
+      } else if (vis.mode === 'utube') {
+        const cx = w * 0.5, ty = 64, th = h - 104, armW = 36, span = 120;
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.5;
+        // Left closed arm, right open arm
+        ctx.strokeRect(cx - span / 2 - armW / 2, ty, armW, th);
+        ctx.beginPath(); ctx.moveTo(cx + span / 2 - armW / 2, ty); ctx.lineTo(cx + span / 2 - armW / 2, ty + th);
+        ctx.lineTo(cx + span / 2 + armW / 2, ty + th); ctx.lineTo(cx + span / 2 + armW / 2, ty); ctx.stroke();
+        // Bottom bridge
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(cx - span / 2 - armW / 2 + 2, ty + th - 20, span + armW - 4, 18);
+        ctx.fillRect(cx - span / 2 - armW / 2 + 2, ty + th * 0.52, armW - 4, th * 0.48 - 2);
+        ctx.fillRect(cx + span / 2 - armW / 2 + 2, ty + th * 0.22, armW - 4, th * 0.78 - 2);
+        ctx.fillStyle = 'rgba(245,158,11,0.26)';
+        ctx.fillRect(cx - span / 2 - armW / 2 + 2, ty + 2, armW - 4, th * 0.50);
+        ctx.fillStyle = '#fde68a'; ctx.font = '11px monospace';
+        ctx.fillText('闭口 L₂=15cm', cx - span / 2 - 42, ty - 10);
+        ctx.fillText('开口 +Δh', cx + span / 2 - 28, ty - 10);
+        $('liveMetric').textContent = `左管升 ΔL=5cm → 右管需补 2ΔL + Δh`;
+      } else if (vis.mode === 'weighted') {
+        const cx = w * 0.5, ty = 78, cw = 110, ch = h - 118;
+        drawParticleBox(ctx, cx - cw / 2, ty + ch * 0.35, cw, ch * 0.65, 300, '#f59e0b');
+        ctx.fillStyle = '#e11d48'; ctx.fillRect(cx - 28, ty + ch * 0.35 - 34, 56, 24);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('m=4kg + 6kg', cx, ty + ch * 0.35 - 18); ctx.textAlign = 'left';
+        $('liveMetric').textContent = `S = 20 cm² | P = P₀ + mg/S`;
+      } else if (vis.mode === 'free_exp') {
+        const bx = w * 0.16, by = 78, bw = w * 0.68, bh = h - 120;
+        drawParticleBox(ctx, bx, by, bw * 0.33, bh, 300, '#38bdf8');
+        ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.fillRect(bx + bw * 0.33, by, bw * 0.67, bh);
+        ctx.strokeStyle = '#64748b'; ctx.strokeRect(bx + bw * 0.33, by, bw * 0.67, bh);
+        ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('真空 VACUUM (4 L)', bx + bw * 0.66, by + bh / 2);
+        ctx.fillStyle = '#7dd3fc'; ctx.fillText('2 L · 300kPa', bx + bw * 0.16, by - 14);
+        ctx.textAlign = 'left';
+        $('liveMetric').textContent = `绝热刚性双室: Q = 0, W = 0 → ΔU = 0`;
+      }
+    } else if (lvl.engine === 'cycle') {
+      if (vis.mode === 'twin') {
+        const bx = w * 0.12, by = 92, bw = w * 0.76, bh = h - 150;
+        const frac = Math.max(0.2, Math.min(0.85, (v.l1 || 40) / 60));
+        drawParticleBox(ctx, bx, by, bw * frac, bh, 600, '#f43f5e');
+        drawParticleBox(ctx, bx + bw * frac, by, bw * (1 - frac), bh, 300, '#38bdf8');
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(bx + bw * frac - 4, by - 4, 8, bh + 8);
+        ctx.fillStyle = '#fda4af'; ctx.font = 'bold 12px monospace';
+        ctx.fillText(`左室 T₁=600K (L₁=${v.l1 || 40}cm)`, bx + 8, by - 16);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillText(`右室 T₂=300K`, bx + bw - 110, by - 16);
+        $('liveMetric').textContent = `总长 60 cm | 活塞自由滑动至两侧等压`;
+      } else if (vis.mode === 'balloon') {
+        const cx = w * 0.5, cy = h * 0.44;
+        ctx.fillStyle = 'rgba(244,63,94,0.45)'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(cx, cy, 58, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#92400e'; ctx.fillRect(cx - 18, cy + 70, 36, 22);
+        ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`T₁=400K`, cx, cy - 6); ctx.fillText(`ρ₁=${(v.rho1 || 0.9).toFixed(2)} kg/m³`, cx, cy + 14);
+        ctx.textAlign = 'left';
+        $('liveMetric').textContent = `外界 ρ₀=1.2 kg/m³, T₀=300K | 净升力=(ρ₀-ρ₁)Vg`;
+      } else if (vis.mode === 'boss_cycle') {
+        const padL = 62, padR = 36, padT = 54, padB = 46;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const mapV = V => padL + (V / 7.5) * pw;
+        const mapP = P => padT + ph - (P / 360) * ph;
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+        // Enclosed net work rectangle
+        ctx.fillStyle = 'rgba(245,158,11,0.28)';
+        ctx.fillRect(mapV(2), mapP(300), mapV(6) - mapV(2), mapP(100) - mapP(300));
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+        ctx.strokeRect(mapV(2), mapP(300), mapV(6) - mapV(2), mapP(100) - mapP(300));
+        ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`W净 = 闭合面积 = 800 J`, (mapV(2) + mapV(6)) / 2, (mapP(100) + mapP(300)) / 2 + 4);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '11px monospace';
+        ctx.fillText('A(100,2)', mapV(2) - 44, mapP(100) + 14);
+        ctx.fillText('B(300,2)', mapV(2) - 44, mapP(300) - 8);
+        ctx.fillText('C(300,6)', mapV(6) + 4, mapP(300) - 8);
+        ctx.fillText('D(100,6)', mapV(6) + 4, mapP(100) + 14);
+        $('liveMetric').textContent = `顺时针热机循环 | 总吸热 Q吸 = 3200 J`;
+      } else {
+        // Pump in / out bar chart
+        const padL = 54, padR = 26, padT = 56, padB = 46;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const isOut = vis.mode === 'pump_out';
+        const steps = isOut ? 5 : 15;
+        const arr = [];
+        for (let i = 0; i <= steps; i++) {
+          arr.push(isOut ? 81 * Math.pow(4 / 6, i) : 100 + i * 100 * 2 / 20);
+        }
+        const maxVal = Math.max(...arr) * 1.15;
+        const bw = pw / (steps + 1) * 0.65;
+        arr.forEach((pv, idx) => {
+          const cx = padL + (idx + 0.5) * (pw / (steps + 1));
+          const bh = (pv / maxVal) * ph;
+          const hl = (isOut && idx === 2) || (!isOut && idx === 15);
+          ctx.fillStyle = hl ? '#f59e0b' : 'rgba(56,189,248,0.55)';
+          ctx.fillRect(cx - bw / 2, padT + ph - bh, bw, bh);
+          if (steps <= 6 || idx % 3 === 0) {
+            ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace'; ctx.textAlign = 'center';
+            ctx.fillText(String(idx), cx, padT + ph + 16);
+          }
+        });
+        ctx.textAlign = 'left';
+        $('liveMetric').textContent = isOut ? `等比抽气: 每次 × (4/6)` : `等温打气: 每次 +10 kPa`;
+      }
+    }
+  }
+
+  /* ==================== SANDBOX ==================== */
+  function renderSandboxControls() {
+    const box = $('sbInputs'); box.innerHTML = '';
+    const p = state.sbParams;
+    const defs = state.sbMode === 'piston' ? [
+      { key: 'V', labelZh: '气缸体积 V (L)', labelEn: 'Volume V (L)', min: 1.5, max: 8.0, step: 0.2 },
+      { key: 'T', labelZh: '绝对温度 T (K)', labelEn: 'Temp T (K)', min: 200, max: 600, step: 10 },
+      { key: 'nMol', labelZh: '气体总量系数 C', labelEn: 'Gas Scale C', min: 0.8, max: 3.0, step: 0.2 }
+    ] : [
+      { key: 'Vtank', labelZh: '容器容积 V (L)', labelEn: 'Tank V (L)', min: 4, max: 30, step: 2 },
+      { key: 'dV', labelZh: '气筒单次容积 ΔV (L)', labelEn: 'Pump ΔV (L)', min: 1, max: 6, step: 1 },
+      { key: 'strokes', labelZh: '充/抽气次数 n', labelEn: 'Strokes n', min: 1, max: 15, step: 1 }
+    ];
+    defs.forEach(d => {
+      const row = document.createElement('div'); row.className = 'input-row';
+      row.innerHTML = `
+        <div class="input-head"><label>${state.lang === 'zh' ? d.labelZh : d.labelEn}</label><span class="unit">${p[d.key]}</span></div>
+        <div class="input-controls"><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${p[d.key]}"></div>
+      `;
+      const rng = row.querySelector('input'), unit = row.querySelector('.unit');
+      rng.addEventListener('input', e => { p[d.key] = parseFloat(e.target.value); unit.textContent = p[d.key]; drawSandbox(); });
+      box.appendChild(row);
+    });
+  }
+
+  function drawSandbox() {
+    if (state.tab !== 'sandbox') return;
+    const { ctx, w, h } = fitCanvas(sbCanvas);
+    ctx.fillStyle = '#07060d'; ctx.fillRect(0, 0, w, h);
+    const p = state.sbParams;
+    if (state.sbMode === 'piston') {
+      const P = (p.nMol * p.T) / p.V; // kPa (if nMol=1.6, T=300, V=4 -> P=120 kPa)
+      const cx = 36, cy = 66, cw = w * 0.30, ch = h - 102;
+      const vFrac = Math.max(0.2, Math.min(0.92, p.V / 8.5));
+      drawParticleBox(ctx, cx, cy + ch * (1 - vFrac), cw, ch * vFrac, p.T, p.T > 400 ? '#f43f5e' : '#f59e0b');
+      // P-V isotherm curve
+      const gx = w * 0.44, gy = 48, gw = w * 0.50, gh = h - 92;
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
+      const mapV = V => gx + (V / 8.5) * gw;
+      const mapP = Pv => gy + gh - Math.min(1, Pv / 500) * gh;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let V = 1.2; V <= 8.2; V += 0.15) {
+        const px = mapV(V), py = mapP((p.nMol * p.T) / V);
+        if (V === 1.2) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(mapV(p.V), mapP(P), 6, 0, Math.PI * 2); ctx.fill();
+      $('sbFormula').innerHTML = `<span>实时压强 <strong>P = ${P.toFixed(1)} kPa</strong> | T = <strong>${p.T} K</strong> (${p.T - 273}°C)</span><span>PV/T = ${p.nMol.toFixed(1)}</span>`;
+      $('sbReadout').textContent = `压缩体积 V 减小可沿蓝色等温线推高压强；升高温度 T 将使整条等温线向外上方平移，分子热运动速率加快。`;
+    } else {
+      const padL = 52, padR = 26, padT = 46, padB = 42;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const pIn = [], pOut = [];
+      for (let i = 0; i <= p.strokes; i++) {
+        pIn.push(100 + i * 100 * p.dV / p.Vtank);
+        pOut.push(100 * Math.pow(p.Vtank / (p.Vtank + p.dV), i));
+      }
+      const maxP = Math.max(...pIn, 120) * 1.1;
+      const mapX = i => padL + (i / Math.max(1, p.strokes)) * pw;
+      const mapY = pv => padT + ph - (pv / maxP) * ph;
+      ctx.strokeStyle = '#475569'; ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph); ctx.stroke();
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); pIn.forEach((v, i) => i ? ctx.lineTo(mapX(i), mapY(v)) : ctx.moveTo(mapX(i), mapY(v))); ctx.stroke();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); pOut.forEach((v, i) => i ? ctx.lineTo(mapX(i), mapY(v)) : ctx.moveTo(mapX(i), mapY(v))); ctx.stroke();
+      $('sbFormula').innerHTML = `<span>打气 ${p.strokes} 次: <strong>${pIn[p.strokes].toFixed(1)} kPa</strong> (橙线)</span><span>抽气 ${p.strokes} 次: <strong>${pOut[p.strokes].toFixed(1)} kPa</strong> (蓝线)</span>`;
+      $('sbReadout').textContent = `对比同参数下打气（线性增长）与抽气（等比衰减）两条曲线，直观感受变质量气体规律差异。`;
+    }
+  }
+
+  function renderCodex() {
+    $('codexGrid').innerHTML = CODEX.map(c => `
+      <article class="codex-card">
+        <h3>${state.lang === 'zh' ? c.titleZh : c.titleEn}</h3>
+        <div class="codex-formula">${c.formula}</div>
+        <p class="codex-note">${state.lang === 'zh' ? c.noteZh : c.noteEn}</p>
+        <div class="codex-trap">${state.lang === 'zh' ? c.trapZh : c.trapEn}</div>
+      </article>
+    `).join('');
+  }
+
+  /* ==================== EVENTS & ANIMATION ==================== */
+  function setTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll('.nav-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+    $('viewCampaign').style.display = tab === 'campaign' ? 'grid' : 'none';
+    $('viewSandbox').classList.toggle('active', tab === 'sandbox');
+    $('viewCodex').classList.toggle('active', tab === 'codex');
+    if (tab === 'campaign') drawMain();
+    if (tab === 'sandbox') { renderSandboxControls(); drawSandbox(); }
+  }
+
+  document.querySelectorAll('.nav-tabs .tab-btn').forEach(b => b.onclick = () => setTab(b.getAttribute('data-tab')));
+  document.querySelectorAll('.tier-pill').forEach(p => {
+    p.onclick = () => {
+      state.tierFilter = p.getAttribute('data-tier');
+      document.querySelectorAll('.tier-pill').forEach(x => x.classList.toggle('active', x === p));
+      renderLevelList();
+    };
+  });
+  $('btnSubmit').onclick = submitCurrent;
+  $('btnHint').onclick = showHint;
+  $('btnRetry').onclick = () => selectLevel(state.levelIdx, true);
+  $('btnNext').onclick = () => { if (state.levelIdx < LEVELS.length - 1) selectLevel(state.levelIdx + 1, true); };
+  $('btnStartGame').onclick = () => { state.started = true; $('startOverlay').classList.add('hidden'); playTone([440, 554, 659], 0.12, 'triangle', 0.06); drawMain(); };
+  $('btnPause').onclick = () => { state.paused = !state.paused; $('pauseOverlay').classList.toggle('hidden', !state.paused); };
+  $('btnResume').onclick = () => { state.paused = false; $('pauseOverlay').classList.add('hidden'); };
+  $('btnMute').onclick = () => { muted = !muted; $('btnMute').textContent = muted ? '🔇' : '🔊'; };
+  $('btnLang').onclick = () => { state.lang = state.lang === 'zh' ? 'en' : 'zh'; saveState(); applyI18n(); };
+  $('btnClearSave').onclick = () => {
+    if (confirm(I18N[state.lang].confirmClear)) {
+      localStorage.removeItem(SAVE_KEY); state.cleared = {}; state.recentRuns = []; state.levelIdx = 0;
+      updateStats(); selectLevel(0, true);
+    }
+  };
+  $('sbModePiston').onclick = () => { state.sbMode = 'piston'; $('sbModePiston').classList.add('active'); $('sbModePump').classList.remove('active'); renderSandboxControls(); drawSandbox(); };
+  $('sbModePump').onclick = () => { state.sbMode = 'pump'; $('sbModePump').classList.add('active'); $('sbModePiston').classList.remove('active'); renderSandboxControls(); drawSandbox(); };
+  $('sbActionBtn').onclick = () => {
+    if (state.sbMode === 'piston') state.sbParams.T = Math.min(600, state.sbParams.T + 30);
+    else state.sbParams.strokes = Math.min(15, state.sbParams.strokes + 1);
+    renderSandboxControls(); drawSandbox(); playTone([520, 660], 0.08, 'triangle', 0.05);
+  };
+  $('sbResetBtn').onclick = () => {
+    state.sbParams = { V: 4.0, T: 300, nMol: 1.6, pumpType: 1, strokes: 5, Vtank: 20, dV: 2 };
+    renderSandboxControls(); drawSandbox();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (!state.started) return;
+    if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('btnPause').click(); }
+    else if (e.key === 'Enter' && state.tab === 'campaign' && !state.paused) submitCurrent();
+    else if ((e.key === 'h' || e.key === 'H') && document.activeElement.tagName !== 'INPUT') showHint();
+    else if ((e.key === 'r' || e.key === 'R') && document.activeElement.tagName !== 'INPUT') selectLevel(state.levelIdx, true);
+  });
+  window.addEventListener('resize', () => { drawMain(); drawSandbox(); });
+
+  setInterval(() => {
+    if (state.started && !state.paused && state.tab === 'campaign') {
+      state.elapsedSec++;
+      $('hudTimer').textContent = `${String(Math.floor(state.elapsedSec / 60)).padStart(2, '0')}:${String(state.elapsedSec % 60).padStart(2, '0')}`;
+    }
+  }, 1000);
+
+  function animate() {
+    const spd = state.tab === 'sandbox' ? Math.sqrt(state.sbParams.T / 300) : 1.0;
+    particles.forEach(p => {
+      p.x += p.vx * spd; p.y += p.vy * spd;
+      if (p.x < 0 || p.x > 1) { p.vx *= -1; p.x = Math.max(0, Math.min(1, p.x)); }
+      if (p.y < 0 || p.y > 1) { p.vy *= -1; p.y = Math.max(0, Math.min(1, p.y)); }
+    });
+    if (state.tab === 'campaign') drawMain();
+    else if (state.tab === 'sandbox') drawSandbox();
+    requestAnimationFrame(animate);
+  }
+
+  /* ==================== DETERMINISTIC AGENT CONTRACT ==================== */
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'p-g12s1-05',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    getState() {
+      const lvl = LEVELS[state.levelIdx];
+      return {
+        gameId: 'p-g12s1-05', tab: state.tab, levelIndex: state.levelIdx,
+        levelId: lvl.id, tier: lvl.tier, engine: lvl.engine,
+        values: { ...state.values }, attempts: state.attempts, elapsedSec: state.elapsedSec,
+        clearedCount: Object.keys(state.cleared).length,
+        totalStars: Object.values(state.cleared).reduce((s, r) => s + r.stars, 0)
+      };
+    },
+    selectLevel(idx) { selectLevel(idx, true); return this.getState(); },
+    setMode(tab) { setTab(tab); return this.getState(); },
+    step(action) {
+      if (!state.started) { state.started = true; $('startOverlay').classList.add('hidden'); }
+      if (action && action.values) { Object.assign(state.values, action.values); renderCurrentLevel(false); drawMain(); }
+      if (action && action.submit) { const ok = submitCurrent(); return { ok, state: this.getState() }; }
+      return { ok: true, state: this.getState() };
+    },
+    submitAnswer(vals) {
+      if (vals) Object.assign(state.values, vals);
+      renderCurrentLevel(false); drawMain();
+      const ok = submitCurrent();
+      return { ok, state: this.getState() };
+    },
+    reset() { selectLevel(0, true); return this.getState(); }
+  };
+  window.__GA_READY__ = true;
+
+  loadSave(); updateStats(); applyI18n(); selectLevel(state.levelIdx, true);
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

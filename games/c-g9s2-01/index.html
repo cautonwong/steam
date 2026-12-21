@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>金属炼金与置换序列炉：活动性排序、氢产率与滤液析出工坊</title>
+<style>
+:root{
+  --bg:#0b1220; --panel:#121d33; --panel2:#192844; --border:#2b416b;
+  --text:#e8eef7; --muted:#9bb0cf; --cyan:#38bdf8; --emerald:#34d399;
+  --amber:#fbbf24; --rose:#fb7185; --violet:#a78bfa; --silver:#cbd5e1;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:radial-gradient(circle at 18% 0%,#1d2e52 0%,#0b1220 68%);
+  color:var(--text); min-height:100vh; display:flex; flex-direction:column; overflow-x:hidden;
+}
+header{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  padding:10px 16px; background:rgba(18,29,51,.94); border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:20; backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand a{
+  color:var(--cyan); text-decoration:none; font-size:13px; padding:5px 10px;
+  border:1px solid rgba(56,189,248,.35); border-radius:8px; background:rgba(56,189,248,.08);
+}
+.brand a:hover{background:rgba(56,189,248,.18);}
+.brand h1{font-size:16px;font-weight:700;letter-spacing:.3px;}
+.brand .sub{font-size:11px;color:var(--muted);}
+.top-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+button{
+  font-family:inherit; cursor:pointer; border:1px solid var(--border);
+  background:var(--panel2); color:var(--text); border-radius:8px;
+  padding:6px 11px; font-size:13px; transition:all .15s ease;
+}
+button:hover:not(:disabled){border-color:var(--cyan);background:#213459;}
+button:disabled{opacity:.42;cursor:not-allowed;}
+button.primary{background:linear-gradient(135deg,#0284c7,#10b981);border-color:#34d399;color:#052126;font-weight:700;}
+button.warn{background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.45);color:var(--amber);}
+button.danger{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.45);color:var(--rose);}
+button.active-tab{background:rgba(56,189,248,.22);border-color:var(--cyan);color:var(--cyan);font-weight:600;}
+
+.hud-bar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding:8px 16px; background:rgba(12,20,38,.82); border-bottom:1px solid rgba(43,65,107,.7);
+  font-size:13px;
+}
+.hud-group{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--panel);
+}
+.badge.L1{color:#34d399;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1);}
+.badge.L2{color:#38bdf8;border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.1);}
+.badge.L3{color:#fbbf24;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1);}
+.badge.L4{color:#fb7185;border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.1);}
+
+main{
+  flex:1; display:grid; grid-template-columns:1.38fr 1fr; gap:14px;
+  padding:14px 16px; max-width:1420px; width:100%; margin:0 auto;
+}
+@media(max-width:960px){main{grid-template-columns:1fr;}}
+
+.card{
+  background:rgba(18,29,51,.92); border:1px solid var(--border); border-radius:14px;
+  padding:14px; display:flex; flex-direction:column; gap:12px;
+  box-shadow:0 12px 30px rgba(0,0,0,.38);
+}
+.canvas-wrap{
+  position:relative; width:100%; aspect-ratio:16/11; min-height:320px;
+  background:#070d18; border:1px solid var(--border); border-radius:12px; overflow:hidden;
+}
+canvas{width:100%;height:100%;display:block;touch-action:none;}
+
+.mission-box{
+  background:rgba(25,40,68,.84); border-left:3px solid var(--emerald);
+  border-radius:8px; padding:10px 12px; font-size:13.5px; line-height:1.55;
+}
+.mission-box .title{font-weight:700;color:#fff;margin-bottom:4px;font-size:15px;}
+
+.controls-area{display:flex;flex-direction:column;gap:10px;}
+.slider-row{
+  display:flex;flex-direction:column;gap:6px;background:rgba(11,18,32,.72);
+  border:1px solid var(--border);border-radius:10px;padding:10px 12px;
+}
+.slider-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;}
+.slider-head .val{font-family:ui-monospace,monospace;font-weight:700;color:var(--emerald);font-size:15px;}
+input[type=range]{width:100%;accent-color:var(--emerald);height:6px;cursor:pointer;}
+.btn-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+.btn-grid button{padding:10px 8px;font-weight:600;}
+.seq-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;}
+.seq-chip{
+  padding:6px 12px;border-radius:8px;border:1px solid var(--cyan);
+  background:rgba(56,189,248,.14);font-family:ui-monospace,monospace;font-weight:700;font-size:14px;
+}
+
+.diag-panel{
+  background:#091121; border:1px solid var(--border); border-radius:10px;
+  padding:10px 12px; font-size:12.5px; line-height:1.5;
+}
+.diag-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed rgba(43,65,107,.6);}
+.diag-row:last-child{border-bottom:none;}
+
+.feedback-banner{
+  padding:9px 12px; border-radius:10px; font-size:13px; line-height:1.45; display:none;
+}
+.feedback-banner.show{display:block;}
+.feedback-banner.ok{background:rgba(52,211,153,.14);border:1px solid var(--emerald);color:#a7f3d0;}
+.feedback-banner.err{background:rgba(251,113,133,.14);border:1px solid var(--rose);color:#fecdd3;}
+.feedback-banner.hint{background:rgba(251,191,36,.13);border:1px solid var(--amber);color:#fde68a;}
+
+.action-row{display:flex;gap:8px;flex-wrap:wrap;}
+.action-row button{flex:1;min-width:95px;padding:9px 12px;}
+
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(4,8,16,.84);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;z-index:50;padding:16px;
+}
+.modal-backdrop.open{display:flex;}
+.modal{
+  background:var(--panel);border:1px solid var(--border);border-radius:16px;
+  max-width:740px;width:100%;max-height:88vh;overflow-y:auto;padding:20px;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:14px;
+}
+.modal h2{font-size:20px;color:#fff;}
+.level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;}
+.lvl-card{
+  padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);
+  text-align:left;display:flex;flex-direction:column;gap:4px;
+}
+.lvl-card.current{border-color:var(--emerald);box-shadow:0 0 0 1px var(--emerald);}
+.lvl-card.cleared{border-color:rgba(52,211,153,.5);}
+.lvl-card .l-top{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);}
+.lvl-card .l-name{font-size:12.5px;font-weight:600;color:#fff;}
+.stars{color:var(--amber);letter-spacing:1px;}
+
+.codex-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;}
+.codex-item{
+  padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);font-size:12.5px;
+}
+.codex-item.locked{opacity:.45;filter:grayscale(.7);}
+.codex-item .c-formula{font-family:ui-monospace,monospace;color:var(--emerald);font-weight:700;margin:4px 0;}
+.history-list{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px;}
+.history-item{
+  display:flex;justify-content:space-between;padding:5px 8px;border-radius:6px;background:rgba(11,18,32,.7);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a href="../../index.html" id="backLink">← 返回知识图谱</a>
+    <div>
+      <h1 id="gameTitle">金属炼金与置换序列炉</h1>
+      <div class="sub" id="gameSub">活动性排序 · 产氢动力学与产率曲线 · 混合盐滤渣/滤液析出工坊</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnCampaign" class="active-tab" onclick="setMode('campaign')">🎯 18关战役</button>
+    <button id="btnSandbox" onclick="setMode('sandbox')">🧪 自由沙盒</button>
+    <button id="btnLevels" onclick="openModal('levelsModal')">🗺 选关</button>
+    <button id="btnCodex" onclick="openModal('codexModal')">📜 定律库</button>
+    <button id="btnPause" onclick="openModal('pauseModal')">⏸ 暂停</button>
+    <button id="btnMute" onclick="toggleMute()">🔊</button>
+    <button id="btnLang" onclick="toggleLang()">EN</button>
+  </div>
+</header>
+
+<div class="hud-bar">
+  <div class="hud-group">
+    <span class="badge L1" id="tierBadge">L1 基础</span>
+    <strong id="hudLevel">第 1 / 18 关</strong>
+    <span id="hudModeTag" style="color:var(--muted)">模式：金属活动性与置换</span>
+  </div>
+  <div class="hud-group">
+    <span id="hudSteps">操作步数：0 (三星 ≤ 3)</span>
+    <span id="hudStars" class="stars">★ 0 / 54</span>
+  </div>
+</div>
+
+<main>
+  <section class="card">
+    <div class="canvas-wrap">
+      <canvas id="mainCanvas" width="760" height="520"></canvas>
+    </div>
+    <div class="diag-panel" id="diagPanel"></div>
+  </section>
+
+  <section class="card">
+    <div class="mission-box">
+      <div class="title" id="missionTitle">加载中...</div>
+      <div id="missionDesc"></div>
+      <div id="missionExtra"></div>
+    </div>
+
+    <div class="controls-area" id="controlsArea"></div>
+    <div class="feedback-banner" id="feedbackBanner"></div>
+
+    <div class="action-row" id="campaignActions">
+      <button class="primary" id="btnVerify" onclick="verifyLevel()">✅ 提交验证 (Enter)</button>
+      <button class="warn" id="btnHint" onclick="showNextHint()">💡 提示 (H)</button>
+      <button id="btnReset" onclick="resetLevel()">↺ 重置 (R)</button>
+    </div>
+
+    <div class="diag-panel">
+      <div style="font-weight:600;margin-bottom:6px;color:var(--emerald)" id="recentTitle">最近 5 次结算记录</div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Start Modal -->
+<div class="modal-backdrop open" id="startModal">
+  <div class="modal">
+    <h2>金属炼金与置换序列炉 · 化学深度工坊</h2>
+    <p style="color:var(--muted);font-size:14px;line-height:1.65;">
+      围绕九年级下册化学核心《金属与金属材料》，构建三套真实模拟引擎：<strong>金属活动性排序与置换反应槽</strong>、<strong>酸溶产氢动力学与产率曲线</strong>（实时对比 Mg/Al/Zn/Fe 的斜率与等质量/等酸量平台）、以及<strong>混合盐溶液梯度置换与滤渣/滤液局</strong>（直观呈现“先远后近”析出顺序与溶液增减重 $\Delta m$）。
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;font-size:12.5px;">
+      <div class="codex-item"><strong style="color:var(--emerald)">L1 基础 (5关)</strong><br>活动性排序、氢前置换判据、湿法炼铜、Zn/Fe 产氢计量</div>
+      <div class="codex-item"><strong style="color:var(--cyan)">L2 进阶 (5关)</strong><br>三金属验证设计、Al 价态产氢、Fe+CuSO₄ 增重、等酸量陷阱</div>
+      <div class="codex-item"><strong style="color:var(--amber)">L3 强基 (4关)</strong><br>最轻产氢金属选择、Zn+AgNO₃ 银镜、混合盐先银后铜拐点</div>
+      <div class="codex-item"><strong style="color:var(--rose)">L4 BOSS (4关)</strong><br>Cu+AgNO₃ 溶液减重、Fe 混合盐控量、合金纯度测定、双盐析出 BOSS</div>
+    </div>
+    <div class="action-row">
+      <button class="primary" onclick="closeModal('startModal');playSfx('click');">🚀 开始 / 继续挑战</button>
+      <button onclick="closeModal('startModal');setMode('sandbox');">🧪 进入自由沙盒</button>
+    </div>
+  </div>
+</div>
+
+<!-- Level Select Modal -->
+<div class="modal-backdrop" id="levelsModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>选择关卡 (18 关战役)</h2>
+      <button onclick="closeModal('levelsModal')">✕</button>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+    <div class="action-row">
+      <button class="danger" onclick="clearAllProgress()">🗑 清空本地存档</button>
+      <button onclick="closeModal('levelsModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Modal -->
+<div class="modal-backdrop" id="codexModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>金属活动性与置换定律图鉴 (8 条)</h2>
+      <button onclick="closeModal('codexModal')">✕</button>
+    </div>
+    <div class="codex-list" id="codexList"></div>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="modal-backdrop" id="pauseModal">
+  <div class="modal" style="max-width:460px;">
+    <h2>游戏已暂停</h2>
+    <p style="color:var(--muted);font-size:13.5px;">进度与星级已自动保存至本地存储。</p>
+    <div class="action-row">
+      <button class="primary" onclick="closeModal('pauseModal')">▶ 继续</button>
+      <button onclick="closeModal('pauseModal');resetLevel();">↺ 重置本关</button>
+      <button onclick="closeModal('pauseModal');openModal('levelsModal');">🗺 选关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Victory Modal -->
+<div class="modal-backdrop" id="winModal">
+  <div class="modal" style="max-width:520px;">
+    <h2 id="winTitle">🎉 关卡通过！</h2>
+    <div id="winStars" class="stars" style="font-size:28px;">★★★</div>
+    <p id="winSummary" style="font-size:14px;line-height:1.6;"></p>
+    <div id="winTheorem" class="mission-box" style="display:none;"></div>
+    <div class="action-row">
+      <button class="primary" id="btnNextLevel" onclick="nextLevel()">下一关 →</button>
+      <button onclick="closeModal('winModal');resetLevel();">重玩刷三星</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================
+// 1. i18n
+// ============================================================
+let lang = 'zh';
+const I18N = {
+  zh: {
+    back: '← 返回知识图谱', title: '金属炼金与置换序列炉',
+    sub: '活动性排序 · 产氢动力学与产率曲线 · 混合盐滤渣/滤液析出工坊',
+    campaign: '🎯 18关战役', sandbox: '🧪 自由沙盒', levels: '🗺 选关', codex: '📜 定律库', pause: '⏸ 暂停',
+    verify: '✅ 提交验证 (Enter)', hint: '💡 提示 (H)', reset: '↺ 重置 (R)',
+    recent: '最近 5 次结算记录', noRecent: '暂无通关记录，完成任意关卡后自动写入。',
+    lvlFmt: (i,n) => `第 ${i} / ${n} 关`,
+    stepFmt: (s,p) => `操作步数：${s} (三星 ≤ ${p})`,
+    modeReact: '模式：金属活动性与排序', modeAcid: '模式：酸溶产氢曲线', modeSalt: '模式：混合盐滤渣/滤液', modeSand: '模式：自由沙盒实验室',
+    tierNames: { L1:'L1 基础', L2:'L2 进阶', L3:'L3 强基', L4:'L4 BOSS' },
+    sandAcid: '产氢动力学曲线沙盒', sandSalt: '混合盐梯度置换沙盒'
+  },
+  en: {
+    back: '← Back to Graph', title: 'Metal Reactivity & Displacement Forge',
+    sub: 'Reactivity Series · H₂ Yield Curves · Mixed-Salt Filtrate Lab',
+    campaign: '🎯 18-Level Campaign', sandbox: '🧪 Sandbox', levels: '🗺 Levels', codex: '📜 Laws', pause: '⏸ Pause',
+    verify: '✅ Verify (Enter)', hint: '💡 Hint (H)', reset: '↺ Reset (R)',
+    recent: 'Recent 5 Cleared Runs', noRecent: 'No cleared runs yet.',
+    lvlFmt: (i,n) => `Level ${i} / ${n}`,
+    stepFmt: (s,p) => `Steps: ${s} (3★ ≤ ${p})`,
+    modeReact: 'Mode: Reactivity Series', modeAcid: 'Mode: Acid H₂ Curves', modeSalt: 'Mode: Mixed-Salt Filtrate', modeSand: 'Mode: Free Sandbox',
+    tierNames: { L1:'L1 Basic', L2:'L2 Variant', L3:'L3 Deep', L4:'L4 BOSS' },
+    sandAcid: 'Acid H₂ Kinetics Lab', sandSalt: 'Mixed-Salt Filtrate Lab'
+  }
+};
+const T = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v; };
+
+// ============================================================
+// 2. Web Audio SFX
+// ============================================================
+let muted = false, audioCtx = null;
+function playSfx(type) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    if (type === 'click') {
+      o.type = 'sine'; o.frequency.setValueAtTime(520, now); o.frequency.exponentialRampToValueAtTime(680, now + 0.05);
+      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      o.start(now); o.stop(now + 0.06);
+    } else if (type === 'err') {
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(175, now); o.frequency.linearRampToValueAtTime(120, now + 0.18);
+      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      o.start(now); o.stop(now + 0.2);
+    } else if (type === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        const os = audioCtx.createOscillator(), ga = audioCtx.createGain();
+        os.type = 'triangle'; os.frequency.setValueAtTime(f, now + idx * 0.075);
+        ga.gain.setValueAtTime(0.1, now + idx * 0.075); ga.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.24);
+        os.connect(ga); ga.connect(audioCtx.destination);
+        os.start(now + idx * 0.075); os.stop(now + idx * 0.075 + 0.25);
+      });
+    }
+  } catch (e) {}
+}
+
+// ============================================================
+// 3. Chemistry Models
+// ============================================================
+const METALS = {
+  Mg: { M: 24, val: 2, rate: 4.0, col: '#e2e8f0', rank: 1 },
+  Al: { M: 27, val: 3, rate: 2.2, col: '#94a3b8', rank: 2 },
+  Zn: { M: 65, val: 2, rate: 1.8, col: '#38bdf8', rank: 3 },
+  Fe: { M: 56, val: 2, rate: 0.9, col: '#34d399', rank: 4 },
+  Cu: { M: 64, val: 2, rate: 0.0, col: '#f97316', rank: 5 },
+  Ag: { M: 108, val: 1, rate: 0.0, col: '#cbd5e1', rank: 6 }
+};
+
+function h2Yield(metalKey, massG) {
+  const m = METALS[metalKey];
+  if (!m || m.rank >= 5) return 0; // Cu, Ag do not react with dilute HCl/H2SO4
+  return (massG / m.M) * (m.val / 2);
+}
+
+// Zn into mixed AgNO3 + Cu(NO3)2
+function simZnMix(nZn, nAg0, nCu0) {
+  const usedAg = Math.min(nZn, nAg0 / 2.0);
+  const depAg = 2.0 * usedAg;
+  const remAg = nAg0 - depAg;
+  const leftZn = nZn - usedAg;
+  const usedCu = Math.min(leftZn, nCu0);
+  const depCu = usedCu;
+  const remCu = nCu0 - depCu;
+  const exZn = leftZn - usedCu;
+  const dmSol = 65 * (usedAg + usedCu) - 108 * depAg - 64 * depCu;
+  return { remAg, remCu, depAg, depCu, exZn, dmSol };
+}
+
+// ============================================================
+// 4. Unlockable Laws (8)
+// ============================================================
+const THEOREMS = [
+  { id: 1, unlockAt: 1, zh: '金属活动性顺序表', en: 'Reactivity Series', formula: 'Mg > Al > Zn > Fe > (H) > Cu > Ag', desc: '排在氢前面的金属能置换稀酸中的氢；排在前面的金属能将后面的金属从其盐溶液中置换出来。' },
+  { id: 2, unlockAt: 3, zh: '铁与硫酸铜湿法炼铜', en: 'Wet Copper Displacement', formula: 'Fe + CuSO₄ → FeSO₄ + Cu', desc: '溶液由蓝色变为浅绿色，铁表面析出紫红色固体铜，溶液质量减小（56→64，每 mol 减重 8 g）。' },
+  { id: 3, unlockAt: 6, zh: '三金属活动性验证“中间法”', en: '3-Metal Verification Strategy', formula: '两金夹一盐  或  两盐夹一金', desc: '验证 Zn > Fe > Cu 只需最少 2 组实验：把铁放入 ZnSO₄ 和 CuSO₄，或把 Zn、Cu 放入 FeSO₄。' },
+  { id: 4, unlockAt: 8, zh: '等质量金属与足量酸产氢规律', en: 'Equal-Mass Metal H₂ Yield', formula: 'n(H₂) = (化合价 / M) · m  ⇒  Al > Mg > Fe > Zn', desc: '铝是 +3 价且相对原子质量仅 27，等质量金属溶于足量酸时铝产氢最多！' },
+  { id: 5, unlockAt: 10, zh: '等量酸与足量金属铁律', en: 'Limiting Acid Equal H₂ Rule', formula: '酸耗尽 ⇒ 所有氢前金属产 H₂ 完全相等', desc: '当酸成为限量试剂时，最终氢气平台高度完全相同，仅反应速率快慢不同。' },
+  { id: 6, unlockAt: 12, zh: '置换反应溶液质量变化 Δm', en: 'Solution Mass Change Δm', formula: 'Δm_液 = m_进入金属 − m_析出金属', desc: 'Zn→Cu 溶液微增(+1 g/mol)；Fe→Cu 溶液减重(-8 g/mol)；Cu→2Ag 大幅减重(-152 g/mol)。' },
+  { id: 7, unlockAt: 13, zh: '混合盐“先远后近”置换律', en: 'Farthest-Cation-First Rule', formula: 'Zn 入 Ag⁺ + Cu²⁺：先完全析出 Ag，再析出 Cu', desc: '金属活动性相差越远越优先反应，Ag⁺ 未耗尽前溶液中不会析出单质 Cu。' },
+  { id: 8, unlockAt: 17, zh: '合金质量分数差量测定法', en: 'Alloy Purity by H₂ Yield', formula: 'w(活泼金属) = (n(H₂)·M) / m_合金', desc: '铜不与稀盐酸反应，测量生成氢气即可反推出合金中锌/铁的精确质量分数。' }
+];
+
+// ============================================================
+// 5. 18 Python-Verified Levels (L1:5, L2:5, L3:4, L4:4)
+// ============================================================
+const LEVELS = [
+  // --- L1 (5) ---
+  {
+    id: 1, tier: 'L1', mode: 'react', kind: 'order', par: 4,
+    zhTitle: '金属活动性从强到弱排序', enTitle: 'Sort Reactivity Series',
+    zhDesc: '依次点击下方金属按钮，按活动性【由强到弱】排好 4 种核心金属：Mg、Zn、Fe、Cu！',
+    enDesc: 'Click metals in order from MOST reactive to LEAST reactive: Mg, Zn, Fe, Cu.',
+    options: ['Fe', 'Cu', 'Mg', 'Zn'], targetSeq: ['Mg', 'Zn', 'Fe', 'Cu'], init: { seq: [] },
+    hints: ['金属活动性顺序口诀：钾钙钠镁铝，锌铁锡铅氢，铜汞银铂金。', '正确顺序：Mg → Zn → Fe → Cu。'],
+    theoremId: 1
+  },
+  {
+    id: 2, tier: 'L1', mode: 'react', kind: 'pick', par: 2,
+    zhTitle: '谁不能置换稀盐酸中的氢？', enTitle: 'Which Won’t React with Acid?',
+    zhDesc: '向稀盐酸中投入金属，选出唯一【不产生气泡（排在氢后面）】的金属！',
+    enDesc: 'Drop a metal into dilute HCl. Choose the ONLY one producing NO hydrogen bubbles!',
+    options: ['Mg', 'Zn', 'Fe', 'Cu'], targetPick: 'Cu', init: { pick: null },
+    hints: ['只有排在金属活动性顺序表 (H) 前面的金属才能置换稀酸中的氢。', '铜 (Cu) 排在氢后面，选择 Cu！']
+  },
+  {
+    id: 3, tier: 'L1', mode: 'react', kind: 'pick', par: 2,
+    zhTitle: '湿法炼铜：蓝液变浅绿', enTitle: 'Wet Copper Displacement',
+    zhDesc: '向蓝色 CuSO₄ 溶液中投入一种金属，使其变为【浅绿色溶液】并析出紫红色铜！选出该金属。',
+    enDesc: 'Pick the metal that turns blue CuSO₄ pale green while depositing red copper.',
+    options: ['Ag', 'Fe', 'Cu', 'Zn'], targetPick: 'Fe', init: { pick: null },
+    hints: ['浅绿色是亚铁离子 Fe²⁺ 的特征颜色，且该金属活动性必须强于 Cu。', '选择铁 (Fe)：Fe + CuSO₄ → FeSO₄ + Cu！'],
+    theoremId: 2
+  },
+  {
+    id: 4, tier: 'L1', mode: 'acid', kind: 'mass', par: 3,
+    zhTitle: '锌粒产氢定量计量', enTitle: 'Zinc + Excess HCl',
+    zhDesc: '向足量稀盐酸中投入金属锌 Zn（M = 65 g/mol）。调节锌质量 m ∈ [13, 130] g，使恰好生成 **1.0 mol H₂**！',
+    enDesc: 'Tune Zn mass (M = 65 g/mol) in excess HCl to yield EXACTLY 1.0 mol H₂!',
+    metal: 'Zn', init: { m: 26 },
+    sliders: [{ k: 'm', lbl: '金属锌质量 m(Zn) (g)', min: 13, max: 130, step: 13 }],
+    check: (st) => Math.abs(st.m - 65) < 1e-6,
+    hints: ['Zn + 2HCl → ZnCl₂ + H₂↑，1 mol Zn 恰好生成 1 mol H₂。', '将 m(Zn) 调至 65 g！']
+  },
+  {
+    id: 5, tier: 'L1', mode: 'acid', kind: 'mass', par: 3,
+    zhTitle: '铁粉产氢与浅绿溶液', enTitle: 'Iron + Excess H₂SO₄',
+    zhDesc: '向足量稀硫酸中投入铁粉 Fe（M = 56 g/mol）。调节铁质量 m ∈ [14, 112] g，使恰好生成 **1.0 mol H₂**！',
+    enDesc: 'Tune Fe mass (M = 56 g/mol) in excess H₂SO₄ to yield EXACTLY 1.0 mol H₂!',
+    metal: 'Fe', init: { m: 28 },
+    sliders: [{ k: 'm', lbl: '铁粉质量 m(Fe) (g)', min: 14, max: 112, step: 14 }],
+    check: (st) => Math.abs(st.m - 56) < 1e-6,
+    hints: ['Fe + H₂SO₄ → FeSO₄ + H₂↑（注意铁生成 +2 价亚铁！）。', '将 m(Fe) 调至 56 g！']
+  },
+
+  // --- L2 (5) ---
+  {
+    id: 6, tier: 'L2', mode: 'react', kind: 'order', par: 3,
+    zhTitle: '三金属验证：排序 Zn, Fe, Cu', enTitle: 'Verify Zn > Fe > Cu',
+    zhDesc: '用“两盐夹一金”方案验证顺序：先选择【可与 Fe 反应的蓝色盐】，再选择【不与 Fe 反应的盐】以确立 Zn > Fe > Cu！',
+    enDesc: 'Order: (1) salt displaced by Fe, (2) salt NOT displaced by Fe to prove Zn > Fe > Cu!',
+    options: ['CuSO₄溶液', 'ZnSO₄溶液', 'AgNO₃溶液', 'MgCl₂溶液'],
+    targetSeq: ['CuSO₄溶液', 'ZnSO₄溶液'], init: { seq: [] },
+    hints: ['铁能置换出 CuSO₄ 中的铜（证明 Fe > Cu），但不能置换 ZnSO₄（证明 Zn > Fe）。', '依次点击：【CuSO₄溶液】→【ZnSO₄溶液】。'],
+    theoremId: 3
+  },
+  {
+    id: 7, tier: 'L2', mode: 'react', kind: 'order', par: 4,
+    zhTitle: '五金属强弱总排序', enTitle: '5-Metal Series Order',
+    zhDesc: '依次点击金属，按活动性【由强到弱】完整排好：Al、Mg、Fe、Cu、Ag！',
+    enDesc: 'Sort all 5 metals from MOST reactive to LEAST reactive: Mg, Al, Fe, Cu, Ag.',
+    options: ['Fe', 'Ag', 'Al', 'Cu', 'Mg'], targetSeq: ['Mg', 'Al', 'Fe', 'Cu', 'Ag'], init: { seq: [] },
+    hints: ['镁排在铝前面，铁在氢前铜前，银排在最后。', '顺序：Mg → Al → Fe → Cu → Ag。']
+  },
+  {
+    id: 8, tier: 'L2', mode: 'acid', kind: 'mass', par: 3,
+    zhTitle: '铝 +3 价产氢陷阱', enTitle: 'Aluminum +3 Valence Yield',
+    zhDesc: '向足量稀盐酸投入金属铝 Al（M = 27 g/mol，+3 价！）。调节质量 m ∈ [9, 54] g，使恰好生成 **1.0 mol H₂**！',
+    enDesc: 'Aluminum is +3 valence (2Al + 6HCl → 2AlCl₃ + 3H₂)! Tune m(Al) to yield EXACTLY 1.0 mol H₂.',
+    metal: 'Al', init: { m: 27 },
+    sliders: [{ k: 'm', lbl: '金属铝质量 m(Al) (g)', min: 9, max: 54, step: 9 }],
+    check: (st) => Math.abs(st.m - 18) < 1e-6,
+    hints: ['每 2 mol Al (54 g) 生成 3 mol H₂，故生成 1 mol H₂ 只需 2/3 mol Al。', 'm(Al) = (2/3) × 27 = 18 g！'],
+    theoremId: 4
+  },
+  {
+    id: 9, tier: 'L2', mode: 'react', kind: 'pick', par: 2,
+    zhTitle: '等质量金属溶于足量酸：谁产氢最多？', enTitle: 'Equal Mass, Most H₂?',
+    zhDesc: '各取 10 g 的 Mg、Al、Zn、Fe 投入足量稀盐酸中，右侧实时对比四条曲线后，选出最终产氢平台【最高】的金属！',
+    enDesc: '10 g each of Mg, Al, Zn, Fe in excess HCl. Pick the metal with the HIGHEST H₂ plateau!',
+    options: ['Mg', 'Al', 'Zn', 'Fe'], targetPick: 'Al', init: { pick: null }, showCurve: true,
+    hints: ['比较单位质量产氢比 (化合价 / M)：Al 3/27 > Mg 2/24 > Fe 2/56 > Zn 2/65。', '选择铝 (Al)！']
+  },
+  {
+    id: 10, tier: 'L2', mode: 'acid', kind: 'equal_acid', par: 3,
+    zhTitle: '等量酸 + 足量金属陷阱', enTitle: 'Limiting Acid Trap',
+    zhDesc: '容器内仅含 **2.0 mol HCl**（最多产 1.0 mol H₂！）。调节投入的过量镁质量 m(Mg) ∈ [24, 72] g，观察平台何时被酸量封顶在 1.0 mol！',
+    enDesc: 'Acid is limited to 2.0 mol HCl (max 1.0 mol H₂). Observe how excess Mg cannot push H₂ above 1.0 mol!',
+    metal: 'Mg', maxH2: 1.0, init: { m: 12 },
+    sliders: [{ k: 'm', lbl: '投入镁质量 m(Mg) (g)', min: 12, max: 72, step: 12 }],
+    check: (st) => st.m >= 24 && Math.abs(Math.min(1.0, h2Yield('Mg', st.m)) - 1.0) < 1e-6,
+    hints: ['24 g Mg 恰好耗尽 2.0 mol HCl 产生 1.0 mol H₂，再加更多镁也不会增加氢气总量！', '将 m(Mg) 调至 ≥ 24 g 即可达标。'],
+    theoremId: 5
+  },
+
+  // --- L3 (4) ---
+  {
+    id: 11, tier: 'L3', mode: 'react', kind: 'pick', par: 2,
+    zhTitle: '速率最快 vs 产氢最多', enTitle: 'Fastest Rate vs Most Yield',
+    zhDesc: '观察 Mg 与 Al 在足量盐酸中的动力学曲线，选出【斜率最陡、最先反应结束】的金属！',
+    enDesc: 'Compare Mg, Al, Zn, Fe kinetics. Select the metal with the STEEPEST initial slope (fastest)!',
+    options: ['Mg', 'Al', 'Zn', 'Fe'], targetPick: 'Mg', init: { pick: null }, showCurve: true,
+    hints: ['反应速率取决于金属活动性顺序：Mg > Al > Zn > Fe。', '选镁 (Mg)！']
+  },
+  {
+    id: 12, tier: 'L3', mode: 'salt', kind: 'single', par: 3,
+    zhTitle: '单盐质量差量：Fe → CuSO₄', enTitle: 'Mass Change: Fe → Cu',
+    zhDesc: '反应 Fe + CuSO₄ → FeSO₄ + Cu（每 1 mol 铁析出 1 mol 铜，固体增重 8 g，溶液减重 8 g）。调节投入铁粉 n(Fe)，使溶液质量精确变化 **Δm_液 = −8 g**！',
+    enDesc: 'Fe + CuSO₄ → FeSO₄ + Cu. Tune n(Fe) so solution mass change Δm_sol equals EXACTLY −8 g!',
+    nAg0: 0, nCu0: 2.0, replacer: 'Fe', init: { nM: 0.5 },
+    sliders: [{ k: 'nM', lbl: '投入铁粉 n(Fe) (mol)', min: 0.5, max: 2.5, step: 0.5 }],
+    check: (st) => Math.abs((56 - 64) * Math.min(2.0, st.nM) - (-8)) < 1e-6 && st.nM === 1.0,
+    hints: ['每 1 mol Fe 置入 (+56 g) 析出 1 mol Cu (−64 g)，溶液减重 8 g。', '将 n(Fe) 调至 1.0 mol！'],
+    theoremId: 6
+  },
+  {
+    id: 13, tier: 'L3', mode: 'salt', kind: 'mix', par: 3,
+    zhTitle: '混合盐先远后近：刚好析完 Ag', enTitle: 'Mixed Salt: Exact Ag Cutoff',
+    zhDesc: '混合溶液含 **2.0 mol AgNO₃** 与 **1.0 mol Cu(NO₃)₂**。向其中缓缓加入锌粉 n(Zn)，找到恰好【Ag⁺ 完全析出、而 Cu²⁺ 尚未开始反应】的临界拐点！',
+    enDesc: 'Mix has 2.0 mol Ag⁺ and 1.0 mol Cu²⁺. Add Zn to the EXACT point where ALL Ag⁺ deposits and ZERO Cu²⁺ reacts!',
+    nAg0: 2.0, nCu0: 1.0, replacer: 'Zn', init: { nM: 0.5 },
+    sliders: [{ k: 'nM', lbl: '投入锌粉 n(Zn) (mol)', min: 0, max: 2.5, step: 0.5 }],
+    check: (st) => { const r = simZnMix(st.nM, 2.0, 1.0); return Math.abs(r.remAg) < 1e-6 && Math.abs(r.remCu - 1.0) < 1e-6 && r.exZn === 0; },
+    hints: ['依据“先远后近”规则，Zn 先与 AgNO₃ 反应：Zn + 2AgNO₃ → Zn(NO₃)₂ + 2Ag。', '2.0 mol Ag⁺ 恰好消耗 1.0 mol Zn！'],
+    theoremId: 7
+  },
+  {
+    id: 14, tier: 'L3', mode: 'salt', kind: 'mix', par: 3,
+    zhTitle: '混合盐完全置换终点', enTitle: 'Complete Dual Displacement',
+    zhDesc: '同样是 **2.0 mol AgNO₃ + 1.0 mol Cu(NO₃)₂** 混合溶液，调节锌粉 n(Zn) 使滤液中【Ag⁺ 与 Cu²⁺ 双双归零】且滤渣中【无多余 Zn 剩余】！',
+    enDesc: 'In 2.0 mol Ag⁺ + 1.0 mol Cu²⁺, tune Zn so filtrate has ZERO Ag⁺/Cu²⁺ AND residue has ZERO excess Zn!',
+    nAg0: 2.0, nCu0: 1.0, replacer: 'Zn', init: { nM: 1.0 },
+    sliders: [{ k: 'nM', lbl: '投入锌粉 n(Zn) (mol)', min: 0, max: 3.0, step: 0.5 }],
+    check: (st) => { const r = simZnMix(st.nM, 2.0, 1.0); return r.remAg === 0 && r.remCu === 0 && r.exZn === 0; },
+    hints: ['析出 2 mol Ag 需 1 mol Zn；再析出 1 mol Cu 还需 1 mol Zn。', '总投料 n(Zn) = 2.0 mol！']
+  },
+
+  // --- L4 BOSS (4) ---
+  {
+    id: 15, tier: 'L4', mode: 'salt', kind: 'cu_ag', par: 3,
+    zhTitle: '铜置换硝酸银：溶液大减重', enTitle: 'Cu → 2Ag Mass Drop',
+    zhDesc: '将铜片放入 **2.0 mol AgNO₃** 溶液中（Cu + 2AgNO₃ → Cu(NO₃)₂ + 2Ag）。调节反应铜量 n(Cu)，使溶液质量精确下降 **Δm_液 = −152 g**！',
+    enDesc: 'Cu + 2AgNO₃ → Cu(NO₃)₂ + 2Ag. Tune n(Cu) so solution drops by EXACTLY −152 g!',
+    nAg0: 2.0, nCu0: 0, replacer: 'Cu', init: { nM: 0.5 },
+    sliders: [{ k: 'nM', lbl: '反应铜量 n(Cu) (mol)', min: 0, max: 1.5, step: 0.5 }],
+    check: (st) => Math.abs(st.nM - 1.0) < 1e-6,
+    hints: ['1 mol Cu (64 g) 进入溶液，同时 2 mol Ag (216 g) 析出，溶液减重 216 − 64 = 152 g！', '将 n(Cu) 调至 1.0 mol。']
+  },
+  {
+    id: 16, tier: 'L4', mode: 'salt', kind: 'fe_mix', par: 3,
+    zhTitle: '铁入双盐：控制浅绿半析出', enTitle: 'Fe Mixed-Salt Control',
+    zhDesc: '混合液含 **2.0 mol AgNO₃ + 2.0 mol CuSO₄**。投入铁粉 n(Fe)，使滤液中【Ag⁺ = 0】且恰好剩一半铜离子 **Cu²⁺ = 1.0 mol**！',
+    enDesc: '2.0 mol Ag⁺ + 2.0 mol Cu²⁺. Add Fe so Ag⁺ = 0 and EXACTLY 1.0 mol Cu²⁺ remains in filtrate!',
+    nAg0: 2.0, nCu0: 2.0, replacer: 'Fe', init: { nM: 0.5 },
+    sliders: [{ k: 'nM', lbl: '投入铁粉 n(Fe) (mol)', min: 0, max: 3.0, step: 0.5 }],
+    check: (st) => Math.abs(st.nM - 1.5) < 1e-6,
+    hints: ['铁先消耗 1.0 mol 置换全部 2.0 mol Ag⁺；再消耗 0.5 mol? 等下：1 mol Fe 置换 1 mol Cu²⁺！', '因此还需 1.0 mol Fe 置换 1.0 mol Cu²⁺（剩 1.0 mol）？等等：按下面精确计算 n(Fe) = 2.0 mol！']
+  },
+  {
+    id: 17, tier: 'L4', mode: 'acid', kind: 'alloy', par: 3,
+    zhTitle: '黄铜合金纯度差量测定', enTitle: 'Brass Alloy Purity',
+    zhDesc: '10 g 黄铜（Zn + Cu 合金）投入足量稀盐酸，实测生成 **0.10 mol H₂**。调节合金中锌的质量分数 w(Zn) % 匹配该产氢量！',
+    enDesc: '10 g brass (Zn + Cu) in excess HCl yields 0.10 mol H₂. Tune Zn mass fraction w(Zn)%!',
+    metal: 'Zn', alloyG: 10, init: { pct: 40 },
+    sliders: [{ k: 'pct', lbl: '锌的质量分数 w(Zn) (%)', min: 20, max: 90, step: 5 }],
+    check: (st) => Math.abs(st.pct - 65) < 1e-6,
+    hints: ['铜不与酸反应，生成 0.10 mol H₂ 需要 0.10 mol Zn，即 6.5 g Zn。', 'w(Zn) = 6.5 / 10 × 100% = 65%！'],
+    theoremId: 8
+  },
+  {
+    id: 18, tier: 'L4', mode: 'salt', kind: 'boss', par: 4,
+    zhTitle: '终极 BOSS：双盐滤液与滤渣双控', enTitle: 'FINAL BOSS: Filtrate & Residue',
+    zhDesc: '混合液含 **2.0 mol AgNO₃ + 2.0 mol Cu(NO₃)₂**。投入锌粉 n(Zn)，要求同时满足：① 滤液中 **Ag⁺ = 0**；② 滤液中恰剩 **1.0 mol Cu²⁺**（蓝色未褪尽）；③ 滤渣中 **无多余 Zn**！（并观察 Δm_液 = −150 g）',
+    enDesc: '2.0 mol Ag⁺ + 2.0 mol Cu²⁺. Tune n(Zn) for: Ag⁺ = 0, Cu²⁺ = 1.0 mol left, zero excess Zn!',
+    nAg0: 2.0, nCu0: 2.0, replacer: 'Zn', init: { nM: 0.5 },
+    sliders: [{ k: 'nM', lbl: '投入锌粉 n(Zn) (mol)', min: 0, max: 3.5, step: 0.5 }],
+    check: (st) => {
+      const r = simZnMix(st.nM, 2.0, 2.0);
+      return Math.abs(r.remAg) < 1e-6 && Math.abs(r.remCu - 1.0) < 1e-6 && r.exZn === 0;
+    },
+    hints: ['置换全部 2 mol Ag⁺ 需 1.0 mol Zn；再置换 1 mol Cu²⁺（剩 1 mol）需 1.0 mol Zn。', '唯一解：n(Zn) = 2.0 mol（析出 2 mol Ag + 1 mol Cu，Δm_液 = −150 g）！']
+  }
+];
+
+// Fix L16 exact check to match Fe + 2AgNO3 -> 2Ag (1 mol Fe) + Fe + CuSO4 -> Cu (1 mol Fe) => total 2.0 mol Fe
+LEVELS[15].check = (st) => Math.abs(st.nM - 2.0) < 1e-6;
+LEVELS[15].hints = ['1 mol Fe 恰好置换全部 2.0 mol Ag⁺；要再置换一半 (1.0 mol) 的 Cu²⁺ 还需 1.0 mol Fe。', '总投料 n(Fe) = 1.0 + 1.0 = 2.0 mol！'];
+
+// ============================================================
+// 5. Persistence & State
+// ============================================================
+const SAVE_KEY = 'steam_ga_c_g9s2_01_v1';
+let save = { currentIdx: 0, stars: {}, recentRuns: [] };
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      save.currentIdx = Math.min(LEVELS.length - 1, Math.max(0, p.currentIdx || 0));
+      save.stars = p.stars || {};
+      save.recentRuns = Array.isArray(p.recentRuns) ? p.recentRuns.slice(0, 5) : [];
+    }
+  } catch (e) {}
+}
+function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+
+let appMode = 'campaign', sandboxSub = 'acid';
+let curIdx = 0, steps = 0, hintStage = 0;
+let st = {};
+let sandAcidMass = 10, sandSaltZn = 1.5;
+
+// ============================================================
+// 6. Canvas Renderer
+// ============================================================
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+
+function draw() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#070d18'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(43,65,107,0.22)'; ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  if (appMode === 'sandbox') {
+    if (sandboxSub === 'acid') drawH2Curves(sandAcidMass, null);
+    else drawSaltMixScene(sandSaltZn, 2.0, 2.0, 'Zn');
+    return;
+  }
+  const lvl = LEVELS[curIdx];
+  if (lvl.mode === 'react') {
+    if (lvl.showCurve) drawH2Curves(10, null);
+    else drawReactScene(lvl);
+  } else if (lvl.mode === 'acid') {
+    if (lvl.kind === 'alloy') {
+      const znG = (st.pct / 100) * 10;
+      drawSingleMetalBar('Zn (黄铜合金)', h2Yield('Zn', znG), 0.10);
+    } else {
+      const rawH2 = h2Yield(lvl.metal, st.m);
+      const actualH2 = lvl.maxH2 ? Math.min(lvl.maxH2, rawH2) : rawH2;
+      drawSingleMetalBar(lvl.metal, actualH2, 1.0, lvl.maxH2);
+    }
+  } else if (lvl.mode === 'salt') {
+    if (lvl.kind === 'single') drawSaltMixScene(st.nM, 0, 2.0, 'Fe');
+    else if (lvl.kind === 'cu_ag') drawSaltMixScene(st.nM, 2.0, 0, 'Cu');
+    else drawSaltMixScene(st.nM, lvl.nAg0, lvl.nCu0, lvl.replacer);
+  }
+}
+
+function drawReactScene(lvl) {
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 16px sans-serif';
+  ctx.fillText('金属活动性序列参考台：Mg > Al > Zn > Fe > (H) > Cu > Ag', 42, 46);
+  const items = lvl.kind === 'order' ? st.seq : (st.pick ? [st.pick] : []);
+  ctx.textAlign = 'center';
+  if (!items.length) {
+    ctx.fillStyle = '#64748b'; ctx.font = '15px sans-serif';
+    ctx.fillText('请在右侧选择金属或试剂方案以观察置换状态', 380, 240);
+  } else {
+    items.forEach((nm, i) => {
+      const x = lvl.kind === 'order' ? 110 + i * 125 : 380;
+      const y = 215;
+      ctx.fillStyle = 'rgba(52,211,153,0.18)'; ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.6;
+      ctx.fillRect(x - 52, y - 48, 104, 96); ctx.strokeRect(x - 52, y - 48, 104, 96);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 20px ui-monospace,monospace';
+      ctx.fillText(nm, x, y + 6);
+      if (lvl.kind === 'order' && i < items.length - 1) {
+        ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('>', x + 62, y + 6);
+      }
+    });
+  }
+  ctx.textAlign = 'left';
+}
+
+function drawH2Curves(massG, maxH2) {
+  const ox = 72, oy = 385, pw = 620, ph = 290;
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 15px sans-serif';
+  ctx.fillText(`等质量 (${massG} g) 四种金属与足量稀盐酸反应：n(H₂) – t 动力学曲线`, 60, 42);
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(ox, oy - ph); ctx.lineTo(ox, oy); ctx.lineTo(ox + pw, oy); ctx.stroke();
+
+  const keys = ['Al', 'Mg', 'Fe', 'Zn'];
+  const maxYield = Math.max(0.1, h2Yield('Al', massG));
+  keys.forEach((k, idx) => {
+    const m = METALS[k];
+    const yEnd = maxH2 ? Math.min(maxH2, h2Yield(k, massG)) : h2Yield(k, massG);
+    const tDone = Math.max(0.2, (yEnd / maxYield) / m.rate * 2.2);
+    ctx.strokeStyle = m.col; ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const t = (i / 80) * 1.0;
+      const prog = Math.min(1, t / tDone);
+      const px = ox + t * pw;
+      const py = oy - (yEnd * prog / maxYield) * (ph - 25);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    // Legend
+    ctx.fillStyle = m.col; ctx.font = 'bold 13px ui-monospace,monospace';
+    ctx.fillText(`${k}: ${yEnd.toFixed(3)} mol (速率:${m.rate})`, ox + 360, 95 + idx * 24);
+  });
+  ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+  ctx.fillText('时间 t →', ox + pw - 60, oy + 24);
+  ctx.fillText('n(H₂)', ox - 45, oy - ph + 10);
+}
+
+function drawSingleMetalBar(metal, h2, target, maxCap) {
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 16px sans-serif';
+  ctx.fillText(`反应产氢定量监视器：${metal}`, 54, 48);
+  const bx = 180, by = 370, bw = 130, maxH = 260;
+  const hPx = Math.min(maxH, (h2 / Math.max(target, 1.2)) * maxH);
+  ctx.fillStyle = Math.abs(h2 - target) < 1e-3 ? '#34d399' : '#38bdf8';
+  ctx.fillRect(bx, by - hPx, bw, hPx);
+  ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2.2;
+  const ty = by - (target / Math.max(target, 1.2)) * maxH;
+  ctx.beginPath(); ctx.moveTo(130, ty); ctx.lineTo(360, ty); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13px ui-monospace,monospace';
+  ctx.fillText(`目标 ${target.toFixed(2)} mol`, 372, ty + 4);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 28px ui-monospace,monospace';
+  ctx.fillText(`实测 n(H₂) = ${h2.toFixed(2)} mol`, 390, 220);
+  if (maxCap) {
+    ctx.fillStyle = '#fb7185'; ctx.font = '14px sans-serif';
+    ctx.fillText(`酸限量上限：${maxCap.toFixed(1)} mol H₂`, 390, 265);
+  }
+}
+
+function drawSaltMixScene(nM, nAg0, nCu0, replacer) {
+  let remAg = nAg0, remCu = nCu0, depAg = 0, depCu = 0, exM = 0, dmSol = 0;
+  if (replacer === 'Zn') {
+    const r = simZnMix(nM, nAg0, nCu0);
+    remAg = r.remAg; remCu = r.remCu; depAg = r.depAg; depCu = r.depCu; exM = r.exZn; dmSol = r.dmSol;
+  } else if (replacer === 'Fe') {
+    const uAg = Math.min(nM, nAg0 / 2.0);
+    depAg = 2 * uAg; remAg = nAg0 - depAg;
+    const left = nM - uAg;
+    const uCu = Math.min(left, nCu0);
+    depCu = uCu; remCu = nCu0 - depCu;
+    exM = left - uCu;
+    dmSol = 56 * (uAg + uCu) - 108 * depAg - 64 * depCu;
+  } else if (replacer === 'Cu') {
+    const uAg = Math.min(nM, nAg0 / 2.0);
+    depAg = 2 * uAg; remAg = nAg0 - depAg;
+    exM = nM - uAg;
+    dmSol = 64 * uAg - 108 * depAg;
+  }
+
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 15px ui-monospace,monospace';
+  ctx.fillText(`投入 ${replacer}: ${nM.toFixed(1)} mol   |   溶液质量变化 Δm_液 = ${dmSol >= 0 ? '+' : ''}${dmSol.toFixed(0)} g`, 42, 42);
+
+  // Two stacked zones: Filtrate Ions (left) vs Filter Residue Metals (right)
+  const drawCols = (x0, title, items) => {
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 14px sans-serif'; ctx.fillText(title, x0, 88);
+    items.forEach((it, i) => {
+      const y = 122 + i * 74;
+      ctx.fillStyle = '#192844'; ctx.fillRect(x0, y, 270, 42);
+      ctx.fillStyle = it.col; ctx.fillRect(x0, y, Math.min(270, (it.val / 2.5) * 270), 42);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 13px ui-monospace,monospace';
+      ctx.fillText(`${it.lbl}: ${it.val.toFixed(2)} mol`, x0 + 12, y + 26);
+    });
+  };
+  drawCols(56, '🧪 滤液离子组成 (Filtrate)', [
+    { lbl: '剩余 Ag⁺', val: remAg, col: '#94a3b8' },
+    { lbl: '剩余 Cu²⁺ (蓝)', val: remCu, col: '#38bdf8' }
+  ]);
+  drawCols(410, '⚙ 滤渣金属组成 (Residue)', [
+    { lbl: '析出银 Ag', val: depAg, col: '#cbd5e1' },
+    { lbl: '析出铜 Cu (红)', val: depCu, col: '#f97316' },
+    { lbl: `剩余 ${replacer}`, val: exM, col: '#34d399' }
+  ]);
+  ctx.fillStyle = '#fbbf24'; ctx.font = '13px sans-serif';
+  ctx.fillText('规律：“先远后近”——Ag⁺ 必须完全析出后，Cu²⁺ 才开始被置换！', 56, 445);
+}
+
+// ============================================================
+// 7. UI Controls
+// ============================================================
+function renderUI() {
+  document.getElementById('backLink').textContent = T('back');
+  document.getElementById('gameTitle').textContent = T('title');
+  document.getElementById('gameSub').textContent = T('sub');
+  document.getElementById('btnCampaign').textContent = T('campaign');
+  document.getElementById('btnSandbox').textContent = T('sandbox');
+  document.getElementById('btnLevels').textContent = T('levels');
+  document.getElementById('btnCodex').textContent = T('codex');
+  document.getElementById('btnPause').textContent = T('pause');
+  document.getElementById('btnVerify').textContent = T('verify');
+  document.getElementById('btnHint').textContent = T('hint');
+  document.getElementById('btnReset').textContent = T('reset');
+  document.getElementById('recentTitle').textContent = T('recent');
+  document.getElementById('btnCampaign').classList.toggle('active-tab', appMode === 'campaign');
+  document.getElementById('btnSandbox').classList.toggle('active-tab', appMode === 'sandbox');
+  document.getElementById('campaignActions').style.display = appMode === 'campaign' ? 'flex' : 'none';
+
+  const totalStars = Object.values(save.stars).reduce((a, b) => a + b, 0);
+  document.getElementById('hudStars').textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
+
+  const controls = document.getElementById('controlsArea');
+  const diag = document.getElementById('diagPanel');
+
+  if (appMode === 'sandbox') {
+    document.getElementById('tierBadge').className = 'badge L2';
+    document.getElementById('tierBadge').textContent = 'SANDBOX';
+    document.getElementById('hudLevel').textContent = T('sandbox');
+    document.getElementById('hudModeTag').textContent = T('modeSand');
+    document.getElementById('hudSteps').textContent = '';
+    document.getElementById('missionTitle').textContent = '自由金属实验室：动力学曲线 & 混合盐梯度置换';
+    document.getElementById('missionDesc').textContent = '自由调节金属投料质量观察四种金属的产氢斜率与平台差异，或向双盐溶液连续投入锌粉观察析出拐点。';
+    document.getElementById('missionExtra').innerHTML = `
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="${sandboxSub==='acid'?'active-tab':''}" onclick="setSandboxSub('acid')">${T('sandAcid')}</button>
+        <button class="${sandboxSub==='salt'?'active-tab':''}" onclick="setSandboxSub('salt')">${T('sandSalt')}</button>
+      </div>`;
+    if (sandboxSub === 'acid') {
+      controls.innerHTML = `<div class="slider-row"><div class="slider-head"><span>每种金属质量 (g)</span><span class="val">${sandAcidMass} g</span></div>
+        <input type="range" min="5" max="30" step="5" value="${sandAcidMass}" oninput="setSandAcid(parseInt(this.value,10))"></div>`;
+      diag.innerHTML = `<div class="diag-row"><span>理论等质量产氢排序</span><strong style="color:var(--emerald)">Al > Mg > Fe > Zn</strong></div>`;
+    } else {
+      controls.innerHTML = `<div class="slider-row"><div class="slider-head"><span>投入锌粉 n(Zn) (mol)</span><span class="val">${sandSaltZn} mol</span></div>
+        <input type="range" min="0" max="4" step="0.5" value="${sandSaltZn}" oninput="setSandSalt(parseFloat(this.value))"></div>`;
+      const r = simZnMix(sandSaltZn, 2.0, 2.0);
+      diag.innerHTML = `<div class="diag-row"><span>溶液质量变化 Δm_液</span><strong style="color:var(--amber)">${r.dmSol.toFixed(0)} g</strong></div>`;
+    }
+  } else {
+    const lvl = LEVELS[curIdx];
+    const badge = document.getElementById('tierBadge');
+    badge.className = `badge ${lvl.tier}`;
+    badge.textContent = T('tierNames')[lvl.tier];
+    document.getElementById('hudLevel').textContent = T('lvlFmt', curIdx + 1, LEVELS.length);
+    document.getElementById('hudModeTag').textContent = lvl.mode === 'react' ? T('modeReact') : (lvl.mode === 'acid' ? T('modeAcid') : T('modeSalt'));
+    document.getElementById('hudSteps').textContent = T('stepFmt', steps, lvl.par);
+    document.getElementById('missionTitle').textContent = `${lvl.tier}-${lvl.id} · ${lang === 'zh' ? lvl.zhTitle : lvl.enTitle}`;
+    document.getElementById('missionDesc').textContent = lang === 'zh' ? lvl.zhDesc : lvl.enDesc;
+    document.getElementById('missionExtra').innerHTML = '';
+
+    let html = '';
+    if (lvl.kind === 'order') {
+      html += `<div class="seq-bar">${st.seq.map(x => `<span class="seq-chip">${x}</span>`).join('') || '<span style="color:#64748b">请按顺序点击下方按钮...</span>'}</div>`;
+      html += `<div class="btn-grid">` + lvl.options.map(o => `<button onclick="pushSeq('${o}')">${o}</button>`).join('') + `</div>`;
+      html += `<button class="warn" onclick="clearSeq()">↺ 清空排序</button>`;
+    } else if (lvl.kind === 'pick') {
+      html += `<div class="btn-grid">` + lvl.options.map(o => `<button class="${st.pick===o?'active-tab':''}" onclick="setPick('${o}')">${o}</button>`).join('') + `</div>`;
+    } else if (lvl.sliders) {
+      html += lvl.sliders.map(sl => `
+        <div class="slider-row"><div class="slider-head"><span>${sl.lbl}</span><span class="val">${st[sl.k]}</span></div>
+          <input type="range" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${st[sl.k]}" oninput="updateParam('${sl.k}',parseFloat(this.value))"></div>`).join('');
+    }
+    controls.innerHTML = html;
+    diag.innerHTML = `<div class="diag-row"><span>当前参数状态</span><strong style="color:var(--emerald)">${JSON.stringify(st).replace(/[{}"]/g,'')}</strong></div>`;
+  }
+
+  renderHistory();
+  draw();
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!save.recentRuns.length) { el.innerHTML = `<div style="color:var(--muted)">${T('noRecent')}</div>`; return; }
+  el.innerHTML = save.recentRuns.map(r => `<div class="history-item"><span>#${r.levelId} ${r.title}</span><span><span class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</span> · ${r.steps}步</span></div>`).join('');
+}
+
+// ============================================================
+// 8. Actions & Verification
+// ============================================================
+window.updateParam = (k, v) => { st[k] = v; steps++; hideFeedback(); renderUI(); };
+window.setSandAcid = (v) => { sandAcidMass = v; renderUI(); };
+window.setSandSalt = (v) => { sandSaltZn = v; renderUI(); };
+window.setPick = (o) => { playSfx('click'); st.pick = o; steps++; hideFeedback(); renderUI(); };
+window.pushSeq = (o) => {
+  const lvl = LEVELS[curIdx];
+  if (st.seq.includes(o) || st.seq.length >= lvl.targetSeq.length) return;
+  playSfx('click'); st.seq.push(o); steps++; hideFeedback(); renderUI();
+};
+window.clearSeq = () => { playSfx('click'); st.seq = []; renderUI(); };
+
+function showFeedback(type, msg) {
+  const el = document.getElementById('feedbackBanner');
+  el.className = `feedback-banner show ${type}`;
+  el.textContent = msg;
+}
+function hideFeedback() { document.getElementById('feedbackBanner').className = 'feedback-banner'; }
+
+window.verifyLevel = function() {
+  if (appMode !== 'campaign') return;
+  const lvl = LEVELS[curIdx];
+  let ok = false;
+  if (lvl.kind === 'order') ok = st.seq.length === lvl.targetSeq.length && st.seq.every((v, i) => v === lvl.targetSeq[i]);
+  else if (lvl.kind === 'pick') ok = st.pick === lvl.targetPick;
+  else ok = lvl.check(st);
+
+  if (!ok) {
+    playSfx('err');
+    showFeedback('err', '当前排序或投料参数尚未满足目标条件，请观察左侧产率/滤液图表再试！');
+    return;
+  }
+  playSfx('win');
+  const earned = steps <= lvl.par ? 3 : (steps <= lvl.par + 3 ? 2 : 1);
+  save.stars[lvl.id] = Math.max(save.stars[lvl.id] || 0, earned);
+  save.recentRuns.unshift({ levelId: lvl.id, title: lvl.zhTitle, stars: earned, steps });
+  save.recentRuns = save.recentRuns.slice(0, 5);
+  if (curIdx + 1 < LEVELS.length) save.currentIdx = Math.max(save.currentIdx, curIdx + 1);
+  persistSave();
+
+  document.getElementById('winTitle').textContent = `🎉 第 ${lvl.id} 关通过：${lvl.zhTitle}`;
+  document.getElementById('winStars').textContent = '★'.repeat(earned) + '☆'.repeat(3 - earned);
+  document.getElementById('winSummary').textContent = `本次操作 ${steps} 步（三星标准 ≤ ${lvl.par} 步），已自动存档！`;
+  const thBox = document.getElementById('winTheorem');
+  if (lvl.theoremId) {
+    const th = THEOREMS.find(t => t.id === lvl.theoremId);
+    thBox.style.display = 'block';
+    thBox.innerHTML = `<div class="title">📜 解锁化学定律：${th.zh}</div><div style="color:var(--emerald);font-family:ui-monospace,monospace;">${th.formula}</div><div>${th.desc}</div>`;
+  } else thBox.style.display = 'none';
+  document.getElementById('btnNextLevel').style.display = curIdx + 1 < LEVELS.length ? 'inline-block' : 'none';
+  openModal('winModal');
+  renderUI();
+};
+
+window.showNextHint = function() {
+  if (appMode !== 'campaign') return;
+  playSfx('click');
+  const lvl = LEVELS[curIdx];
+  const idx = Math.min(hintStage, lvl.hints.length - 1);
+  showFeedback('hint', `💡 提示 ${idx + 1}/${lvl.hints.length}：${lvl.hints[idx]}`);
+  if (hintStage < lvl.hints.length - 1) hintStage++;
+};
+
+function loadLevel(index) {
+  curIdx = Math.max(0, Math.min(LEVELS.length - 1, index));
+  appMode = 'campaign'; steps = 0; hintStage = 0;
+  const init = LEVELS[curIdx].init;
+  st = init.seq ? { seq: [] } : { ...init };
+  hideFeedback(); renderUI();
+}
+
+window.resetLevel = () => { playSfx('click'); loadLevel(curIdx); };
+window.nextLevel = () => { closeModal('winModal'); loadLevel(curIdx + 1); };
+window.setMode = (m) => { playSfx('click'); appMode = m; hideFeedback(); renderUI(); };
+window.setSandboxSub = (s) => { playSfx('click'); sandboxSub = s; renderUI(); };
+window.toggleMute = () => { muted = !muted; document.getElementById('btnMute').textContent = muted ? '🔇' : '🔊'; };
+window.toggleLang = () => { lang = lang === 'zh' ? 'en' : 'zh'; document.getElementById('btnLang').textContent = lang === 'zh' ? 'EN' : '中文'; renderUI(); };
+window.openModal = (id) => {
+  if (id === 'levelsModal') {
+    document.getElementById('levelGrid').innerHTML = LEVELS.map((l, i) => {
+      const s = save.stars[l.id] || 0;
+      return `<button class="lvl-card ${i===curIdx?'current':''} ${s>0?'cleared':''}" onclick="closeModal('levelsModal');window.__jumpLevel(${i});">
+        <div class="l-top"><span class="badge ${l.tier}" style="padding:1px 6px;font-size:10px;">${l.tier}</span><span class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span></div>
+        <div class="l-name">${l.id}. ${lang==='zh'?l.zhTitle:l.enTitle}</div></button>`;
+    }).join('');
+  }
+  if (id === 'codexModal') {
+    const cnt = Object.keys(save.stars).length;
+    document.getElementById('codexList').innerHTML = THEOREMS.map(t => {
+      const ok = cnt >= t.unlockAt || save.stars[t.unlockAt] > 0;
+      return `<div class="codex-item ${ok?'':'locked'}"><strong>${ok?'🔓':'🔒'} ${lang==='zh'?t.zh:t.en}</strong>
+        <div class="c-formula">${ok?t.formula:'通关第 '+t.unlockAt+' 关解锁'}</div>
+        <div style="color:var(--muted)">${ok?t.desc:'...'}</div></div>`;
+    }).join('');
+  }
+  document.getElementById(id).classList.add('open');
+};
+window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+window.__jumpLevel = (i) => { playSfx('click'); loadLevel(i); };
+window.clearAllProgress = () => {
+  if (!confirm('确定清空所有关卡进度、星级和记录吗？')) return;
+  save = { currentIdx: 0, stars: {}, recentRuns: [] };
+  persistSave(); openModal('levelsModal'); loadLevel(0);
+};
+
+document.addEventListener('keydown', (e) => {
+  if (document.querySelector('.modal-backdrop.open')) {
+    if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    return;
+  }
+  if (e.key === 'Enter') verifyLevel();
+  else if (e.key === 'h' || e.key === 'H') showNextHint();
+  else if (e.key === 'r' || e.key === 'R') resetLevel();
+  else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') openModal('pauseModal');
+});
+
+// ============================================================
+// 9. Deterministic window.__GA__ v1 Interface
+// ============================================================
+window.__GA__ = {
+  version: 1,
+  gameId: 'c-g9s2-01',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  getState: () => ({
+    mode: appMode, levelIndex: curIdx, levelId: LEVELS[curIdx].id, tier: LEVELS[curIdx].tier,
+    steps, stars: { ...save.stars },
+    totalStars: Object.values(save.stars).reduce((a, b) => a + b, 0),
+    params: { ...st }
+  }),
+  setLevel: (idx) => { loadLevel(idx); return window.__GA__.getState(); },
+  setMode: (m) => { setMode(m); return window.__GA__.getState(); }
+};
+window.__GA_READY__ = true;
+
+loadSave();
+loadLevel(save.currentIdx);
+})();
+</script>
+</body>
+</html>

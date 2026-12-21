@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>酸碱中和滴定与 pH 曲线工坊 · Acid-Base Titration Lab</title>
+<style>
+  :root {
+    --bg: #080d19; --panel: #10192b; --panel-2: #17243d; --border: #253759;
+    --text: #e8eef9; --muted: #91a6c9; --accent: #38bdf8; --acid: #fb7185;
+    --base: #a78bfa; --neutral: #34d399; --warn: #fbbf24;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.45; }
+  button, input, select { font-family: inherit; }
+  button {
+    cursor: pointer; border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    border-radius: 10px; padding: 8px 12px; min-height: 40px; font-weight: 600;
+    transition: transform .08s ease, background .15s ease, border-color .15s ease;
+  }
+  button:hover { border-color: var(--accent); background: #203152; }
+  button:active { transform: scale(0.97); }
+  button.primary { background: linear-gradient(135deg, #ec4899, #6366f1); border-color: #f472b6; color: #fff; }
+  button.ghost { background: transparent; }
+  button.warn { background: rgba(251,191,36,.14); border-color: var(--warn); color: #fde68a; }
+  button.danger { background: rgba(251,113,133,.14); border-color: var(--acid); color: #fecdd3; }
+
+  .app { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; max-width: 1480px; margin: 0 auto; }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px; background: rgba(16,25,43,.94); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 20; backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link {
+    text-decoration: none; color: var(--muted); font-size: 13px; font-weight: 600;
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2);
+    display: inline-flex; align-items: center; min-height: 36px;
+  }
+  .back-link:hover { color: var(--text); border-color: var(--accent); }
+  h1 { margin: 0; font-size: 16px; }
+  .sub { font-size: 11.5px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pill { padding: 4px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .pill.stars { color: var(--warn); }
+
+  main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(330px, 0.95fr); gap: 12px; padding: 12px; align-items: start; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; padding: 8px; gap: 10px; } button { min-height: 44px; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .canvas-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--panel-2);
+  }
+  .mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mode-tabs button { min-height: 34px; padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+  .mode-tabs button.active { background: rgba(56,189,248,.18); border-color: var(--accent); color: #e0f2fe; }
+  .canvas-wrap {
+    position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 300px;
+    background: radial-gradient(circle at 50% 42%, #15213d, #070c17 80%);
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .canvas-hud { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+  .hud-badge { background: rgba(8,13,25,.84); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-family: var(--mono); font-size: 11.5px; }
+  .telemetry {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+    padding: 10px 12px; border-top: 1px solid var(--border); background: #0a1120;
+  }
+  @media (max-width: 600px) { .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .metric { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 7px 9px; }
+  .metric .k { font-size: 11px; color: var(--muted); }
+  .metric .v { font-family: var(--mono); font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .v.acid { color: var(--acid); } .v.base { color: var(--base); } .v.neutral { color: var(--neutral); } .v.warn { color: var(--warn); }
+
+  .side { display: flex; flex-direction: column; gap: 10px; }
+  .panel-body { padding: 12px 14px; }
+  .tier-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; font-family: var(--mono); margin-right: 6px; }
+  .t-L1 { background: rgba(52,211,153,.18); color: #6ee7b7; border: 1px solid rgba(52,211,153,.4); }
+  .t-L2 { background: rgba(56,189,248,.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,.4); }
+  .t-L3 { background: rgba(167,139,250,.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,.4); }
+  .t-L4 { background: rgba(251,113,133,.18); color: #fecdd3; border: 1px solid rgba(251,113,133,.4); }
+  .level-title { font-size: 16px; font-weight: 700; margin: 6px 0 4px; }
+  .eq-box { font-family: var(--mono); font-size: 13px; color: #bae6fd; background: #09101f; border: 1px dashed #2e436d; border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
+  .prompt-text { color: #dbe7f7; margin: 6px 0 10px; }
+
+  .slider-row { display: grid; grid-template-columns: 86px 1fr 64px; align-items: center; gap: 8px; margin: 7px 0; }
+  .slider-row label { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .slider-row input[type=range] { width: 100%; accent-color: #ec4899; height: 24px; }
+  .slider-row .val { font-family: var(--mono); font-size: 12px; text-align: right; background: #09101f; border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; }
+
+  .ph-bar {
+    height: 10px; border-radius: 999px; margin: 8px 0 4px; position: relative;
+    background: linear-gradient(90deg, #ef4444 0%, #f97316 20%, #eab308 38%, #22c55e 50%, #06b6d4 65%, #3b82f6 80%, #9333ea 100%);
+  }
+  .ph-pin {
+    position: absolute; top: -3px; width: 6px; height: 16px; border-radius: 3px;
+    background: #fff; border: 1px solid #000; transform: translateX(-50%); transition: left .12s ease;
+  }
+
+  .inputs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; margin: 10px 0; }
+  .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-family: var(--mono); }
+  .field input { width: 100%; background: #09101f; color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-family: var(--mono); font-size: 14px; min-height: 40px; }
+  .field input:focus { outline: none; border-color: var(--accent); }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .btn-row > button { flex: 1 1 auto; }
+  .feedback { margin-top: 10px; padding: 9px 11px; border-radius: 10px; font-size: 13px; border: 1px solid var(--border); background: #0a1120; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { border-color: var(--neutral); background: rgba(52,211,153,.1); color: #bbf7d0; }
+  .feedback.err { border-color: var(--acid); background: rgba(251,113,133,.1); color: #fecdd3; }
+  .feedback.hint { border-color: var(--warn); background: rgba(251,191,36,.09); color: #fef08a; }
+  .sb-readout { font-family: var(--mono); font-size: 12px; background: #09101f; border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; margin-top: 8px; display: grid; gap: 4px; }
+
+  .runs-list { display: grid; gap: 6px; margin-top: 8px; }
+  .run-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); font-family: var(--mono); font-size: 12px; }
+  .sr-hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .hidden { display: none !important; }
+
+  .overlay { position: fixed; inset: 0; z-index: 60; background: rgba(4,8,16,.84); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 14px; }
+  .overlay.show { display: flex; }
+  .modal { width: min(760px, 100%); max-height: 90vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+  .modal h2 { margin: 0 0 8px; font-size: 20px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; }
+  .lvl-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 9px; border-radius: 12px; text-align: left; min-height: 68px; }
+  .lvl-btn.active { border-color: var(--accent); background: rgba(56,189,248,.16); }
+  .lvl-btn.done { border-color: rgba(52,211,153,.55); }
+  .lvl-btn .id { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .lvl-btn .nm { font-size: 12px; line-height: 1.25; }
+  .lvl-btn .st { font-size: 12px; color: var(--warn); }
+  .codex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; }
+  .codex-item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+  .codex-item h4 { margin: 0 0 4px; font-size: 13.5px; color: var(--acid); }
+  .codex-item .fx { font-family: var(--mono); font-size: 12px; color: #e2e8f0; margin-bottom: 4px; }
+  .codex-item p { margin: 0; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <a class="back-link" href="../../index.html" id="backLink">← 返回总览</a>
+      <div>
+        <h1 id="appTitle">酸碱中和滴定与 pH 曲线工坊</h1>
+        <div class="sub" id="appSub">c-g9s2-03 · H⁺+OH⁻→H₂O 滴定、指示剂变色与中和热 · 18关</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="progPill">0 / 18</span>
+      <span class="pill stars" id="starPill">★ 0 / 54</span>
+      <button id="btnLevels" class="ghost">选关</button>
+      <button id="btnSandbox" class="ghost">沙盒</button>
+      <button id="btnCodex" class="ghost">原理图鉴</button>
+      <button id="btnPause" class="ghost">暂停</button>
+      <button id="btnMute" class="ghost">🔊</button>
+      <button id="btnLang" class="ghost">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="canvas-toolbar">
+        <div class="mode-tabs" id="viewTabs">
+          <button data-mode="campaign" class="active" id="tabCampaign">战役关卡</button>
+          <button data-mode="sandbox-titrate" id="tabSbTitrate">沙盒：强/弱酸滴定曲线</button>
+          <button data-mode="sandbox-mix" id="tabSbMix">沙盒：中和热与配比</button>
+        </div>
+        <button id="btnResetView" style="min-height:32px;padding:4px 9px;font-size:12px;">重置参数</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="sceneCanvas"></canvas>
+        <div class="canvas-hud">
+          <div class="hud-badge" id="hudEngine">ENGINE: titrate</div>
+          <div class="hud-badge" id="hudRxn">H⁺ + OH⁻ → H₂O</div>
+          <div class="hud-badge" id="hudInd">酚酞：无色</div>
+        </div>
+      </div>
+      <div class="telemetry">
+        <div class="metric"><div class="k" id="tk1">实时 pH</div><div class="v neutral" id="tv1">7.00</div></div>
+        <div class="metric"><div class="k" id="tk2">剩余离子</div><div class="v acid" id="tv2">—</div></div>
+        <div class="metric"><div class="k" id="tk3">已加滴定液 V</div><div class="v base" id="tv3">0.0 mL</div></div>
+        <div class="metric"><div class="k" id="tk4">温升 / 电导 / 指标</div><div class="v warn" id="tv4">—</div></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card" id="campaignPanel">
+        <div class="panel-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <span class="tier-chip t-L1" id="lvlTier">L1</span>
+              <span style="font-family:var(--mono);font-size:12px;color:var(--muted);" id="lvlCode">L1-1 · 1 / 18</span>
+            </div>
+            <div style="font-size:12px;color:var(--warn);" id="lvlBest">☆☆☆</div>
+          </div>
+          <div class="level-title" id="lvlTitle">pH 与酸碱性直觉</div>
+          <div class="eq-box" id="lvlEq">25°C, Kw = [H⁺][OH⁻] = 10⁻¹⁴</div>
+          <div class="prompt-text" id="lvlPrompt"></div>
+          <div id="campaignSliders"></div>
+          <div class="ph-bar"><div class="ph-pin" id="phPin" style="left:50%;"></div></div>
+          <div class="inputs-grid" id="answerInputs"></div>
+          <div class="btn-row">
+            <button class="primary" id="btnSubmit">提交验证</button>
+            <button class="warn" id="btnHint">提示 (0/2)</button>
+            <button id="btnRetry">重玩本关</button>
+            <button id="btnNext">下一关 →</button>
+          </div>
+          <div class="sr-hint" id="metaLine"></div>
+          <div class="feedback" id="feedbackBox"></div>
+        </div>
+      </section>
+
+      <section class="card hidden" id="sandboxPanel">
+        <div class="panel-body">
+          <div class="level-title" id="sbTitle">自由实验室 · 强/弱酸碱滴定</div>
+          <div class="prompt-text" id="sbDesc" style="margin-bottom:8px;">自由调节酸/碱浓度、滴定体积与弱酸 pKa，实时观察滴定突跃、指示剂变色与中和放热温升。</div>
+          <div id="sbControls"></div>
+          <div class="sb-readout" id="sbReadout"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="panel-body" style="padding:10px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <strong style="font-size:13px;" id="recentTitle">最近 5 次结算记录</strong>
+            <button id="btnClearSave" class="danger" style="min-height:30px;padding:3px 8px;font-size:11.5px;">清空存档</button>
+          </div>
+          <div class="runs-list" id="recentRuns"></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<div class="overlay show" id="startOverlay">
+  <div class="modal" style="max-width:600px;">
+    <div style="margin-bottom:8px;"><span class="tier-chip t-L2">CHEMISTRY · G9S2</span><span class="tier-chip t-L3">18 LEVELS · 30+ MIN</span></div>
+    <h2>酸碱中和滴定与 pH 曲线工坊</h2>
+    <p style="color:var(--muted);margin:6px 0 12px;">以真实水电离平衡、化学计量守恒、pH 滴定突跃、中和热（ΔH=-57.3 kJ/mol）与电导率 V 型谷底为核心引擎，在 18 个递进关卡与双模式沙盒中掌握酸碱中和。</p>
+    <div class="codex-grid" style="margin-bottom:14px;">
+      <div class="codex-item"><h4>L1–L2 · 滴定与计量</h4><p>10 关：pH 与稀释极限、1:1 与二元酸滴定、过量离子 pH、质量分数与胃药抗酸。</p></div>
+      <div class="codex-item"><h4>L3–L4 · 突跃与 Boss</h4><p>8 关：pH 突跃宽度、中和热温升、变质烧碱双拐点、弱酸缓冲、电导 V 谷与废水 Boss。</p></div>
+    </div>
+    <div class="btn-row">
+      <button class="primary" id="btnStartPlay">开始战役</button>
+      <button id="btnStartContinue">继续上次进度</button>
+      <button id="btnStartSandbox">进入自由沙盒</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="levelsOverlay"><div class="modal"><div class="modal-head"><h2 id="levelsModalTitle">选择关卡（18 关）</h2><button id="btnCloseLevels">关闭</button></div><div class="level-grid" id="levelGrid"></div></div></div>
+<div class="overlay" id="codexOverlay"><div class="modal"><div class="modal-head"><h2 id="codexModalTitle">酸碱中和核心原理图鉴（8 条）</h2><button id="btnCloseCodex">关闭</button></div><div class="codex-grid" id="codexGrid"></div></div></div>
+<div class="overlay" id="pauseOverlay"><div class="modal" style="max-width:440px;"><div class="modal-head"><h2 id="pauseTitle">已暂停</h2><button id="btnResume">继续游戏</button></div><p style="color:var(--muted);margin:0 0 12px;">进度与星级已自动保存至 localStorage。</p><div class="btn-row"><button class="primary" id="btnPauseResume">继续</button><button id="btnPauseRetry">重玩本关</button><button id="btnPauseLevels">选关</button></div></div></div>
+<div class="overlay" id="resultOverlay"><div class="modal" style="max-width:480px;"><h2 id="resTitle">关卡达成！</h2><div style="font-size:28px;color:var(--warn);letter-spacing:4px;margin:6px 0;" id="resStars">★★★</div><p id="resBody" style="color:#dbe7f7;margin:6px 0 12px;"></p><div class="btn-row"><button class="primary" id="btnResNext">下一关 →</button><button id="btnResRetry">重玩刷星</button><button id="btnResLevels">返回选关</button></div></div></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'ga_c_g9s2_03_v1';
+  let rngState = 20261220;
+  function seedRng(s) { rngState = (Number(s) || 20261220) >>> 0; }
+
+  // Web Audio
+  let audioCtx = null, muted = false;
+  function ensureAudio() {
+    if (muted) return null;
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function tone(f, d = 0.08, type = 'sine', g = 0.055, delay = 0) {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime + delay, o = ctx.createOscillator(), gn = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    gn.gain.setValueAtTime(g, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(gn); gn.connect(ctx.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  const sfxClick = () => tone(550, 0.04, 'triangle', 0.04);
+  const sfxDrop = () => tone(880, 0.03, 'sine', 0.025);
+  const sfxErr = () => { tone(205, 0.14, 'sawtooth', 0.05); tone(155, 0.18, 'sawtooth', 0.04, 0.08); };
+  const sfxWin = (s) => {
+    tone(523.25, 0.11, 'triangle', 0.06, 0);
+    tone(659.25, 0.11, 'triangle', 0.06, 0.09);
+    tone(783.99, 0.18, 'triangle', 0.07, 0.18);
+    if (s >= 3) tone(1046.5, 0.24, 'sine', 0.07, 0.28);
+  };
+  const fmt = (n, d = 2) => (!Number.isFinite(n) ? '—' : (Math.abs(n) < 1e-8 ? '0' : Number(n.toFixed(d)).toString()));
+
+  // Chemistry pH engines
+  function strongTitrationPH(Va, Ca, Vb, Cb, nH = 1, nOH = 1) {
+    const molH = Va * Ca * nH, molOH = Vb * Cb * nOH;
+    const Vt = Math.max(0.01, Va + Vb);
+    const diff = molH - molOH;
+    if (Math.abs(diff) < 1e-7) return 7.0;
+    if (diff > 0) return Math.max(0, Math.min(7, -Math.log10(diff / Vt)));
+    return Math.min(14, Math.max(7, 14 + Math.log10((-diff) / Vt)));
+  }
+  function weakAcidTitrationPH(Va, Ca, Vb, Cb, pKa = 4.76) {
+    const Ka = Math.pow(10, -pKa);
+    const molA = Va * Ca, molB = Vb * Cb;
+    const Vt = Math.max(0.01, Va + Vb);
+    if (molB < 1e-6) {
+      const h = Math.sqrt(Ka * Ca);
+      return -Math.log10(h);
+    }
+    if (molB < molA - 1e-5) {
+      return pKa + Math.log10(molB / (molA - molB));
+    }
+    if (Math.abs(molB - molA) <= 1e-5) {
+      const cSalt = molA / Vt;
+      const Kb = 1e-14 / Ka;
+      const oh = Math.sqrt(Kb * cSalt);
+      return 14 + Math.log10(oh);
+    }
+    const oh = (molB - molA) / Vt;
+    return Math.min(14, 14 + Math.log10(oh));
+  }
+  function phToColor(ph, ind = 'universal') {
+    if (ind === 'phenol') return ph >= 8.2 ? 'rgba(236,72,153,0.78)' : 'rgba(226,232,240,0.22)';
+    if (ind === 'litmus') return ph < 5 ? 'rgba(239,68,68,0.72)' : ph > 8 ? 'rgba(59,130,246,0.72)' : 'rgba(168,85,247,0.68)';
+    const hue = Math.max(0, Math.min(280, (ph / 14) * 280));
+    return `hsla(${hue}, 82%, 55%, 0.72)`;
+  }
+
+  const CODEX = [
+    { zh: ['1. 中和反应实质', 'H⁺ + OH⁻ → H₂O', '酸碱中和的微观本质是氢离子与氢氧根结合生成水分子，伴随显著放热。'],
+      en: ['1. Core Reaction', 'H⁺ + OH⁻ → H₂O', 'Microscopically, neutralization combines H⁺ and OH⁻ into water and releases heat.'] },
+    { zh: ['2. pH 与水电离', 'pH = -lg[H⁺], pH+pOH=14', '25°C 时 Kw=10⁻¹⁴；强酸无限稀释只能无限趋近于 pH=7，永远不会变成碱性。'],
+      en: ['2. pH & Dilution', 'pH + pOH = 14 (25°C)', 'Diluting a strong acid endlessly approaches pH 7 asymptotically—never crossing into basic.'] },
+    { zh: ['3. 指示剂变色域', '酚酞 8.2–10.0 / 石蕊 5–8', '酚酞遇酸与中性均无色、遇碱变红；滴定终点利用突跃区间实现精确判断。'],
+      en: ['3. Indicators', 'Phenolphthalein 8.2–10', 'Colorless in acid/neutral, magenta in base; sharp pH jump ensures crisp endpoint.'] },
+    { zh: ['4. 酸碱当量守恒', 'n_H·C_a·V_a = n_OH·C_b·V_b', '二元酸 H₂SO₄ 与一元碱 NaOH 恰好中和的物质的量之比为 1:2。'],
+      en: ['4. Equivalence Law', 'n_H·C_a·V_a = n_OH·C_b·V_b', 'Diprotic H₂SO₄ supplies 2 H⁺ per mole, requiring 2 moles of NaOH.'] },
+    { zh: ['5. 滴定突跃区间', '半滴引发 ΔpH > 5', '强酸强碱等当点附近 ±0.02 mL 即可让 pH 从 4.3 跃迁至 9.7。'],
+      en: ['5. Titration Jump', '±0.02 mL swings ΔpH > 5', 'Near equivalence, a single drop shifts pH from ~4.3 straight to ~9.7.'] },
+    { zh: ['6. 中和热 ΔH', 'ΔH = -57.3 kJ/mol', '稀强酸与稀强碱生成 1 mol H₂O 恒放热 57.3 kJ，由 Q = cmΔT 可测温升峰值。'],
+      en: ['6. Heat of Neutralization', 'ΔH = -57.3 kJ/mol', 'Dilute strong acid + base releases 57.3 kJ per mole of H₂O formed.'] },
+    { zh: ['7. 弱酸缓冲半点', 'V = ½V_eq ⇒ pH = pKa', '滴定醋酸至一半时 [HAc]=[Ac⁻]，pH=pKa=4.76；等当点因盐类水解呈碱性。'],
+      en: ['7. Weak Acid Buffer', 'At ½V_eq, pH = pKa', 'Half-neutralized acetic acid buffers at pH=4.76; equivalence sits above pH 7.'] },
+    { zh: ['8. 沉淀中和电导谷', 'Ba²⁺+SO₄²⁻+2H⁺+2OH⁻', 'Ba(OH)₂ 与 H₂SO₄ 恰好反应生成 BaSO₄↓ 与水，自由离子几近归零，电导呈 V 形谷底。'],
+      en: ['8. Conductivity V-Dip', 'BaSO₄↓ + 2H₂O', 'Both ions precipitate or form water at equivalence, driving conductivity near zero.'] }
+  ];
+
+  const LEVELS = [
+    // L1 (5)
+    { id: 'L1-1', tier: 'L1', engine: 'titrate', title: { zh: 'pH 与酸碱性直觉', en: 'pH & Ion Concentrations' },
+      eq: '25°C: [H⁺]=10⁻³ mol/L；另液 [OH⁻]=10⁻² mol/L', prompt: { zh: '利用 pH = -lg[H⁺] 与 pH+pOH=14，求两溶液各自的 pH₁ 与 pH₂。', en: 'Find pH₁ for [H⁺]=10⁻³ M and pH₂ for [OH⁻]=10⁻² M at 25°C.' },
+      Va: 20, Ca: 0.1, Cb: 0.1, Vb: 10, sliders: [{ key: 'Vb', label: '加碱 V(mL)', min: 0, max: 40, step: 1, val: 10 }],
+      fields: [{ key: 'p1', label: 'pH₁' }, { key: 'p2', label: 'pH₂' }], ans: { p1: 3, p2: 12 }, tol: 0.05, par: 2,
+      hints: { zh: ['[H⁺]=10⁻³ ⇒ pH₁=3。', '[OH⁻]=10⁻² ⇒ pOH=2 ⇒ pH₂ = 14 - 2 = 12。'], en: ['pH₁ = 3.', 'pOH = 2 => pH₂ = 12.'] },
+      diag: { zh: '碱性溶液先求 pOH，再用 14 减去 pOH。', en: 'For [OH⁻], compute pH = 14 - pOH.' } },
+    { id: 'L1-2', tier: 'L1', engine: 'titrate', title: { zh: '强酸稀释与 pH=7 极限', en: 'Acid Dilution Limit' },
+      eq: 'pH=2 的 HCl 分别稀释 100 倍与 10⁷ 倍', prompt: { zh: '稀释 100 倍后的 pH₁ 是多少？稀释 10⁷ 倍后的极限 pH_lim 趋近于多少？', en: 'pH=2 HCl diluted 100× gives pH₁; diluted 10⁷× approaches pH_lim. Enter both.' },
+      Va: 20, Ca: 0.01, Cb: 0.01, Vb: 0, sliders: [{ key: 'Vb', label: '滴定预览', min: 0, max: 30, step: 1, val: 0 }],
+      fields: [{ key: 'p1', label: '100倍 pH₁' }, { key: 'pl', label: '极限 pH' }], ans: { p1: 4, pl: 7 }, tol: 0.1, par: 2,
+      hints: { zh: ['稀释 10ⁿ 倍，强酸 pH 增大 n：2 + lg(100) = 4。', '无论加多少纯水，酸液不可能变碱，极限趋近于 7！'], en: ['100× dilution raises pH by 2 to 4.', 'Water dilution never crosses pH 7!'] },
+      diag: { zh: '经典误区：2 + 7 = 9 是错的！酸稀释绝不会超过 7。', en: 'Trap: 2 + 7 = 9 is wrong—acid never becomes basic by adding water.' } },
+    { id: 'L1-3', tier: 'L1', engine: 'titrate', title: { zh: '1:1 强酸强碱中和滴定', en: '1:1 Strong Acid-Base Titration' },
+      eq: '20 mL 0.1 mol/L HCl + 0.1 mol/L NaOH', prompt: { zh: '拖动滴定管加碱至 pH=7，求消耗 NaOH 体积 V(mL) 及生成 NaCl 物质的量 (mmol)。', en: 'Titrate 20 mL 0.1 M HCl with 0.1 M NaOH. Enter V_eq (mL) and NaCl formed (mmol).' },
+      Va: 20, Ca: 0.1, Cb: 0.1, Vb: 5, sliders: [{ key: 'Vb', label: 'NaOH(mL)', min: 0, max: 40, step: 1, val: 5 }],
+      fields: [{ key: 'v', label: '消耗 V(mL)' }, { key: 'n', label: 'NaCl(mmol)' }], ans: { v: 20, n: 2 }, tol: 0.1, par: 2,
+      hints: { zh: ['n(HCl) = 20 mL × 0.1 mol/L = 2 mmol。', '等浓度 1:1 反应需 NaOH 20 mL，生成 NaCl 2 mmol。'], en: ['n(HCl) = 2 mmol.', 'Requires 20 mL NaOH, producing 2 mmol NaCl.'] },
+      diag: { zh: '观察烧杯指示剂与曲线在 V=20 mL 处的陡峭突跃。', en: 'Watch the sharp jump at V = 20 mL.' } },
+    { id: 'L1-4', tier: 'L1', engine: 'titrate', title: { zh: '质量守恒配平中和', en: 'Mass Stoichiometry' },
+      eq: 'HCl(36.5) + NaOH(40) → NaCl(58.5) + H₂O', prompt: { zh: '完全中和 3.65 g HCl 需消耗 NaOH 多少克？生成 NaCl 多少克？', en: 'Neutralizing 3.65 g HCl requires how many g NaOH, yielding how many g NaCl?' },
+      Va: 20, Ca: 0.1, Cb: 0.1, Vb: 20, sliders: [{ key: 'Vb', label: '滴定进度', min: 0, max: 40, step: 1, val: 20 }],
+      fields: [{ key: 'mnaoh', label: 'NaOH (g)' }, { key: 'mnacl', label: 'NaCl (g)' }], ans: { mnaoh: 4.0, mnacl: 5.85 }, tol: 0.05, par: 2,
+      hints: { zh: ['n(HCl) = 3.65 / 36.5 = 0.1 mol。', 'm(NaOH) = 0.1×40 = 4.0 g；m(NaCl) = 0.1×58.5 = 5.85 g。'], en: ['n = 0.1 mol.', 'NaOH = 4.0 g, NaCl = 5.85 g.'] },
+      diag: { zh: '先换算成物质的量 0.1 mol 再乘以各自摩尔质量。', en: 'Convert 3.65 g HCl to 0.1 mol first.' } },
+    { id: 'L1-5', tier: 'L1', engine: 'titrate', ind: 'phenol', title: { zh: '酚酞指示剂滴定终点', en: 'Phenolphthalein Endpoint' },
+      eq: '25 mL 0.2 mol/L NaOH（加酚酞）用 0.1 mol/L HCl 滴定', prompt: { zh: '酚酞由红恰好变为无色时，消耗 0.1 mol/L HCl 多少毫升？', en: '25 mL 0.2 M NaOH titrated with 0.1 M HCl. Enter V(HCl) in mL at endpoint.' },
+      Va: 25, Ca: 0.2, Cb: 0.1, Vb: 10, reverse: true, sliders: [{ key: 'Vb', label: 'HCl (mL)', min: 0, max: 70, step: 2, val: 10 }],
+      fields: [{ key: 'vhcl', label: 'V(HCl) mL' }], ans: { vhcl: 50 }, tol: 0.5, par: 2,
+      hints: { zh: ['n(OH⁻) = 25 × 0.2 = 5 mmol。', 'V(HCl) = 5 / 0.1 = 50 mL。'], en: ['n(OH⁻) = 5 mmol.', 'V(HCl) = 5 / 0.1 = 50 mL.'] },
+      diag: { zh: '碱浓度是酸的 2 倍，因此需要 2 倍体积的酸。', en: 'Base is twice as concentrated, so double volume of acid is needed.' } },
+
+    // L2 (5)
+    { id: 'L2-1', tier: 'L2', engine: 'titrate', title: { zh: '二元酸 H₂SO₄ 中和当量', en: 'Diprotic H₂SO₄ Neutralization' },
+      eq: '20 mL 0.1 mol/L H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O', prompt: { zh: '用 0.2 mol/L NaOH 中和需 V₁(mL)？改用 0.1 mol/L NaOH 需 V₂(mL)？', en: '20 mL 0.1 M H₂SO₄: enter NaOH volume for 0.2 M (V₁) and 0.1 M (V₂) in mL.' },
+      Va: 20, Ca: 0.1, nH: 2, Cb: 0.2, Vb: 10, sliders: [{ key: 'Vb', label: '0.2M NaOH', min: 0, max: 40, step: 1, val: 10 }],
+      fields: [{ key: 'v1', label: '0.2M V₁' }, { key: 'v2', label: '0.1M V₂' }], ans: { v1: 20, v2: 40 }, tol: 0.2, par: 2,
+      hints: { zh: ['1 mol H₂SO₄ 提供 2 mol H⁺，总 n(H⁺) = 20×0.1×2 = 4 mmol。', 'V₁ = 4/0.2 = 20 mL；V₂ = 4/0.1 = 40 mL。'], en: ['Total H⁺ = 4 mmol.', 'V₁ = 20 mL, V₂ = 40 mL.'] },
+      diag: { zh: '别漏掉硫酸分子中的系数 2！', en: 'Remember H₂SO₄ releases 2 H⁺ per molecule.' } },
+    { id: 'L2-2', tier: 'L2', engine: 'titrate', title: { zh: '过量酸液的剩余 pH', en: 'Excess Acid Residual pH' },
+      eq: '20 mL 0.2 M HCl + 20 mL 0.1 M NaOH', prompt: { zh: '混合后酸过量，求剩余 H⁺ 浓度 (mol/L) 与混合液 pH（保留2位）。', en: 'Mix 20 mL 0.2M HCl + 20 mL 0.1M NaOH. Enter remaining [H⁺] (M) and pH.' },
+      Va: 20, Ca: 0.2, Cb: 0.1, Vb: 20, sliders: [{ key: 'Vb', label: 'NaOH(mL)', min: 0, max: 50, step: 2, val: 20 }],
+      fields: [{ key: 'ch', label: '[H⁺] (M)' }, { key: 'ph', label: '混合 pH' }], ans: { ch: 0.05, ph: 1.30 }, tol: 0.05, par: 2,
+      hints: { zh: ['剩余 H⁺ = 4 - 2 = 2 mmol，总体积 40 mL ⇒ [H⁺] = 0.05 M。', 'pH = -lg(0.05) = 2 - lg5 ≈ 1.30。'], en: ['Excess H⁺ = 2 mmol in 40 mL => 0.05 M.', 'pH = -log10(0.05) ≈ 1.30.'] },
+      diag: { zh: '计算浓度时分母必须是混合后的总体积 40 mL！', en: 'Divide excess moles by total volume 40 mL.' } },
+    { id: 'L2-3', tier: 'L2', engine: 'titrate', title: { zh: '过量碱液的剩余 pH', en: 'Excess Base Residual pH' },
+      eq: '30 mL 0.1 M HCl + 70 mL 0.1 M NaOH', prompt: { zh: '混合后碱过量，求剩余 [OH⁻] (mol/L) 与混合液 pH（保留2位）。', en: 'Mix 30 mL 0.1M HCl + 70 mL 0.1M NaOH. Enter [OH⁻] (M) and pH.' },
+      Va: 30, Ca: 0.1, Cb: 0.1, Vb: 70, sliders: [{ key: 'Vb', label: 'NaOH(mL)', min: 0, max: 80, step: 5, val: 70 }],
+      fields: [{ key: 'coh', label: '[OH⁻] (M)' }, { key: 'ph', label: '混合 pH' }], ans: { coh: 0.04, ph: 12.60 }, tol: 0.05, par: 2,
+      hints: { zh: ['剩余 OH⁻ = 7 - 3 = 4 mmol，总体积 100 mL ⇒ [OH⁻] = 0.04 M。', 'pOH = -lg(0.04) ≈ 1.40 ⇒ pH ≈ 12.60。'], en: ['Excess OH⁻ = 4 mmol / 100 mL = 0.04 M.', 'pH = 14 - 1.40 = 12.60.'] },
+      diag: { zh: '先算 pOH，再用 14 - pOH 得 pH。', en: 'Convert [OH⁻] via 14 + log10([OH⁻]).' } },
+    { id: 'L2-4', tier: 'L2', engine: 'titrate', title: { zh: '工业酸液质量分数中和', en: 'Mass-Percent Wastewater' },
+      eq: '100 g 7.3% HCl 废水，用 10% NaOH 溶液中和', prompt: { zh: '求所需纯 NaOH 质量 (g) 及 10% NaOH 溶液总质量 (g)。', en: '100 g of 7.3% HCl neutralized by 10% NaOH. Enter pure NaOH (g) and 10% solution (g).' },
+      Va: 20, Ca: 0.2, Cb: 0.2, Vb: 20, sliders: [{ key: 'Vb', label: '中和进度', min: 0, max: 35, step: 1, val: 20 }],
+      fields: [{ key: 'pure', label: '纯 NaOH(g)' }, { key: 'sol', label: '10%碱液(g)' }], ans: { pure: 8, sol: 80 }, tol: 0.2, par: 2,
+      hints: { zh: ['纯 HCl = 7.3 g (0.2 mol) ⇒ 需纯 NaOH = 0.2×40 = 8.0 g。', '需 10% NaOH 溶液 = 8.0 / 10% = 80 g。'], en: ['7.3 g HCl = 0.2 mol => 8.0 g pure NaOH.', '8.0 / 0.10 = 80 g solution.'] },
+      diag: { zh: '别忘了把纯溶质质量除以 10% 换算成溶液质量。', en: 'Divide pure NaOH mass by 0.10 for solution mass.' } },
+    { id: 'L2-5', tier: 'L2', engine: 'titrate', title: { zh: '胃药氢氧化镁抗酸', en: 'Antacid Mg(OH)₂ Stoichiometry' },
+      eq: 'Mg(OH)₂(58) + 2HCl(36.5) → MgCl₂ + 2H₂O', prompt: { zh: '2.9 g Mg(OH)₂ 可中和胃酸中 HCl 多少 mol？相当于多少克 HCl？', en: '2.9 g Mg(OH)₂ neutralizes how many mol and g of HCl?' },
+      Va: 20, Ca: 0.1, Cb: 0.1, Vb: 20, sliders: [{ key: 'Vb', label: '抗酸进度', min: 0, max: 35, step: 1, val: 20 }],
+      fields: [{ key: 'mol', label: 'HCl (mol)' }, { key: 'mass', label: 'HCl (g)' }], ans: { mol: 0.1, mass: 3.65 }, tol: 0.05, par: 2,
+      hints: { zh: ['n(Mg(OH)₂) = 2.9 / 58 = 0.05 mol。', '1:2 反应中和 HCl 0.1 mol，质量 = 3.65 g。'], en: ['0.05 mol Mg(OH)₂ reacts with 0.1 mol HCl.', '0.1 × 36.5 = 3.65 g.'] },
+      diag: { zh: 'Mg(OH)₂ 是二元碱，1 mol 可中和 2 mol HCl。', en: 'Each Mg(OH)₂ neutralizes 2 HCl.' } },
+
+    // L3 (4)
+    { id: 'L3-1', tier: 'L3', engine: 'titrate', title: { zh: '滴定突跃区间宽度', en: 'Sharp Titration pH Jump' },
+      eq: '20 mL 0.1M HCl + 0.1M NaOH：V=19.98 vs 20.02 mL', prompt: { zh: '少半滴 (19.98 mL) pH ≈ 4.30，多半滴 (20.02 mL) pH ≈ 9.70。求此突跃跨度 ΔpH。', en: 'At 19.98 mL pH≈4.30, at 20.02 mL pH≈9.70. Enter jump width ΔpH and midpoint pH.' },
+      Va: 20, Ca: 0.1, Cb: 0.1, Vb: 20, sliders: [{ key: 'Vb', label: 'NaOH(mL)', min: 18, max: 22, step: 0.05, val: 20 }],
+      fields: [{ key: 'dp', label: '突跃 ΔpH' }, { key: 'mid', label: '等当点 pH' }], ans: { dp: 5.4, mid: 7 }, tol: 0.15, par: 2,
+      hints: { zh: ['ΔpH = 9.70 - 4.30 = 5.40。', '强酸强碱等当点精确在 pH = 7.00。'], en: ['ΔpH = 9.70 - 4.30 = 5.40.', 'Equivalence is at pH = 7.'] },
+      diag: { zh: '微调滑块体验 19.95 到 20.05 mL 间 pH 的垂直悬崖！', en: 'Nudge V around 20 mL to see the vertical cliff.' } },
+    { id: 'L3-2', tier: 'L3', engine: 'heat', title: { zh: '中和热与温升峰值', en: 'Neutralization Heat ΔT' },
+      eq: '50 mL 1.0M HCl + 50 mL 1.0M NaOH，ΔH=-57.3 kJ/mol', prompt: { zh: '混合总质量 100 g，c=4.18 J/(g·°C)。求放热 Q (J) 与最高温升 ΔT (°C，保留2位)。', en: '50 mL 1M HCl + 50 mL 1M NaOH (100g, c=4.18). Enter Q (J) and peak ΔT (°C).' },
+      Va: 50, Ca: 1.0, Cb: 1.0, Vb: 50, sliders: [{ key: 'Vb', label: 'NaOH(mL)', min: 0, max: 80, step: 5, val: 50 }],
+      fields: [{ key: 'q', label: '放热 Q(J)' }, { key: 'dt', label: '温升 ΔT(°C)' }], ans: { q: 2865, dt: 6.85 }, tol: 0.15, par: 2,
+      hints: { zh: ['生成水 0.05 mol ⇒ Q = 0.05 × 57300 = 2865 J。', 'ΔT = 2865 / (100 × 4.18) ≈ 6.85 °C。'], en: ['0.05 mol H₂O => Q = 2865 J.', 'ΔT = 2865 / 418 ≈ 6.85 °C.'] },
+      diag: { zh: '观察画布温升折线，恰好中和时温度最高，继续加碱反而降温！', en: 'Temperature peaks at V=50 mL, then cools as excess base dilutes heat.' } },
+    { id: 'L3-3', tier: 'L3', engine: 'titrate', title: { zh: '混合酸总 H⁺ 滴定', en: 'Mixed HCl + H₂SO₄ Titration' },
+      eq: '50 mL 含 0.1M HCl 与 0.05M H₂SO₄，用 0.2M NaOH 滴定', prompt: { zh: '求混合液总 n(H⁺) (mmol) 及恰好中和所需 0.2M NaOH 体积 (mL)。', en: '50 mL of 0.1M HCl + 0.05M H₂SO₄. Enter total H⁺ (mmol) and 0.2M NaOH needed (mL).' },
+      Va: 50, Ca: 0.2, Cb: 0.2, Vb: 25, sliders: [{ key: 'Vb', label: 'NaOH(mL)', min: 0, max: 70, step: 5, val: 25 }],
+      fields: [{ key: 'nh', label: '总 H⁺(mmol)' }, { key: 'vb', label: 'NaOH(mL)' }], ans: { nh: 10, vb: 50 }, tol: 0.2, par: 2,
+      hints: { zh: ['HCl 贡献 5 mmol，H₂SO₄ 贡献 50×0.05×2 = 5 mmol，共 10 mmol。', 'V(NaOH) = 10 / 0.2 = 50 mL。'], en: ['5 + 5 = 10 mmol H⁺.', '10 / 0.2 = 50 mL.'] },
+      diag: { zh: '混合强酸直接把各酸提供的 H⁺ 物质的量相加即可。', en: 'Sum H⁺ moles from both strong acids.' } },
+    { id: 'L3-4', tier: 'L3', engine: 'titrate', title: { zh: '变质烧碱双阶段滴定', en: 'Carbonated NaOH Two-Stage' },
+      eq: '9.3 g (NaOH + Na₂CO₃) 滴 1M HCl：前100mL无气泡，后100mL产气', prompt: { zh: '求样品中 NaOH 质量 (g) 与变质生成的 Na₂CO₃ 质量 (g)（M=40, 106）。', en: '100 mL 1M HCl neutralizes NaOH, next 100 mL reacts with Na₂CO₃. Enter masses (g).' },
+      Va: 20, Ca: 0.1, Cb: 0.1, Vb: 20, sliders: [{ key: 'Vb', label: '滴定进度', min: 0, max: 40, step: 2, val: 20 }],
+      fields: [{ key: 'm1', label: 'NaOH (g)' }, { key: 'm2', label: 'Na₂CO₃(g)' }], ans: { m1: 4.0, m2: 5.3 }, tol: 0.1, par: 2,
+      hints: { zh: ['前 100 mL 对应 0.1 mol NaOH = 4.0 g。', '后 100 mL (0.1 mol HCl) 与 0.05 mol Na₂CO₃ 反应 = 5.3 g。'], en: ['0.1 mol NaOH = 4.0 g.', '0.05 mol Na₂CO₃ = 5.3 g.'] },
+      diag: { zh: 'Na₂CO₃ + 2HCl 需 2 倍摩尔 HCl 才能完全放气。', en: 'Each Na₂CO₃ consumes 2 HCl.' } },
+
+    // L4 (4)
+    { id: 'L4-1', tier: 'L4', engine: 'weak', title: { zh: '弱酸半中和缓冲点', en: 'Weak Acid Buffer & Equivalence' },
+      eq: '20 mL 0.1M CH₃COOH (pKa=4.76) + 0.1M NaOH', prompt: { zh: '观察弱酸曲线：求半中和点 (V=10 mL) 的 pH₁，以及等当点 (V=20 mL) 的 pH₂（保留2位）。', en: 'Titrate 20 mL 0.1M HAc (pKa=4.76) with 0.1M NaOH. Enter pH at 10 mL and 20 mL.' },
+      Va: 20, Ca: 0.1, Cb: 0.1, Vb: 10, pKa: 4.76, sliders: [{ key: 'Vb', label: 'NaOH(mL)', min: 0, max: 35, step: 1, val: 10 }],
+      fields: [{ key: 'p1', label: '10mL pH₁' }, { key: 'p2', label: '20mL pH₂' }], ans: { p1: 4.76, p2: 8.73 }, tol: 0.12, par: 3,
+      hints: { zh: ['半中和点 [HAc]=[Ac⁻] ⇒ pH₁ = pKa = 4.76。', '等当点 0.05M NaAc 水解：Kb=Kw/Ka ⇒ pH₂ ≈ 8.73（碱性！）。'], en: ['At half-equivalence, pH = pKa = 4.76.', 'At 20 mL, acetate hydrolysis gives pH ≈ 8.73.'] },
+      diag: { zh: '弱酸强碱滴定等当点不在 7，应选用酚酞而非甲基橙！', en: 'Equivalence is basic (~8.73), so phenolphthalein is ideal.' } },
+    { id: 'L4-2', tier: 'L4', engine: 'cond', title: { zh: '沉淀+中和电导率 V 形谷底', en: 'Ba(OH)₂ + H₂SO₄ Conductivity Dip' },
+      eq: '20 mL 0.1M Ba(OH)₂ + 0.1M H₂SO₄ → BaSO₄↓ + 2H₂O', prompt: { zh: '拖动加酸寻找电导率最低谷底，求谷底体积 V(mL) 及生成 BaSO₄ (M=233) 沉淀质量 (g)。', en: 'Find conductivity minimum volume V (mL) and BaSO₄ precipitate mass (g, M=233).' },
+      Va: 20, Ca: 0.1, Cb: 0.1, Vb: 10, sliders: [{ key: 'Vb', label: 'H₂SO₄(mL)', min: 0, max: 40, step: 1, val: 10 }],
+      fields: [{ key: 'v', label: '谷底 V(mL)' }, { key: 'm', label: 'BaSO₄(g)' }], ans: { v: 20, m: 0.466 }, tol: 0.02, par: 3,
+      hints: { zh: ['1:1 恰好反应，V = 20 mL 时自由离子几乎归零。', 'n(BaSO₄) = 0.002 mol ⇒ m = 0.002 × 233 = 0.466 g。'], en: ['1:1 reaction hits zero-ion minimum at 20 mL.', '0.002 × 233 = 0.466 g.'] },
+      diag: { zh: '看电导曲线在 20 mL 触底后再回升！', en: 'Conductivity rebounds once excess H₂SO₄ adds free ions.' } },
+    { id: 'L4-3', tier: 'L4', engine: 'titrate', title: { zh: '返滴定法测石灰石纯度', en: 'Back-Titration Limestone Purity' },
+      eq: '1.25 g 样品 + 50mL 0.5M HCl，再用 10mL 0.5M NaOH 返滴', prompt: { zh: '求与 CaCO₃ 反应的 HCl 物质的量 (mmol) 及样品中 CaCO₃ 质量分数 (%)。', en: '1.25g sample + 50mL 0.5M HCl, back-titrated with 10mL 0.5M NaOH. Enter reacted HCl (mmol) & purity (%).' },
+      Va: 50, Ca: 0.5, Cb: 0.5, Vb: 10, sliders: [{ key: 'Vb', label: '返滴 NaOH', min: 0, max: 30, step: 2, val: 10 }],
+      fields: [{ key: 'nhcl', label: '消耗HCl(mmol)' }, { key: 'pct', label: '纯度 (%)' }], ans: { nhcl: 20, pct: 80 }, tol: 0.5, par: 3,
+      hints: { zh: ['总 HCl = 25 mmol，剩余 = 5 mmol ⇒ 反应掉 20 mmol。', '对应 10 mmol CaCO₃ = 1.00 g ⇒ 1.00/1.25 = 80%。'], en: ['25 - 5 = 20 mmol HCl reacted.', '10 mmol CaCO₃ = 1.00 g => 80% purity.'] },
+      diag: { zh: 'CaCO₃ + 2HCl 对应 1:2 摩尔比。', en: 'Divide reacted HCl by 2 to get CaCO₃ moles.' } },
+    { id: 'L4-4', tier: 'L4', engine: 'heat', title: { zh: '章节 Boss：废水 CaO vs NaOH 调度', en: 'BOSS: Wastewater CaO vs NaOH' },
+      eq: '100 L 0.05M H₂SO₄（共 10 mol H⁺）：CaO(56) vs NaOH(40)', prompt: { zh: '求中和需生石灰 CaO 质量 (g)、需烧碱 NaOH 质量 (g) 及用 CaO 节省的质量 (g)。', en: '100L 0.05M H₂SO₄ (10 mol H⁺). Enter required CaO (g), NaOH (g), and mass saved (g).' },
+      Va: 50, Ca: 0.5, Cb: 0.5, Vb: 50, sliders: [{ key: 'Vb', label: '中和进度', min: 0, max: 70, step: 5, val: 50 }],
+      fields: [{ key: 'cao', label: 'CaO (g)' }, { key: 'naoh', label: 'NaOH (g)' }, { key: 'save', label: '节省 (g)' }], ans: { cao: 280, naoh: 400, save: 120 }, tol: 1, par: 3,
+      hints: { zh: ['CaO→Ca(OH)₂ 1 mol 中和 2 mol H⁺ ⇒ 需 5 mol × 56 = 280 g。', 'NaOH 需 10 mol × 40 = 400 g；节省 400 - 280 = 120 g！'], en: ['5 mol CaO = 280 g; 10 mol NaOH = 400 g.', 'Mass saved = 120 g.'] },
+      diag: { zh: '工业上优先用廉价生石灰/熟石灰中和酸性废水，不仅便宜且用量更省。', en: 'Each CaO neutralizes 2 H⁺ at M=56 (28 g/mol H⁺ vs 40 g/mol H⁺).' } }
+  ];
+
+  let lang = 'zh', mode = 'campaign', phase = 'start';
+  let levelIdx = 0, attempts = 0, hintsUsed = 0, sliderVals = {};
+  let sbTit = { Ca: 0.1, Cb: 0.1, Va: 20, Vb: 18, weak: false, pKa: 4.76, ind: 'phenol' };
+  let sbMix = { Va: 50, Ca: 1.0, Vb: 50, Cb: 1.0 };
+
+  const defaultSave = () => ({ version: 1, stars: {}, lastIdx: 0, recentRuns: [] });
+  function loadSave() {
+    try {
+      const r = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      return r ? { version: 1, stars: r.stars || {}, lastIdx: r.lastIdx || 0, recentRuns: Array.isArray(r.recentRuns) ? r.recentRuns.slice(0, 5) : [] } : defaultSave();
+    } catch { return defaultSave(); }
+  }
+  let saveData = loadSave();
+  const persistSave = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {} };
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('sceneCanvas'), ctx = canvas.getContext('2d');
+  const t = (o) => o ? (o[lang] || o.zh || o.en) : '';
+
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    $('backLink').textContent = lang === 'zh' ? '← 返回总览' : '← Hub';
+    $('appTitle').textContent = lang === 'zh' ? '酸碱中和滴定与 pH 曲线工坊' : 'Acid-Base Titration & pH Lab';
+    $('appSub').textContent = lang === 'zh' ? 'c-g9s2-03 · H⁺+OH⁻→H₂O 滴定、指示剂变色与中和热 · 18关' : 'c-g9s2-03 · Neutralization, pH Curves & Heat · 18 Levels';
+    $('btnLevels').textContent = lang === 'zh' ? '选关' : 'Levels';
+    $('btnSandbox').textContent = lang === 'zh' ? '沙盒' : 'Sandbox';
+    $('btnCodex').textContent = lang === 'zh' ? '原理图鉴' : 'Codex';
+    $('btnPause').textContent = lang === 'zh' ? '暂停' : 'Pause';
+    $('btnLang').textContent = lang === 'zh' ? 'EN' : '中文';
+    $('tabCampaign').textContent = lang === 'zh' ? '战役关卡' : 'Campaign';
+    $('tabSbTitrate').textContent = lang === 'zh' ? '沙盒：强/弱酸滴定曲线' : 'Sandbox: Titration';
+    $('tabSbMix').textContent = lang === 'zh' ? '沙盒：中和热与配比' : 'Sandbox: Heat & Mix';
+    $('btnSubmit').textContent = lang === 'zh' ? '提交验证' : 'Check';
+    $('btnRetry').textContent = lang === 'zh' ? '重玩本关' : 'Retry';
+    $('btnNext').textContent = lang === 'zh' ? '下一关 →' : 'Next →';
+    $('recentTitle').textContent = lang === 'zh' ? '最近 5 次结算记录' : 'Recent 5 Runs';
+    $('btnClearSave').textContent = lang === 'zh' ? '清空存档' : 'Clear Save';
+    renderCodex(); renderRecentRuns();
+  }
+
+  function updateStats() {
+    let done = 0, stars = 0;
+    for (const lv of LEVELS) { const s = saveData.stars[lv.id] || 0; if (s > 0) done++; stars += s; }
+    $('progPill').textContent = `${done} / ${LEVELS.length}`;
+    $('starPill').textContent = `★ ${stars} / ${LEVELS.length * 3}`;
+  }
+
+  function loadLevel(idx, keepFb = false) {
+    levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    saveData.lastIdx = levelIdx; persistSave();
+    attempts = 0; hintsUsed = 0;
+    const lv = LEVELS[levelIdx]; sliderVals = {};
+    (lv.sliders || []).forEach(s => { sliderVals[s.key] = s.val; });
+
+    $('lvlTier').textContent = lv.tier; $('lvlTier').className = `tier-chip t-${lv.tier}`;
+    $('lvlCode').textContent = `${lv.id} · ${levelIdx + 1} / ${LEVELS.length}`;
+    const best = saveData.stars[lv.id] || 0;
+    $('lvlBest').textContent = '★'.repeat(best) + '☆'.repeat(3 - best);
+    $('lvlTitle').textContent = t(lv.title); $('lvlEq').textContent = lv.eq; $('lvlPrompt').textContent = t(lv.prompt);
+
+    const sb = $('campaignSliders'); sb.innerHTML = '';
+    (lv.sliders || []).forEach(s => {
+      const r = document.createElement('div'); r.className = 'slider-row';
+      r.innerHTML = `<label>${s.label}</label><input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.val}"><span class="val" id="sv_${s.key}">${fmt(s.val, 2)}</span>`;
+      r.querySelector('input').addEventListener('input', e => {
+        sliderVals[s.key] = parseFloat(e.target.value); $(`sv_${s.key}`).textContent = fmt(sliderVals[s.key], 2);
+        sfxDrop(); drawScene();
+      });
+      sb.appendChild(r);
+    });
+
+    const ab = $('answerInputs'); ab.innerHTML = '';
+    lv.fields.forEach(f => {
+      const d = document.createElement('div'); d.className = 'field';
+      d.innerHTML = `<label for="ans_${f.key}">${f.label}</label><input id="ans_${f.key}" type="number" step="any" placeholder="?">`;
+      d.querySelector('input').addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
+      ab.appendChild(d);
+    });
+    updateMeta();
+    if (!keepFb) { $('feedbackBox').className = 'feedback'; $('feedbackBox').textContent = ''; }
+    updateStats(); drawScene();
+  }
+
+  function updateMeta() {
+    $('btnHint').textContent = `${lang === 'zh' ? '提示' : 'Hint'} (${hintsUsed}/2)`;
+    $('metaLine').textContent = lang === 'zh' ? `尝试: ${attempts} · 3星标准: ≤${LEVELS[levelIdx].par}次` : `Attempts: ${attempts} · Par: ≤${LEVELS[levelIdx].par}`;
+  }
+  function showFb(text, kind) { const el = $('feedbackBox'); el.className = `feedback show ${kind}`; el.textContent = text; }
+
+  function recordRun(id, ok, stars, tries) {
+    saveData.recentRuns = [{ id, ok, stars, tries, ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }, ...saveData.recentRuns].slice(0, 5);
+    persistSave(); renderRecentRuns();
+  }
+  function renderRecentRuns() {
+    const b = $('recentRuns'); b.innerHTML = '';
+    if (!saveData.recentRuns.length) { b.innerHTML = `<div style="font-size:12px;color:var(--muted);">${lang === 'zh' ? '暂无记录' : 'No runs yet'}</div>`; return; }
+    saveData.recentRuns.forEach(r => {
+      const d = document.createElement('div'); d.className = 'run-row';
+      d.innerHTML = `<span>${r.id} · ${r.tries}${lang === 'zh' ? '次' : ' tries'}</span><span style="color:${r.ok ? 'var(--warn)' : 'var(--acid)'};">${r.ok ? '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) : 'ERR'} · ${r.ts}</span>`;
+      b.appendChild(d);
+    });
+  }
+
+  function checkAnswer() {
+    const lv = LEVELS[levelIdx]; attempts++;
+    const user = {}; let complete = true;
+    for (const f of lv.fields) { const v = parseFloat($(`ans_${f.key}`).value); if (!Number.isFinite(v)) complete = false; user[f.key] = v; }
+    if (!complete) { sfxErr(); showFb(lang === 'zh' ? '请填完所有数值。' : 'Fill all fields.', 'err'); updateMeta(); return; }
+    const wrong = Object.entries(lv.ans).filter(([k, ex]) => Math.abs((user[k] ?? Infinity) - ex) > lv.tol).map(([k]) => k);
+    if (!wrong.length) {
+      const stars = (attempts > lv.par + 1 || hintsUsed >= 2) ? 1 : (attempts > lv.par || hintsUsed === 1) ? 2 : 3;
+      if (stars > (saveData.stars[lv.id] || 0)) saveData.stars[lv.id] = stars;
+      recordRun(lv.id, true, stars, attempts); updateStats();
+      $('lvlBest').textContent = '★'.repeat(saveData.stars[lv.id]) + '☆'.repeat(3 - saveData.stars[lv.id]);
+      sfxWin(stars); showFb(lang === 'zh' ? `验证通过！${stars} 星。` : `Cleared! ${stars} star(s).`, 'ok');
+      updateMeta(); phase = 'result';
+      $('resTitle').textContent = `${lv.id} ${lang === 'zh' ? '达成！' : 'Cleared!'}`;
+      $('resStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      $('resBody').textContent = lang === 'zh' ? `尝试 ${attempts} 次，提示 ${hintsUsed} 次。` : `${attempts} tries, ${hintsUsed} hint(s).`;
+      $('btnResNext').style.display = levelIdx < LEVELS.length - 1 ? '' : 'none';
+      $('resultOverlay').classList.add('show');
+    } else {
+      sfxErr(); recordRun(lv.id, false, 0, attempts);
+      showFb((lang === 'zh' ? `字段 [${wrong.join(', ')}] 有误。` : `Check [${wrong.join(', ')}]. `) + t(lv.diag), 'err');
+      updateMeta();
+    }
+  }
+  function showHint() {
+    const hs = LEVELS[levelIdx].hints[lang] || LEVELS[levelIdx].hints.zh;
+    if (hintsUsed < hs.length) hintsUsed++;
+    sfxClick(); showFb(`${lang === 'zh' ? '提示' : 'Hint'} ${hintsUsed}: ${hs[hintsUsed - 1]}`, 'hint'); updateMeta();
+  }
+
+  function switchMode(m) {
+    mode = m;
+    document.querySelectorAll('#viewTabs button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    $('campaignPanel').classList.toggle('hidden', m !== 'campaign');
+    $('sandboxPanel').classList.toggle('hidden', m === 'campaign');
+    if (m !== 'campaign') renderSandbox();
+    drawScene();
+  }
+
+  function renderSandbox() {
+    const box = $('sbControls'); box.innerHTML = '';
+    if (mode === 'sandbox-titrate') {
+      $('sbTitle').textContent = lang === 'zh' ? '自由实验室 · 强/弱酸碱滴定' : 'Sandbox · Titration Curves';
+      [
+        { k: 'Ca', l: '酸 C_a(M)', min: 0.05, max: 0.3, step: 0.05 },
+        { k: 'Cb', l: '碱 C_b(M)', min: 0.05, max: 0.3, step: 0.05 },
+        { k: 'Vb', l: '加碱 V(mL)', min: 0, max: 45, step: 0.5 },
+        { k: 'pKa', l: '弱酸 pKa', min: 2.0, max: 7.0, step: 0.2 }
+      ].forEach(d => {
+        const r = document.createElement('div'); r.className = 'slider-row';
+        r.innerHTML = `<label>${d.l}</label><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${sbTit[d.k]}"><span class="val" id="sbt_${d.k}">${fmt(sbTit[d.k], 2)}</span>`;
+        r.querySelector('input').addEventListener('input', e => {
+          sbTit[d.k] = parseFloat(e.target.value); $(`sbt_${d.k}`).textContent = fmt(sbTit[d.k], 2); drawScene();
+        });
+        box.appendChild(r);
+      });
+      const chk = document.createElement('label');
+      chk.style.cssText = 'display:flex;align-items:center;gap:6px;font-size:12.5px;margin-top:6px;cursor:pointer;';
+      chk.innerHTML = `<input type="checkbox" ${sbTit.weak ? 'checked' : ''}> ${lang === 'zh' ? '切换为弱酸滴定（含缓冲平缓区）' : 'Use Weak Acid (Buffer Curve)'}`;
+      chk.querySelector('input').addEventListener('change', e => { sbTit.weak = e.target.checked; drawScene(); });
+      box.appendChild(chk);
+    } else {
+      $('sbTitle').textContent = lang === 'zh' ? '自由实验室 · 中和热与温升' : 'Sandbox · Neutralization Heat';
+      [
+        { k: 'Va', l: '酸 V_a(mL)', min: 10, max: 80, step: 5 },
+        { k: 'Ca', l: '酸 C_a(M)', min: 0.2, max: 2.0, step: 0.2 },
+        { k: 'Vb', l: '碱 V_b(mL)', min: 0, max: 80, step: 5 },
+        { k: 'Cb', l: '碱 C_b(M)', min: 0.2, max: 2.0, step: 0.2 }
+      ].forEach(d => {
+        const r = document.createElement('div'); r.className = 'slider-row';
+        r.innerHTML = `<label>${d.l}</label><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${sbMix[d.k]}"><span class="val" id="sbm_${d.k}">${fmt(sbMix[d.k], 1)}</span>`;
+        r.querySelector('input').addEventListener('input', e => {
+          sbMix[d.k] = parseFloat(e.target.value); $(`sbm_${d.k}`).textContent = fmt(sbMix[d.k], 1); drawScene();
+        });
+        box.appendChild(r);
+      });
+    }
+  }
+
+  function renderLevelsGrid() {
+    const g = $('levelGrid'); g.innerHTML = '';
+    LEVELS.forEach((lv, i) => {
+      const s = saveData.stars[lv.id] || 0;
+      const b = document.createElement('button');
+      b.className = `lvl-btn ${i === levelIdx ? 'active' : ''} ${s > 0 ? 'done' : ''}`;
+      b.innerHTML = `<span class="id">${lv.id} · ${lv.tier}</span><span class="nm">${t(lv.title)}</span><span class="st">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</span>`;
+      b.addEventListener('click', () => { $('levelsOverlay').classList.remove('show'); switchMode('campaign'); phase = 'playing'; loadLevel(i); });
+      g.appendChild(b);
+    });
+  }
+  function renderCodex() {
+    const g = $('codexGrid'); g.innerHTML = '';
+    CODEX.forEach(c => {
+      const it = c[lang] || c.zh;
+      const d = document.createElement('div'); d.className = 'codex-item';
+      d.innerHTML = `<h4>${it[0]}</h4><div class="fx">${it[1]}</div><p>${it[2]}</p>`;
+      g.appendChild(d);
+    });
+  }
+
+  // ---- Canvas Drawing (Beaker + Live Curve) ----
+  function drawScene() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(300, Math.round(rect.width)), h = Math.max(220, Math.round(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const lv = LEVELS[levelIdx];
+    const isHeat = mode === 'sandbox-mix' || (mode === 'campaign' && lv.engine === 'heat');
+    const isCond = mode === 'campaign' && lv.engine === 'cond';
+    const isWeak = (mode === 'sandbox-titrate' && sbTit.weak) || (mode === 'campaign' && lv.engine === 'weak');
+
+    const Va = mode === 'sandbox-titrate' ? sbTit.Va : mode === 'sandbox-mix' ? sbMix.Va : lv.Va;
+    const Ca = mode === 'sandbox-titrate' ? sbTit.Ca : mode === 'sandbox-mix' ? sbMix.Ca : lv.Ca;
+    const Cb = mode === 'sandbox-titrate' ? sbTit.Cb : mode === 'sandbox-mix' ? sbMix.Cb : lv.Cb;
+    const Vb = mode === 'sandbox-titrate' ? sbTit.Vb : mode === 'sandbox-mix' ? sbMix.Vb : (sliderVals.Vb ?? lv.Vb ?? 10);
+    const nH = mode === 'campaign' ? (lv.nH || 1) : 1;
+    const pKa = mode === 'sandbox-titrate' ? sbTit.pKa : (lv.pKa || 4.76);
+    const rev = mode === 'campaign' && !!lv.reverse;
+    const ind = mode === 'sandbox-titrate' ? sbTit.ind : (lv.ind || 'universal');
+
+    const evalPH = (v) => {
+      if (isWeak) return weakAcidTitrationPH(Va, Ca, v, Cb, pKa);
+      if (rev) return strongTitrationPH(v, Cb, Va, Ca, 1, 1);
+      return strongTitrationPH(Va, Ca, v, Cb, nH, 1);
+    };
+    const curPH = evalPH(Vb);
+
+    // Left panel: Beaker + Burette
+    const bx = w * 0.08, by = h * 0.42, bw = w * 0.24, bh = h * 0.44;
+    // Burette
+    ctx.strokeStyle = '#93a6c8'; ctx.lineWidth = 2;
+    ctx.strokeRect(bx + bw * 0.42, h * 0.14, bw * 0.16, h * 0.24);
+    ctx.fillStyle = rev ? 'rgba(251,113,133,.6)' : 'rgba(167,139,250,.6)';
+    ctx.fillRect(bx + bw * 0.42 + 2, h * 0.18, bw * 0.16 - 4, h * 0.19);
+    // Drop
+    ctx.fillStyle = rev ? '#fb7185' : '#a78bfa';
+    ctx.beginPath(); ctx.arc(bx + bw * 0.5, by + 6, 3.5, 0, Math.PI * 2); ctx.fill();
+    // Liquid inside beaker
+    const fillFrac = Math.min(0.88, 0.35 + (Vb / 60) * 0.45);
+    const liqH = bh * fillFrac;
+    ctx.fillStyle = phToColor(curPH, ind);
+    ctx.fillRect(bx + 3, by + bh - liqH, bw - 6, liqH - 3);
+    // Precipitate layer for BaSO4
+    if (isCond && Vb > 0) {
+      const pFrac = Math.min(1, Vb / 20);
+      ctx.fillStyle = 'rgba(241,245,249,0.85)';
+      ctx.fillRect(bx + 3, by + bh - 3 - pFrac * 14, bw - 6, pFrac * 14);
+    }
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by + bh); ctx.lineTo(bx + bw, by + bh); ctx.lineTo(bx + bw, by); ctx.stroke();
+    ctx.fillStyle = '#e8eef9'; ctx.font = 'bold 12px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`pH ${fmt(curPH, 2)}`, bx + bw / 2, by + bh + 18);
+    ctx.textAlign = 'left';
+
+    // Right panel: Curve
+    const gx = w * 0.40, gy = h * 0.18, gw = w * 0.54, gh = h * 0.68;
+    ctx.fillStyle = 'rgba(9,16,31,.82)'; ctx.strokeStyle = '#253759'; ctx.lineWidth = 1.4;
+    ctx.fillRect(gx, gy, gw, gh); ctx.strokeRect(gx, gy, gw, gh);
+
+    const vMax = Math.max(40, Va * Ca * nH / Math.max(0.05, Cb) * 1.8, Vb + 10);
+    const toX = v => gx + (v / vMax) * gw;
+
+    if (isHeat) {
+      const maxMol = Math.min(Va * Ca, vMax * Cb) * 1e-3;
+      const peakDT = Math.max(1, (maxMol * 57300) / ((Va + Va * Ca / Cb) * 4.18));
+      const evalDT = v => {
+        const n = Math.min(Va * Ca, v * Cb) * 1e-3;
+        return (n * 57300) / (Math.max(10, Va + v) * 4.18);
+      };
+      const toY = dt => gy + gh - (dt / (peakDT * 1.25)) * gh;
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const v = vMax * i / 100; const dt = evalDT(v);
+        if (i === 0) ctx.moveTo(toX(v), toY(dt)); else ctx.lineTo(toX(v), toY(dt));
+      }
+      ctx.stroke();
+      const curDT = evalDT(Vb);
+      ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(toX(Vb), toY(curDT), 5.5, 0, Math.PI * 2); ctx.fill();
+      $('tv4').textContent = `+${fmt(curDT, 2)} °C`;
+      if (mode === 'sandbox-mix') {
+        const nH2O = Math.min(Va * Ca, Vb * Cb) * 1e-3;
+        $('sbReadout').innerHTML = `
+          <div><strong>生成 H₂O:</strong> ${fmt(nH2O * 1000, 1)} mmol | <strong>放热 Q:</strong> ${fmt(nH2O * 57300, 0)} J</div>
+          <div><strong>理论温升 ΔT:</strong> +${fmt(curDT, 2)} °C | <strong>混合 pH:</strong> ${fmt(curPH, 2)}</div>
+        `;
+      }
+    } else if (isCond) {
+      const evalC = v => Math.abs(20 - v) / (20 + v) * 100 + 4;
+      const toY = c => gy + gh - (c / 110) * gh;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const v = vMax * i / 100; const cv = evalC(v);
+        if (i === 0) ctx.moveTo(toX(v), toY(cv)); else ctx.lineTo(toX(v), toY(cv));
+      }
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(toX(Vb), toY(evalC(Vb)), 5.5, 0, Math.PI * 2); ctx.fill();
+      $('tv4').textContent = `κ=${fmt(evalC(Vb), 1)} mS`;
+    } else {
+      const toY = ph => gy + gh - (ph / 14) * gh;
+      // pH 7 dashed line
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(52,211,153,.5)';
+      ctx.beginPath(); ctx.moveTo(gx, toY(7)); ctx.lineTo(gx + gw, toY(7)); ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let i = 0; i <= 140; i++) {
+        const v = vMax * i / 140; const ph = evalPH(v);
+        if (i === 0) ctx.moveTo(toX(v), toY(ph)); else ctx.lineTo(toX(v), toY(ph));
+      }
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(toX(Vb), toY(curPH), 5.5, 0, Math.PI * 2); ctx.fill();
+      $('tv4').textContent = curPH < 6.8 ? (lang === 'zh' ? '酸性' : 'Acidic') : curPH > 7.2 ? (lang === 'zh' ? '碱性' : 'Basic') : (lang === 'zh' ? '中性' : 'Neutral');
+      if (mode === 'sandbox-titrate') {
+        const veq = (Va * Ca) / Math.max(0.01, Cb);
+        $('sbReadout').innerHTML = `
+          <div><strong>等当点 V_eq:</strong> ${fmt(veq, 2)} mL | <strong>当前 pH:</strong> ${fmt(curPH, 2)}</div>
+          <div><strong>类型:</strong> ${isWeak ? `弱酸 (pKa=${fmt(pKa,2)})` : '强酸强碱'} | <strong>酚酞:</strong> ${curPH >= 8.2 ? '粉红' : '无色'}</div>
+        `;
+      }
+    }
+
+    // Update HUD & Telemetry
+    $('hudEngine').textContent = `ENGINE: ${isHeat ? 'calorimetry' : isCond ? 'conductivity' : isWeak ? 'weak-buffer' : 'titration'}`;
+    $('hudInd').textContent = curPH >= 8.2 ? (lang === 'zh' ? '酚酞：粉红' : 'Phenol: Pink') : (lang === 'zh' ? '酚酞：无色' : 'Phenol: Clear');
+    $('tv1').textContent = fmt(curPH, 2);
+    $('tv1').className = `v ${curPH < 6.8 ? 'acid' : curPH > 7.2 ? 'base' : 'neutral'}`;
+    const molDiff = rev ? (Vb * Cb - Va * Ca) : (Va * Ca * nH - Vb * Cb);
+    $('tv2').textContent = Math.abs(molDiff) < 0.05 ? '0 mmol' : (molDiff > 0 ? `H⁺ ${fmt(molDiff,1)}` : `OH⁻ ${fmt(-molDiff,1)}`);
+    $('tv3').textContent = `${fmt(Vb, 2)} mL`;
+    $('phPin').style.left = `${Math.max(0, Math.min(100, (curPH / 14) * 100))}%`;
+  }
+
+  // Wire UI
+  $('btnStartPlay').addEventListener('click', () => { $('startOverlay').classList.remove('show'); phase = 'playing'; sfxClick(); loadLevel(0); });
+  $('btnStartContinue').addEventListener('click', () => { $('startOverlay').classList.remove('show'); phase = 'playing'; sfxClick(); loadLevel(saveData.lastIdx || 0); });
+  $('btnStartSandbox').addEventListener('click', () => { $('startOverlay').classList.remove('show'); phase = 'playing'; switchMode('sandbox-titrate'); });
+  $('btnLevels').addEventListener('click', () => { renderLevelsGrid(); $('levelsOverlay').classList.add('show'); });
+  $('btnCloseLevels').addEventListener('click', () => $('levelsOverlay').classList.remove('show'));
+  $('btnSandbox').addEventListener('click', () => switchMode(mode === 'campaign' ? 'sandbox-titrate' : 'campaign'));
+  $('btnCodex').addEventListener('click', () => { renderCodex(); $('codexOverlay').classList.add('show'); });
+  $('btnCloseCodex').addEventListener('click', () => $('codexOverlay').classList.remove('show'));
+  $('btnPause').addEventListener('click', () => { phase = 'paused'; $('pauseOverlay').classList.add('show'); });
+  $('btnResume').addEventListener('click', () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); });
+  $('btnPauseResume').addEventListener('click', () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); });
+  $('btnPauseRetry').addEventListener('click', () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); loadLevel(levelIdx); });
+  $('btnPauseLevels').addEventListener('click', () => { $('pauseOverlay').classList.remove('show'); renderLevelsGrid(); $('levelsOverlay').classList.add('show'); });
+  $('btnMute').addEventListener('click', () => { muted = !muted; $('btnMute').textContent = muted ? '🔇' : '🔊'; });
+  $('btnLang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; applyLang(); if (mode === 'campaign') loadLevel(levelIdx, true); else renderSandbox(); drawScene(); });
+  document.querySelectorAll('#viewTabs button').forEach(b => b.addEventListener('click', () => switchMode(b.dataset.mode)));
+  $('btnResetView').addEventListener('click', () => { if (mode === 'campaign') loadLevel(levelIdx); else { sbTit = { Ca: 0.1, Cb: 0.1, Va: 20, Vb: 18, weak: false, pKa: 4.76, ind: 'phenol' }; sbMix = { Va: 50, Ca: 1.0, Vb: 50, Cb: 1.0 }; renderSandbox(); drawScene(); } });
+  $('btnSubmit').addEventListener('click', checkAnswer);
+  $('btnHint').addEventListener('click', showHint);
+  $('btnRetry').addEventListener('click', () => { phase = 'playing'; loadLevel(levelIdx); });
+  $('btnNext').addEventListener('click', () => { phase = 'playing'; loadLevel((levelIdx + 1) % LEVELS.length); });
+  $('btnResNext').addEventListener('click', () => { $('resultOverlay').classList.remove('show'); phase = 'playing'; loadLevel((levelIdx + 1) % LEVELS.length); });
+  $('btnResRetry').addEventListener('click', () => { $('resultOverlay').classList.remove('show'); phase = 'playing'; loadLevel(levelIdx); });
+  $('btnResLevels').addEventListener('click', () => { $('resultOverlay').classList.remove('show'); renderLevelsGrid(); $('levelsOverlay').classList.add('show'); });
+  $('btnClearSave').addEventListener('click', () => { saveData = defaultSave(); persistSave(); updateStats(); renderRecentRuns(); loadLevel(0); });
+  window.addEventListener('resize', drawScene);
+
+  // window.__GA__ v1 contract
+  window.__GA__ = {
+    version: '1.0', gameId: 'c-g9s2-03', levelCount: LEVELS.length, hasSandbox: true, hasAutoSave: true,
+    reset(seed) { seedRng(seed); mode = 'campaign'; phase = 'playing'; $('startOverlay').classList.remove('show'); $('resultOverlay').classList.remove('show'); $('pauseOverlay').classList.remove('show'); loadLevel(0); return this.state(); },
+    state() { return { gameId: 'c-g9s2-03', phase, mode, levelIdx, levelId: LEVELS[levelIdx].id, attempts, hintsUsed, sliderVals: { ...sliderVals }, starsEarned: Object.values(saveData.stars).reduce((a, b) => a + b, 0), completedCount: Object.values(saveData.stars).filter(s => s > 0).length }; },
+    status() { return phase === 'result' ? 'won' : phase === 'paused' ? 'paused' : 'playing'; },
+    phase() { return phase; },
+    progress() { return { completed: Object.values(saveData.stars).filter(s => s > 0).length, total: LEVELS.length, stars: Object.values(saveData.stars).reduce((a, b) => a + b, 0), maxStars: LEVELS.length * 3 }; },
+    legalActions() { return [{ type: 'hint' }, { type: 'retry' }, { type: 'next_level' }, { type: 'switch_mode', values: ['campaign', 'sandbox-titrate', 'sandbox-mix'] }, { type: 'submit', fields: LEVELS[levelIdx].fields.map(f => f.key) }]; },
+    actionTags(a) { return [a?.type || 'unknown', 'neutralization', 'titration', 'chemistry']; },
+    step(a) {
+      if (!a) return this.state();
+      if (a.type === 'hint') showHint();
+      else if (a.type === 'retry') loadLevel(levelIdx);
+      else if (a.type === 'next_level') loadLevel((levelIdx + 1) % LEVELS.length);
+      else if (a.type === 'switch_mode' && a.mode) switchMode(a.mode);
+      else if (a.type === 'load_level' && Number.isInteger(a.idx)) loadLevel(a.idx);
+      else if (a.type === 'submit' && a.values) { for (const [k, v] of Object.entries(a.values)) { const el = $(`ans_${k}`); if (el) el.value = String(v); } checkAnswer(); }
+      return this.state();
+    },
+    snapshot() { return JSON.parse(JSON.stringify({ lang, mode, phase, levelIdx, attempts, hintsUsed, sliderVals, sbTit, sbMix, saveData })); },
+    restore(s) { if (!s) return this.state(); lang = s.lang || 'zh'; mode = s.mode || 'campaign'; phase = s.phase || 'playing'; levelIdx = s.levelIdx || 0; attempts = s.attempts || 0; hintsUsed = s.hintsUsed || 0; sliderVals = s.sliderVals || {}; sbTit = s.sbTit || sbTit; sbMix = s.sbMix || sbMix; saveData = s.saveData || defaultSave(); applyLang(); loadLevel(levelIdx, true); return this.state(); }
+  };
+  window.__GA_READY__ = true;
+
+  applyLang(); loadLevel(saveData.lastIdx || 0);
+})();
+</script>
+</body>
+</html>

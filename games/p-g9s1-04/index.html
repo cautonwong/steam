@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>欧姆定律与动态电路仪表调度台 · Ohm's Law Circuit Bench</title>
+<style>
+  :root {
+    --bg: #080e1a; --panel: #10192b; --panel-2: #18253f; --border: #26395c;
+    --text: #e7eef9; --muted: #92a6c9; --accent: #38bdf8; --volt: #fbbf24;
+    --amp: #34d399; --bad: #fb7185; --purp: #c084fc;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.45; }
+  button, input { font-family: inherit; }
+  button {
+    cursor: pointer; border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    border-radius: 10px; padding: 8px 12px; min-height: 40px; font-weight: 600;
+    transition: transform .08s ease, background .15s ease, border-color .15s ease;
+  }
+  button:hover { border-color: var(--accent); background: #213254; }
+  button:active { transform: scale(0.97); }
+  button.primary { background: linear-gradient(135deg, #0284c7, #10b981); border-color: #7dd3fc; color: #fff; }
+  button.ghost { background: transparent; }
+  button.warn { background: rgba(251,191,36,.14); border-color: var(--volt); color: #fde68a; }
+  button.danger { background: rgba(251,113,133,.14); border-color: var(--bad); color: #fecdd3; }
+
+  .app { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; max-width: 1480px; margin: 0 auto; }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px; background: rgba(16,25,43,.94); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 20; backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .back-link {
+    text-decoration: none; color: var(--muted); font-size: 13px; font-weight: 600;
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2);
+    display: inline-flex; align-items: center; min-height: 36px;
+  }
+  .back-link:hover { color: var(--text); border-color: var(--accent); }
+  h1 { margin: 0; font-size: 16px; }
+  .sub { font-size: 11.5px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pill { padding: 4px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .pill.stars { color: var(--volt); }
+
+  main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(330px, 0.95fr); gap: 12px; padding: 12px; align-items: start; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; padding: 8px; gap: 10px; } button { min-height: 44px; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .canvas-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--panel-2);
+  }
+  .mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mode-tabs button { min-height: 34px; padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+  .mode-tabs button.active { background: rgba(56,189,248,.18); border-color: var(--accent); color: #e0f2fe; }
+  .canvas-wrap {
+    position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 300px;
+    background: radial-gradient(circle at 50% 42%, #13213e, #070c17 80%);
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .canvas-hud { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+  .hud-badge { background: rgba(8,14,26,.84); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-family: var(--mono); font-size: 11.5px; }
+  .telemetry {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+    padding: 10px 12px; border-top: 1px solid var(--border); background: #0a1120;
+  }
+  @media (max-width: 600px) { .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .metric { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 7px 9px; }
+  .metric .k { font-size: 11px; color: var(--muted); }
+  .metric .v { font-family: var(--mono); font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .v.accent { color: var(--accent); } .v.amp { color: var(--amp); } .v.volt { color: var(--volt); } .v.bad { color: var(--bad); }
+
+  .side { display: flex; flex-direction: column; gap: 10px; }
+  .panel-body { padding: 12px 14px; }
+  .tier-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; font-family: var(--mono); margin-right: 6px; }
+  .t-L1 { background: rgba(52,211,153,.18); color: #6ee7b7; border: 1px solid rgba(52,211,153,.4); }
+  .t-L2 { background: rgba(56,189,248,.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,.4); }
+  .t-L3 { background: rgba(192,132,252,.18); color: #e9d5ff; border: 1px solid rgba(192,132,252,.4); }
+  .t-L4 { background: rgba(251,113,133,.18); color: #fecdd3; border: 1px solid rgba(251,113,133,.4); }
+  .level-title { font-size: 16px; font-weight: 700; margin: 6px 0 4px; }
+  .eq-box { font-family: var(--mono); font-size: 13px; color: #bae6fd; background: #09101f; border: 1px dashed #2e436d; border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
+  .prompt-text { color: #dbe7f7; margin: 6px 0 10px; }
+
+  .slider-row { display: grid; grid-template-columns: 82px 1fr 62px; align-items: center; gap: 8px; margin: 7px 0; }
+  .slider-row label { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--amp); height: 24px; }
+  .slider-row .val { font-family: var(--mono); font-size: 12px; text-align: right; background: #09101f; border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; }
+
+  .inputs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 10px 0; }
+  .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-family: var(--mono); }
+  .field input { width: 100%; background: #09101f; color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-family: var(--mono); font-size: 14px; min-height: 40px; }
+  .field input:focus { outline: none; border-color: var(--accent); }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .btn-row > button { flex: 1 1 auto; }
+  .feedback { margin-top: 10px; padding: 9px 11px; border-radius: 10px; font-size: 13px; border: 1px solid var(--border); background: #0a1120; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { border-color: var(--amp); background: rgba(52,211,153,.1); color: #bbf7d0; }
+  .feedback.err { border-color: var(--bad); background: rgba(251,113,133,.1); color: #fecdd3; }
+  .feedback.hint { border-color: var(--volt); background: rgba(251,191,36,.09); color: #fef08a; }
+  .sb-readout { font-family: var(--mono); font-size: 12px; background: #09101f; border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; margin-top: 8px; display: grid; gap: 4px; }
+
+  .runs-list { display: grid; gap: 6px; margin-top: 8px; }
+  .run-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); font-family: var(--mono); font-size: 12px; }
+  .sr-hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .hidden { display: none !important; }
+
+  .overlay { position: fixed; inset: 0; z-index: 60; background: rgba(4,8,16,.84); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 14px; }
+  .overlay.show { display: flex; }
+  .modal { width: min(760px, 100%); max-height: 90vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55); }
+  .modal h2 { margin: 0 0 8px; font-size: 20px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 8px; }
+  .lvl-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 9px; border-radius: 12px; text-align: left; min-height: 68px; }
+  .lvl-btn.active { border-color: var(--accent); background: rgba(56,189,248,.16); }
+  .lvl-btn.done { border-color: rgba(52,211,153,.55); }
+  .lvl-btn .id { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .lvl-btn .nm { font-size: 12px; line-height: 1.25; }
+  .lvl-btn .st { font-size: 12px; color: var(--volt); }
+  .codex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; }
+  .codex-item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+  .codex-item h4 { margin: 0 0 4px; font-size: 13.5px; color: var(--amp); }
+  .codex-item .fx { font-family: var(--mono); font-size: 12px; color: #e2e8f0; margin-bottom: 4px; }
+  .codex-item p { margin: 0; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <a class="back-link" href="../../index.html" id="backLink">← 返回总览</a>
+      <div>
+        <h1 id="appTitle">欧姆定律与动态电路仪表调度台</h1>
+        <div class="sub" id="appSub">p-g9s1-04 · I=U/R 动态电路、伏安法与电桥平衡 · 18关</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="progPill">0 / 18</span>
+      <span class="pill stars" id="starPill">★ 0 / 54</span>
+      <button id="btnLevels" class="ghost">选关</button>
+      <button id="btnSandbox" class="ghost">沙盒</button>
+      <button id="btnCodex" class="ghost">定理图鉴</button>
+      <button id="btnPause" class="ghost">暂停</button>
+      <button id="btnMute" class="ghost">🔊</button>
+      <button id="btnLang" class="ghost">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="canvas-toolbar">
+        <div class="mode-tabs" id="viewTabs">
+          <button data-mode="campaign" class="active" id="tabCampaign">战役关卡</button>
+          <button data-mode="sandbox-series" id="tabSbSeries">沙盒：动态滑变与量程</button>
+          <button data-mode="sandbox-bridge" id="tabSbBridge">沙盒：惠斯通电桥</button>
+        </div>
+        <button id="btnResetView" style="min-height:32px;padding:4px 9px;font-size:12px;">重置参数</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="sceneCanvas"></canvas>
+        <div class="canvas-hud">
+          <div class="hud-badge" id="hudEngine">ENGINE: series</div>
+          <div class="hud-badge" id="hudReq">R_eq = 4.0 Ω</div>
+          <div class="hud-badge" id="hudSafe">SAFE</div>
+        </div>
+      </div>
+      <div class="telemetry">
+        <div class="metric"><div class="k" id="tk1">总电流 I</div><div class="v amp" id="tv1">3.00 A</div></div>
+        <div class="metric"><div class="k" id="tk2">关键电压 U</div><div class="v volt" id="tv2">12.0 V</div></div>
+        <div class="metric"><div class="k" id="tk3">等效电阻 R_eq</div><div class="v accent" id="tv3">4.00 Ω</div></div>
+        <div class="metric"><div class="k" id="tk4">功率 P / 状态</div><div class="v" id="tv4">36.0 W</div></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card" id="campaignPanel">
+        <div class="panel-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <span class="tier-chip t-L1" id="lvlTier">L1</span>
+              <span style="font-family:var(--mono);font-size:12px;color:var(--muted);" id="lvlCode">L1-1 · 1 / 18</span>
+            </div>
+            <div style="font-size:12px;color:var(--volt);" id="lvlBest">☆☆☆</div>
+          </div>
+          <div class="level-title" id="lvlTitle">欧姆定律直觉</div>
+          <div class="eq-box" id="lvlEq">U = 12 V, R = 4 Ω</div>
+          <div class="prompt-text" id="lvlPrompt"></div>
+          <div id="campaignSliders"></div>
+          <div class="inputs-grid" id="answerInputs"></div>
+          <div class="btn-row">
+            <button class="primary" id="btnSubmit">提交验证</button>
+            <button class="warn" id="btnHint">提示 (0/2)</button>
+            <button id="btnRetry">重玩本关</button>
+            <button id="btnNext">下一关 →</button>
+          </div>
+          <div class="sr-hint" id="metaLine"></div>
+          <div class="feedback" id="feedbackBox"></div>
+        </div>
+      </section>
+
+      <section class="card hidden" id="sandboxPanel">
+        <div class="panel-body">
+          <div class="level-title" id="sbTitle">自由实验室 · 动态滑变与仪表安全</div>
+          <div class="prompt-text" id="sbDesc" style="margin-bottom:8px;">实时调节电源电压 U、定值电阻 R₀ 与滑动变阻器 R_p，观察电流、分压、安全红线与输出功率曲线。</div>
+          <div id="sbControls"></div>
+          <div class="sb-readout" id="sbReadout"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="panel-body" style="padding:10px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <strong style="font-size:13px;" id="recentTitle">最近 5 次结算记录</strong>
+            <button id="btnClearSave" class="danger" style="min-height:30px;padding:3px 8px;font-size:11.5px;">清空存档</button>
+          </div>
+          <div class="runs-list" id="recentRuns"></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<div class="overlay show" id="startOverlay">
+  <div class="modal" style="max-width:600px;">
+    <div style="margin-bottom:8px;"><span class="tier-chip t-L2">PHYSICS · G9S1</span><span class="tier-chip t-L3">18 LEVELS · 30+ MIN</span></div>
+    <h2>欧姆定律与动态电路仪表调度台</h2>
+    <p style="color:var(--muted);margin:6px 0 12px;">基于真实基尔霍夫回路与欧姆定律引擎：操控滑动变阻器、监测双表量程红线、解析 I-U 伏安曲线、平衡惠斯通电桥与求解内阻最大输出功率。</p>
+    <div class="codex-grid" style="margin-bottom:14px;">
+      <div class="codex-item"><h4>L1–L2 · 串并联与量程</h4><p>10 关：I=U/R、定值特性、串联分压、并联分流、滑变安全限流与混联。</p></div>
+      <div class="codex-item"><h4>L3–L4 · 强基与 Boss</h4><p>8 关：|ΔU/ΔI|、非线性灯泡交点、最大功率匹配、电桥平衡、改装表与双表 Boss。</p></div>
+    </div>
+    <div class="btn-row">
+      <button class="primary" id="btnStartPlay">开始战役</button>
+      <button id="btnStartContinue">继续上次进度</button>
+      <button id="btnStartSandbox">进入自由沙盒</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="levelsOverlay"><div class="modal"><div class="modal-head"><h2 id="levelsModalTitle">选择关卡（18 关）</h2><button id="btnCloseLevels">关闭</button></div><div class="level-grid" id="levelGrid"></div></div></div>
+<div class="overlay" id="codexOverlay"><div class="modal"><div class="modal-head"><h2 id="codexModalTitle">欧姆定律核心图鉴（8 条）</h2><button id="btnCloseCodex">关闭</button></div><div class="codex-grid" id="codexGrid"></div></div></div>
+<div class="overlay" id="pauseOverlay"><div class="modal" style="max-width:440px;"><div class="modal-head"><h2 id="pauseTitle">已暂停</h2><button id="btnResume">继续游戏</button></div><p style="color:var(--muted);margin:0 0 12px;">进度与星级已自动保存至 localStorage。</p><div class="btn-row"><button class="primary" id="btnPauseResume">继续</button><button id="btnPauseRetry">重玩本关</button><button id="btnPauseLevels">选关</button></div></div></div>
+<div class="overlay" id="resultOverlay"><div class="modal" style="max-width:480px;"><h2 id="resTitle">关卡达成！</h2><div style="font-size:28px;color:var(--volt);letter-spacing:4px;margin:6px 0;" id="resStars">★★★</div><p id="resBody" style="color:#dbe7f7;margin:6px 0 12px;"></p><div class="btn-row"><button class="primary" id="btnResNext">下一关 →</button><button id="btnResRetry">重玩刷星</button><button id="btnResLevels">返回选关</button></div></div></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'ga_p_g9s1_04_v1';
+  let rngState = 20261220;
+  function seedRng(s) { rngState = (Number(s) || 20261220) >>> 0; }
+
+  // Web Audio
+  let audioCtx = null, muted = false;
+  function ensureAudio() {
+    if (muted) return null;
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function tone(f, d = 0.08, type = 'sine', g = 0.055, delay = 0) {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime + delay, o = ctx.createOscillator(), gn = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    gn.gain.setValueAtTime(g, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(gn); gn.connect(ctx.destination); o.start(t); o.stop(t + d + 0.02);
+  }
+  const sfxClick = () => tone(550, 0.04, 'triangle', 0.04);
+  const sfxTick = () => tone(790, 0.022, 'sine', 0.02);
+  const sfxErr = () => { tone(200, 0.14, 'sawtooth', 0.05); tone(150, 0.18, 'sawtooth', 0.04, 0.08); };
+  const sfxWin = (s) => {
+    tone(523.25, 0.11, 'triangle', 0.06, 0);
+    tone(659.25, 0.11, 'triangle', 0.06, 0.09);
+    tone(783.99, 0.18, 'triangle', 0.07, 0.18);
+    if (s >= 3) tone(1046.5, 0.24, 'sine', 0.07, 0.28);
+  };
+  const fmt = (n, d = 2) => (!Number.isFinite(n) ? '—' : (Math.abs(n) < 1e-8 ? '0' : Number(n.toFixed(d)).toString()));
+
+  const CODEX = [
+    { zh: ['1. 欧姆定律', 'I = U / R', '同一段纯电阻导体中，电流与电压成正比、与电阻成反比；电阻 R 是导体本身性质，不随 U、I 改变。'],
+      en: ['1. Ohm\'s Law', 'I = U / R', 'Current is proportional to voltage and inversely proportional to resistance; R is intrinsic.'] },
+    { zh: ['2. 串联分压', 'U₁ : U₂ = R₁ : R₂', '串联电路电流处处相等，总电阻 R = R₁+R₂，阻值越大分得电压越多。'],
+      en: ['2. Series Divider', 'U₁ : U₂ = R₁ : R₂', 'Same current everywhere; R_tot = R₁ + R₂; larger resistor takes more voltage.'] },
+    { zh: ['3. 并联分流', 'I₁ : I₂ = R₂ : R₁', '并联各支路电压相等，1/R = 1/R₁ + 1/R₂，阻值越小的支路电流越大。'],
+      en: ['3. Parallel Divider', 'I₁ : I₂ = R₂ : R₁', 'Same voltage across branches; 1/R = 1/R₁ + 1/R₂; smaller resistance draws more current.'] },
+    { zh: ['4. 动态变化量比', '|ΔU_p / ΔI| = R₀', '串联恒压电源与定值电阻 R₀ 时，滑变电压变化量与电流变化量之比恒等于 R₀。'],
+      en: ['4. Delta Ratio', '|ΔU_p / ΔI| = R₀', 'In a series loop with constant U and R₀, |ΔU_p / ΔI| always equals R₀.'] },
+    { zh: ['5. 最大输出功率', 'R = r ⇒ P_max = E²/(4r)', '含内阻 r 的电源外接电阻 R 时，当内外阻匹配 R = r 时外电路输出功率最大。'],
+      en: ['5. Max Power Transfer', 'R = r ⇒ P_max = E²/(4r)', 'With internal resistance r, load power peaks when load matches R = r.'] },
+    { zh: ['6. 惠斯通电桥', 'R₁·R_x = R₂·R₃', '对臂电阻乘积相等时桥路中点等电位，检流计电流 I_G = 0，可高精度测未知阻值。'],
+      en: ['6. Wheatstone Bridge', 'R₁·R_x = R₂·R₃', 'Balanced when opposite arm products match, giving zero galvanometer current.'] },
+    { zh: ['7. 电流表扩程', 'R_s = R_g / (n - 1)', '给表头并联一个小阻值分流电阻 R_s，可将满偏电流扩大为原来的 n 倍。'],
+      en: ['7. Ammeter Shunt', 'R_s = R_g / (n - 1)', 'Parallel shunt resistor expands full-scale current by factor n.'] },
+    { zh: ['8. 伏安法内外接', '内接偏大，外接偏小', '内接法测得 R_x + R_A（偏大，适合大电阻）；外接法测得 R_x // R_V（偏小，适合小电阻）。'],
+      en: ['8. Meter Placement', 'Inner high, outer low', 'Inner connection reads R_x + R_A (high); outer reads R_x // R_V (low).'] }
+  ];
+
+  const LEVELS = [
+    // L1 (5)
+    { id: 'L1-1', tier: 'L1', engine: 'series', title: { zh: '欧姆定律基础直觉', en: 'Ohm\'s Law Basics' },
+      eq: 'R = 4 Ω；先接 U = 12 V，再升至 U = 18 V', prompt: { zh: '拖动电压 U 观察电流变化，求 U=12V 时的 I₁ 与 U=18V 时的 I₂（A）。', en: 'R=4Ω. Enter current I₁ at 12V and I₂ at 18V (A).' },
+      U: 12, R0: 4, Rp: 0, sliders: [{ key: 'U', label: '电压 U(V)', min: 4, max: 20, step: 2, val: 12 }],
+      fields: [{ key: 'i1', label: 'I₁ (12V)' }, { key: 'i2', label: 'I₂ (18V)' }], ans: { i1: 3, i2: 4.5 }, tol: 0.05, par: 2,
+      hints: { zh: ['使用 I = U / R。', '12/4 = 3 A；18/4 = 4.5 A。'], en: ['Use I = U / R.', '12/4 = 3 A; 18/4 = 4.5 A.'] },
+      diag: { zh: '保持 R = 4 Ω 不变，电流与电压成正比。', en: 'With fixed R=4Ω, I is proportional to U.' } },
+    { id: 'L1-2', tier: 'L1', engine: 'series', title: { zh: '电阻的定值本质', en: 'Intrinsic Resistance' },
+      eq: 'U = 6 V 时 I = 0.3 A；断开电源 U = 0 V', prompt: { zh: '求该导体阻值 R₁，以及断电 U=0V 时导体的电阻 R₀（Ω）。', en: 'At U=6V, I=0.3A. Find R₁, and resistance R₀ when power is off (U=0V).' },
+      U: 6, R0: 20, Rp: 0, sliders: [{ key: 'U', label: '电压 U(V)', min: 0, max: 12, step: 2, val: 6 }],
+      fields: [{ key: 'r1', label: '阻值 R₁(Ω)' }, { key: 'r0', label: '断电 R₀(Ω)' }], ans: { r1: 20, r0: 20 }, tol: 0.1, par: 2,
+      hints: { zh: ['R = U / I = 6 / 0.3 = 20 Ω。', '电阻是导体自身固有属性，断电后仍为 20 Ω！'], en: ['R = 6/0.3 = 20 Ω.', 'Resistance does not vanish at 0V; still 20 Ω!'] },
+      diag: { zh: '高频误区：U=0 时 I=0，但电阻不是 0！', en: 'Trap: when U=0, I=0, but R stays 20 Ω!' } },
+    { id: 'L1-3', tier: 'L1', engine: 'series', title: { zh: '串联分压定律', en: 'Series Voltage Divider' },
+      eq: 'U = 12 V，R₁ = 2 Ω 与 R₂ = 4 Ω 串联', prompt: { zh: '求串联总电流 I、R₁ 两端电压 U₁ 与 R₂ 两端电压 U₂。', en: 'U=12V, R₁=2Ω and R₂=4Ω in series. Enter I (A), U₁ (V), U₂ (V).' },
+      U: 12, R0: 2, Rp: 4, sliders: [{ key: 'Rp', label: 'R₂ (Ω)', min: 1, max: 10, step: 1, val: 4 }],
+      fields: [{ key: 'I', label: '电流 I(A)' }, { key: 'u1', label: 'U₁(V)' }, { key: 'u2', label: 'U₂(V)' }], ans: { I: 2, u1: 4, u2: 8 }, tol: 0.05, par: 2,
+      hints: { zh: ['R_总 = 2 + 4 = 6 Ω ⇒ I = 12/6 = 2 A。', 'U₁ = 2×2 = 4 V，U₂ = 2×4 = 8 V。'], en: ['R_tot = 6Ω => I = 2A.', 'U₁ = 4V, U₂ = 8V.'] },
+      diag: { zh: '串联电压之和必等于电源总电压 12V。', en: 'Verify U₁ + U₂ = 12V.' } },
+    { id: 'L1-4', tier: 'L1', engine: 'parallel', title: { zh: '并联分流与总阻', en: 'Parallel Current Divider' },
+      eq: 'U = 12 V，R₁ = 6 Ω 与 R₂ = 12 Ω 并联', prompt: { zh: '求并联等效电阻 R_总、支路电流 I₁ 与干路总电流 I_总。', en: 'U=12V, R₁=6Ω // R₂=12Ω. Enter R_eq (Ω), I₁ (A), and total I (A).' },
+      U: 12, R1: 6, R2: 12, sliders: [{ key: 'R2', label: 'R₂ (Ω)', min: 3, max: 24, step: 3, val: 12 }],
+      fields: [{ key: 'req', label: 'R_总(Ω)' }, { key: 'i1', label: 'I₁(A)' }, { key: 'it', label: 'I_总(A)' }], ans: { req: 4, i1: 2, it: 3 }, tol: 0.05, par: 2,
+      hints: { zh: ['R_总 = (6×12)/(6+12) = 4 Ω。', 'I₁ = 12/6 = 2 A，I₂ = 12/12 = 1 A，I_总 = 3 A。'], en: ['R_eq = 72/18 = 4 Ω.', 'I₁ = 2A, I_tot = 3A.'] },
+      diag: { zh: '并联总电阻一定小于任意一条支路的电阻！', en: 'Parallel R_eq is always smaller than either branch.' } },
+    { id: 'L1-5', tier: 'L1', engine: 'ivcurve', title: { zh: 'I-U 伏安特性斜率', en: 'I-U Curve Slope & Resistance' },
+      eq: '直线 A 过 (6V, 1.5A)；直线 B 过 (6V, 0.5A)', prompt: { zh: '观察 I-U 图像斜率（k = 1/R），求定值电阻 R_A 与 R_B（Ω）。', en: 'Line A passes (6V, 1.5A), Line B (6V, 0.5A). Enter R_A and R_B (Ω).' },
+      RA: 4, RB: 12, sliders: [{ key: 'probeU', label: '读数 U(V)', min: 1, max: 10, step: 1, val: 6 }],
+      fields: [{ key: 'ra', label: 'R_A (Ω)' }, { key: 'rb', label: 'R_B (Ω)' }], ans: { ra: 4, rb: 12 }, tol: 0.1, par: 2,
+      hints: { zh: ['I-U 图中越陡斜率越大，电阻反而越小。', 'R_A = 6/1.5 = 4 Ω，R_B = 6/0.5 = 12 Ω。'], en: ['Steeper I-U line means smaller R.', 'R_A = 4 Ω, R_B = 12 Ω.'] },
+      diag: { zh: '记住 R = U / I，不要把 I / U 当作电阻。', en: 'Compute U / I, not I / U.' } },
+
+    // L2 (5)
+    { id: 'L2-1', tier: 'L2', engine: 'series', title: { zh: '滑动变阻器动态调压', en: 'Dynamic Rheostat Control' },
+      eq: 'U = 12 V，R₀ = 4 Ω 与滑变 R_p 串联', prompt: { zh: '拖动滑变至 R_p = 8 Ω，求此时电流 I 与滑变两端电压 U_p。', en: 'U=12V, R₀=4Ω + R_p. At R_p=8Ω, enter I (A) and U_p (V).' },
+      U: 12, R0: 4, Rp: 8, sliders: [{ key: 'Rp', label: '滑变 R_p', min: 0, max: 20, step: 1, val: 2 }],
+      fields: [{ key: 'I', label: '电流 I(A)' }, { key: 'up', label: 'U_p (V)' }], ans: { I: 1, up: 8 }, tol: 0.05, par: 2,
+      hints: { zh: ['R_总 = 4 + 8 = 12 Ω ⇒ I = 1 A。', 'U_p = I · R_p = 1 × 8 = 8 V。'], en: ['R_tot = 12 Ω => I = 1 A.', 'U_p = 8 V.'] },
+      diag: { zh: '滑变阻值越大，电流越小，但滑变自身分压越大。', en: 'Larger R_p reduces I while increasing U_p.' } },
+    { id: 'L2-2', tier: 'L2', engine: 'series', title: { zh: '电流表量程安全限流', en: 'Ammeter Overload Guard' },
+      eq: 'U = 9 V，R₀ = 10 Ω，电流表量程 0~0.6 A', prompt: { zh: '拖动 R_p 观察红线报警，求保证电流表不超量程的最小安全阻值 R_p,min（Ω）。', en: 'U=9V, R₀=10Ω, ammeter limit 0.6A. Enter minimum safe R_p (Ω).' },
+      U: 9, R0: 10, Rp: 8, maxI: 0.6, sliders: [{ key: 'Rp', label: '滑变 R_p', min: 0, max: 20, step: 1, val: 8 }],
+      fields: [{ key: 'rmin', label: 'R_p,min(Ω)' }], ans: { rmin: 5 }, tol: 0.1, par: 2,
+      hints: { zh: ['要求 I = 9 / (10 + R_p) ≤ 0.6 A。', '10 + R_p ≥ 15 ⇒ R_p,min = 5 Ω。'], en: ['9 / (10 + R_p) ≤ 0.6 => 10 + R_p ≥ 15.', 'R_p,min = 5 Ω.'] },
+      diag: { zh: 'R_p 小于 5 Ω 时电流突破 0.6A 红线！', en: 'Below 5 Ω current exceeds 0.6A limit.' } },
+    { id: 'L2-3', tier: 'L2', engine: 'series', title: { zh: '电压表量程上限约束', en: 'Voltmeter Range Limit' },
+      eq: 'U = 12 V，R₀ = 10 Ω，电压表测 R_p（量程 8V）', prompt: { zh: '求电压表不超 8V 时 R_p 的最大安全阻值及此时最小电流 I_min（A）。', en: 'U=12V, R₀=10Ω, voltmeter across R_p max 8V. Enter R_p,max (Ω) and I_min (A).' },
+      U: 12, R0: 10, Rp: 12, maxUp: 8, sliders: [{ key: 'Rp', label: '滑变 R_p', min: 2, max: 30, step: 2, val: 12 }],
+      fields: [{ key: 'rmax', label: 'R_p,max(Ω)' }, { key: 'imin', label: 'I_min(A)' }], ans: { rmax: 20, imin: 0.4 }, tol: 0.05, par: 2,
+      hints: { zh: ['U_p = 8V 时 U₀ = 12 - 8 = 4V，由分压比 R_p / 10 = 8 / 4。', '得 R_p,max = 20 Ω，I_min = 4 / 10 = 0.4 A。'], en: ['When U_p=8V, U₀=4V => R_p/10 = 8/4 = 2.', 'R_p,max = 20 Ω, I_min = 0.4 A.'] },
+      diag: { zh: '串联中滑变过大反而会让测滑变的电压表爆表！', en: 'Too large R_p pushes U_p over 8V.' } },
+    { id: 'L2-4', tier: 'L2', engine: 'mixed', title: { zh: '混联等效电路计算', en: 'Series-Parallel Mixed Network' },
+      eq: 'R₁=6Ω 与 R₂=3Ω 并联，再与 R₃=4Ω 串联，U=12V', prompt: { zh: '求全电路等效电阻 R_总、干路电流 I_总 以及 R₃ 两端电压 U₃。', en: '(R₁=6Ω // R₂=3Ω) + R₃=4Ω, U=12V. Enter R_eq, I_tot, and U₃.' },
+      U: 12, R1: 6, R2: 3, R3: 4, sliders: [{ key: 'U', label: '电源 U(V)', min: 6, max: 24, step: 2, val: 12 }],
+      fields: [{ key: 'req', label: 'R_总(Ω)' }, { key: 'it', label: 'I_总(A)' }, { key: 'u3', label: 'U₃(V)' }], ans: { req: 6, it: 2, u3: 8 }, tol: 0.05, par: 2,
+      hints: { zh: ['先算并联：6 // 3 = 2 Ω，再加 R₃ = 4 Ω 得 R_总 = 6 Ω。', 'I_总 = 12/6 = 2 A，U₃ = 2×4 = 8 V。'], en: ['6 // 3 = 2 Ω, plus 4 Ω gives R_eq = 6 Ω.', 'I = 2 A, U₃ = 8 V.'] },
+      diag: { zh: '先并后串逐步等效化简。', en: 'Reduce the parallel pair first, then add R₃.' } },
+    { id: 'L2-5', tier: 'L2', engine: 'series', title: { zh: '热敏传感器分压报警', en: 'Thermistor Alarm Divider' },
+      eq: 'U = 6 V，R₀ = 20 Ω 与热敏电阻 R_t 串联', prompt: { zh: '当定值电阻分压 U₀ 达到 4 V 时触发高温报警，求此时电流 I 与热敏阻值 R_t。', en: 'U=6V, R₀=20Ω + R_t. Alarm triggers at U₀=4V. Enter I (A) and R_t (Ω).' },
+      U: 6, R0: 20, Rp: 20, sliders: [{ key: 'Rp', label: '热敏 R_t', min: 4, max: 40, step: 2, val: 20 }],
+      fields: [{ key: 'I', label: '电流 I(A)' }, { key: 'rt', label: '热敏 R_t(Ω)' }], ans: { I: 0.2, rt: 10 }, tol: 0.05, par: 2,
+      hints: { zh: ['I = U₀ / R₀ = 4 / 20 = 0.2 A。', 'U_t = 6 - 4 = 2 V ⇒ R_t = 2 / 0.2 = 10 Ω。'], en: ['I = 4/20 = 0.2 A.', 'U_t = 2V => R_t = 10 Ω.'] },
+      diag: { zh: 'NTC 热敏电阻温度越高阻值越小，导致 U₀ 升高。', en: 'Lower R_t raises current and U₀.' } },
+
+    // L3 (4)
+    { id: 'L3-1', tier: 'L3', engine: 'series', title: { zh: '动态变化量比 |ΔU_p / ΔI|', en: 'Delta Ratio |ΔU_p / ΔI|' },
+      eq: 'U = 12 V，R₀ = 5 Ω；R_p 从 1 Ω 调至 7 Ω', prompt: { zh: '拖动 R_p 对比两次读数，求 |ΔI| 与变化量之比 |ΔU_p / ΔI|（Ω）。', en: 'R₀=5Ω, R_p shifts 1Ω→7Ω at U=12V. Enter |ΔI| (A) and |ΔU_p/ΔI| (Ω).' },
+      U: 12, R0: 5, Rp: 1, sliders: [{ key: 'Rp', label: '滑变 R_p', min: 1, max: 11, step: 1, val: 1 }],
+      fields: [{ key: 'di', label: '|ΔI| (A)' }, { key: 'ratio', label: '|ΔU_p/ΔI|' }], ans: { di: 1, ratio: 5 }, tol: 0.05, par: 2,
+      hints: { zh: ['R_p=1Ω 时 I=2A, U_p=2V；R_p=7Ω 时 I=1A, U_p=7V。', '|ΔI|=1A，|ΔU_p/ΔI| = 5/1 = 5 Ω = R₀！'], en: ['I drops 2A→1A, U_p rises 2V→7V.', '|ΔU_p/ΔI| = 5 Ω = R₀.'] },
+      diag: { zh: '核心推论：串联滑变电压与电流变化量之比恒等于定值电阻 R₀。', en: 'Always equals fixed resistor R₀.' } },
+    { id: 'L3-2', tier: 'L3', engine: 'series', title: { zh: '无电压表测电源电压', en: 'Find Source U Without Voltmeter' },
+      eq: '单接 R₁=6Ω 时 I₁=1.5A；串联 R₁=6Ω, R₂=3Ω 时 I₂=1.0A', prompt: { zh: '利用两种开关状态的电流读数，求电源电压 U（V）。', en: 'R₁=6Ω alone gives 1.5A; R₁+R₂=9Ω gives 1.0A. Enter source voltage U (V).' },
+      U: 9, R0: 6, Rp: 3, sliders: [{ key: 'Rp', label: '接入 R₂', min: 0, max: 6, step: 3, val: 0 }],
+      fields: [{ key: 'U', label: '电源 U(V)' }], ans: { U: 9 }, tol: 0.1, par: 2,
+      hints: { zh: ['U = I₁·R₁ = 1.5 × 6 = 9 V。', '交叉验证：1.0 × (6 + 3) = 9 V 完全一致！'], en: ['U = 1.5 × 6 = 9 V.', 'Check: 1.0 × 9 = 9 V.'] },
+      diag: { zh: '利用电源电压不变建立方程 U = I₁R₁ = I₂(R₁+R₂)。', en: 'Equate U across both switch states.' } },
+    { id: 'L3-3', tier: 'L3', engine: 'ivcurve', title: { zh: '非线性灯泡工作点求解', en: 'Nonlinear Bulb Operating Point' },
+      eq: 'U = 6 V，R₀ = 2 Ω 与灯泡 (U_L = 4I²) 串联', prompt: { zh: '负载线 U_L = 6 - 2I 与灯泡曲线交点即真实工作点，求电流 I 与灯泡电压 U_L。', en: 'Load line U_L = 6 - 2I meets bulb U_L = 4I². Enter I (A) and U_L (V).' },
+      nonlinear: true, sliders: [{ key: 'probeI', label: '试探 I(A)', min: 0.2, max: 1.8, step: 0.1, val: 0.6 }],
+      fields: [{ key: 'I', label: '工作 I(A)' }, { key: 'ul', label: 'U_L (V)' }], ans: { I: 1, ul: 4 }, tol: 0.05, par: 2,
+      hints: { zh: ['联立 4I² + 2I = 6 ⇒ 2I² + I - 3 = 0 ⇒ (2I+3)(I-1)=0。', '取正根 I = 1.0 A，U_L = 4×1² = 4 V。'], en: ['4I² + 2I - 6 = 0 => (2I+3)(I-1)=0.', 'I = 1 A, U_L = 4 V.'] },
+      diag: { zh: '在画布上看红蓝曲线的交点坐标！', en: 'Read the intersection of the load line and bulb curve.' } },
+    { id: 'L3-4', tier: 'L3', engine: 'series', title: { zh: '内阻匹配与最大输出功率', en: 'Max Power Transfer (R = r)' },
+      eq: '电源 E = 12 V，内阻 r = 3 Ω，外接可变电阻 R', prompt: { zh: '拖动外阻 R 寻找输出功率 P = I²R 峰值，求最优 R 与最大功率 P_max（W）。', en: 'E=12V, internal r=3Ω. Tune R for peak load power. Enter optimal R (Ω) and P_max (W).' },
+      U: 12, R0: 3, Rp: 6, showPower: true, sliders: [{ key: 'Rp', label: '外阻 R(Ω)', min: 0.5, max: 12, step: 0.5, val: 6 }],
+      fields: [{ key: 'R', label: '最优 R(Ω)' }, { key: 'pmax', label: 'P_max(W)' }], ans: { R: 3, pmax: 12 }, tol: 0.1, par: 2,
+      hints: { zh: ['当外阻等于内阻 R = r = 3 Ω 时输出功率最大。', '此时 I = 12/6 = 2 A，P_max = 2²×3 = 12 W。'], en: ['Power peaks at R = r = 3 Ω.', 'I = 2A => P_max = 12 W.'] },
+      diag: { zh: 'R 过小电流虽大但内阻耗能过多；R 过大电流过小。', en: 'Peak lies strictly at R = r.' } },
+
+    // L4 (4)
+    { id: 'L4-1', tier: 'L4', engine: 'bridge', title: { zh: '惠斯通电桥零位平衡', en: 'Wheatstone Bridge Balance' },
+      eq: 'R₁=10Ω, R₂=20Ω, R₃=15Ω, U=18V', prompt: { zh: '调节 R_x 使桥中检流计归零 (I_G=0)，求未知电阻 R_x 与此时干路总电流 I_总。', en: 'R₁=10Ω, R₂=20Ω, R₃=15Ω, U=18V. Balance I_G=0; enter R_x (Ω) and total I (A).' },
+      R1: 10, R2: 20, R3: 15, Rx: 20, U: 18, sliders: [{ key: 'Rx', label: '未知 R_x', min: 10, max: 50, step: 2, val: 20 }],
+      fields: [{ key: 'rx', label: '平衡 R_x(Ω)' }, { key: 'it', label: 'I_总(A)' }], ans: { rx: 30, it: 1 }, tol: 0.08, par: 3,
+      hints: { zh: ['电桥平衡 R₁·R_x = R₂·R₃ ⇒ 10·R_x = 300 ⇒ R_x = 30 Ω。', '平衡后等价为 (10+20) // (15+30) = 30 // 45 = 18 Ω ⇒ I_总 = 18/18 = 1 A。'], en: ['10·R_x = 20·15 => R_x = 30 Ω.', '30 // 45 = 18 Ω => I = 1 A.'] },
+      diag: { zh: '检流计电流归零时可视为断路，上下两支路直接并联。', en: 'At balance, treat the middle bridge as open.' } },
+    { id: 'L4-2', tier: 'L4', engine: 'parallel', title: { zh: '电流表并联分流扩程', en: 'Ammeter Shunt Expansion' },
+      eq: '表头 R_g = 100 Ω，I_g = 10 mA → 扩程至 110 mA', prompt: { zh: '求需并联的分流电阻 R_s（Ω）以及满偏时表头两端电压 U_g（V）。', en: 'Meter R_g=100Ω, I_g=10mA expanded to 110mA. Enter shunt R_s (Ω) and full U_g (V).' },
+      U: 1.0, R1: 100, R2: 10, sliders: [{ key: 'R2', label: '分流 R_s', min: 5, max: 50, step: 5, val: 20 }],
+      fields: [{ key: 'rs', label: '分流 R_s(Ω)' }, { key: 'ug', label: '满偏 U_g(V)' }], ans: { rs: 10, ug: 1 }, tol: 0.05, par: 3,
+      hints: { zh: ['扩程倍数 n = 110 / 10 = 11，R_s = R_g / (n - 1) = 100 / 10 = 10 Ω。', 'U_g = I_g · R_g = 0.01 × 100 = 1.0 V。'], en: ['n = 11 => R_s = 100 / 10 = 10 Ω.', 'U_g = 0.01 × 100 = 1.0 V.'] },
+      diag: { zh: '分流电阻需要分走 100 mA，即表头电流的 10 倍，故阻值是表头的 1/10。', en: 'Shunt carries 10× meter current, so R_s = R_g / 10.' } },
+    { id: 'L4-3', tier: 'L4', engine: 'series', title: { zh: '伏安法内外接系统误差', en: 'Inner vs. Outer Meter Error' },
+      eq: '真值 R_x=100Ω，R_V=1000Ω，R_A=5Ω', prompt: { zh: '分别计算电流表内接法测得值 R_内 与外接法测得值 R_外（Ω，保留2位）。', en: 'True R_x=100Ω, R_V=1000Ω, R_A=5Ω. Enter inner reading R_in and outer reading R_out.' },
+      U: 10, R0: 100, Rp: 5, sliders: [{ key: 'Rp', label: 'R_A (Ω)', min: 1, max: 15, step: 1, val: 5 }],
+      fields: [{ key: 'rin', label: '内接 R_内(Ω)' }, { key: 'rout', label: '外接 R_外(Ω)' }], ans: { rin: 105, rout: 90.91 }, tol: 0.2, par: 3,
+      hints: { zh: ['内接法把电流表串联在内：R_内 = R_x + R_A = 105 Ω。', '外接法把电压表并联在侧：R_外 = (100×1000)/1100 ≈ 90.91 Ω。'], en: ['Inner: 100 + 5 = 105 Ω.', 'Outer: 100 // 1000 = 90.91 Ω.'] },
+      diag: { zh: '口诀：大内偏大，小外偏小。', en: 'Inner overestimates; outer underestimates.' } },
+    { id: 'L4-4', tier: 'L4', engine: 'series', title: { zh: '章节 Boss：双表量程窗口与功率极值', en: 'BOSS: Dual-Meter Safe Window' },
+      eq: 'U=12V, R₀=10Ω, A表≤0.6A, V表测R_p≤8V', prompt: { zh: '求滑变安全窗口 [R_min, R_max]（Ω）以及安全范围内的电路最大总功率 P_max（W）。', en: 'U=12V, R₀=10Ω, I≤0.6A, U_p≤8V. Enter safe R_min, R_max (Ω) and max total power P_max (W).' },
+      U: 12, R0: 10, Rp: 15, maxI: 0.6, maxUp: 8, sliders: [{ key: 'Rp', label: '滑变 R_p', min: 2, max: 30, step: 1, val: 15 }],
+      fields: [{ key: 'rmin', label: 'R_min(Ω)' }, { key: 'rmax', label: 'R_max(Ω)' }, { key: 'pmax', label: 'P_max(W)' }], ans: { rmin: 10, rmax: 20, pmax: 7.2 }, tol: 0.1, par: 3,
+      hints: { zh: ['I≤0.6A ⇒ 10+R_p≥20 ⇒ R_min=10Ω；U_p≤8V ⇒ R_p≤20Ω。', '安全最大电流 0.6A，总功率 P_max = U·I_max = 12×0.6 = 7.2 W。'], en: ['R_min = 10Ω (I=0.6A); R_max = 20Ω (U_p=8V).', 'P_max = 12 × 0.6 = 7.2 W.'] },
+      diag: { zh: '拖动 R_p 观察两端同时不触发红线报警的绿区区间！', en: 'Slide R_p to find the green window between both limits.' } }
+  ];
+
+  let lang = 'zh', mode = 'campaign', phase = 'start';
+  let levelIdx = 0, attempts = 0, hintsUsed = 0, sliderVals = {};
+  let sbSeries = { U: 12, R0: 6, Rp: 6, maxI: 1.5, maxUp: 9 };
+  let sbBridge = { R1: 10, R2: 20, R3: 15, Rx: 30, U: 18 };
+  let flowPhase = 0;
+
+  const defaultSave = () => ({ version: 1, stars: {}, lastIdx: 0, recentRuns: [] });
+  function loadSave() {
+    try {
+      const r = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      return r ? { version: 1, stars: r.stars || {}, lastIdx: r.lastIdx || 0, recentRuns: Array.isArray(r.recentRuns) ? r.recentRuns.slice(0, 5) : [] } : defaultSave();
+    } catch { return defaultSave(); }
+  }
+  let saveData = loadSave();
+  const persistSave = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {} };
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('sceneCanvas'), ctx = canvas.getContext('2d');
+  const t = (o) => o ? (o[lang] || o.zh || o.en) : '';
+
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    $('backLink').textContent = lang === 'zh' ? '← 返回总览' : '← Hub';
+    $('appTitle').textContent = lang === 'zh' ? '欧姆定律与动态电路仪表调度台' : 'Ohm\'s Law Dynamic Circuit Bench';
+    $('appSub').textContent = lang === 'zh' ? 'p-g9s1-04 · I=U/R 动态电路、伏安法与电桥平衡 · 18关' : 'p-g9s1-04 · Ohm\'s Law & Circuit Analysis · 18 Levels';
+    $('btnLevels').textContent = lang === 'zh' ? '选关' : 'Levels';
+    $('btnSandbox').textContent = lang === 'zh' ? '沙盒' : 'Sandbox';
+    $('btnCodex').textContent = lang === 'zh' ? '定理图鉴' : 'Codex';
+    $('btnPause').textContent = lang === 'zh' ? '暂停' : 'Pause';
+    $('btnLang').textContent = lang === 'zh' ? 'EN' : '中文';
+    $('tabCampaign').textContent = lang === 'zh' ? '战役关卡' : 'Campaign';
+    $('tabSbSeries').textContent = lang === 'zh' ? '沙盒：动态滑变与量程' : 'Sandbox: Rheostat';
+    $('tabSbBridge').textContent = lang === 'zh' ? '沙盒：惠斯通电桥' : 'Sandbox: Bridge';
+    $('btnSubmit').textContent = lang === 'zh' ? '提交验证' : 'Check';
+    $('btnRetry').textContent = lang === 'zh' ? '重玩本关' : 'Retry';
+    $('btnNext').textContent = lang === 'zh' ? '下一关 →' : 'Next →';
+    $('recentTitle').textContent = lang === 'zh' ? '最近 5 次结算记录' : 'Recent 5 Runs';
+    $('btnClearSave').textContent = lang === 'zh' ? '清空存档' : 'Clear Save';
+    renderCodex(); renderRecentRuns();
+  }
+
+  function updateStats() {
+    let done = 0, stars = 0;
+    for (const lv of LEVELS) { const s = saveData.stars[lv.id] || 0; if (s > 0) done++; stars += s; }
+    $('progPill').textContent = `${done} / ${LEVELS.length}`;
+    $('starPill').textContent = `★ ${stars} / ${LEVELS.length * 3}`;
+  }
+
+  function loadLevel(idx, keepFb = false) {
+    levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    saveData.lastIdx = levelIdx; persistSave();
+    attempts = 0; hintsUsed = 0;
+    const lv = LEVELS[levelIdx]; sliderVals = {};
+    (lv.sliders || []).forEach(s => { sliderVals[s.key] = s.val; });
+
+    $('lvlTier').textContent = lv.tier; $('lvlTier').className = `tier-chip t-${lv.tier}`;
+    $('lvlCode').textContent = `${lv.id} · ${levelIdx + 1} / ${LEVELS.length}`;
+    const best = saveData.stars[lv.id] || 0;
+    $('lvlBest').textContent = '★'.repeat(best) + '☆'.repeat(3 - best);
+    $('lvlTitle').textContent = t(lv.title); $('lvlEq').textContent = lv.eq; $('lvlPrompt').textContent = t(lv.prompt);
+
+    const sb = $('campaignSliders'); sb.innerHTML = '';
+    (lv.sliders || []).forEach(s => {
+      const r = document.createElement('div'); r.className = 'slider-row';
+      r.innerHTML = `<label>${s.label}</label><input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.val}"><span class="val" id="sv_${s.key}">${fmt(s.val, 1)}</span>`;
+      r.querySelector('input').addEventListener('input', e => {
+        sliderVals[s.key] = parseFloat(e.target.value); $(`sv_${s.key}`).textContent = fmt(sliderVals[s.key], 1);
+        sfxTick(); drawScene();
+      });
+      sb.appendChild(r);
+    });
+
+    const ab = $('answerInputs'); ab.innerHTML = '';
+    lv.fields.forEach(f => {
+      const d = document.createElement('div'); d.className = 'field';
+      d.innerHTML = `<label for="ans_${f.key}">${f.label}</label><input id="ans_${f.key}" type="number" step="any" placeholder="?">`;
+      d.querySelector('input').addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
+      ab.appendChild(d);
+    });
+    updateMeta();
+    if (!keepFb) { $('feedbackBox').className = 'feedback'; $('feedbackBox').textContent = ''; }
+    updateStats(); drawScene();
+  }
+
+  function updateMeta() {
+    $('btnHint').textContent = `${lang === 'zh' ? '提示' : 'Hint'} (${hintsUsed}/2)`;
+    $('metaLine').textContent = lang === 'zh' ? `尝试: ${attempts} · 3星标准: ≤${LEVELS[levelIdx].par}次` : `Attempts: ${attempts} · Par: ≤${LEVELS[levelIdx].par}`;
+  }
+  function showFb(text, kind) { const el = $('feedbackBox'); el.className = `feedback show ${kind}`; el.textContent = text; }
+
+  function recordRun(id, ok, stars, tries) {
+    saveData.recentRuns = [{ id, ok, stars, tries, ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }, ...saveData.recentRuns].slice(0, 5);
+    persistSave(); renderRecentRuns();
+  }
+  function renderRecentRuns() {
+    const b = $('recentRuns'); b.innerHTML = '';
+    if (!saveData.recentRuns.length) { b.innerHTML = `<div style="font-size:12px;color:var(--muted);">${lang === 'zh' ? '暂无记录' : 'No runs yet'}</div>`; return; }
+    saveData.recentRuns.forEach(r => {
+      const d = document.createElement('div'); d.className = 'run-row';
+      d.innerHTML = `<span>${r.id} · ${r.tries}${lang === 'zh' ? '次' : ' tries'}</span><span style="color:${r.ok ? 'var(--volt)' : 'var(--bad)'};">${r.ok ? '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) : 'ERR'} · ${r.ts}</span>`;
+      b.appendChild(d);
+    });
+  }
+
+  function checkAnswer() {
+    const lv = LEVELS[levelIdx]; attempts++;
+    const user = {}; let complete = true;
+    for (const f of lv.fields) { const v = parseFloat($(`ans_${f.key}`).value); if (!Number.isFinite(v)) complete = false; user[f.key] = v; }
+    if (!complete) { sfxErr(); showFb(lang === 'zh' ? '请填完所有数值。' : 'Fill all fields.', 'err'); updateMeta(); return; }
+    const wrong = Object.entries(lv.ans).filter(([k, ex]) => Math.abs((user[k] ?? Infinity) - ex) > lv.tol).map(([k]) => k);
+    if (!wrong.length) {
+      const stars = (attempts > lv.par + 1 || hintsUsed >= 2) ? 1 : (attempts > lv.par || hintsUsed === 1) ? 2 : 3;
+      if (stars > (saveData.stars[lv.id] || 0)) saveData.stars[lv.id] = stars;
+      recordRun(lv.id, true, stars, attempts); updateStats();
+      $('lvlBest').textContent = '★'.repeat(saveData.stars[lv.id]) + '☆'.repeat(3 - saveData.stars[lv.id]);
+      sfxWin(stars); showFb(lang === 'zh' ? `验证通过！${stars} 星。` : `Cleared! ${stars} star(s).`, 'ok');
+      updateMeta(); phase = 'result';
+      $('resTitle').textContent = `${lv.id} ${lang === 'zh' ? '达成！' : 'Cleared!'}`;
+      $('resStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      $('resBody').textContent = lang === 'zh' ? `尝试 ${attempts} 次，提示 ${hintsUsed} 次。` : `${attempts} tries, ${hintsUsed} hint(s).`;
+      $('btnResNext').style.display = levelIdx < LEVELS.length - 1 ? '' : 'none';
+      $('resultOverlay').classList.add('show');
+    } else {
+      sfxErr(); recordRun(lv.id, false, 0, attempts);
+      showFb((lang === 'zh' ? `字段 [${wrong.join(', ')}] 有误。` : `Check [${wrong.join(', ')}]. `) + t(lv.diag), 'err');
+      updateMeta();
+    }
+  }
+  function showHint() {
+    const hs = LEVELS[levelIdx].hints[lang] || LEVELS[levelIdx].hints.zh;
+    if (hintsUsed < hs.length) hintsUsed++;
+    sfxClick(); showFb(`${lang === 'zh' ? '提示' : 'Hint'} ${hintsUsed}: ${hs[hintsUsed - 1]}`, 'hint'); updateMeta();
+  }
+
+  function switchMode(m) {
+    mode = m;
+    document.querySelectorAll('#viewTabs button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    $('campaignPanel').classList.toggle('hidden', m !== 'campaign');
+    $('sandboxPanel').classList.toggle('hidden', m === 'campaign');
+    if (m !== 'campaign') renderSandbox();
+    drawScene();
+  }
+
+  function renderSandbox() {
+    const box = $('sbControls'); box.innerHTML = '';
+    if (mode === 'sandbox-series') {
+      $('sbTitle').textContent = lang === 'zh' ? '自由实验室 · 动态滑变与量程' : 'Sandbox · Rheostat & Range';
+      [
+        { k: 'U', l: '电源 U(V)', min: 3, max: 24, step: 1 },
+        { k: 'R0', l: '定值 R₀', min: 1, max: 20, step: 1 },
+        { k: 'Rp', l: '滑变 R_p', min: 0, max: 30, step: 1 },
+        { k: 'maxI', l: 'A表上限', min: 0.4, max: 3.0, step: 0.2 },
+        { k: 'maxUp', l: 'V表上限', min: 3, max: 18, step: 1 }
+      ].forEach(d => {
+        const r = document.createElement('div'); r.className = 'slider-row';
+        r.innerHTML = `<label>${d.l}</label><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${sbSeries[d.k]}"><span class="val" id="sbs_${d.k}">${fmt(sbSeries[d.k], 1)}</span>`;
+        r.querySelector('input').addEventListener('input', e => {
+          sbSeries[d.k] = parseFloat(e.target.value); $(`sbs_${d.k}`).textContent = fmt(sbSeries[d.k], 1); drawScene();
+        });
+        box.appendChild(r);
+      });
+    } else {
+      $('sbTitle').textContent = lang === 'zh' ? '自由实验室 · 惠斯通电桥' : 'Sandbox · Wheatstone Bridge';
+      [
+        { k: 'R1', l: 'R₁ (Ω)', min: 5, max: 40, step: 5 },
+        { k: 'R2', l: 'R₂ (Ω)', min: 5, max: 40, step: 5 },
+        { k: 'R3', l: 'R₃ (Ω)', min: 5, max: 40, step: 5 },
+        { k: 'Rx', l: 'R_x (Ω)', min: 5, max: 60, step: 1 }
+      ].forEach(d => {
+        const r = document.createElement('div'); r.className = 'slider-row';
+        r.innerHTML = `<label>${d.l}</label><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${sbBridge[d.k]}"><span class="val" id="sbb_${d.k}">${fmt(sbBridge[d.k], 0)}Ω</span>`;
+        r.querySelector('input').addEventListener('input', e => {
+          sbBridge[d.k] = parseFloat(e.target.value); $(`sbb_${d.k}`).textContent = `${fmt(sbBridge[d.k], 0)}Ω`; drawScene();
+        });
+        box.appendChild(r);
+      });
+    }
+  }
+
+  function renderLevelsGrid() {
+    const g = $('levelGrid'); g.innerHTML = '';
+    LEVELS.forEach((lv, i) => {
+      const s = saveData.stars[lv.id] || 0;
+      const b = document.createElement('button');
+      b.className = `lvl-btn ${i === levelIdx ? 'active' : ''} ${s > 0 ? 'done' : ''}`;
+      b.innerHTML = `<span class="id">${lv.id} · ${lv.tier}</span><span class="nm">${t(lv.title)}</span><span class="st">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</span>`;
+      b.addEventListener('click', () => { $('levelsOverlay').classList.remove('show'); switchMode('campaign'); phase = 'playing'; loadLevel(i); });
+      g.appendChild(b);
+    });
+  }
+  function renderCodex() {
+    const g = $('codexGrid'); g.innerHTML = '';
+    CODEX.forEach(c => {
+      const it = c[lang] || c.zh;
+      const d = document.createElement('div'); d.className = 'codex-item';
+      d.innerHTML = `<h4>${it[0]}</h4><div class="fx">${it[1]}</div><p>${it[2]}</p>`;
+      g.appendChild(d);
+    });
+  }
+
+  // ---- Circuit Canvas Drawing ----
+  function drawScene() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(300, Math.round(rect.width)), h = Math.max(220, Math.round(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const lv = LEVELS[levelIdx];
+    if (mode === 'sandbox-series' || (mode === 'campaign' && lv.engine === 'series')) {
+      const U = mode === 'sandbox-series' ? sbSeries.U : (sliderVals.U ?? lv.U);
+      const R0 = mode === 'sandbox-series' ? sbSeries.R0 : lv.R0;
+      const Rp = mode === 'sandbox-series' ? sbSeries.Rp : (sliderVals.Rp ?? lv.Rp ?? 0);
+      const maxI = mode === 'sandbox-series' ? sbSeries.maxI : (lv.maxI || null);
+      const maxUp = mode === 'sandbox-series' ? sbSeries.maxUp : (lv.maxUp || null);
+      drawSeriesCircuit(w, h, U, R0, Rp, maxI, maxUp, mode === 'sandbox-series' || !!lv.showPower);
+    } else if (mode === 'sandbox-bridge' || (mode === 'campaign' && lv.engine === 'bridge')) {
+      const R1 = mode === 'sandbox-bridge' ? sbBridge.R1 : lv.R1;
+      const R2 = mode === 'sandbox-bridge' ? sbBridge.R2 : lv.R2;
+      const R3 = mode === 'sandbox-bridge' ? sbBridge.R3 : lv.R3;
+      const Rx = mode === 'sandbox-bridge' ? sbBridge.Rx : (sliderVals.Rx ?? lv.Rx);
+      const U = mode === 'sandbox-bridge' ? sbBridge.U : lv.U;
+      drawBridge(w, h, R1, R2, R3, Rx, U);
+    } else if (lv.engine === 'parallel') {
+      const R2 = sliderVals.R2 ?? lv.R2;
+      drawParallelCircuit(w, h, lv.U, lv.R1, R2);
+    } else if (lv.engine === 'mixed') {
+      const U = sliderVals.U ?? lv.U;
+      drawMixedCircuit(w, h, U, lv.R1, lv.R2, lv.R3);
+    } else if (lv.engine === 'ivcurve') {
+      drawIVCurve(w, h, lv);
+    }
+  }
+
+  function boxRes(x, y, rw, rh, label, sub, color = '#38bdf8') {
+    ctx.fillStyle = '#13213e'; ctx.strokeStyle = color; ctx.lineWidth = 2.2;
+    ctx.fillRect(x - rw / 2, y - rh / 2, rw, rh);
+    ctx.strokeRect(x - rw / 2, y - rh / 2, rw, rh);
+    ctx.fillStyle = '#e7eef9'; ctx.font = 'bold 12px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(label, x, y + 3);
+    if (sub) { ctx.fillStyle = '#92a6c9'; ctx.font = '10.5px ui-monospace, monospace'; ctx.fillText(sub, x, y + rh / 2 + 14); }
+    ctx.textAlign = 'left';
+  }
+
+  function drawGauge(cx, cy, r, val, maxVal, unit, color, danger) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 2.25);
+    ctx.strokeStyle = '#26395c'; ctx.lineWidth = 6; ctx.stroke();
+    const frac = Math.max(0, Math.min(1.15, val / maxVal));
+    ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI * 0.75, Math.PI * (0.75 + 1.5 * Math.min(1, frac)));
+    ctx.strokeStyle = danger ? '#fb7185' : color; ctx.lineWidth = 6; ctx.stroke();
+    ctx.fillStyle = danger ? '#fb7185' : '#e7eef9'; ctx.font = 'bold 12px ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`${fmt(val, 2)}${unit}`, cx, cy + 4);
+    ctx.fillStyle = '#92a6c9'; ctx.font = '10px ui-monospace, monospace';
+    ctx.fillText(`/${fmt(maxVal, 1)}${unit}`, cx, cy + 17);
+    ctx.restore();
+  }
+
+  function drawSeriesCircuit(w, h, U, R0, Rp, maxI, maxUp, showPowerCurve) {
+    const req = Math.max(0.01, R0 + Rp);
+    const I = U / req, U0 = I * R0, Up = I * Rp, P = U * I, Pext = I * I * Rp;
+    const overI = maxI !== null && I > maxI + 1e-6;
+    const overU = maxUp !== null && Up > maxUp + 1e-6;
+    const warn = overI || overU;
+
+    const xL = w * 0.14, xR = showPowerCurve ? w * 0.56 : w * 0.84, yT = h * 0.28, yB = h * 0.72;
+    ctx.strokeStyle = warn ? '#fb7185' : '#38bdf8'; ctx.lineWidth = 2.6;
+    ctx.strokeRect(xL, yT, xR - xL, yB - yT);
+
+    // Current dots
+    const dotCount = 10;
+    ctx.fillStyle = warn ? '#fb7185' : '#34d399';
+    for (let i = 0; i < dotCount; i++) {
+      const p = ((i / dotCount) + flowPhase * Math.min(2, I * 0.25)) % 1;
+      const per = 2 * ((xR - xL) + (yB - yT));
+      let d = p * per, px = xL, py = yT;
+      if (d < xR - xL) { px = xL + d; py = yT; }
+      else if ((d -= (xR - xL)) < yB - yT) { px = xR; py = yT + d; }
+      else if ((d -= (yB - yT)) < xR - xL) { px = xR - d; py = yB; }
+      else { d -= (xR - xL); px = xL; py = yB - d; }
+      ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    boxRes(xL, (yT + yB) / 2, 56, 34, `${fmt(U,1)}V`, 'SOURCE', '#fbbf24');
+    boxRes((xL + xR) * 0.38, yT, 66, 30, `R₀=${fmt(R0,1)}Ω`, `U₀=${fmt(U0,2)}V`, '#38bdf8');
+    if (Rp > 0 || maxUp !== null || showPowerCurve) {
+      boxRes((xL + xR) * 0.72, yT, 72, 30, `R_p=${fmt(Rp,1)}Ω`, `U_p=${fmt(Up,2)}V`, '#c084fc');
+    }
+
+    drawGauge((xL + xR) * 0.36, yB, 28, I, maxI || Math.max(3, I * 1.4), 'A', '#34d399', overI);
+    drawGauge((xL + xR) * 0.72, yB, 28, Rp > 0 ? Up : U0, maxUp || Math.max(U, 12), 'V', '#fbbf24', overU);
+
+    if (showPowerCurve) {
+      const gx = w * 0.63, gy = h * 0.22, gw = w * 0.32, gh = h * 0.58;
+      ctx.fillStyle = 'rgba(9,16,31,.85)'; ctx.strokeStyle = '#26395c'; ctx.lineWidth = 1.4;
+      ctx.fillRect(gx, gy, gw, gh); ctx.strokeRect(gx, gy, gw, gh);
+      const pMax = (U * U) / (4 * Math.max(0.5, R0));
+      const rMaxPlot = Math.max(15, R0 * 4);
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const rv = rMaxPlot * i / 80;
+        const pv = (U / (R0 + rv)) ** 2 * rv;
+        const px = gx + (rv / rMaxPlot) * gw, py = gy + gh - (pv / (pMax * 1.15)) * gh;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      const cx = gx + Math.min(1, Rp / rMaxPlot) * gw, cy = gy + gh - (Pext / (pMax * 1.15)) * gh;
+      ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e7eef9'; ctx.font = '11px ui-monospace, monospace';
+      ctx.fillText(`P(R_p)=${fmt(Pext,2)}W (max ${fmt(pMax,2)}W)`, gx + 6, gy + 15);
+    }
+
+    $('hudEngine').textContent = 'ENGINE: series-loop';
+    $('hudReq').textContent = `R_eq = ${fmt(req, 2)} Ω`;
+    $('hudSafe').textContent = warn ? '⚠ OVERLOAD!' : '✓ SAFE';
+    $('tv1').textContent = `${fmt(I, 2)} A`; $('tv1').className = `v ${overI ? 'bad' : 'amp'}`;
+    $('tv2').textContent = `U_p=${fmt(Up, 2)}V`; $('tv2').className = `v ${overU ? 'bad' : 'volt'}`;
+    $('tv3').textContent = `${fmt(req, 2)} Ω`;
+    $('tv4').textContent = `${fmt(showPowerCurve ? Pext : P, 2)} W`;
+    if (mode === 'sandbox-series') {
+      $('sbReadout').innerHTML = `
+        <div><strong>I:</strong> ${fmt(I,3)} A | <strong>U₀:</strong> ${fmt(U0,2)} V | <strong>U_p:</strong> ${fmt(Up,2)} V</div>
+        <div><strong>P_tot:</strong> ${fmt(P,2)} W | <strong>P(R_p):</strong> ${fmt(Pext,2)} W (峰值在 R_p=R₀=${R0}Ω)</div>
+        <div style="color:${warn ? 'var(--bad)' : 'var(--amp)'};">${warn ? '⚠ 仪表超量程！请调整 R_p' : '✓ 处于安全量程区间'}</div>
+      `;
+    }
+  }
+
+  function drawParallelCircuit(w, h, U, R1, R2) {
+    const req = (R1 * R2) / (R1 + R2), i1 = U / R1, i2 = U / R2, it = i1 + i2;
+    const xL = w * 0.16, xR = w * 0.84, y1 = h * 0.26, y2 = h * 0.56, yB = h * 0.80;
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(xL, yB); ctx.lineTo(xL, y1); ctx.lineTo(xR, y1); ctx.lineTo(xR, yB); ctx.lineTo(xL, yB);
+    ctx.moveTo(xL, y2); ctx.lineTo(xR, y2);
+    ctx.stroke();
+    boxRes(w / 2, y1, 90, 30, `R₁=${fmt(R1,1)}Ω`, `I₁=${fmt(i1,2)}A`, '#34d399');
+    boxRes(w / 2, y2, 90, 30, `R₂=${fmt(R2,1)}Ω`, `I₂=${fmt(i2,2)}A`, '#c084fc');
+    boxRes(w / 2, yB, 96, 30, `U=${fmt(U,1)}V`, `I_tot=${fmt(it,2)}A`, '#fbbf24');
+    $('hudEngine').textContent = 'ENGINE: parallel';
+    $('hudReq').textContent = `R_eq = ${fmt(req, 2)} Ω`;
+    $('hudSafe').textContent = `I₁=${fmt(i1,2)}A, I₂=${fmt(i2,2)}A`;
+    $('tv1').textContent = `${fmt(it, 2)} A`; $('tv2').textContent = `${fmt(U, 1)} V`;
+    $('tv3').textContent = `${fmt(req, 2)} Ω`; $('tv4').textContent = `${fmt(U * it, 2)} W`;
+  }
+
+  function drawMixedCircuit(w, h, U, R1, R2, R3) {
+    const rp = (R1 * R2) / (R1 + R2), req = rp + R3, it = U / req, u3 = it * R3, up = it * rp;
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4;
+    ctx.strokeRect(w * 0.14, h * 0.25, w * 0.72, h * 0.52);
+    ctx.beginPath(); ctx.moveTo(w * 0.26, h * 0.25); ctx.lineTo(w * 0.26, h * 0.44); ctx.lineTo(w * 0.52, h * 0.44); ctx.lineTo(w * 0.52, h * 0.25); ctx.stroke();
+    boxRes(w * 0.39, h * 0.25, 76, 26, `R₁=${R1}Ω`, '', '#34d399');
+    boxRes(w * 0.39, h * 0.44, 76, 26, `R₂=${R2}Ω`, `U//=${fmt(up,1)}V`, '#c084fc');
+    boxRes(w * 0.70, h * 0.25, 78, 28, `R₃=${R3}Ω`, `U₃=${fmt(u3,1)}V`, '#fbbf24');
+    boxRes(w * 0.50, h * 0.77, 92, 28, `U=${fmt(U,1)}V`, `I=${fmt(it,2)}A`, '#38bdf8');
+    $('hudEngine').textContent = 'ENGINE: mixed';
+    $('hudReq').textContent = `R_eq = ${fmt(req, 2)} Ω`;
+    $('hudSafe').textContent = `R// = ${fmt(rp, 2)} Ω`;
+    $('tv1').textContent = `${fmt(it, 2)} A`; $('tv2').textContent = `U₃=${fmt(u3, 2)}V`;
+    $('tv3').textContent = `${fmt(req, 2)} Ω`; $('tv4').textContent = `${fmt(U * it, 1)} W`;
+  }
+
+  function drawIVCurve(w, h, lv) {
+    const pad = 42, gw = w - pad * 2, gh = h - pad * 2;
+    ctx.strokeStyle = '#26395c'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = pad + gh * i / 5, x = pad + gw * i / 5;
+      ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(w - pad, y); ctx.moveTo(x, pad); ctx.lineTo(x, h - pad); ctx.stroke();
+    }
+    ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(pad, h - pad); ctx.lineTo(w - pad, h - pad); ctx.moveTo(pad, h - pad); ctx.lineTo(pad, pad); ctx.stroke();
+
+    if (lv.nonlinear) {
+      // x-axis I in [0, 2], y-axis U in [0, 8]
+      const toX = I => pad + (I / 2.0) * gw, toY = U => h - pad - (U / 8.0) * gh;
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.8; ctx.beginPath();
+      for (let i = 0; i <= 60; i++) { const I = 2 * i / 60; const U = 4 * I * I; if (i === 0) ctx.moveTo(toX(I), toY(U)); else ctx.lineTo(toX(I), toY(U)); }
+      ctx.stroke();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.beginPath();
+      ctx.moveTo(toX(0), toY(6)); ctx.lineTo(toX(2), toY(2)); ctx.stroke();
+      // Intersection (1, 4)
+      ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(toX(1), toY(4), 6, 0, Math.PI * 2); ctx.fill();
+      const pi = sliderVals.probeI ?? 0.6;
+      ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(toX(pi), toY(4 * pi * pi), 4.5, 0, Math.PI * 2); ctx.fill();
+      $('hudEngine').textContent = 'ENGINE: load-line';
+      $('hudReq').textContent = 'U_L = 4I² vs 6-2I';
+      $('hudSafe').textContent = `probe I=${fmt(pi,1)}A`;
+      $('tv1').textContent = `${fmt(pi, 2)} A`; $('tv2').textContent = `${fmt(4 * pi * pi, 2)} V`;
+      $('tv3').textContent = `${fmt(4 * pi, 2)} Ω`; $('tv4').textContent = 'Q=(1A, 4V)';
+    } else {
+      const toX = U => pad + (U / 10) * gw, toY = I => h - pad - (I / 2.5) * gh;
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(toX(0), toY(0)); ctx.lineTo(toX(10), toY(10 / lv.RA)); ctx.stroke();
+      ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(toX(0), toY(0)); ctx.lineTo(toX(10), toY(10 / lv.RB)); ctx.stroke();
+      const pu = sliderVals.probeU ?? 6;
+      ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(toX(pu), toY(pu / lv.RA), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#c084fc'; ctx.beginPath(); ctx.arc(toX(pu), toY(pu / lv.RB), 5, 0, Math.PI * 2); ctx.fill();
+      $('hudEngine').textContent = 'ENGINE: I-U curve';
+      $('hudReq').textContent = `U=${pu}V`;
+      $('hudSafe').textContent = `I_A=${fmt(pu/lv.RA,2)}A, I_B=${fmt(pu/lv.RB,2)}A`;
+      $('tv1').textContent = `${fmt(pu / lv.RA, 2)} A`; $('tv2').textContent = `${fmt(pu, 1)} V`;
+      $('tv3').textContent = `${lv.RA} / ${lv.RB} Ω`; $('tv4').textContent = 'k = 1/R';
+    }
+  }
+
+  function drawBridge(w, h, R1, R2, R3, Rx, U) {
+    const cx = w / 2, cy = h * 0.50, dx = w * 0.25, dy = h * 0.26;
+    const L = [cx - dx, cy], R = [cx + dx, cy], T = [cx, cy - dy], B = [cx, cy + dy];
+    const vT = U * R2 / (R1 + R2), vB = U * Rx / (R3 + Rx);
+    const diff = vT - vB;
+    const balanced = Math.abs(diff) < 0.08;
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(L[0], L[1]); ctx.lineTo(T[0], T[1]); ctx.lineTo(R[0], R[1]); ctx.lineTo(B[0], B[1]); ctx.closePath();
+    ctx.stroke();
+    ctx.strokeStyle = balanced ? '#34d399' : '#fb7185'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(T[0], T[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+
+    boxRes((L[0]+T[0])/2, (L[1]+T[1])/2, 66, 26, `R₁=${R1}Ω`, '', '#38bdf8');
+    boxRes((T[0]+R[0])/2, (T[1]+R[1])/2, 66, 26, `R₂=${R2}Ω`, '', '#38bdf8');
+    boxRes((L[0]+B[0])/2, (L[1]+B[1])/2, 66, 26, `R₃=${R3}Ω`, '', '#c084fc');
+    boxRes((B[0]+R[0])/2, (B[1]+R[1])/2, 66, 26, `Rx=${Rx}Ω`, '', '#fbbf24');
+    boxRes(cx, cy, 74, 28, balanced ? 'I_G = 0' : `ΔV=${fmt(diff,1)}V`, '', balanced ? '#34d399' : '#fb7185');
+
+    const req = ((R1 + R2) * (R3 + Rx)) / (R1 + R2 + R3 + Rx);
+    $('hudEngine').textContent = 'ENGINE: wheatstone';
+    $('hudReq').textContent = `R_eq ≈ ${fmt(req, 2)} Ω`;
+    $('hudSafe').textContent = balanced ? '✓ BALANCED' : 'UNBALANCED';
+    $('tv1').textContent = `${fmt(U / req, 2)} A`;
+    $('tv2').textContent = `ΔV=${fmt(diff, 2)}V`;
+    $('tv3').textContent = `${fmt(req, 2)} Ω`;
+    $('tv4').textContent = balanced ? 'I_G = 0' : `R_x*=${fmt(R2*R3/R1,1)}Ω`;
+    if (mode === 'sandbox-bridge') {
+      $('sbReadout').innerHTML = `
+        <div><strong>平衡条件:</strong> R_x* = R₂·R₃ / R₁ = ${fmt(R2 * R3 / R1, 2)} Ω</div>
+        <div><strong>桥间电势差:</strong> ΔV = ${fmt(diff, 3)} V (${balanced ? '已平衡！' : '未平衡'})</div>
+      `;
+    }
+  }
+
+  function animLoop() {
+    flowPhase += 0.012;
+    if (phase !== 'paused') drawScene();
+    requestAnimationFrame(animLoop);
+  }
+
+  // Wire UI
+  $('btnStartPlay').addEventListener('click', () => { $('startOverlay').classList.remove('show'); phase = 'playing'; sfxClick(); loadLevel(0); });
+  $('btnStartContinue').addEventListener('click', () => { $('startOverlay').classList.remove('show'); phase = 'playing'; sfxClick(); loadLevel(saveData.lastIdx || 0); });
+  $('btnStartSandbox').addEventListener('click', () => { $('startOverlay').classList.remove('show'); phase = 'playing'; switchMode('sandbox-series'); });
+  $('btnLevels').addEventListener('click', () => { renderLevelsGrid(); $('levelsOverlay').classList.add('show'); });
+  $('btnCloseLevels').addEventListener('click', () => $('levelsOverlay').classList.remove('show'));
+  $('btnSandbox').addEventListener('click', () => switchMode(mode === 'campaign' ? 'sandbox-series' : 'campaign'));
+  $('btnCodex').addEventListener('click', () => { renderCodex(); $('codexOverlay').classList.add('show'); });
+  $('btnCloseCodex').addEventListener('click', () => $('codexOverlay').classList.remove('show'));
+  $('btnPause').addEventListener('click', () => { phase = 'paused'; $('pauseOverlay').classList.add('show'); });
+  $('btnResume').addEventListener('click', () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); });
+  $('btnPauseResume').addEventListener('click', () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); });
+  $('btnPauseRetry').addEventListener('click', () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); loadLevel(levelIdx); });
+  $('btnPauseLevels').addEventListener('click', () => { $('pauseOverlay').classList.remove('show'); renderLevelsGrid(); $('levelsOverlay').classList.add('show'); });
+  $('btnMute').addEventListener('click', () => { muted = !muted; $('btnMute').textContent = muted ? '🔇' : '🔊'; });
+  $('btnLang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; applyLang(); if (mode === 'campaign') loadLevel(levelIdx, true); else renderSandbox(); drawScene(); });
+  document.querySelectorAll('#viewTabs button').forEach(b => b.addEventListener('click', () => switchMode(b.dataset.mode)));
+  $('btnResetView').addEventListener('click', () => { if (mode === 'campaign') loadLevel(levelIdx); else { sbSeries = { U: 12, R0: 6, Rp: 6, maxI: 1.5, maxUp: 9 }; sbBridge = { R1: 10, R2: 20, R3: 15, Rx: 30, U: 18 }; renderSandbox(); drawScene(); } });
+  $('btnSubmit').addEventListener('click', checkAnswer);
+  $('btnHint').addEventListener('click', showHint);
+  $('btnRetry').addEventListener('click', () => { phase = 'playing'; loadLevel(levelIdx); });
+  $('btnNext').addEventListener('click', () => { phase = 'playing'; loadLevel((levelIdx + 1) % LEVELS.length); });
+  $('btnResNext').addEventListener('click', () => { $('resultOverlay').classList.remove('show'); phase = 'playing'; loadLevel((levelIdx + 1) % LEVELS.length); });
+  $('btnResRetry').addEventListener('click', () => { $('resultOverlay').classList.remove('show'); phase = 'playing'; loadLevel(levelIdx); });
+  $('btnResLevels').addEventListener('click', () => { $('resultOverlay').classList.remove('show'); renderLevelsGrid(); $('levelsOverlay').classList.add('show'); });
+  $('btnClearSave').addEventListener('click', () => { saveData = defaultSave(); persistSave(); updateStats(); renderRecentRuns(); loadLevel(0); });
+  window.addEventListener('resize', drawScene);
+
+  // window.__GA__ v1 contract
+  window.__GA__ = {
+    version: '1.0', gameId: 'p-g9s1-04', levelCount: LEVELS.length, hasSandbox: true, hasAutoSave: true,
+    reset(seed) { seedRng(seed); mode = 'campaign'; phase = 'playing'; $('startOverlay').classList.remove('show'); $('resultOverlay').classList.remove('show'); $('pauseOverlay').classList.remove('show'); loadLevel(0); return this.state(); },
+    state() { return { gameId: 'p-g9s1-04', phase, mode, levelIdx, levelId: LEVELS[levelIdx].id, attempts, hintsUsed, sliderVals: { ...sliderVals }, starsEarned: Object.values(saveData.stars).reduce((a, b) => a + b, 0), completedCount: Object.values(saveData.stars).filter(s => s > 0).length }; },
+    status() { return phase === 'result' ? 'won' : phase === 'paused' ? 'paused' : 'playing'; },
+    phase() { return phase; },
+    progress() { return { completed: Object.values(saveData.stars).filter(s => s > 0).length, total: LEVELS.length, stars: Object.values(saveData.stars).reduce((a, b) => a + b, 0), maxStars: LEVELS.length * 3 }; },
+    legalActions() { return [{ type: 'hint' }, { type: 'retry' }, { type: 'next_level' }, { type: 'switch_mode', values: ['campaign', 'sandbox-series', 'sandbox-bridge'] }, { type: 'submit', fields: LEVELS[levelIdx].fields.map(f => f.key) }]; },
+    actionTags(a) { return [a?.type || 'unknown', 'ohms-law', 'circuit', 'physics']; },
+    step(a) {
+      if (!a) return this.state();
+      if (a.type === 'hint') showHint();
+      else if (a.type === 'retry') loadLevel(levelIdx);
+      else if (a.type === 'next_level') loadLevel((levelIdx + 1) % LEVELS.length);
+      else if (a.type === 'switch_mode' && a.mode) switchMode(a.mode);
+      else if (a.type === 'load_level' && Number.isInteger(a.idx)) loadLevel(a.idx);
+      else if (a.type === 'submit' && a.values) { for (const [k, v] of Object.entries(a.values)) { const el = $(`ans_${k}`); if (el) el.value = String(v); } checkAnswer(); }
+      return this.state();
+    },
+    snapshot() { return JSON.parse(JSON.stringify({ lang, mode, phase, levelIdx, attempts, hintsUsed, sliderVals, sbSeries, sbBridge, saveData })); },
+    restore(s) { if (!s) return this.state(); lang = s.lang || 'zh'; mode = s.mode || 'campaign'; phase = s.phase || 'playing'; levelIdx = s.levelIdx || 0; attempts = s.attempts || 0; hintsUsed = s.hintsUsed || 0; sliderVals = s.sliderVals || {}; sbSeries = s.sbSeries || sbSeries; sbBridge = s.sbBridge || sbBridge; saveData = s.saveData || defaultSave(); applyLang(); loadLevel(levelIdx, true); return this.state(); }
+  };
+  window.__GA_READY__ = true;
+
+  applyLang(); loadLevel(saveData.lastIdx || 0);
+  requestAnimationFrame(animLoop);
+})();
+</script>
+</body>
+</html>

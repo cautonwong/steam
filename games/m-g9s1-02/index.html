@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>抛物线轨道与顶点最值工坊 · Parabola Orbit & Vertex Lab</title>
+<style>
+  :root {
+    --bg: #0a0f1d;
+    --panel: #111827;
+    --panel-2: #1a2335;
+    --border: #263248;
+    --text: #e6edf7;
+    --muted: #93a4be;
+    --accent: #38bdf8;
+    --accent-2: #a78bfa;
+    --good: #34d399;
+    --warn: #fbbf24;
+    --bad: #fb7185;
+    --grid: #1d283d;
+    --axis: #475d82;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 14px; line-height: 1.45;
+    overflow-x: hidden;
+  }
+  button, input, select { font-family: inherit; }
+  button {
+    cursor: pointer; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text);
+    border-radius: 10px; padding: 8px 12px; min-height: 40px;
+    transition: transform .08s ease, background .15s ease, border-color .15s ease;
+    font-weight: 600;
+  }
+  button:hover { border-color: var(--accent); background: #202c44; }
+  button:active { transform: scale(0.97); }
+  button.primary {
+    background: linear-gradient(135deg, #0284c7, #6366f1);
+    border-color: #38bdf8; color: #fff;
+  }
+  button.primary:hover { filter: brightness(1.08); }
+  button.ghost { background: transparent; }
+  button.good { background: rgba(52,211,153,.14); border-color: var(--good); color: #a7f3d0; }
+  button.warn { background: rgba(251,191,36,.14); border-color: var(--warn); color: #fde68a; }
+  button.danger { background: rgba(251,113,133,.14); border-color: var(--bad); color: #fecdd3; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .app {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: 100vh;
+    max-width: 1480px;
+    margin: 0 auto;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px;
+    background: rgba(17,24,39,.92);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 20;
+    backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    text-decoration: none; color: var(--muted); font-size: 13px; font-weight: 600;
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel-2); min-height: 36px;
+  }
+  .back-link:hover { color: var(--text); border-color: var(--accent); }
+  .title-wrap h1 { margin: 0; font-size: 16px; letter-spacing: .2px; }
+  .title-wrap .sub { font-size: 11.5px; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 12px; color: var(--accent);
+  }
+  .pill.stars { color: var(--warn); }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(330px, 0.95fr);
+    gap: 12px; padding: 12px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    main { grid-template-columns: 1fr; padding: 8px; gap: 10px; }
+    header { padding: 8px 10px; }
+    button { min-height: 44px; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .canvas-card {
+    display: flex; flex-direction: column;
+  }
+  .canvas-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border);
+    background: var(--panel-2); flex-wrap: wrap;
+  }
+  .mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mode-tabs button { padding: 6px 10px; min-height: 34px; font-size: 12.5px; border-radius: 8px; }
+  .mode-tabs button.active {
+    background: rgba(56,189,248,.18); border-color: var(--accent); color: #e0f2fe;
+  }
+  .canvas-wrap {
+    position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 300px;
+    background: radial-gradient(circle at 50% 35%, #111c33, #090e1c 75%);
+  }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .canvas-hud {
+    position: absolute; left: 10px; top: 10px;
+    display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none;
+  }
+  .hud-badge {
+    background: rgba(10,15,29,.78); border: 1px solid var(--border);
+    border-radius: 8px; padding: 4px 8px; font-family: var(--mono); font-size: 11.5px;
+    color: var(--text); backdrop-filter: blur(4px);
+  }
+  .telemetry {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border);
+    background: #0d1424;
+  }
+  @media (max-width: 600px) { .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .metric {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 7px 9px;
+  }
+  .metric .k { font-size: 11px; color: var(--muted); }
+  .metric .v { font-family: var(--mono); font-size: 14px; font-weight: 700; color: #f1f5f9; margin-top: 2px; }
+  .metric .v.accent { color: var(--accent); }
+  .metric .v.good { color: var(--good); }
+  .metric .v.warn { color: var(--warn); }
+  .metric .v.bad { color: var(--bad); }
+
+  .side { display: flex; flex-direction: column; gap: 10px; }
+  .panel-body { padding: 12px 14px; }
+  .tier-chip {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; font-family: var(--mono);
+    margin-right: 6px;
+  }
+  .t-L1 { background: rgba(52,211,153,.18); color: #6ee7b7; border: 1px solid rgba(52,211,153,.4); }
+  .t-L2 { background: rgba(56,189,248,.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,.4); }
+  .t-L3 { background: rgba(167,139,250,.18); color: #c4b5fd; border: 1px solid rgba(167,139,250,.4); }
+  .t-L4 { background: rgba(251,113,133,.18); color: #fda4af; border: 1px solid rgba(251,113,133,.4); }
+
+  .level-title { font-size: 16px; font-weight: 700; margin: 6px 0 4px; }
+  .eq-box {
+    font-family: var(--mono); font-size: 13.5px; color: #bae6fd;
+    background: #0b1222; border: 1px dashed #2e4366;
+    border-radius: 10px; padding: 8px 10px; margin: 8px 0;
+  }
+  .prompt-text { color: #dbe7f7; margin: 6px 0 10px; }
+
+  .slider-row {
+    display: grid; grid-template-columns: 74px 1fr 56px;
+    align-items: center; gap: 8px; margin: 7px 0;
+  }
+  .slider-row label { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--accent); height: 24px; }
+  .slider-row .val {
+    font-family: var(--mono); font-size: 12.5px; text-align: right;
+    background: #0b1222; border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px 6px;
+  }
+
+  .inputs-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px; margin: 10px 0;
+  }
+  .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-family: var(--mono); }
+  .field input[type=number], .field input[type=text] {
+    width: 100%; background: #0b1222; color: var(--text);
+    border: 1px solid var(--border); border-radius: 9px;
+    padding: 8px 10px; font-family: var(--mono); font-size: 14px; min-height: 40px;
+  }
+  .field input:focus { outline: none; border-color: var(--accent); }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .btn-row > button { flex: 1 1 auto; }
+
+  .feedback {
+    margin-top: 10px; padding: 9px 11px; border-radius: 10px;
+    font-size: 13px; border: 1px solid var(--border); background: #0d1424;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { border-color: var(--good); background: rgba(52,211,153,.1); color: #bbf7d0; }
+  .feedback.err { border-color: var(--bad); background: rgba(251,113,133,.1); color: #fecdd3; }
+  .feedback.hint { border-color: var(--warn); background: rgba(251,191,36,.09); color: #fef08a; }
+
+  .disc-bar {
+    height: 10px; border-radius: 999px; background: #1e293b; overflow: hidden; margin-top: 6px;
+    border: 1px solid var(--border);
+  }
+  .disc-bar > div { height: 100%; transition: width .2s ease, background .2s ease; }
+
+  .sandbox-forms {
+    font-family: var(--mono); font-size: 12px; background: #0b1222;
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
+    margin-top: 8px; display: grid; gap: 4px;
+  }
+
+  .overlay {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(5,9,18,.82); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    width: min(760px, 100%); max-height: 90vh; overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 18px; padding: 20px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55);
+  }
+  .modal h2 { margin: 0 0 8px; font-size: 20px; }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
+  }
+  .level-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 8px;
+  }
+  .lvl-btn {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+    padding: 9px; border-radius: 12px; text-align: left; min-height: 68px;
+  }
+  .lvl-btn.active { border-color: var(--accent); background: rgba(56,189,248,.16); }
+  .lvl-btn.done { border-color: rgba(52,211,153,.55); }
+  .lvl-btn .id { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .lvl-btn .nm { font-size: 12px; line-height: 1.25; }
+  .lvl-btn .st { font-size: 12px; color: var(--warn); letter-spacing: 1px; }
+
+  .codex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; }
+  .codex-item {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px;
+  }
+  .codex-item h4 { margin: 0 0 4px; font-size: 13.5px; color: var(--accent); }
+  .codex-item .fx { font-family: var(--mono); font-size: 12px; color: #e2e8f0; margin-bottom: 4px; }
+  .codex-item p { margin: 0; font-size: 12px; color: var(--muted); }
+
+  .runs-list { display: grid; gap: 6px; margin-top: 8px; }
+  .run-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 10px; border-radius: 8px; background: var(--panel-2);
+    border: 1px solid var(--border); font-family: var(--mono); font-size: 12px;
+  }
+  .sr-hint { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <a class="back-link" href="../../index.html" id="backLink">← 返回总览</a>
+      <div class="title-wrap">
+        <h1 id="appTitle">抛物线轨道与顶点最值工坊</h1>
+        <div class="sub" id="appSub">m-g9s1-02 · 二次函数深度互动实验 · 18关</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="progPill">0 / 18</span>
+      <span class="pill stars" id="starPill">★ 0 / 54</span>
+      <button id="btnLevels" class="ghost">选关</button>
+      <button id="btnSandbox" class="ghost">沙盒</button>
+      <button id="btnCodex" class="ghost">定理图鉴</button>
+      <button id="btnPause" class="ghost">暂停</button>
+      <button id="btnMute" class="ghost" title="音效开关">🔊</button>
+      <button id="btnLang" class="ghost">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card canvas-card">
+      <div class="canvas-toolbar">
+        <div class="mode-tabs" id="viewTabs">
+          <button data-mode="campaign" class="active" id="tabCampaign">战役关卡</button>
+          <button data-mode="sandbox-forms" id="tabSbForms">沙盒：三式互化</button>
+          <button data-mode="sandbox-opt" id="tabSbOpt">沙盒：区间与面积最值</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="btnResetView" style="min-height:32px;padding:4px 9px;font-size:12px;">重置参数</button>
+          <button id="btnToggleProbe" style="min-height:32px;padding:4px 9px;font-size:12px;">动点扫描</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="sceneCanvas"></canvas>
+        <div class="canvas-hud">
+          <div class="hud-badge" id="hudEngine">ENGINE: vertex</div>
+          <div class="hud-badge" id="hudFormula">y = x² - 4x + 3</div>
+          <div class="hud-badge" id="hudDelta">Δ = 4</div>
+        </div>
+      </div>
+      <div class="telemetry">
+        <div class="metric"><div class="k" id="tk1">顶点 (h, k)</div><div class="v accent" id="tv1">(2, -1)</div></div>
+        <div class="metric"><div class="k" id="tk2">对称轴</div><div class="v" id="tv2">x = 2</div></div>
+        <div class="metric"><div class="k" id="tk3">判别式 Δ / 弦长</div><div class="v good" id="tv3">4 / 2.00</div></div>
+        <div class="metric"><div class="k" id="tk4">当前最优/指标</div><div class="v warn" id="tv4">—</div></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <!-- Campaign Card -->
+      <section class="card" id="campaignPanel">
+        <div class="panel-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div>
+              <span class="tier-chip t-L1" id="lvlTier">L1</span>
+              <span style="font-family:var(--mono);font-size:12px;color:var(--muted);" id="lvlCode">L1-1 · 1 / 18</span>
+            </div>
+            <div style="font-size:12px;color:var(--warn);" id="lvlBest">☆☆☆</div>
+          </div>
+          <div class="level-title" id="lvlTitle">顶点坐标与开口直觉</div>
+          <div class="eq-box" id="lvlEq">y = x² - 4x + 3</div>
+          <div class="prompt-text" id="lvlPrompt"></div>
+
+          <div id="campaignSliders"></div>
+
+          <div class="disc-bar" title="Δ indicator"><div id="deltaFill" style="width:50%;background:var(--good);"></div></div>
+
+          <div class="inputs-grid" id="answerInputs"></div>
+
+          <div class="btn-row">
+            <button class="primary" id="btnSubmit">提交验证</button>
+            <button class="warn" id="btnHint">提示 (0/2)</button>
+            <button id="btnRetry">重玩本关</button>
+            <button id="btnNext">下一关 →</button>
+          </div>
+          <div class="sr-hint" id="metaLine">尝试次数: 0 · 3星标准: ≤2次且少提示</div>
+          <div class="feedback" id="feedbackBox"></div>
+        </div>
+      </section>
+
+      <!-- Sandbox Card -->
+      <section class="card hidden" id="sandboxPanel">
+        <div class="panel-body">
+          <div class="level-title" id="sbTitle">自由实验室 · 三式互化与交点</div>
+          <div class="prompt-text" id="sbDesc" style="margin-bottom:8px;">自由拖动参数，实时观察抛物线一般式、顶点式、交点式、判别式 Δ、闭区间最值与铅垂高面积变化。</div>
+          <div id="sbControls"></div>
+          <div class="sandbox-forms" id="sbFormsOut"></div>
+          <div class="btn-row">
+            <button id="btnSbPreset1">标准双根</button>
+            <button id="btnSbPreset2">相切 Δ=0</button>
+            <button id="btnSbPreset3">开口向下</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Runs Mini Card -->
+      <section class="card">
+        <div class="panel-body" style="padding:10px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <strong style="font-size:13px;" id="recentTitle">最近 5 次结算记录</strong>
+            <button id="btnClearSave" class="danger" style="min-height:30px;padding:3px 8px;font-size:11.5px;">清空存档</button>
+          </div>
+          <div class="runs-list" id="recentRuns"></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal" style="max-width:600px;">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <span class="tier-chip t-L2">MATH · G9S1</span>
+      <span class="tier-chip t-L3">18 LEVELS · 30+ MIN</span>
+    </div>
+    <h2 id="startTitle">抛物线轨道与顶点最值工坊</h2>
+    <p style="color:var(--muted);margin:6px 0 12px;" id="startDesc">
+      以真实二次函数解析结构为核心引擎：操控开口、顶点、对称轴、判别式 Δ、闭区间 [l, r] 与铅垂高动点，在 18 个递进关卡与双模式沙盒中掌握抛物线轨道、交点弦长与最值建模。
+    </p>
+    <div class="codex-grid" style="margin-bottom:14px;">
+      <div class="codex-item"><h4>L1–L2 · 基础与变式</h4><p>10 关：顶点配方、平移、三点定式、韦达弦长、区间最值与拱桥。</p></div>
+      <div class="codex-item"><h4>L3–L4 · 强基与 Boss</h4><p>8 关：围栏/利润最值、内接矩形、铅垂高面积、根分布与动区间。</p></div>
+    </div>
+    <div class="btn-row">
+      <button class="primary" id="btnStartPlay">开始战役</button>
+      <button id="btnStartContinue">继续上次进度</button>
+      <button id="btnStartSandbox">进入自由沙盒</button>
+    </div>
+  </div>
+</div>
+
+<!-- Levels Modal -->
+<div class="overlay" id="levelsOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="levelsModalTitle">选择关卡（18 关）</h2>
+      <button id="btnCloseLevels">关闭</button>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+  </div>
+</div>
+
+<!-- Codex Modal -->
+<div class="overlay" id="codexOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="codexModalTitle">二次函数核心定理图鉴（8 条）</h2>
+      <button id="btnCloseCodex">关闭</button>
+    </div>
+    <div class="codex-grid" id="codexGrid"></div>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="overlay" id="pauseOverlay">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-head">
+      <h2 id="pauseTitle">已暂停</h2>
+      <button id="btnResume">继续游戏</button>
+    </div>
+    <p style="color:var(--muted);margin:0 0 12px;" id="pauseDesc">当前进度与星级已自动保存至浏览器本地存储。</p>
+    <div class="btn-row">
+      <button class="primary" id="btnPauseResume">继续</button>
+      <button id="btnPauseRetry">重玩本关</button>
+      <button id="btnPauseLevels">选关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="overlay" id="resultOverlay">
+  <div class="modal" style="max-width:480px;">
+    <h2 id="resTitle">关卡达成！</h2>
+    <div style="font-size:28px;color:var(--warn);letter-spacing:4px;margin:6px 0;" id="resStars">★★★</div>
+    <p id="resBody" style="color:#dbe7f7;margin:6px 0 12px;"></p>
+    <div class="btn-row">
+      <button class="primary" id="btnResNext">下一关 →</button>
+      <button id="btnResRetry">重玩刷星</button>
+      <button id="btnResLevels">返回选关</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'ga_m_g9s1_02_v1';
+
+  // ---- Deterministic PRNG ----
+  let rngState = 20261220;
+  function seedRng(s) { rngState = (Number(s) || 20261220) >>> 0; }
+  function rand() {
+    rngState = (rngState * 1664525 + 1013904223) >>> 0;
+    return rngState / 4294967296;
+  }
+
+  // ---- Web Audio ----
+  let audioCtx = null;
+  let muted = false;
+  function ensureAudio() {
+    if (muted) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function tone(freq, dur = 0.09, type = 'sine', gain = 0.06, delay = 0) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + delay;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function sfxClick() { tone(520, 0.04, 'triangle', 0.04); }
+  function sfxTick() { tone(760, 0.025, 'sine', 0.025); }
+  function sfxErr() { tone(210, 0.14, 'sawtooth', 0.055); tone(165, 0.18, 'sawtooth', 0.045, 0.08); }
+  function sfxWin(stars) {
+    tone(523.25, 0.12, 'triangle', 0.06, 0);
+    tone(659.25, 0.12, 'triangle', 0.06, 0.09);
+    tone(783.99, 0.18, 'triangle', 0.07, 0.18);
+    if (stars >= 3) tone(1046.5, 0.25, 'sine', 0.07, 0.28);
+  }
+
+  // ---- Codex (8 laws) ----
+  const CODEX = [
+    { zh: ['1. 三式互化', '一般式 / 顶点式 / 交点式', 'y = ax²+bx+c = a(x-h)²+k = a(x-x₁)(x-x₂)，其中 h = -b/(2a)，k = (4ac-b²)/(4a)。'],
+      en: ['1. Three Forms', 'Standard / Vertex / Factored', 'y = ax²+bx+c = a(x-h)²+k = a(x-x₁)(x-x₂), with h = -b/(2a), k = (4ac-b²)/(4a).'] },
+    { zh: ['2. 左同右异', '开口与对称轴符号规则', 'a>0 开口向上；a,b 同号对称轴在 y 轴左侧，a,b 异号在右侧。'],
+      en: ['2. Axis Sign Rule', 'Opening & Axis Quadrant', 'a>0 opens upward; same sign of a,b puts axis left of y-axis, opposite puts it right.'] },
+    { zh: ['3. 判别式 Δ', 'Δ = b² - 4ac 决定交点', 'Δ>0 两个不同实根；Δ=0 与 x 轴相切（重根）；Δ<0 无实根。'],
+      en: ['3. Discriminant Δ', 'Δ = b² - 4ac & Roots', 'Δ>0: 2 distinct real roots; Δ=0: tangent double root; Δ<0: no real roots.'] },
+    { zh: ['4. 韦达与弦长', '根距公式', 'x₁+x₂ = -b/a，x₁x₂ = c/a，弦长 |x₁-x₂| = √Δ / |a|。'],
+      en: ['4. Vieta & Chord', 'Root Distance Formula', 'x₁+x₂ = -b/a, x₁x₂ = c/a, chord length |x₁-x₂| = √Δ / |a|.'] },
+    { zh: ['5. 抛物线平移', '左加右减，上加下减', 'y = a(x-h)²+k 由 y=ax² 向右平移 h、向上平移 k 得到。'],
+      en: ['5. Translation', 'Shift Vertex Directly', 'y = a(x-h)²+k shifts y=ax² right by h and up by k.'] },
+    { zh: ['6. 闭区间最值', '轴动/区间动判断法则', '先看对称轴是否落入 [l, r]：在内部则顶点取极值，端点取另一最值；在外部则单调。'],
+      en: ['6. Closed Interval', 'Vertex vs. Endpoint', 'If axis lies inside [l, r], vertex gives one extremum and farthest endpoint the other.'] },
+    { zh: ['7. 铅垂高面积', '动态三角形面积公式', '过动点 P 作铅垂线交割线于 Q，S△PAB = ½ · |x_B - x_A| · |y_P - y_Q|。'],
+      en: ['7. Vertical Height', 'Inscribed Triangle Area', 'Drop vertical segment PQ to secant AB: S△PAB = ½ · |x_B - x_A| · |y_P - y_Q|.'] },
+    { zh: ['8. 建模与相切', '利润/围栏/拱桥/包络线', '利润与面积常化为开口向下的二次函数；直线与抛物线相切等价于联立后 Δ=0。'],
+      en: ['8. Modeling & Tangency', 'Optimization & Envelope', 'Profit/area maximize at vertex when a<0; line tangency holds iff combined Δ=0.'] }
+  ];
+
+  // ---- 18 Python-Verified Levels ----
+  const LEVELS = [
+    // L1 (5)
+    {
+      id: 'L1-1', tier: 'L1', engine: 'vertex',
+      title: { zh: '顶点坐标与开口直觉', en: 'Vertex Coordinates & Opening' },
+      eq: 'y = x² - 4x + 3',
+      prompt: { zh: '观察抛物线与对称轴，写出顶点坐标 (h, k)。', en: 'Read the parabola and symmetry axis to find vertex (h, k).' },
+      params: { a: 1, b: -4, c: 3 },
+      sliders: [{ key: 'probeX', label: '探针 x', min: -2, max: 6, step: 0.5, val: 0 }],
+      fields: [{ key: 'h', label: '顶点 h', val: '' }, { key: 'k', label: '顶点 k', val: '' }],
+      ans: { h: 2, k: -1 }, tol: 0.05, par: 2,
+      hints: {
+        zh: ['对称轴公式为 h = -b / (2a)。', '代入 b = -4, a = 1 得 h = 2，再算 k = 2² - 4×2 + 3 = -1。'],
+        en: ['Axis formula: h = -b / (2a).', 'Plug in b=-4, a=1 to get h=2, then k = 4 - 8 + 3 = -1.']
+      },
+      diag: { zh: '提示：顶点位于对称轴上，把 x=h 代入即可得到 k。', en: 'Check h=-b/(2a), then evaluate y(h) for k.' }
+    },
+    {
+      id: 'L1-2', tier: 'L1', engine: 'vertex',
+      title: { zh: '抛物线平移定位', en: 'Translating a Parabola' },
+      eq: 'y = 2x² → 左移 3, 下移 5',
+      prompt: { zh: '将 y = 2x² 向左平移 3 个单位、向下平移 5 个单位，求新顶点 h 与 y 轴截距 y(0)。', en: 'Shift y = 2x² left 3 and down 5. Find new vertex h and y-intercept y(0).' },
+      params: { a: 2, b: 12, c: 13 },
+      sliders: [{ key: 'h', label: '平移 h', min: -5, max: 5, step: 1, val: 0 }, { key: 'k', label: '平移 k', min: -6, max: 4, step: 1, val: 0 }],
+      syncFromHK: true,
+      fields: [{ key: 'h', label: '新顶点 h', val: '' }, { key: 'y0', label: '截距 y(0)', val: '' }],
+      ans: { h: -3, y0: 13 }, tol: 0.05, par: 2,
+      hints: {
+        zh: ['“左加右减、上加下减”：新解析式为 y = 2(x + 3)² - 5。', '顶点 h = -3；令 x = 0 得 y(0) = 2×9 - 5 = 13。'],
+        en: ['New form: y = 2(x + 3)² - 5.', 'Vertex h = -3; at x=0, y(0) = 2×9 - 5 = 13.']
+      },
+      diag: { zh: '常见误区：左移 3 应写作 (x+3)，对应顶点横坐标为 -3。', en: 'Common trap: shifting left 3 gives (x+3), so h = -3.' }
+    },
+    {
+      id: 'L1-3', tier: 'L1', engine: 'roots',
+      title: { zh: '开口向下与 x 轴弦长', en: 'Downward Parabola & Chord' },
+      eq: 'y = -x² + 6x - 5',
+      prompt: { zh: '观察开口向下的抛物线与 x 轴交点，求顶点最大值 k 与两根弦长 |x₂ - x₁|。', en: 'Find maximum vertex value k and chord length |x₂ - x₁| on the x-axis.' },
+      params: { a: -1, b: 6, c: -5 },
+      sliders: [{ key: 'probeX', label: '探针 x', min: -1, max: 7, step: 0.5, val: 1 }],
+      fields: [{ key: 'k', label: '最大值 k', val: '' }, { key: 'chord', label: '弦长 |x₂-x₁|', val: '' }],
+      ans: { k: 4, chord: 4 }, tol: 0.05, par: 2,
+      hints: {
+        zh: ['对称轴 x = 3，代入得最大值 k = -9 + 18 - 5 = 4。', '因式分解 -(x-1)(x-5) = 0，两根为 1 和 5，弦长为 4。'],
+        en: ['Axis x=3 gives k = -9 + 18 - 5 = 4.', 'Roots are 1 and 5, so chord length is 5 - 1 = 4.']
+      },
+      diag: { zh: '可用 Δ=b²-4ac=16 验证弦长 √Δ/|a| = 4。', en: 'Verify with √Δ / |a| = √16 / 1 = 4.' }
+    },
+    {
+      id: 'L1-4', tier: 'L1', engine: 'roots',
+      title: { zh: '判别式相切调谐', en: 'Discriminant Tangency Tuning' },
+      eq: 'y = x² - 6x + c',
+      prompt: { zh: '拖动常数 c 让抛物线与 x 轴恰好相切（唯一交点），求 c 与切点横坐标 x₀。', en: 'Tune c so the parabola is tangent to the x-axis. Enter c and tangent x₀.' },
+      params: { a: 1, b: -6, c: 5 },
+      sliders: [{ key: 'c', label: '常数 c', min: 0, max: 14, step: 0.5, val: 5 }],
+      fields: [{ key: 'c', label: '相切 c', val: '' }, { key: 'x0', label: '切点 x₀', val: '' }],
+      ans: { c: 9, x0: 3 }, tol: 0.05, par: 2,
+      hints: {
+        zh: ['相切等价于判别式 Δ = (-6)² - 4·1·c = 0。', '解得 c = 9，此时 y = (x - 3)²，切点 x₀ = 3。'],
+        en: ['Tangency means Δ = 36 - 4c = 0.', 'So c = 9 and y = (x-3)², tangent at x₀ = 3.']
+      },
+      diag: { zh: '盯住画布上方 Δ 指标，调到 Δ = 0 即为相切。', en: 'Watch the Δ readout bar until Δ = 0.' }
+    },
+    {
+      id: 'L1-5', tier: 'L1', engine: 'vertex',
+      title: { zh: '顶点与定点反推系数 a', en: 'Find Coefficient a via Vertex' },
+      eq: 'y = a(x - 1)² - 4，过 (3, 0)',
+      prompt: { zh: '拖动开口系数 a 使抛物线精确穿过目标点 (3, 0)，求 a 与 y 轴截距 y(0)。', en: 'Adjust opening a so the parabola hits (3, 0). Enter a and y(0).' },
+      params: { a: 0.5, h: 1, k: -4 },
+      sliders: [{ key: 'a', label: '系数 a', min: -1, max: 3, step: 0.25, val: 0.5 }],
+      targetPoint: [3, 0],
+      syncFromHK: true,
+      fields: [{ key: 'a', label: '系数 a', val: '' }, { key: 'y0', label: '截距 y(0)', val: '' }],
+      ans: { a: 1, y0: -3 }, tol: 0.05, par: 2,
+      hints: {
+        zh: ['将 (3, 0) 代入 y = a(x-1)² - 4 得 4a - 4 = 0。', '解得 a = 1，再代 x = 0 得 y(0) = 1·(-1)² - 4 = -3。'],
+        en: ['Substitute (3,0): 4a - 4 = 0 => a = 1.', 'At x=0: y(0) = 1·1 - 4 = -3.']
+      },
+      diag: { zh: '确认曲线精确穿过红圈标记点 (3, 0)。', en: 'Make sure the curve passes through the target ring (3, 0).' }
+    },
+
+    // L2 (5)
+    {
+      id: 'L2-1', tier: 'L2', engine: 'roots',
+      title: { zh: '三点交点式定解析式', en: 'Factored Form from 3 Points' },
+      eq: '过 (0, 3), (1, 0), (3, 0)',
+      prompt: { zh: '已知与 x 轴交于 (1,0), (3,0) 且过 (0,3)，求一般式系数 a 与 b。', en: 'Passes through (0,3), (1,0), (3,0). Find standard-form a and b.' },
+      params: { a: 1, b: -4, c: 3 },
+      sliders: [{ key: 'a', label: '系数 a', min: -2, max: 3, step: 0.25, val: 0.5 }],
+      targetPoint: [0, 3],
+      fixedRoots: [1, 3],
+      fields: [{ key: 'a', label: '系数 a', val: '' }, { key: 'b', label: '系数 b', val: '' }],
+      ans: { a: 1, b: -4 }, tol: 0.05, par: 2,
+      hints: {
+        zh: ['设交点式 y = a(x - 1)(x - 3)，代入 (0, 3) 得 3a = 3。', '得 a = 1，展开 y = x² - 4x + 3，所以 b = -4。'],
+        en: ['Write y = a(x-1)(x-3); at (0,3), 3a = 3 => a = 1.', 'Expand y = x² - 4x + 3 => b = -4.']
+      },
+      diag: { zh: '展开时别忘了负号：-(1+3) = -4。', en: 'Watch the sign: b = -a(x₁+x₂) = -4.' }
+    },
+    {
+      id: 'L2-2', tier: 'L2', engine: 'roots',
+      title: { zh: '韦达弦长反求参数 b', en: 'Vieta Chord Length Inversion' },
+      eq: 'y = x² + bx + 5，弦长 = 4（轴在右侧）',
+      prompt: { zh: '拖动 b 使 x 轴两根距离恰为 4 且对称轴 x > 0，求 b 与对称轴 x₀。', en: 'Tune b so root distance equals 4 with axis x > 0. Enter b and axis x₀.' },
+      params: { a: 1, b: -5, c: 5 },
+      sliders: [{ key: 'b', label: '系数 b', min: -9, max: 2, step: 0.5, val: -5 }],
+      fields: [{ key: 'b', label: '参数 b', val: '' }, { key: 'axis', label: '对称轴 x₀', val: '' }],
+      ans: { b: -6, axis: 3 }, tol: 0.05, par: 2,
+      hints: {
+        zh: ['弦长公式 √(b² - 4ac)/|a| = 4 ⇒ √(b² - 20) = 4 ⇒ b² = 36。', '因对称轴 -b/2 > 0，取 b = -6，对称轴 x₀ = 3。'],
+        en: ['Chord = √(b² - 20) = 4 => b² = 36.', 'Since axis > 0, choose b = -6, giving axis x₀ = 3.']
+      },
+      diag: { zh: '左同右异：轴在 y 轴右侧需要 b 与 a=1 异号（b<0）。', en: 'Axis on the right requires b < 0 since a = 1.' }
+    },
+    {
+      id: 'L2-3', tier: 'L2', engine: 'roots',
+      title: { zh: '直线与抛物线双交点', en: 'Line-Parabola Intersections' },
+      eq: 'y = x² - 2x - 3 与 y = x + 1',
+      prompt: { zh: '联立抛物线与直线，求右交点横坐标 x₂ 及两交点水平跨度 Δx。', en: 'Solve the parabola-line system. Enter right intersection x₂ and horizontal span Δx.' },
+      params: { a: 1, b: -2, c: -3 },
+      line: { m: 1, n: 1 },
+      sliders: [{ key: 'probeX', label: '扫描 x', min: -2, max: 5, step: 0.5, val: 0 }],
+      fields: [{ key: 'x2', label: '右交点 x₂', val: '' }, { key: 'dx', label: '水平跨度 Δx', val: '' }],
+      ans: { x2: 4, dx: 5 }, tol: 0.05, par: 2,
+      hints: {
+        zh: ['联立得 x² - 2x - 3 = x + 1 ⇒ x² - 3x - 4 = 0。', '分解 (x+1)(x-4)=0，交点 x₁=-1, x₂=4，跨度 Δx=5。'],
+        en: ['Combine: x² - 3x - 4 = 0.', 'Factor (x+1)(x-4)=0 => x₁=-1, x₂=4, Δx=5.']
+      },
+      diag: { zh: '两函数交点即 y₁-y₂=0 的实根。', en: 'Intersections are roots of y₁ - y₂ = 0.' }
+    },
+    {
+      id: 'L2-4', tier: 'L2', engine: 'domain',
+      title: { zh: '闭区间最值与值域', en: 'Closed Interval Max & Min' },
+      eq: 'y = x² - 4x + 1，x ∈ [0, 5]',
+      prompt: { zh: '在闭区间 [0, 5] 上拖动探针，求函数最小值 min、最大值 max 与极差。', en: 'On [0, 5], find minimum, maximum, and range (max - min).' },
+      params: { a: 1, b: -4, c: 1 },
+      interval: [0, 5],
+      sliders: [{ key: 'probeX', label: '区间 x', min: 0, max: 5, step: 0.25, val: 0 }],
+      fields: [{ key: 'mn', label: '最小值', val: '' }, { key: 'mx', label: '最大值', val: '' }, { key: 'rg', label: '极差', val: '' }],
+      ans: { mn: -3, mx: 6, rg: 9 }, tol: 0.05, par: 2,
+      hints: {
+        zh: ['对称轴 x = 2 在 [0, 5] 内，顶点 f(2) = -3 为最小值。', '端点 x=5 离轴最远，f(5) = 6 为最大值，极差 = 9。'],
+        en: ['Axis x=2 lies inside [0, 5], so min = f(2) = -3.', 'Farthest endpoint x=5 gives max = f(5) = 6; range = 9.']
+      },
+      diag: { zh: '切勿只代端点而漏掉区间内部的顶点！', en: 'Never forget to include the interior vertex alongside endpoints.' }
+    },
+    {
+      id: 'L2-5', tier: 'L2', engine: 'geometry',
+      geoType: 'bridge',
+      title: { zh: '抛物线拱桥建模', en: 'Parabolic Bridge Arch' },
+      eq: '跨度 12m，拱高 9m（原点在跨中水面）',
+      prompt: { zh: '桥拱过 (-6,0), (0,9), (6,0)。求系数 a 与距中心 x=2m 处的拱高 y(2)。', en: 'Arch spans 12m with peak 9m at (0,9). Find coefficient a and height y(2).' },
+      params: { a: -0.25, b: 0, c: 9 },
+      sliders: [{ key: 'probeX', label: '测点 x(m)', min: -6, max: 6, step: 0.5, val: 2 }],
+      fields: [{ key: 'a', label: '系数 a', val: '' }, { key: 'y2', label: '高 y(2)(m)', val: '' }],
+      ans: { a: -0.25, y2: 8 }, tol: 0.02, par: 2,
+      hints: {
+        zh: ['设 y = ax² + 9，代入桥脚 (6, 0) 得 36a + 9 = 0。', '解得 a = -0.25；代入 x = 2 得 y(2) = -0.25×4 + 9 = 8m。'],
+        en: ['Set y = ax² + 9; at (6,0), 36a + 9 = 0 => a = -0.25.', 'At x=2, y(2) = -0.25(4) + 9 = 8m.']
+      },
+      diag: { zh: '注意跨度 12m 表示左右桥脚各为 ±6m。', en: 'Span 12m means abutments sit at x = ±6m.' }
+    },
+
+    // L3 (4)
+    {
+      id: 'L3-1', tier: 'L3', engine: 'geometry',
+      geoType: 'fence',
+      title: { zh: '靠墙围栏最大面积', en: 'Wall-Bounded Fence Area' },
+      eq: '篱笆总长 24m，S(x) = x(24 - 2x)',
+      prompt: { zh: '拖动垂直于墙的边长 x，求面积最大化时的 x 与最大面积 S_max。', en: 'Tune perpendicular side x (total fence 24m). Find optimal x and max area S.' },
+      params: { a: -2, b: 24, c: 0 },
+      sliders: [{ key: 'x', label: '边长 x(m)', min: 1, max: 11, step: 0.5, val: 3 }],
+      fields: [{ key: 'x', label: '最优 x(m)', val: '' }, { key: 's', label: '最大面积 S', val: '' }],
+      ans: { x: 6, s: 72 }, tol: 0.05, par: 2,
+      hints: {
+        zh: ['S(x) = -2x² + 24x，开口向下，对称轴 x = -24 / (2×(-2)) = 6。', '此时平行墙边长为 12m，最大面积 S = 6×12 = 72m²。'],
+        en: ['S(x) = -2x² + 24x peaks at x = 6m.', 'Parallel side is 12m, giving max area 72m².']
+      },
+      diag: { zh: '靠墙一侧不需要篱笆，所以只用 2x + y = 24。', en: 'Wall replaces one side, so constraint is 2x + y = 24.' }
+    },
+    {
+      id: 'L3-2', tier: 'L3', engine: 'domain',
+      title: { zh: '降价促销利润最值', en: 'Pricing & Profit Maximization' },
+      eq: 'P(x) = (40 - x)(100 + 10x)',
+      prompt: { zh: '成本 20 元、原价 60 元时日销 100 件；每降 1 元多销 10 件。求最优售价与最大利润。', en: 'Cost 20, base price 60 (qty 100); each -1 price adds +10 qty. Find optimal price and max profit.' },
+      params: { a: -10, b: 300, c: 4000 },
+      interval: [0, 35],
+      sliders: [{ key: 'probeX', label: '降价 x(元)', min: 0, max: 35, step: 1, val: 5 }],
+      fields: [{ key: 'price', label: '最优售价', val: '' }, { key: 'maxp', label: '最大利润', val: '' }],
+      ans: { price: 45, maxp: 6250 }, tol: 1, par: 2,
+      hints: {
+        zh: ['展开 P(x) = -10x² + 300x + 4000，对称轴 x = 15。', '最优售价 = 60 - 15 = 45 元，最大利润 = 25×250 = 6250 元。'],
+        en: ['Expand P(x) = -10x² + 300x + 4000 => axis x = 15.', 'Optimal price = 60 - 15 = 45; max profit = 25×250 = 6250.']
+      },
+      diag: { zh: '题目问的是“售价”（60-x），不是降价额 x。', en: 'Enter final price (60 - x), not discount x.' }
+    },
+    {
+      id: 'L3-3', tier: 'L3', engine: 'geometry',
+      geoType: 'inscribedRect',
+      title: { zh: '抛物线内接矩形周长极值', en: 'Inscribed Rectangle Perimeter' },
+      eq: 'y = -x² + 9，右上顶点 (t, 9 - t²)',
+      prompt: { zh: '拖动第一象限顶点横坐标 t，求内接矩形最大周长及对应 t。', en: 'Drag corner t in Q1 inside y = -x² + 9. Find optimal t and max perimeter.' },
+      params: { a: -1, b: 0, c: 9 },
+      sliders: [{ key: 't', label: '角点 t', min: 0.2, max: 2.8, step: 0.2, val: 2 }],
+      fields: [{ key: 't', label: '最优 t', val: '' }, { key: 'perim', label: '最大周长 P', val: '' }],
+      ans: { t: 1, perim: 20 }, tol: 0.05, par: 2,
+      hints: {
+        zh: ['矩形宽为 2t，高为 9 - t²，周长 P(t) = 4t + 18 - 2t²。', '配方 -2(t - 1)² + 20，故 t = 1 时周长最大为 20。'],
+        en: ['Width 2t, height 9 - t² => P(t) = -2t² + 4t + 18.', 'Vertex at t=1 gives max perimeter 20.']
+      },
+      diag: { zh: '注意矩形跨越 y 轴对称，总宽度是 2t 而非 t。', en: 'Rectangle is symmetric about y-axis, so total width is 2t.' }
+    },
+    {
+      id: 'L3-4', tier: 'L3', engine: 'geometry',
+      geoType: 'verticalTri',
+      title: { zh: '铅垂高 × 水平宽：动点面积', en: 'Vertical-Height Triangle Max Area' },
+      eq: 'y = -x² + 4x，A(0,0), B(3,3)',
+      prompt: { zh: '在弧 AB 上拖动动点 P(t, -t²+4t)，求 △PAB 最大面积时的 t 与面积 S_max。', en: 'Move P on arc AB above y = x. Find optimal t and max area of △PAB.' },
+      params: { a: -1, b: 4, c: 0 },
+      line: { m: 1, n: 0 },
+      secantX: [0, 3],
+      sliders: [{ key: 't', label: '动点 t', min: 0.25, max: 2.75, step: 0.25, val: 0.5 }],
+      fields: [{ key: 't', label: '最优 t', val: '' }, { key: 'area', label: '最大面积 S', val: '' }],
+      ans: { t: 1.5, area: 3.375 }, tol: 0.03, par: 2,
+      hints: {
+        zh: ['铅垂高 d(t) = (-t² + 4t) - t = -t² + 3t，t = 1.5 时最大为 2.25。', '水平宽 Δx = 3，故 S_max = ½ × 3 × 2.25 = 3.375。'],
+        en: ['Vertical height d(t) = -t² + 3t peaks at t = 1.5 with d = 2.25.', 'S_max = 0.5 × 3 × 2.25 = 3.375.']
+      },
+      diag: { zh: '面积公式别忘了除以 2：S = ½ · Δx · d_max。', en: 'Remember the ½ factor: S = ½ · Δx · d_max.' }
+    },
+
+    // L4 (4)
+    {
+      id: 'L4-1', tier: 'L4', engine: 'domain',
+      title: { zh: '动区间最值反求参数 t', en: 'Moving Interval Extremum' },
+      eq: 'y = (x - 2)² - 1，x ∈ [t, t + 2]',
+      prompt: { zh: '拖动区间左端 t，使函数在该区间上的最小值恰为 3。求负解 t₁ 与正解 t₂。', en: 'Find both left endpoints t₁ < 0 and t₂ > 0 where min on [t, t+2] equals 3.' },
+      params: { a: 1, b: -4, c: 3 },
+      interval: [0, 2],
+      sliders: [{ key: 't', label: '左端 t', min: -3, max: 5, step: 0.5, val: 0 }],
+      movingInterval: true,
+      fields: [{ key: 't1', label: '负解 t₁', val: '' }, { key: 't2', label: '正解 t₂', val: '' }],
+      ans: { t1: -2, t2: 4 }, tol: 0.05, par: 3,
+      hints: {
+        zh: ['顶点最小值 -1 < 3，所以对称轴 x=2 必须在区间之外。', '若 t+2 < 2：(t)² - 1 = 3 ⇒ t = -2；若 t > 2：(t-2)² - 1 = 3 ⇒ t = 4。'],
+        en: ['Since vertex value -1 < 3, x=2 must lie outside [t, t+2].', 'Left side gives t²-1=3 => t=-2; right side gives (t-2)²-1=3 => t=4.']
+      },
+      diag: { zh: '拖动滑块观察区间跨过 x=2 时最小值会锁死在 -1。', en: 'Watch the min lock at -1 whenever [t, t+2] covers x=2.' }
+    },
+    {
+      id: 'L4-2', tier: 'L4', engine: 'roots',
+      title: { zh: '根的分布充要边界', en: 'Root Distribution Bounds' },
+      eq: 'y = x² - 2mx + m + 2，两异根均 > 1',
+      prompt: { zh: '拖动参数 m，观察满足“两不同实根均大于 1”的开区间 (L, U)，输入下界 L 与上界 U。', en: 'Tune m so both distinct roots exceed 1. Enter lower bound L and upper bound U.' },
+      params: { a: 1, b: -5, c: 4.5 },
+      sliders: [{ key: 'm', label: '参数 m', min: 0, max: 4, step: 0.1, val: 2.5 }],
+      rootDist: true,
+      fields: [{ key: 'L', label: '下界 L', val: '' }, { key: 'U', label: '上界 U', val: '' }],
+      ans: { L: 2, U: 3 }, tol: 0.05, par: 3,
+      hints: {
+        zh: ['需同时满足：Δ > 0，对称轴 m > 1，以及端点 f(1) > 0。', 'Δ = 4(m²-m-2) > 0 得 m>2；f(1) = 3 - m > 0 得 m < 3，故为 (2, 3)。'],
+        en: ['Require Δ > 0, axis m > 1, and f(1) > 0.', 'Δ>0 => m>2; f(1)=3-m>0 => m<3, so interval is (2, 3).']
+      },
+      diag: { zh: 'm = 3 时有一根刚好等于 1，不符合“均大于 1”。', en: 'At m = 3, one root hits exactly 1 (excluded).' }
+    },
+    {
+      id: 'L4-3', tier: 'L4', engine: 'roots',
+      title: { zh: '直线相切与包络参数', en: 'Line-Parabola Tangency' },
+      eq: 'y = x² - 2x + 3 与 y = 2x + b',
+      prompt: { zh: '拖动截距 b 使直线与抛物线相切，求截距 b 与切点横坐标 x₀。', en: 'Adjust intercept b so y = 2x + b is tangent to y = x² - 2x + 3. Enter b and x₀.' },
+      params: { a: 1, b: -2, c: 3 },
+      line: { m: 2, n: 1 },
+      sliders: [{ key: 'lineB', label: '截距 b', min: -3, max: 4, step: 0.5, val: 1 }],
+      fields: [{ key: 'b', label: '截距 b', val: '' }, { key: 'x0', label: '切点 x₀', val: '' }],
+      ans: { b: -1, x0: 2 }, tol: 0.05, par: 3,
+      hints: {
+        zh: ['联立得 x² - 4x + (3 - b) = 0，相切要求 Δ = 16 - 4(3 - b) = 0。', '解得 b = -1，重根切点 x₀ = 2（切点 (2, 3)）。'],
+        en: ['Combined: x² - 4x + (3 - b) = 0; Δ = 16 - 4(3-b) = 0.', 'Gives b = -1 and tangent point x₀ = 2.']
+      },
+      diag: { zh: '切点横坐标由联立方程的对称轴 x = -b_eff/(2a) 直接给出。', en: 'Tangency x₀ equals the axis of the combined quadratic.' }
+    },
+    {
+      id: 'L4-4', tier: 'L4', engine: 'geometry',
+      geoType: 'verticalTri',
+      title: { zh: '章节 Boss：全息抛物线面积极值', en: 'BOSS: Full-Arc Max Area' },
+      eq: 'y = -0.5x² + 2x + 6，B(6,0), C(0,6)',
+      prompt: { zh: '综合顶点、根分布与铅垂高：求右根 x_B、弧 BC 上面积最大动点 t 及 △PBC 最大面积。', en: 'Find right root x_B, optimal t on arc BC, and max area of △PBC.' },
+      params: { a: -0.5, b: 2, c: 6 },
+      line: { m: -1, n: 6 },
+      secantX: [0, 6],
+      sliders: [{ key: 't', label: '动点 t', min: 0.5, max: 5.5, step: 0.5, val: 1.5 }],
+      fields: [{ key: 'xb', label: '右根 x_B', val: '' }, { key: 't', label: '最优 t', val: '' }, { key: 'smax', label: '最大面积 S', val: '' }],
+      ans: { xb: 6, t: 3, smax: 13.5 }, tol: 0.05, par: 3,
+      hints: {
+        zh: ['令 y=0 得 x² - 4x - 12 = 0 ⇒ 右根 x_B = 6；直线 BC: y = -x + 6。', '铅垂高 d(t) = -0.5t² + 3t，t=3 时 d_max = 4.5；S_max = ½ × 6 × 4.5 = 13.5。'],
+        en: ['Roots of -0.5x²+2x+6 are -2 and 6; BC is y = -x + 6.', 'd(t) = -0.5t² + 3t peaks at t=3 (d=4.5) => S_max = 0.5×6×4.5 = 13.5.']
+      },
+      diag: { zh: '水平宽始终是 |x_B - x_C| = 6，只需最大化铅垂高即可！', en: 'Horizontal span is fixed at 6; maximize vertical height PQ.' }
+    }
+  ];
+
+  // ---- App State ----
+  let lang = 'zh';
+  let mode = 'campaign'; // 'campaign' | 'sandbox-forms' | 'sandbox-opt'
+  let phase = 'start';   // 'start' | 'playing' | 'paused' | 'result'
+  let levelIdx = 0;
+  let attempts = 0;
+  let hintsUsed = 0;
+  let probeAnim = false;
+  let probePhase = 0;
+  let animRaf = 0;
+
+  let sliderVals = {};
+  let sbForms = { a: 1, b: -2, c: -3, showLine: false, m: 1, n: 1 };
+  let sbOpt = { a: -0.5, h: 2, k: 8, l: 0, r: 5 };
+
+  let saveData = loadSave();
+
+  function defaultSave() {
+    return { version: 1, stars: {}, lastIdx: 0, recentRuns: [] };
+  }
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultSave();
+      const parsed = JSON.parse(raw);
+      return {
+        version: 1,
+        stars: parsed.stars && typeof parsed.stars === 'object' ? parsed.stars : {},
+        lastIdx: Number.isInteger(parsed.lastIdx) ? Math.max(0, Math.min(LEVELS.length - 1, parsed.lastIdx)) : 0,
+        recentRuns: Array.isArray(parsed.recentRuns) ? parsed.recentRuns.slice(0, 5) : []
+      };
+    } catch { return defaultSave(); }
+  }
+  function persistSave() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {}
+  }
+
+  // ---- Math helpers ----
+  function quadEval(a, b, c, x) { return a * x * x + b * x + c; }
+  function quadVertex(a, b, c) {
+    if (Math.abs(a) < 1e-9) return { h: 0, k: c };
+    const h = -b / (2 * a);
+    return { h, k: c - (b * b) / (4 * a) };
+  }
+  function quadDisc(a, b, c) { return b * b - 4 * a * c; }
+  function quadRoots(a, b, c) {
+    if (Math.abs(a) < 1e-9) return Math.abs(b) > 1e-9 ? [-c / b] : [];
+    const d = quadDisc(a, b, c);
+    if (d < -1e-9) return [];
+    if (Math.abs(d) <= 1e-9) return [-b / (2 * a)];
+    const s = Math.sqrt(Math.max(0, d));
+    const r1 = (-b - s) / (2 * a), r2 = (-b + s) / (2 * a);
+    return r1 <= r2 ? [r1, r2] : [r2, r1];
+  }
+  function intervalMinMax(a, b, c, l, r) {
+    const pts = [l, r];
+    if (Math.abs(a) > 1e-9) {
+      const h = -b / (2 * a);
+      if (h >= l && h <= r) pts.push(h);
+    }
+    let mn = Infinity, mx = -Infinity, mnX = l, mxX = l;
+    for (const p of pts) {
+      const v = quadEval(a, b, c, p);
+      if (v < mn) { mn = v; mnX = p; }
+      if (v > mx) { mx = v; mxX = p; }
+    }
+    return { mn, mx, mnX, mxX };
+  }
+  function fmt(n, digits = 2) {
+    if (!Number.isFinite(n)) return '—';
+    if (Math.abs(n) < 1e-9) return '0';
+    return Number(n.toFixed(digits)).toString();
+  }
+  function fmtEq(a, b, c) {
+    const parts = [];
+    if (Math.abs(a) > 1e-9) parts.push(`${a === 1 ? '' : a === -1 ? '-' : fmt(a, 2)}x²`);
+    if (Math.abs(b) > 1e-9) {
+      const s = b > 0 ? (parts.length ? ' + ' : '') : (parts.length ? ' - ' : '-');
+      const ab = Math.abs(b);
+      parts.push(`${s}${ab === 1 ? '' : fmt(ab, 2)}x`);
+    }
+    if (Math.abs(c) > 1e-9 || !parts.length) {
+      const s = c >= 0 ? (parts.length ? ' + ' : '') : (parts.length ? ' - ' : '-');
+      parts.push(`${s}${fmt(Math.abs(c), 2)}`);
+    }
+    return `y = ${parts.join('')}`;
+  }
+
+  // ---- Effective parabola for current level & sliders ----
+  function getActiveParabola() {
+    if (mode === 'sandbox-forms') {
+      const a = Math.abs(sbForms.a) < 0.05 ? 0.25 : sbForms.a;
+      return { a, b: sbForms.b, c: sbForms.c, line: sbForms.showLine ? { m: sbForms.m, n: sbForms.n } : null };
+    }
+    if (mode === 'sandbox-opt') {
+      const a = Math.abs(sbOpt.a) < 0.05 ? -0.25 : sbOpt.a;
+      const b = -2 * a * sbOpt.h;
+      const c = a * sbOpt.h * sbOpt.h + sbOpt.k;
+      return { a, b, c, interval: [Math.min(sbOpt.l, sbOpt.r - 0.5), Math.max(sbOpt.r, sbOpt.l + 0.5)] };
+    }
+    const lv = LEVELS[levelIdx];
+    let a = lv.params.a, b = lv.params.b, c = lv.params.c;
+    if (lv.id === 'L1-2') {
+      const h = sliderVals.h ?? 0, k = sliderVals.k ?? 0;
+      a = 2; b = -2 * a * h; c = a * h * h + k;
+    } else if (lv.id === 'L1-4') {
+      c = sliderVals.c ?? lv.params.c;
+    } else if (lv.id === 'L1-5') {
+      a = sliderVals.a ?? 0.5;
+      const h = 1, k = -4;
+      b = -2 * a * h; c = a * h * h + k;
+    } else if (lv.id === 'L2-1') {
+      a = sliderVals.a ?? 0.5;
+      b = -4 * a; c = 3 * a;
+    } else if (lv.id === 'L2-2') {
+      b = sliderVals.b ?? lv.params.b;
+    } else if (lv.id === 'L4-2') {
+      const m = sliderVals.m ?? 2.5;
+      a = 1; b = -2 * m; c = m + 2;
+    }
+    const line = lv.line ? {
+      m: lv.line.m,
+      n: lv.id === 'L4-3' ? (sliderVals.lineB ?? lv.line.n) : lv.line.n
+    } : null;
+    const interval = lv.movingInterval
+      ? [sliderVals.t ?? 0, (sliderVals.t ?? 0) + 2]
+      : lv.interval || null;
+    return { a, b, c, line, interval };
+  }
+
+  // ---- DOM refs ----
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('sceneCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // ---- Bilingual text helper ----
+  function t(obj) { return obj ? (obj[lang] || obj.zh || obj.en) : ''; }
+
+  function applyStaticLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    $('backLink').textContent = lang === 'zh' ? '← 返回总览' : '← Hub';
+    $('appTitle').textContent = lang === 'zh' ? '抛物线轨道与顶点最值工坊' : 'Parabola Orbit & Vertex Lab';
+    $('appSub').textContent = lang === 'zh' ? 'm-g9s1-02 · 二次函数深度互动实验 · 18关' : 'm-g9s1-02 · Quadratic Function Interactive Lab · 18 Levels';
+    $('btnLevels').textContent = lang === 'zh' ? '选关' : 'Levels';
+    $('btnSandbox').textContent = lang === 'zh' ? '沙盒' : 'Sandbox';
+    $('btnCodex').textContent = lang === 'zh' ? '定理图鉴' : 'Codex';
+    $('btnPause').textContent = lang === 'zh' ? '暂停' : 'Pause';
+    $('btnLang').textContent = lang === 'zh' ? 'EN' : '中文';
+    $('tabCampaign').textContent = lang === 'zh' ? '战役关卡' : 'Campaign';
+    $('tabSbForms').textContent = lang === 'zh' ? '沙盒：三式互化' : 'Sandbox: Forms';
+    $('tabSbOpt').textContent = lang === 'zh' ? '沙盒：区间与面积最值' : 'Sandbox: Optimization';
+    $('btnResetView').textContent = lang === 'zh' ? '重置参数' : 'Reset';
+    $('btnToggleProbe').textContent = probeAnim ? (lang === 'zh' ? '停止扫描' : 'Stop Scan') : (lang === 'zh' ? '动点扫描' : 'Scan Probe');
+    $('btnSubmit').textContent = lang === 'zh' ? '提交验证' : 'Check';
+    $('btnRetry').textContent = lang === 'zh' ? '重玩本关' : 'Retry';
+    $('btnNext').textContent = lang === 'zh' ? '下一关 →' : 'Next →';
+    $('recentTitle').textContent = lang === 'zh' ? '最近 5 次结算记录' : 'Recent 5 Runs';
+    $('btnClearSave').textContent = lang === 'zh' ? '清空存档' : 'Clear Save';
+    $('levelsModalTitle').textContent = lang === 'zh' ? '选择关卡（18 关）' : 'Select Level (18)';
+    $('codexModalTitle').textContent = lang === 'zh' ? '二次函数核心定理图鉴（8 条）' : 'Quadratic Theorems Codex (8)';
+    $('btnCloseLevels').textContent = lang === 'zh' ? '关闭' : 'Close';
+    $('btnCloseCodex').textContent = lang === 'zh' ? '关闭' : 'Close';
+    $('pauseTitle').textContent = lang === 'zh' ? '已暂停' : 'Paused';
+    $('btnResume').textContent = lang === 'zh' ? '继续游戏' : 'Resume';
+    $('btnPauseResume').textContent = lang === 'zh' ? '继续' : 'Resume';
+    $('btnPauseRetry').textContent = lang === 'zh' ? '重玩本关' : 'Retry';
+    $('btnPauseLevels').textContent = lang === 'zh' ? '选关' : 'Levels';
+    $('btnStartPlay').textContent = lang === 'zh' ? '开始战役' : 'Start Campaign';
+    $('btnStartContinue').textContent = lang === 'zh' ? '继续上次进度' : 'Continue';
+    $('btnStartSandbox').textContent = lang === 'zh' ? '进入自由沙盒' : 'Open Sandbox';
+    $('btnResNext').textContent = lang === 'zh' ? '下一关 →' : 'Next Level →';
+    $('btnResRetry').textContent = lang === 'zh' ? '重玩刷星' : 'Replay';
+    $('btnResLevels').textContent = lang === 'zh' ? '返回选关' : 'Levels';
+    $('tk1').textContent = lang === 'zh' ? '顶点 (h, k)' : 'Vertex (h, k)';
+    $('tk2').textContent = lang === 'zh' ? '对称轴' : 'Axis';
+    $('tk3').textContent = lang === 'zh' ? '判别式 Δ / 弦长' : 'Δ / Chord';
+    $('tk4').textContent = lang === 'zh' ? '当前最优/指标' : 'Key Metric';
+    renderCodex();
+    renderRecentRuns();
+  }
+
+  function updateHeaderStats() {
+    let done = 0, stars = 0;
+    for (const lv of LEVELS) {
+      const s = saveData.stars[lv.id] || 0;
+      if (s > 0) done++;
+      stars += s;
+    }
+    $('progPill').textContent = `${done} / ${LEVELS.length}`;
+    $('starPill').textContent = `★ ${stars} / ${LEVELS.length * 3}`;
+  }
+
+  function loadLevel(idx, keepFeedback = false) {
+    levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    saveData.lastIdx = levelIdx;
+    persistSave();
+    attempts = 0;
+    hintsUsed = 0;
+    const lv = LEVELS[levelIdx];
+    sliderVals = {};
+    (lv.sliders || []).forEach(s => { sliderVals[s.key] = s.val; });
+
+    $('lvlTier').textContent = lv.tier;
+    $('lvlTier').className = `tier-chip t-${lv.tier}`;
+    $('lvlCode').textContent = `${lv.id} · ${levelIdx + 1} / ${LEVELS.length}`;
+    const best = saveData.stars[lv.id] || 0;
+    $('lvlBest').textContent = '★'.repeat(best) + '☆'.repeat(3 - best);
+    $('lvlTitle').textContent = t(lv.title);
+    $('lvlEq').textContent = lv.eq;
+    $('lvlPrompt').textContent = t(lv.prompt);
+
+    // Sliders
+    const sBox = $('campaignSliders');
+    sBox.innerHTML = '';
+    (lv.sliders || []).forEach(s => {
+      const row = document.createElement('div');
+      row.className = 'slider-row';
+      row.innerHTML = `<label>${s.label}</label><input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.val}" data-key="${s.key}"><span class="val" id="sv_${s.key}">${fmt(s.val, 2)}</span>`;
+      row.querySelector('input').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        sliderVals[s.key] = v;
+        $(`sv_${s.key}`).textContent = fmt(v, 2);
+        sfxTick();
+        drawScene();
+      });
+      sBox.appendChild(row);
+    });
+
+    // Answer fields
+    const aBox = $('answerInputs');
+    aBox.innerHTML = '';
+    lv.fields.forEach(f => {
+      const div = document.createElement('div');
+      div.className = 'field';
+      div.innerHTML = `<label for="ans_${f.key}">${f.label}</label><input id="ans_${f.key}" data-key="${f.key}" type="number" step="any" placeholder="?">`;
+      div.querySelector('input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') checkAnswer();
+      });
+      aBox.appendChild(div);
+    });
+
+    updateMetaLine();
+    if (!keepFeedback) {
+      $('feedbackBox').className = 'feedback';
+      $('feedbackBox').textContent = '';
+    }
+    updateHeaderStats();
+    drawScene();
+  }
+
+  function updateMetaLine() {
+    const lv = LEVELS[levelIdx];
+    $('btnHint').textContent = `${lang === 'zh' ? '提示' : 'Hint'} (${hintsUsed}/2)`;
+    $('metaLine').textContent = lang === 'zh'
+      ? `尝试次数: ${attempts} · 3星标准: ≤${lv.par}次且无多余提示`
+      : `Attempts: ${attempts} · 3-Star Par: ≤${lv.par} tries & minimal hints`;
+  }
+
+  function showFeedback(text, kind) {
+    const el = $('feedbackBox');
+    el.className = `feedback show ${kind}`;
+    el.textContent = text;
+  }
+
+  function recordRun(lvId, ok, stars, tries) {
+    const rec = {
+      id: lvId, ok, stars, tries,
+      ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+    saveData.recentRuns = [rec, ...saveData.recentRuns].slice(0, 5);
+    persistSave();
+    renderRecentRuns();
+  }
+
+  function renderRecentRuns() {
+    const box = $('recentRuns');
+    box.innerHTML = '';
+    if (!saveData.recentRuns.length) {
+      box.innerHTML = `<div style="font-size:12px;color:var(--muted);">${lang === 'zh' ? '暂无记录，完成关卡后自动保存。' : 'No runs recorded yet.'}</div>`;
+      return;
+    }
+    saveData.recentRuns.forEach(r => {
+      const div = document.createElement('div');
+      div.className = 'run-row';
+      div.innerHTML = `<span>${r.id} · ${r.tries}${lang === 'zh' ? '次' : ' tries'}</span><span style="color:${r.ok ? 'var(--warn)' : 'var(--bad)'};">${r.ok ? '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) : 'ERR'} · ${r.ts}</span>`;
+      box.appendChild(div);
+    });
+  }
+
+  function checkAnswer() {
+    const lv = LEVELS[levelIdx];
+    attempts++;
+    const user = {};
+    let allFilled = true;
+    for (const f of lv.fields) {
+      const inp = $(`ans_${f.key}`);
+      const val = parseFloat(inp.value);
+      if (!Number.isFinite(val)) allFilled = false;
+      user[f.key] = val;
+    }
+    if (!allFilled) {
+      sfxErr();
+      showFeedback(lang === 'zh' ? '请填完所有数值后再提交。' : 'Please fill in all numeric fields first.', 'err');
+      updateMetaLine();
+      return { ok: false, reason: 'incomplete' };
+    }
+    const wrongKeys = [];
+    for (const [k, expected] of Object.entries(lv.ans)) {
+      if (Math.abs((user[k] ?? Infinity) - expected) > lv.tol) wrongKeys.push(k);
+    }
+    if (wrongKeys.length === 0) {
+      let stars = 3;
+      if (attempts > lv.par + 1 || hintsUsed >= 2) stars = 1;
+      else if (attempts > lv.par || hintsUsed === 1) stars = 2;
+      const prev = saveData.stars[lv.id] || 0;
+      if (stars > prev) saveData.stars[lv.id] = stars;
+      recordRun(lv.id, true, stars, attempts);
+      updateHeaderStats();
+      $('lvlBest').textContent = '★'.repeat(saveData.stars[lv.id]) + '☆'.repeat(3 - saveData.stars[lv.id]);
+      sfxWin(stars);
+      showFeedback(lang === 'zh' ? `验证通过！获得 ${stars} 星。` : `Correct! Earned ${stars} star(s).`, 'ok');
+      updateMetaLine();
+
+      phase = 'result';
+      $('resTitle').textContent = lang === 'zh' ? `${lv.id} 达成！` : `${lv.id} Cleared!`;
+      $('resStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      $('resBody').textContent = lang === 'zh'
+        ? `用时尝试 ${attempts} 次，使用提示 ${hintsUsed} 次。`
+        : `Solved in ${attempts} attempt(s) with ${hintsUsed} hint(s).`;
+      $('btnResNext').style.display = levelIdx < LEVELS.length - 1 ? '' : 'none';
+      $('resultOverlay').classList.add('show');
+      return { ok: true, stars };
+    } else {
+      sfxErr();
+      recordRun(lv.id, false, 0, attempts);
+      const hintLine = t(lv.diag);
+      showFeedback((lang === 'zh' ? `字段 [${wrongKeys.join(', ')}] 有偏差。` : `Check [${wrongKeys.join(', ')}]. `) + hintLine, 'err');
+      updateMetaLine();
+      return { ok: false, wrongKeys };
+    }
+  }
+
+  function showNextHint() {
+    const lv = LEVELS[levelIdx];
+    const hs = lv.hints[lang] || lv.hints.zh;
+    if (hintsUsed < hs.length) {
+      hintsUsed++;
+      sfxClick();
+      showFeedback(`${lang === 'zh' ? '提示' : 'Hint'} ${hintsUsed}: ${hs[hintsUsed - 1]}`, 'hint');
+      updateMetaLine();
+    } else {
+      showFeedback(`${lang === 'zh' ? '已展示全部提示：' : 'All hints shown: '}${hs[hs.length - 1]}`, 'hint');
+    }
+  }
+
+  function switchMode(newMode) {
+    mode = newMode;
+    document.querySelectorAll('#viewTabs button').forEach(b => b.classList.toggle('active', b.dataset.mode === newMode));
+    const isSb = newMode !== 'campaign';
+    $('campaignPanel').classList.toggle('hidden', isSb);
+    $('sandboxPanel').classList.toggle('hidden', !isSb);
+    if (isSb) renderSandboxControls();
+    sfxClick();
+    drawScene();
+  }
+
+  function renderSandboxControls() {
+    const box = $('sbControls');
+    box.innerHTML = '';
+    if (mode === 'sandbox-forms') {
+      $('sbTitle').textContent = lang === 'zh' ? '自由实验室 · 三式互化与交点' : 'Sandbox · Forms & Intersections';
+      const defs = [
+        { k: 'a', l: 'a', min: -3, max: 3, step: 0.25 },
+        { k: 'b', l: 'b', min: -8, max: 8, step: 0.5 },
+        { k: 'c', l: 'c', min: -8, max: 8, step: 0.5 },
+        { k: 'm', l: '直线 m', min: -3, max: 3, step: 0.5 },
+        { k: 'n', l: '直线 n', min: -6, max: 6, step: 0.5 }
+      ];
+      defs.forEach(d => {
+        const row = document.createElement('div');
+        row.className = 'slider-row';
+        row.innerHTML = `<label>${d.l}</label><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${sbForms[d.k]}"><span class="val" id="sbf_${d.k}">${fmt(sbForms[d.k], 2)}</span>`;
+        row.querySelector('input').addEventListener('input', e => {
+          sbForms[d.k] = parseFloat(e.target.value);
+          $(`sbf_${d.k}`).textContent = fmt(sbForms[d.k], 2);
+          if (d.k === 'm' || d.k === 'n') sbForms.showLine = true;
+          drawScene();
+        });
+        box.appendChild(row);
+      });
+      const chk = document.createElement('label');
+      chk.style.cssText = 'display:flex;align-items:center;gap:6px;font-size:12.5px;margin-top:6px;cursor:pointer;';
+      chk.innerHTML = `<input type="checkbox" ${sbForms.showLine ? 'checked' : ''}> ${lang === 'zh' ? '叠加割线 y = mx + n' : 'Overlay line y = mx + n'}`;
+      chk.querySelector('input').addEventListener('change', e => { sbForms.showLine = e.target.checked; drawScene(); });
+      box.appendChild(chk);
+    } else {
+      $('sbTitle').textContent = lang === 'zh' ? '自由实验室 · 闭区间与最值分析' : 'Sandbox · Closed Interval Optimizer';
+      const defs = [
+        { k: 'a', l: 'a', min: -2, max: 2, step: 0.25 },
+        { k: 'h', l: '顶点 h', min: -4, max: 5, step: 0.5 },
+        { k: 'k', l: '顶点 k', min: -6, max: 10, step: 0.5 },
+        { k: 'l', l: '左端 l', min: -5, max: 4, step: 0.5 },
+        { k: 'r', l: '右端 r', min: -2, max: 7, step: 0.5 }
+      ];
+      defs.forEach(d => {
+        const row = document.createElement('div');
+        row.className = 'slider-row';
+        row.innerHTML = `<label>${d.l}</label><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${sbOpt[d.k]}"><span class="val" id="sbo_${d.k}">${fmt(sbOpt[d.k], 2)}</span>`;
+        row.querySelector('input').addEventListener('input', e => {
+          sbOpt[d.k] = parseFloat(e.target.value);
+          $(`sbo_${d.k}`).textContent = fmt(sbOpt[d.k], 2);
+          drawScene();
+        });
+        box.appendChild(row);
+      });
+    }
+  }
+
+  function renderLevelsGrid() {
+    const grid = $('levelGrid');
+    grid.innerHTML = '';
+    LEVELS.forEach((lv, i) => {
+      const btn = document.createElement('button');
+      const s = saveData.stars[lv.id] || 0;
+      btn.className = `lvl-btn ${i === levelIdx ? 'active' : ''} ${s > 0 ? 'done' : ''}`;
+      btn.innerHTML = `<span class="id">${lv.id} · ${lv.tier}</span><span class="nm">${t(lv.title)}</span><span class="st">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</span>`;
+      btn.addEventListener('click', () => {
+        $('levelsOverlay').classList.remove('show');
+        switchMode('campaign');
+        phase = 'playing';
+        loadLevel(i);
+        sfxClick();
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderCodex() {
+    const grid = $('codexGrid');
+    grid.innerHTML = '';
+    CODEX.forEach(c => {
+      const item = c[lang] || c.zh;
+      const div = document.createElement('div');
+      div.className = 'codex-item';
+      div.innerHTML = `<h4>${item[0]}</h4><div class="fx">${item[1]}</div><p>${item[2]}</p>`;
+      grid.appendChild(div);
+    });
+  }
+
+  // ---- Canvas Coordinate System & Rendering ----
+  function getViewport(lv, para) {
+    if (mode === 'campaign' && lv.geoType === 'bridge') return { xMin: -8, xMax: 8, yMin: -2, yMax: 11 };
+    if (mode === 'campaign' && lv.geoType === 'fence') return { xMin: -1, xMax: 13, yMin: -8, yMax: 84 };
+    if (mode === 'campaign' && lv.id === 'L3-2') return { xMin: -2, xMax: 38, yMin: 3000, yMax: 6800 };
+    if (mode === 'campaign' && lv.geoType === 'inscribedRect') return { xMin: -4.5, xMax: 4.5, yMin: -2, yMax: 11 };
+    if (mode === 'campaign' && lv.geoType === 'verticalTri' && lv.id === 'L4-4') return { xMin: -4, xMax: 8, yMin: -2, yMax: 10 };
+    if (mode === 'campaign' && lv.geoType === 'verticalTri') return { xMin: -2, xMax: 6, yMin: -2, yMax: 6 };
+    if (mode === 'campaign' && lv.id === 'L1-2') return { xMin: -7, xMax: 7, yMin: -7, yMax: 15 };
+    return { xMin: -6, xMax: 8, yMin: -7, yMax: 11 };
+  }
+
+  function drawScene() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(300, Math.round(rect.width));
+    const h = Math.max(220, Math.round(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr; canvas.height = h * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const lv = LEVELS[levelIdx];
+    const para = getActiveParabola();
+    const { a, b, c, line, interval } = para;
+    const { h: vh, k: vk } = quadVertex(a, b, c);
+    const disc = quadDisc(a, b, c);
+    const roots = quadRoots(a, b, c);
+    const chord = roots.length === 2 ? Math.abs(roots[1] - roots[0]) : 0;
+
+    // Update HUD & Telemetry
+    $('hudEngine').textContent = mode === 'campaign' ? `ENGINE: ${lv.engine}` : `SANDBOX: ${mode === 'sandbox-forms' ? 'FORMS' : 'OPTIMIZE'}`;
+    $('hudFormula').textContent = fmtEq(a, b, c);
+    $('hudDelta').textContent = `Δ = ${fmt(disc, 2)}`;
+    $('tv1').textContent = `(${fmt(vh, 2)}, ${fmt(vk, 2)})`;
+    $('tv2').textContent = `x = ${fmt(vh, 2)}`;
+    $('tv3').textContent = `${fmt(disc, 2)} / ${roots.length === 2 ? fmt(chord, 2) : '—'}`;
+    $('tv3').className = `v ${disc > 0.01 ? 'good' : Math.abs(disc) <= 0.05 ? 'warn' : 'bad'}`;
+
+    const deltaPct = Math.max(4, Math.min(100, (disc + 20) * 2.2));
+    $('deltaFill').style.width = `${deltaPct}%`;
+    $('deltaFill').style.background = disc > 0.05 ? 'var(--good)' : Math.abs(disc) <= 0.05 ? 'var(--warn)' : 'var(--bad)';
+
+    // Sandbox forms text
+    if (mode !== 'campaign') {
+      const rsText = roots.length === 2 ? `x₁=${fmt(roots[0],2)}, x₂=${fmt(roots[1],2)}` : roots.length === 1 ? `x₀=${fmt(roots[0],2)}` : (lang === 'zh' ? '无实根' : 'None');
+      let extra = '';
+      if (mode === 'sandbox-opt' && interval) {
+        const mm = intervalMinMax(a, b, c, interval[0], interval[1]);
+        extra = `<div>[${fmt(interval[0],1)}, ${fmt(interval[1],1)}] → min=${fmt(mm.mn,2)} (${fmt(mm.mnX,2)}), max=${fmt(mm.mx,2)} (${fmt(mm.mxX,2)})</div>`;
+        $('tv4').textContent = `min ${fmt(mm.mn,1)} / max ${fmt(mm.mx,1)}`;
+      } else if (line) {
+        const interR = quadRoots(a, b - line.m, c - line.n);
+        extra = `<div>${lang === 'zh' ? '直线交点 x' : 'Line inter x'}: ${interR.length ? interR.map(r => fmt(r,2)).join(', ') : (lang === 'zh' ? '无交点' : 'None')}</div>`;
+        $('tv4').textContent = interR.length ? `${interR.length} pt(s)` : '0 pt';
+      } else {
+        $('tv4').textContent = `y(0) = ${fmt(c, 2)}`;
+      }
+      $('sbFormsOut').innerHTML = `
+        <div><strong>${lang === 'zh' ? '一般式' : 'Standard'}:</strong> ${fmtEq(a, b, c)}</div>
+        <div><strong>${lang === 'zh' ? '顶点式' : 'Vertex'}:</strong> y = ${fmt(a,2)}(x ${vh>=0?'-':'+'} ${fmt(Math.abs(vh),2)})² ${vk>=0?'+':'-'} ${fmt(Math.abs(vk),2)}</div>
+        <div><strong>${lang === 'zh' ? '实根' : 'Roots'}:</strong> ${rsText} | Δ = ${fmt(disc,2)}</div>
+        ${extra}
+      `;
+    }
+
+    const vp = getViewport(lv, para);
+    const pad = 28;
+    const toX = x => pad + (x - vp.xMin) / (vp.xMax - vp.xMin) * (w - pad * 2);
+    const toY = y => h - pad - (y - vp.yMin) / (vp.yMax - vp.yMin) * (h - pad * 2);
+
+    // Grid
+    const xStep = (vp.xMax - vp.xMin) > 25 ? 5 : 1;
+    const yStep = (vp.yMax - vp.yMin) > 1000 ? 1000 : (vp.yMax - vp.yMin) > 40 ? 20 : 2;
+    ctx.strokeStyle = '#1b263b'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = Math.ceil(vp.xMin / xStep) * xStep; x <= vp.xMax; x += xStep) {
+      const px = toX(x); ctx.moveTo(px, pad); ctx.lineTo(px, h - pad);
+    }
+    for (let y = Math.ceil(vp.yMin / yStep) * yStep; y <= vp.yMax; y += yStep) {
+      const py = toY(y); ctx.moveTo(pad, py); ctx.lineTo(w - pad, py);
+    }
+    ctx.stroke();
+
+    // Axes
+    ctx.strokeStyle = '#4f6a94'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    if (vp.yMin <= 0 && vp.yMax >= 0) { const y0 = toY(0); ctx.moveTo(pad, y0); ctx.lineTo(w - pad, y0); }
+    if (vp.xMin <= 0 && vp.xMax >= 0) { const x0 = toX(0); ctx.moveTo(x0, pad); ctx.lineTo(x0, h - pad); }
+    ctx.stroke();
+
+    // Axis ticks
+    ctx.fillStyle = '#7e93b2'; ctx.font = '10.5px ui-monospace, monospace';
+    for (let x = Math.ceil(vp.xMin / xStep) * xStep; x <= vp.xMax; x += xStep) {
+      if (Math.abs(x) < 1e-6) continue;
+      ctx.fillText(fmt(x, 0), toX(x) - 5, (vp.yMin <= 0 && vp.yMax >= 0 ? toY(0) + 12 : h - pad + 12));
+    }
+    for (let y = Math.ceil(vp.yMin / yStep) * yStep; y <= vp.yMax; y += yStep) {
+      if (Math.abs(y) < 1e-6) continue;
+      ctx.fillText(fmt(y, 0), (vp.xMin <= 0 && vp.xMax >= 0 ? toX(0) + 5 : pad + 4), toY(y) + 3);
+    }
+
+    // Symmetry axis dashed
+    if (vh >= vp.xMin && vh <= vp.xMax) {
+      ctx.save();
+      ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(167,139,250,.65)'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(toX(vh), pad); ctx.lineTo(toX(vh), h - pad); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Optional shaded interval
+    if (interval) {
+      const [il, ir] = interval;
+      ctx.save();
+      ctx.fillStyle = 'rgba(56,189,248,.10)';
+      ctx.fillRect(toX(il), pad, toX(ir) - toX(il), h - pad * 2);
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(56,189,248,.6)';
+      ctx.beginPath();
+      ctx.moveTo(toX(il), pad); ctx.lineTo(toX(il), h - pad);
+      ctx.moveTo(toX(ir), pad); ctx.lineTo(toX(ir), h - pad);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Full parabola (dimmer if interval active)
+    const steps = 220;
+    ctx.beginPath();
+    ctx.strokeStyle = interval ? 'rgba(56,189,248,.35)' : '#38bdf8';
+    ctx.lineWidth = interval ? 2 : 3;
+    let started = false;
+    for (let i = 0; i <= steps; i++) {
+      const x = vp.xMin + (vp.xMax - vp.xMin) * (i / steps);
+      const y = quadEval(a, b, c, x);
+      const py = toY(y);
+      if (py < -40 || py > h + 40) { started = false; continue; }
+      if (!started) { ctx.moveTo(toX(x), py); started = true; } else ctx.lineTo(toX(x), py);
+    }
+    ctx.stroke();
+
+    // Highlighted arc inside interval
+    if (interval) {
+      const [il, ir] = interval;
+      ctx.beginPath();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3.6;
+      for (let i = 0; i <= 100; i++) {
+        const x = il + (ir - il) * (i / 100);
+        const y = quadEval(a, b, c, x);
+        if (i === 0) ctx.moveTo(toX(x), toY(y)); else ctx.lineTo(toX(x), toY(y));
+      }
+      ctx.stroke();
+      const mm = intervalMinMax(a, b, c, il, ir);
+      drawDot(toX(mm.mnX), toY(mm.mn), '#fb7185', `MIN ${fmt(mm.mn, 1)}`);
+      drawDot(toX(mm.mxX), toY(mm.mx), '#34d399', `MAX ${fmt(mm.mx, 1)}`);
+      if (mode === 'campaign') $('tv4').textContent = `${fmt(mm.mn,1)} ~ ${fmt(mm.mx,1)}`;
+    }
+
+    // Special geometry overlays
+    if (mode === 'campaign' && lv.geoType === 'inscribedRect') {
+      const tVal = sliderVals.t ?? 1;
+      const rh = quadEval(a, b, c, tVal);
+      ctx.fillStyle = 'rgba(251,191,36,.18)'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+      const x1 = toX(-tVal), x2 = toX(tVal), y1 = toY(rh), y2 = toY(0);
+      ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+      ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+      const P = 4 * tVal + 2 * rh;
+      $('tv4').textContent = `P = ${fmt(P, 2)}`;
+    }
+    if (mode === 'campaign' && lv.geoType === 'fence') {
+      const fx = sliderVals.x ?? 6;
+      const fs = quadEval(a, b, c, fx);
+      drawDot(toX(fx), toY(fs), '#fbbf24', `S=${fmt(fs,1)}`);
+      $('tv4').textContent = `S = ${fmt(fs, 1)} m²`;
+    }
+    if (mode === 'campaign' && lv.geoType === 'verticalTri' && lv.secantX && line) {
+      const [sx1, sx2] = lv.secantX;
+      const tVal = sliderVals.t ?? (sx1 + sx2) * 0.4;
+      const yA = line.m * sx1 + line.n, yB = line.m * sx2 + line.n;
+      const yP = quadEval(a, b, c, tVal), yQ = line.m * tVal + line.n;
+      ctx.fillStyle = 'rgba(52,211,153,.18)'; ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(toX(sx1), toY(yA));
+      ctx.lineTo(toX(sx2), toY(yB));
+      ctx.lineTo(toX(tVal), toY(yP));
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Vertical height segment PQ
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(toX(tVal), toY(yP)); ctx.lineTo(toX(tVal), toY(yQ)); ctx.stroke();
+      drawDot(toX(tVal), toY(yP), '#fbbf24', `P(${fmt(tVal,2)})`);
+      const area = 0.5 * Math.abs(sx2 - sx1) * Math.abs(yP - yQ);
+      $('tv4').textContent = `S = ${fmt(area, 3)}`;
+    }
+
+    // Secant line
+    if (line) {
+      ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(toX(vp.xMin), toY(line.m * vp.xMin + line.n));
+      ctx.lineTo(toX(vp.xMax), toY(line.m * vp.xMax + line.n));
+      ctx.stroke();
+      const ir = quadRoots(a, b - line.m, c - line.n);
+      ir.forEach((rx, idx) => {
+        drawDot(toX(rx), toY(line.m * rx + line.n), '#a78bfa', `I${idx+1}(${fmt(rx,2)})`);
+      });
+    }
+
+    // Target point
+    if (mode === 'campaign' && lv.targetPoint) {
+      const [tx, ty] = lv.targetPoint;
+      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(toX(tx), toY(ty), 9, 0, Math.PI * 2); ctx.stroke();
+      drawDot(toX(tx), toY(ty), '#fb7185', `(${tx},${ty})`);
+    }
+
+    // Roots
+    roots.forEach((r, idx) => {
+      if (r >= vp.xMin && r <= vp.xMax) {
+        drawDot(toX(r), toY(0), '#34d399', `x${idx+1}=${fmt(r,2)}`);
+      }
+    });
+
+    // Vertex
+    if (vh >= vp.xMin && vh <= vp.xMax && vk >= vp.yMin && vk <= vp.yMax) {
+      drawDot(toX(vh), toY(vk), '#fbbf24', `V(${fmt(vh,2)},${fmt(vk,2)})`);
+    }
+
+    // Animated or slider probe
+    const probeX = probeAnim
+      ? vp.xMin + 0.5 + ((Math.sin(probePhase) + 1) / 2) * (vp.xMax - vp.xMin - 1)
+      : (sliderVals.probeX !== undefined ? sliderVals.probeX : null);
+    if (probeX !== null && mode === 'campaign') {
+      const py = quadEval(a, b, c, probeX);
+      if (py >= vp.yMin - 50 && py <= vp.yMax + 50) {
+        drawDot(toX(probeX), toY(py), '#e0f2fe', `(${fmt(probeX,1)},${fmt(py,1)})`);
+      }
+    }
+
+    if (mode === 'campaign' && !interval && lv.geoType !== 'fence' && lv.geoType !== 'inscribedRect' && lv.geoType !== 'verticalTri') {
+      if (lv.id === 'L4-2') {
+        const m = sliderVals.m ?? 2.5;
+        const ok = m > 2 && m < 3;
+        $('tv4').textContent = ok ? (lang === 'zh' ? '均>1 成立' : 'Both >1 OK') : (lang === 'zh' ? '不满足' : 'Invalid');
+        $('tv4').className = `v ${ok ? 'good' : 'bad'}`;
+      } else {
+        $('tv4').textContent = `y(0) = ${fmt(c, 2)}`;
+        $('tv4').className = 'v warn';
+      }
+    }
+  }
+
+  function drawDot(px, py, color, label) {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(px, py, 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#090e1c'; ctx.lineWidth = 1.5; ctx.stroke();
+    if (label) {
+      ctx.font = 'bold 10.5px ui-monospace, monospace';
+      const tw = ctx.measureText(label).width;
+      const lx = Math.max(6, Math.min(px + 8, canvas.clientWidth - tw - 12));
+      const ly = Math.max(18, py - 8);
+      ctx.fillStyle = 'rgba(10,15,29,.82)';
+      ctx.fillRect(lx - 3, ly - 10, tw + 6, 13);
+      ctx.fillStyle = color;
+      ctx.fillText(label, lx, ly);
+    }
+  }
+
+  function tickAnim() {
+    if (!probeAnim) return;
+    probePhase += 0.032;
+    drawScene();
+    animRaf = requestAnimationFrame(tickAnim);
+  }
+
+  // ---- Wire Events ----
+  $('btnStartPlay').addEventListener('click', () => {
+    $('startOverlay').classList.remove('show');
+    phase = 'playing'; sfxClick(); loadLevel(0);
+  });
+  $('btnStartContinue').addEventListener('click', () => {
+    $('startOverlay').classList.remove('show');
+    phase = 'playing'; sfxClick(); loadLevel(saveData.lastIdx || 0);
+  });
+  $('btnStartSandbox').addEventListener('click', () => {
+    $('startOverlay').classList.remove('show');
+    phase = 'playing'; switchMode('sandbox-forms');
+  });
+  $('btnLevels').addEventListener('click', () => { renderLevelsGrid(); $('levelsOverlay').classList.add('show'); sfxClick(); });
+  $('btnCloseLevels').addEventListener('click', () => $('levelsOverlay').classList.remove('show'));
+  $('btnSandbox').addEventListener('click', () => switchMode(mode === 'campaign' ? 'sandbox-forms' : 'campaign'));
+  $('btnCodex').addEventListener('click', () => { renderCodex(); $('codexOverlay').classList.add('show'); sfxClick(); });
+  $('btnCloseCodex').addEventListener('click', () => $('codexOverlay').classList.remove('show'));
+  $('btnPause').addEventListener('click', () => { phase = 'paused'; $('pauseOverlay').classList.add('show'); sfxClick(); });
+  $('btnResume').addEventListener('click', () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); });
+  $('btnPauseResume').addEventListener('click', () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); });
+  $('btnPauseRetry').addEventListener('click', () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); loadLevel(levelIdx); });
+  $('btnPauseLevels').addEventListener('click', () => { $('pauseOverlay').classList.remove('show'); renderLevelsGrid(); $('levelsOverlay').classList.add('show'); });
+  $('btnMute').addEventListener('click', () => {
+    muted = !muted;
+    $('btnMute').textContent = muted ? '🔇' : '🔊';
+  });
+  $('btnLang').addEventListener('click', () => {
+    lang = lang === 'zh' ? 'en' : 'zh';
+    applyStaticLang();
+    if (mode === 'campaign') loadLevel(levelIdx, true);
+    else renderSandboxControls();
+    drawScene();
+  });
+  document.querySelectorAll('#viewTabs button').forEach(b => {
+    b.addEventListener('click', () => switchMode(b.dataset.mode));
+  });
+  $('btnResetView').addEventListener('click', () => {
+    if (mode === 'campaign') loadLevel(levelIdx);
+    else {
+      sbForms = { a: 1, b: -2, c: -3, showLine: false, m: 1, n: 1 };
+      sbOpt = { a: -0.5, h: 2, k: 8, l: 0, r: 5 };
+      renderSandboxControls(); drawScene();
+    }
+    sfxClick();
+  });
+  $('btnToggleProbe').addEventListener('click', () => {
+    probeAnim = !probeAnim;
+    $('btnToggleProbe').textContent = probeAnim ? (lang === 'zh' ? '停止扫描' : 'Stop Scan') : (lang === 'zh' ? '动点扫描' : 'Scan Probe');
+    if (probeAnim) tickAnim(); else { cancelAnimationFrame(animRaf); drawScene(); }
+  });
+  $('btnSubmit').addEventListener('click', checkAnswer);
+  $('btnHint').addEventListener('click', showNextHint);
+  $('btnRetry').addEventListener('click', () => { phase = 'playing'; loadLevel(levelIdx); sfxClick(); });
+  $('btnNext').addEventListener('click', () => { phase = 'playing'; loadLevel((levelIdx + 1) % LEVELS.length); sfxClick(); });
+  $('btnResNext').addEventListener('click', () => { $('resultOverlay').classList.remove('show'); phase = 'playing'; loadLevel((levelIdx + 1) % LEVELS.length); });
+  $('btnResRetry').addEventListener('click', () => { $('resultOverlay').classList.remove('show'); phase = 'playing'; loadLevel(levelIdx); });
+  $('btnResLevels').addEventListener('click', () => { $('resultOverlay').classList.remove('show'); renderLevelsGrid(); $('levelsOverlay').classList.add('show'); });
+  $('btnClearSave').addEventListener('click', () => {
+    saveData = defaultSave();
+    persistSave();
+    updateHeaderStats();
+    renderRecentRuns();
+    loadLevel(0);
+    sfxClick();
+  });
+  $('btnSbPreset1').addEventListener('click', () => { sbForms = { ...sbForms, a: 1, b: -2, c: -3 }; renderSandboxControls(); drawScene(); });
+  $('btnSbPreset2').addEventListener('click', () => { sbForms = { ...sbForms, a: 1, b: -4, c: 4 }; renderSandboxControls(); drawScene(); });
+  $('btnSbPreset3').addEventListener('click', () => { sbForms = { ...sbForms, a: -1, b: 4, c: 5 }; renderSandboxControls(); drawScene(); });
+
+  window.addEventListener('resize', drawScene);
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'h' || e.key === 'H') showNextHint();
+    else if (e.key === 'p' || e.key === 'P') {
+      if (phase === 'playing') { phase = 'paused'; $('pauseOverlay').classList.add('show'); }
+      else if (phase === 'paused') { phase = 'playing'; $('pauseOverlay').classList.remove('show'); }
+    } else if (e.key === 'r' || e.key === 'R') {
+      if (mode === 'campaign') loadLevel(levelIdx);
+    } else if (e.key === 'n' || e.key === 'N') {
+      if (mode === 'campaign') loadLevel((levelIdx + 1) % LEVELS.length);
+    }
+  });
+
+  // ---- Deterministic window.__GA__ v1 Contract ----
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'm-g9s1-02',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    reset(seed) {
+      seedRng(seed);
+      mode = 'campaign';
+      phase = 'playing';
+      $('startOverlay').classList.remove('show');
+      $('resultOverlay').classList.remove('show');
+      $('pauseOverlay').classList.remove('show');
+      loadLevel(0);
+      return this.state();
+    },
+    state() {
+      const lv = LEVELS[levelIdx];
+      return {
+        gameId: 'm-g9s1-02',
+        phase,
+        mode,
+        levelIdx,
+        levelId: lv.id,
+        attempts,
+        hintsUsed,
+        sliderVals: { ...sliderVals },
+        starsEarned: Object.values(saveData.stars).reduce((a, b) => a + b, 0),
+        completedCount: Object.values(saveData.stars).filter(s => s > 0).length
+      };
+    },
+    status() {
+      return phase === 'result' ? 'won' : phase === 'paused' ? 'paused' : 'playing';
+    },
+    phase() { return phase; },
+    progress() {
+      return {
+        completed: Object.values(saveData.stars).filter(s => s > 0).length,
+        total: LEVELS.length,
+        stars: Object.values(saveData.stars).reduce((a, b) => a + b, 0),
+        maxStars: LEVELS.length * 3
+      };
+    },
+    legalActions() {
+      return [
+        { type: 'hint' },
+        { type: 'retry' },
+        { type: 'next_level' },
+        { type: 'switch_mode', values: ['campaign', 'sandbox-forms', 'sandbox-opt'] },
+        { type: 'submit', fields: LEVELS[levelIdx].fields.map(f => f.key) }
+      ];
+    },
+    actionTags(action) {
+      if (!action) return [];
+      return [action.type || 'unknown', 'quadratic', 'math'];
+    },
+    step(action) {
+      if (!action || typeof action !== 'object') return this.state();
+      if (action.type === 'hint') showNextHint();
+      else if (action.type === 'retry') loadLevel(levelIdx);
+      else if (action.type === 'next_level') loadLevel((levelIdx + 1) % LEVELS.length);
+      else if (action.type === 'switch_mode' && action.mode) switchMode(action.mode);
+      else if (action.type === 'load_level' && Number.isInteger(action.idx)) loadLevel(action.idx);
+      else if (action.type === 'submit' && action.values) {
+        for (const [k, v] of Object.entries(action.values)) {
+          const inp = $(`ans_${k}`);
+          if (inp) inp.value = String(v);
+        }
+        checkAnswer();
+      }
+      return this.state();
+    },
+    snapshot() {
+      return JSON.parse(JSON.stringify({
+        lang, mode, phase, levelIdx, attempts, hintsUsed, sliderVals, sbForms, sbOpt, saveData
+      }));
+    },
+    restore(snap) {
+      if (!snap) return this.state();
+      lang = snap.lang || 'zh';
+      mode = snap.mode || 'campaign';
+      phase = snap.phase || 'playing';
+      levelIdx = snap.levelIdx || 0;
+      attempts = snap.attempts || 0;
+      hintsUsed = snap.hintsUsed || 0;
+      sliderVals = snap.sliderVals || {};
+      sbForms = snap.sbForms || sbForms;
+      sbOpt = snap.sbOpt || sbOpt;
+      saveData = snap.saveData || defaultSave();
+      applyStaticLang();
+      loadLevel(levelIdx, true);
+      return this.state();
+    }
+  };
+  window.__GA_READY__ = true;
+
+  // Boot
+  applyStaticLang();
+  loadLevel(saveData.lastIdx || 0);
+})();
+</script>
+</body>
+</html>

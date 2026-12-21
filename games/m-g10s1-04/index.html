@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>指数增长、对数反演与换底衰减工坊 | Exponential & Logarithm Lab</title>
+<style>
+:root {
+  --bg: #070c16;
+  --panel: #0f182a;
+  --panel2: #16233d;
+  --border: #24395f;
+  --accent: #38bdf8;
+  --accent2: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --purple: #c084fc;
+  --text: #e6eefb;
+  --muted: #8ea5c7;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(circle at 22% 10%, #142445 0%, var(--bg) 68%);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+}
+.app { display: grid; grid-template-rows: 52px 1fr; height: 100vh; width: 100vw; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; background: rgba(7, 12, 22, 0.94);
+  border-bottom: 1px solid var(--border); gap: 8px; z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.back-link {
+  text-decoration: none; color: var(--accent);
+  background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.back-link:hover { background: rgba(56, 189, 248, 0.24); }
+.title-wrap h1 { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title-wrap .sub { font-size: 11px; color: var(--muted); }
+.top-controls { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.btn {
+  background: var(--panel2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 10px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); color: #fff; }
+.btn.active { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: linear-gradient(135deg, #0284c7, #0d9488); border-color: #38bdf8; color: #fff; }
+.btn.primary:hover { filter: brightness(1.12); }
+.btn.warn { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.5); color: var(--warn); }
+.btn.danger { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.5); color: var(--danger); }
+
+.main {
+  display: grid; grid-template-columns: 330px 1fr 330px;
+  gap: 10px; padding: 10px; overflow: hidden; min-height: 0;
+}
+@media (max-width: 1120px) { .main { grid-template-columns: 280px 1fr 280px; } }
+@media (max-width: 900px) {
+  html, body { overflow: auto; }
+  .app { height: auto; min-height: 100vh; }
+  .main { grid-template-columns: 1fr; overflow: visible; }
+}
+.card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; display: flex; flex-direction: column;
+  min-height: 0; overflow: hidden;
+}
+.card-head {
+  padding: 10px 12px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(22, 35, 61, 0.65); font-weight: 700; font-size: 13px;
+}
+.card-body {
+  padding: 10px 12px; overflow-y: auto; flex: 1;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+}
+.pill.l1 { background: rgba(52, 211, 153, 0.15); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.4); }
+.pill.l2 { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+.pill.l3 { background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); }
+.pill.l4 { background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.4); }
+.pill.sb { background: rgba(192, 132, 252, 0.18); color: #d8b4fe; border: 1px solid rgba(192, 132, 252, 0.45); }
+
+.mission-box {
+  background: rgba(7, 12, 22, 0.78); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px; line-height: 1.55;
+}
+.mission-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.mission-desc { font-size: 12.5px; color: #c7d9f0; }
+.formula-strip {
+  margin-top: 8px; padding: 6px 8px; border-radius: 7px;
+  background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px; color: #7dd3fc;
+}
+
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.stat-box {
+  background: rgba(7, 12, 22, 0.75); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 6px; text-align: center;
+}
+.stat-box .k { font-size: 10.5px; color: var(--muted); }
+.stat-box .v { font-size: 15px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+
+.hint-box {
+  background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #fde68a;
+  line-height: 1.5; display: none;
+}
+.hint-box.show { display: block; }
+.feedback-box {
+  background: rgba(7, 12, 22, 0.8); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #a7c4e5;
+  min-height: 52px; line-height: 1.5;
+}
+.feedback-box.ok { border-color: rgba(52, 211, 153, 0.6); color: #a7f3d0; }
+.feedback-box.warn { border-color: rgba(248, 113, 113, 0.6); color: #fecaca; }
+
+.center-col { display: grid; grid-template-rows: 1.25fr 0.95fr; gap: 10px; min-height: 0; }
+@media (max-width: 900px) { .center-col { grid-template-rows: 340px 250px; } }
+.canvas-card {
+  position: relative; background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+}
+.canvas-wrap { position: relative; flex: 1; min-height: 0; }
+canvas { width: 100%; height: 100%; display: block; }
+.hud-badges {
+  position: absolute; top: 8px; left: 10px; right: 10px;
+  display: flex; justify-content: space-between; align-items: center;
+  pointer-events: none; gap: 6px; flex-wrap: wrap;
+}
+.hud-chip {
+  background: rgba(7, 12, 22, 0.84); border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 8px; padding: 4px 8px; font-size: 11.5px; font-weight: 700; color: var(--text);
+}
+
+.ctrl-box {
+  background: rgba(7, 12, 22, 0.78); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.ctrl-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; }
+.val-readout { font-size: 18px; font-weight: 800; color: var(--warn); font-family: ui-monospace, monospace; }
+input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.num-row { display: flex; gap: 6px; align-items: center; }
+.num-input {
+  flex: 1; background: var(--panel2); border: 1px solid var(--border);
+  color: #fff; border-radius: 7px; padding: 6px 9px; font-size: 14px; font-weight: 700;
+  font-family: ui-monospace, monospace;
+}
+.num-input:focus { outline: none; border-color: var(--accent); }
+.fine-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+/* Modals */
+.overlay {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(4, 8, 18, 0.86); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.overlay.show { display: flex; }
+.modal {
+  width: min(780px, 96vw); max-height: 88vh;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.modal-head {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(22, 35, 61, 0.72);
+}
+.modal-head h2 { font-size: 17px; }
+.modal-body { padding: 16px 18px; overflow-y: auto; line-height: 1.6; }
+.level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
+.lvl-card {
+  background: rgba(7, 12, 22, 0.82); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px; cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+.lvl-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.lvl-card.current { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+.lvl-card .lid { font-size: 11px; font-weight: 800; display: flex; justify-content: space-between; }
+.lvl-card .lname { font-size: 12.5px; font-weight: 700; margin-top: 4px; color: #fff; }
+.lvl-card .stars { font-size: 13px; color: var(--warn); margin-top: 4px; }
+.codex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.codex-item { background: rgba(7, 12, 22, 0.78); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.codex-item h4 { color: var(--accent); font-size: 13px; margin-bottom: 4px; }
+.codex-item p { font-size: 12px; color: #c7d9f0; }
+.runs-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+.runs-table th, .runs-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.runs-table th { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <a class="back-link" href="../../index.html" id="backLink">← 返回图谱</a>
+      <div class="title-wrap">
+        <h1 id="gameTitle">指数增长、对数反演与换底衰减工坊</h1>
+        <div class="sub" id="gameSub">高一数学 m-g10s1-04 · 指数/对数反函数镜像与半对数线性化双画布引擎 · 18 关 + 沙盒</div>
+      </div>
+    </div>
+    <div class="top-controls">
+      <button class="btn active" id="btnCampaign">战役模式</button>
+      <button class="btn" id="btnSandbox">自由沙盒</button>
+      <button class="btn" id="btnLevels">选关 (18)</button>
+      <button class="btn" id="btnCodex">指对图鉴</button>
+      <button class="btn" id="btnPause">暂停</button>
+      <button class="btn" id="btnMute">🔊 音效</button>
+      <button class="btn" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Left Panel -->
+    <section class="card">
+      <div class="card-head">
+        <span id="leftHead">当前指对任务</span>
+        <span class="pill l1" id="tierPill">L1 · 1/18</span>
+      </div>
+      <div class="card-body">
+        <div class="mission-box">
+          <div class="mission-title" id="missionTitle">L1-1 分数指数幂</div>
+          <div class="mission-desc" id="missionDesc"></div>
+          <div class="formula-strip" id="formulaStrip">a^(m/n) = ⁿ√(a^m)</div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="k" id="lblTries">校准次数 / Par</div>
+            <div class="v" id="valTries">0 / 1</div>
+          </div>
+          <div class="stat-box">
+            <div class="k" id="lblProbe">探针 y = a^x</div>
+            <div class="v" id="valProbe">4.00</div>
+          </div>
+          <div class="stat-box">
+            <div class="k" id="lblStars">累计星级</div>
+            <div class="v" id="valStars">0 / 54</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn warn" id="btnHint">💡 提示 (0/2)</button>
+          <button class="btn primary" id="btnVerify">✓ 锁定校准</button>
+        </div>
+        <div class="hint-box" id="hintBox"></div>
+        <div class="feedback-box" id="feedbackBox"></div>
+      </div>
+    </section>
+
+    <!-- Center Dual Canvases -->
+    <section class="center-col">
+      <div class="canvas-card">
+        <div class="hud-badges">
+          <span class="hud-chip" id="hudTop">y = aˣ (蓝) 与反函数 y = logₐx (绿) 关于 y = x 对称</span>
+          <span class="hud-chip" id="hudAnchor">定点：(0, 1) ↔ (1, 0)</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="mainCanvas"></canvas></div>
+      </div>
+      <div class="canvas-card">
+        <div class="hud-badges">
+          <span class="hud-chip" id="hudBot">半对数坐标线性化：logₐ(aˣ) = x 与增长速率对比</span>
+          <span class="hud-chip" id="hudBase">当前底数 a = 2.00 (单调递增)</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="auxCanvas"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Right Control Deck -->
+    <section class="card">
+      <div class="card-head">
+        <span id="rightHead">指对标定与底数台</span>
+        <span style="font-size:11px;color:var(--muted)">←/→ 微调 · Enter 校验</span>
+      </div>
+      <div class="card-body">
+        <div class="ctrl-box" id="campaignCtrl">
+          <div class="ctrl-head">
+            <span id="ctrlLabel">标定目标数值</span>
+            <span class="val-readout" id="valReadout">3.00</span>
+          </div>
+          <input type="range" id="valSlider" min="-5" max="20" step="0.05" value="3">
+          <div class="num-row">
+            <input type="number" class="num-input" id="valInput" step="0.05" value="3">
+          </div>
+          <div class="fine-row">
+            <button class="btn" id="btnSubBig">-1</button>
+            <button class="btn" id="btnSubSm">-0.25</button>
+            <button class="btn" id="btnAddSm">+0.25</button>
+            <button class="btn" id="btnAddBig">+1</button>
+          </div>
+        </div>
+
+        <div class="ctrl-box" id="probeCtrl">
+          <div class="ctrl-head">
+            <span id="probeLbl">图像探针自变量 x</span>
+            <span class="val-readout" style="color:var(--accent2);font-size:15px;" id="probeVal">x = 2.0</span>
+          </div>
+          <input type="range" id="probeSlider" min="-2.5" max="4.5" step="0.1" value="2">
+          <div style="font-size:11.5px;color:var(--muted);" id="probeDesc">滑动探针查看 (x, aˣ) 与镜像点 (aˣ, x) 的严格反函数对称关系！</div>
+        </div>
+
+        <!-- Sandbox Controls -->
+        <div class="ctrl-box" id="sandboxCtrl" style="display:none;">
+          <div class="ctrl-head"><span>底数 a (a>0, a≠1)</span><span class="val-readout" id="sbBaseVal">2.00</span></div>
+          <input type="range" id="sbBaseSlider" min="0.25" max="4.0" step="0.05" value="2.0">
+          <div class="fine-row">
+            <button class="btn" data-base="0.5">a=1/2</button>
+            <button class="btn" data-base="2">a=2</button>
+            <button class="btn" data-base="2.72">a=e</button>
+            <button class="btn" data-base="3">a=3</button>
+          </div>
+          <div class="formula-strip" id="sbReadout">a=2.00 ⇒ 单调递增；2ˣ = 4.00 ⇔ log₂(4.00) = 2.00</div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn primary" id="btnVerify2">✓ 提交校验</button>
+          <button class="btn danger" id="btnReset">↺ 重置本关 (R)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-head">
+      <h2>指数增长、对数反演与换底衰减工坊</h2>
+      <span class="pill l2">m-g10s1-04</span>
+    </div>
+    <div class="modal-body">
+      <p style="color:#cce0f5;margin-bottom:12px;">
+        欢迎来到指数函数与对数函数镜像工坊！本游戏将指数爆炸 $y=a^x$ 与对数刻度压缩 $y=\log_a x$ 置于同一坐标系，实时演示关于 $y=x$ 的反函数镜像对称、半对数线性化，以及从分数指数幂、换底公式、放射性半衰期、分贝标度到反函数对称零点和与换底联立 Boss 的 18 个递进关卡。
+      </p>
+      <div class="codex-grid" style="margin-bottom:14px;">
+        <div class="codex-item">
+          <h4>反函数镜像 + 半对数线性化</h4>
+          <p>实时同步绘制 y=aˣ、y=logₐx 与对称轴 y=x，下方画布将指数曲线线性化为直线。</p>
+        </div>
+        <div class="codex-item">
+          <h4>18 关 L1–L4 + 自由底数沙盒</h4>
+          <p>覆盖半衰期、声强分贝、同增异减复合极值、换元最值与经典高考反函数对称零点和。</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn primary" id="btnStartPlay" style="flex:1;padding:10px 14px;font-size:14px;">▶ 开始指对战疫</button>
+        <button class="btn" id="btnStartSandbox" style="padding:10px 14px;font-size:14px;">📈 进入自由沙盒</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Level Modal -->
+<div class="overlay" id="levelModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>选择关卡（18 关 L1–L4）</h2>
+      <div style="display:flex;gap:8px;">
+        <button class="btn danger" id="btnClearSave">清空存档</button>
+        <button class="btn" id="btnCloseLevels">关闭</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="level-grid" id="levelGrid"></div>
+      <div style="margin-top:16px;">
+        <h3 style="font-size:13px;color:var(--accent);margin-bottom:6px;">最近 5 次结算记录</h3>
+        <table class="runs-table">
+          <thead><tr><th>关卡</th><th>校准次数</th><th>星级</th><th>时间</th></tr></thead>
+          <tbody id="runsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Modal -->
+<div class="overlay" id="codexModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>指数函数与对数函数图鉴（8 条核心法则）</h2>
+      <button class="btn" id="btnCloseCodex">关闭</button>
+    </div>
+    <div class="modal-body"><div class="codex-grid" id="codexGrid"></div></div>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="overlay" id="pauseModal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <h2>工坊已暂停</h2>
+      <button class="btn" id="btnResume">继续</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+      <p style="color:var(--muted);">当前标定进度已保留，随时可恢复探索。</p>
+      <button class="btn primary" id="btnResume2">▶ 恢复探索</button>
+      <button class="btn" id="btnPauseReset">↺ 重置本关</button>
+      <button class="btn" id="btnPauseLevels">☰ 返回选关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="overlay" id="resultModal">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-head">
+      <h2 id="resTitle">标定校验通过！</h2>
+      <button class="btn" id="btnCloseRes">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div id="resStars" style="font-size:28px;color:var(--warn);text-align:center;margin-bottom:6px;">★★★</div>
+      <p id="resSummary" style="color:#d2e6fa;margin-bottom:10px;"></p>
+      <div id="resNote" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.35);border-radius:8px;padding:9px 11px;font-size:12.5px;color:#a7f3d0;margin-bottom:14px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn" id="btnResRetry">↺ 重玩本关</button>
+        <button class="btn primary" id="btnResNext">下一关 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================
+// 1. 18 PYTHON-VERIFIED EXPONENTIAL & LOGARITHM LEVELS
+// ============================================================
+const LEVELS = [
+  { id:'L1-1', tier:'L1', par:1, base:2,
+    titleZh:'分数指数幂：8^(2/3)', titleEn:'Fractional Exponent: 8^(2/3)',
+    descZh:'计算分数指数幂 8^(2/3) 的精确数值。',
+    descEn:'Evaluate the fractional power 8^(2/3).',
+    formula:'8^(2/3) = (2³)^(2/3) = 2²',
+    min:0, max:12, step:0.5, init:6, target:4.0, tol:0.05,
+    hintsZh:['先化底数为 2：8 = 2³。','(2³)^(2/3) = 2^(3×2/3) = 2² = 4。'],
+    hintsEn:['Rewrite 8 = 2³.','(2³)^(2/3) = 2² = 4.'],
+    noteZh:'分数指数幂法则：a^(m/n) = ⁿ√(a^m)，优先将底数化为质数幂最不易出错。',
+    noteEn:'Convert bases to prime powers first: (2³)^(2/3) = 2² = 4.' },
+  { id:'L1-2', tier:'L1', par:1, base:2,
+    titleZh:'基础对数求值：log₂(32)', titleEn:'Basic Logarithm: log₂(32)',
+    descZh:'利用指对互化（aˣ = N ⇔ x = logₐN），标定 log₂(32) 的精确值。',
+    descEn:'Use aˣ = N ⇔ x = logₐN to evaluate log₂(32).',
+    formula:'2ˣ = 32 ⇒ x = log₂32',
+    min:0, max:10, step:0.5, init:3, target:5.0, tol:0.05,
+    hintsZh:['问自己：2 的几次方等于 32？','2⁵ = 32，故 log₂(32) = 5。'],
+    hintsEn:['What power of 2 equals 32?','2⁵ = 32 ⇒ log₂(32) = 5.'],
+    noteZh:'对数本质上就是“求指数”，将乘法级的爆炸压缩成加法级的线性刻度。',
+    noteEn:'Logarithms recover exponents, compressing exponential growth to linear scale.' },
+  { id:'L1-3', tier:'L1', par:1, base:2,
+    titleZh:'对数加法法则：log₆2 + log₆3', titleEn:'Log Product Rule: log₆2 + log₆3',
+    descZh:'计算同底对数之和：log₆2 + log₆3。',
+    descEn:'Evaluate log₆2 + log₆3 using the logarithm product rule.',
+    formula:'logₐM + logₐN = logₐ(MN)',
+    min:0, max:6, step:0.25, init:2, target:1.0, tol:0.05,
+    hintsZh:['同底对数相加，真数相乘：log₆(2 × 3) = log₆6。','log₆6 = 1。'],
+    hintsEn:['log₆2 + log₆3 = log₆(2×3) = log₆6.','log₆6 = 1.'],
+    noteZh:'对数把繁琐的乘法变为简单的加法：logₐ(MN) = logₐM + logₐN。',
+    noteEn:'Logarithms turn multiplication into addition: logₐ(MN) = logₐM + logₐN.' },
+  { id:'L1-4', tier:'L1', par:1, base:2,
+    titleZh:'指数定点偏移：y = 2^(x-1) + 3', titleEn:'Exponential Anchor Point Sum',
+    descZh:'无论底数 a>0 (a≠1) 如何变化，函数 y = a^(x-1) + 3 恒过一定点 (x₀, y₀)。求 x₀ + y₀ 的值。',
+    descEn:'The curve y = a^(x-1) + 3 always passes through a fixed point (x₀, y₀). Find x₀ + y₀.',
+    formula:'令指数 x - 1 = 0 ⇒ y = a⁰ + 3 = 4',
+    min:0, max:10, step:0.5, init:3, target:5.0, tol:0.05,
+    hintsZh:['任何非零数的 0 次方恒等于 1：令 x - 1 = 0 得 x₀ = 1。','此时 y₀ = 1 + 3 = 4，故 x₀ + y₀ = 1 + 4 = 5。'],
+    hintsEn:['Set exponent x - 1 = 0 ⇒ x₀ = 1.','y₀ = a⁰ + 3 = 4 ⇒ x₀ + y₀ = 5.'],
+    noteZh:'找指数定点令指数为 0；找对数定点令真数为 1。',
+    noteEn:'Find exponential anchors by setting exponent=0; log anchors by setting argument=1.' },
+  { id:'L1-5', tier:'L1', par:1, base:0.5,
+    titleZh:'负指数衰减反转：(1/2)^(-3)', titleEn:'Negative Exponent: (1/2)^(-3)',
+    descZh:'底数 0 < a < 1 时指数函数单调递减。计算 (1/2)^(-3) 的精确值。',
+    descEn:'Evaluate (1/2)^(-3) where base a = 1/2 < 1.',
+    formula:'(1/2)^(-3) = 2³',
+    min:0, max:16, step:0.5, init:4, target:8.0, tol:0.05,
+    hintsZh:['负指数等于倒数的正指数：(1/2)^(-3) = 2³。','2³ = 8。'],
+    hintsEn:['Negative exponent flips the base: (1/2)^(-3) = 2³.','2³ = 8.'],
+    noteZh:'底数在 (0,1) 时，x 越负，函数值反而爆炸式增大！',
+    noteEn:'For 0 < a < 1, negative x produces rapid exponential growth.' },
+  { id:'L2-1', tier:'L2', par:1, base:2,
+    titleZh:'换底公式：log₄8', titleEn:'Change of Base: log₄8',
+    descZh:'运用换底公式（统一化为以 2 为底），求 log₄8 的精确数值。',
+    descEn:'Use change of base to evaluate log₄8.',
+    formula:'log₄8 = log₂8 / log₂4 = 3 / 2',
+    min:0, max:5, step:0.1, init:2, target:1.5, tol:0.03,
+    hintsZh:['换底为 2：log₄8 = log₂8 / log₂4。','log₂8 = 3, log₂4 = 2 ⇒ 3/2 = 1.5。'],
+    hintsEn:['log₄8 = log₂8 / log₂4 = 3/2.','1.5.'],
+    noteZh:'换底推论：log_(a^m)(b^n) = (n/m)·logₐb，秒解底数与真数含幂的对数！',
+    noteEn:'Power-base rule: log_(a^m)(b^n) = (n/m) logₐb.' },
+  { id:'L2-2', tier:'L2', par:1, base:2,
+    titleZh:'对数恒等式：2^(log₂5 + 1)', titleEn:'Log Identity: 2^(log₂5 + 1)',
+    descZh:'计算 2^(log₂5 + 1) 的精确值。',
+    descEn:'Evaluate 2^(log₂5 + 1).',
+    formula:'2^(log₂5 + 1) = 2^(log₂5) · 2¹',
+    min:2, max:18, step:0.5, init:6, target:10.0, tol:0.05,
+    hintsZh:['拆开指数：2^(log₂5) × 2¹，利用对数恒等式 a^(logₐN) = N。','5 × 2 = 10。'],
+    hintsEn:['Split into 2^(log₂5) × 2¹ = 5 × 2.','10.'],
+    noteZh:'对数恒等式 a^(logₐN) = N 是指对互为反函数的最直接体现。',
+    noteEn:'a^(logₐN) = N directly expresses inverse cancellation.' },
+  { id:'L2-3', tier:'L2', par:1, base:2,
+    titleZh:'对数方程求解：log₂(x - 1) = 3', titleEn:'Log Equation: log₂(x - 1) = 3',
+    descZh:'解对数方程 log₂(x - 1) = 3，标定实数 x 的精确解（注意真数大于 0）。',
+    descEn:'Solve log₂(x - 1) = 3 for x.',
+    formula:'x - 1 = 2³ = 8 ⇒ x = 9',
+    min:1, max:16, step:0.5, init:5, target:9.0, tol:0.05,
+    hintsZh:['化为指数形式：x - 1 = 2³ = 8。','x = 9（检验真数 9-1=8 > 0 合法）。'],
+    hintsEn:['Rewrite as x - 1 = 2³ = 8.','x = 9.'],
+    noteZh:'解对数方程务必检验定义域（真数 > 0）。',
+    noteEn:'Always check domain positivity (argument > 0) in log equations.' },
+  { id:'L2-4', tier:'L2', par:1, base:2,
+    titleZh:'指数二次方程两根之和', titleEn:'Exponential Quadratic Root Sum',
+    descZh:'解方程 4ˣ - 5·2ˣ + 4 = 0，求其两个实数根之和 x₁ + x₂。',
+    descEn:'Solve 4ˣ - 5·2ˣ + 4 = 0 and find the sum of its two real roots x₁ + x₂.',
+    formula:'令 t = 2ˣ > 0 ⇒ t² - 5t + 4 = 0 ⇒ t₁t₂ = 4',
+    min:0, max:8, step:0.5, init:4, target:2.0, tol:0.05,
+    hintsZh:['令 t = 2ˣ，方程变为 (t-1)(t-4) = 0，解得 2ˣ = 1 或 2ˣ = 4。','x₁ = 0, x₂ = 2 ⇒ x₁ + x₂ = 2（或直接用韦达定理 2^(x₁+x₂) = t₁t₂ = 4 ⇒ x₁+x₂ = 2）。'],
+    hintsEn:['t = 2ˣ gives t=1, 4 ⇒ x = 0, 2.','Sum = 0 + 2 = 2 (also via 2^(x₁+x₂) = t₁t₂ = 4).'],
+    noteZh:'韦达定理妙用：2^(x₁+x₂) = t₁·t₂ = c/a，无需逐一解根即可直接求两根之和！',
+    noteEn:'Vieta shortcut: 2^(x₁+x₂) = t₁·t₂ = 4 gives x₁ + x₂ = 2 immediately.' },
+  { id:'L2-5', tier:'L2', par:1, base:2,
+    titleZh:'对数运算法则综合化简', titleEn:'Logarithm Expression Simplification',
+    descZh:'计算 log₂12 - log₂3 + log₃9 的精确值。',
+    descEn:'Evaluate log₂12 - log₂3 + log₃9.',
+    formula:'log₂(12/3) + log₃(3²)',
+    min:0, max:10, step:0.5, init:6, target:4.0, tol:0.05,
+    hintsZh:['log₂12 - log₂3 = log₂(12/3) = log₂4 = 2。','log₃9 = 2，两者相加 = 2 + 2 = 4。'],
+    hintsEn:['log₂(12/3) = log₂4 = 2; log₃9 = 2.','2 + 2 = 4.'],
+    noteZh:'同底对数相减化为真数相除，分别化简后叠加即可。',
+    noteEn:'Subtract same-base logs by dividing their arguments.' },
+  { id:'L3-1', tier:'L3', par:1, base:0.5,
+    titleZh:'放射性半衰期测年：80g → 5g', titleEn:'Radioactive Half-Life Decay',
+    descZh:'某放射性同位素半衰期 T = 10 小时，初始质量 N₀ = 80 g。经过多少小时 t 后剩余质量恰好为 5 g？',
+    descEn:'An isotope has half-life T = 10 h and initial mass 80 g. How many hours t until 5 g remains?',
+    formula:'80 · (1/2)^(t/10) = 5 ⇒ (1/2)^(t/10) = 1/16',
+    min:10, max:70, step:1, init:25, target:40.0, tol:0.2,
+    hintsZh:['剩余比例 5 / 80 = 1/16 = (1/2)⁴，说明共经历了 4 个半衰期。','t = 4 × 10 = 40 小时。'],
+    hintsEn:['5 / 80 = 1/16 = (1/2)⁴ ⇒ 4 half-lives.','t = 4 × 10 = 40 h.'],
+    noteZh:'半衰期模型 N(t) = N₀(1/2)^(t/T) 是指数衰减在核物理与碳-14 考古测年中的经典应用。',
+    noteEn:'Half-life decay N(t) = N₀(1/2)^(t/T) governs radiocarbon dating.' },
+  { id:'L3-2', tier:'L3', par:1, base:2,
+    titleZh:'声强分贝对数标度：I = 10⁶I₀', titleEn:'Decibel Log Scale: I = 10⁶I₀',
+    descZh:'声强级公式为 L = 10·lg(I / I₀)（单位 dB）。当声强 I 为基准声强 I₀ 的 10⁶ 倍时，求声强级 L (dB)。',
+    descEn:'Sound level is L = 10·log₁₀(I / I₀) dB. Find L when I = 10⁶ I₀.',
+    formula:'L = 10 · lg(10⁶) = 10 × 6',
+    min:10, max:100, step:2, init:40, target:60.0, tol:0.5,
+    hintsZh:['常用对数 lg(10⁶) = 6。','L = 10 × 6 = 60 dB（相当于正常交谈声级）。'],
+    hintsEn:['log₁₀(10⁶) = 6.','L = 10 × 6 = 60 dB.'],
+    noteZh:'人耳对声强的感知呈对数规律：声强每翻 10 倍，分贝仅增加 10 dB。',
+    noteEn:'Decibels compress 6 orders of magnitude (10⁶×) into just 60 dB.' },
+  { id:'L3-3', tier:'L3', par:1, base:0.5,
+    titleZh:'复合对数极值：同增异减', titleEn:'Composite Log Maximum',
+    descZh:'求复合函数 y = log_(1/2)(x² - 4x + 8) 在 R 上的最大值！注意外层底数 1/2 < 1。',
+    descEn:'Find the global maximum of y = log_(1/2)(x² - 4x + 8) on R.',
+    formula:'内层 u = (x-2)² + 4 ≥ 4 ⇒ 外层递减得 y ≤ log_(1/2)(4)',
+    min:-6, max:4, step:0.25, init:0, target:-2.0, tol:0.05,
+    hintsZh:['内层二次函数 u = (x-2)² + 4 ≥ 4（在 x=2 处取最小值 4）。','外层 log_(1/2)(u) 单调递减，故 u 最小（4）时 y 取最大：log_(1/2)(4) = -2！'],
+    hintsEn:['Inner u = (x-2)² + 4 has min 4.','Outer log_(1/2)(u) decreases, so y_max = log_(1/2)(4) = -2!'],
+    noteZh:'复合函数单调性“同增异减”：外层底数 0<a<1 时，内层最小值对应外层最大值！',
+    noteEn:'When base 0 < a < 1, inner minimum produces outer maximum.' },
+  { id:'L3-4', tier:'L3', par:1, base:2,
+    titleZh:'换底连锁约分：log₂3·log₃4·log₄8', titleEn:'Telescoping Change-of-Base Chain',
+    descZh:'利用换底公式化简连乘积：log₂3 · log₃4 · log₄8。',
+    descEn:'Evaluate the telescoping product log₂3 · log₃4 · log₄8.',
+    formula:'(lg3/lg2)·(lg4/lg3)·(lg8/lg4) = lg8/lg2',
+    min:0, max:8, step:0.25, init:2, target:3.0, tol:0.05,
+    hintsZh:['全部换为常用对数后，分子分母 lg3 与 lg4 首尾相消！','化简后仅剩 lg8 / lg2 = log₂8 = 3。'],
+    hintsEn:['Convert to lg: lg3 and lg4 cancel cleanly!','Remaining term: lg8 / lg2 = log₂8 = 3.'],
+    noteZh:'换底连乘链式法则：logₐb · log_b c · log_c d = logₐd。',
+    noteEn:'Telescoping log chain: logₐb · log_b c · log_c d = logₐd.' },
+  { id:'L4-1', tier:'L4', par:1, base:2,
+    titleZh:'指数换元极值：4ˣ - 4·2ˣ + 7', titleEn:'Exponential Substitution Minimum',
+    descZh:'求函数 f(x) = 4ˣ - 4·2ˣ + 7 在 R 上的最小值。',
+    descEn:'Find the global minimum of f(x) = 4ˣ - 4·2ˣ + 7 on R.',
+    formula:'令 t = 2ˣ > 0 ⇒ g(t) = (t - 2)² + 3 ≥ 3',
+    min:0, max:12, step:0.25, init:6, target:3.0, tol:0.05,
+    hintsZh:['令 t = 2ˣ > 0，则 f(x) = t² - 4t + 7 = (t - 2)² + 3。','对称轴 t = 2 > 0 在定义域内，当 t = 2 (x = 1) 时取最小值 3。'],
+    hintsEn:['Let t = 2ˣ > 0: g(t) = (t - 2)² + 3.','Minimum is 3 at t = 2 (x = 1).'],
+    noteZh:'指数换元 t = aˣ 务必牢记隐含约束 t > 0，再结合二次函数对称轴定最值。',
+    noteEn:'Substitution t = aˣ carries domain constraint t > 0.' },
+  { id:'L4-2', tier:'L4', par:1, base:2,
+    titleZh:'对数换元极值：log₂(4x)·log₂(x/2)', titleEn:'Logarithmic Quadratic Minimum',
+    descZh:'求函数 f(x) = log₂(4x) · log₂(x/2)（x > 0）的最小值！',
+    descEn:'Find the minimum of f(x) = log₂(4x) · log₂(x/2) for x > 0.',
+    formula:'令 t = log₂x ∈ R ⇒ (t+2)(t-1) = t² + t - 2',
+    min:-5, max:4, step:0.05, init:0, target:-2.25, tol:0.03,
+    hintsZh:['展开：log₂(4x) = t + 2，log₂(x/2) = t - 1，乘积为 t² + t - 2。','配方法：(t + 1/2)² - 9/4 ≥ -2.25（当 t = -0.5 即 x = √2/2 时取等）。'],
+    hintsEn:['Let t = log₂x: (t+2)(t-1) = (t + 0.5)² - 2.25.','Minimum is -2.25.'],
+    noteZh:'对数换元 t = logₐx 的值域是整个实数集 R，因此二次函数顶点恒可取到！',
+    noteEn:'Since log₂x spans all of R, the parabola vertex at t = -0.5 is always attained.' },
+  { id:'L4-3', tier:'L4', par:1, base:2, symLine:6,
+    titleZh:'反函数对称零点和：x₁ + x₂', titleEn:'Inverse Symmetry Root Sum',
+    descZh:'经典高考压轴模型！若 x₁ 满足 2ˣ + x = 6，x₂ 满足 log₂x + x = 6，求 x₁ + x₂ 的精确值！观察图像中 y = 6 - x 与两反函数的对称交点！',
+    descEn:'Classic Olympiad gem! If 2^(x₁) + x₁ = 6 and log₂(x₂) + x₂ = 6, find exact x₁ + x₂!',
+    formula:'P(x₁, 6-x₁) 与 Q(x₂, 6-x₂) 关于 y=x 对称 ⇒ x₁+x₂ = 6',
+    min:1, max:12, step:0.25, init:4, target:6.0, tol:0.05,
+    hintsZh:['两方程分别对应 y = 2ˣ 与 y = log₂x 同直线 y = 6 - x 的交点 P、Q。','因为 y=2ˣ、y=log₂x 与直线 y=6-x 均关于 y=x 对称，所以 P、Q 互为镜像，中点必在 y=x 与 y=6-x 交点 (3,3) 上 ⇒ x₁ + x₂ = 6！'],
+    hintsEn:['Intersections of y=2ˣ and y=log₂x with y=6-x are mirror images across y=x!','Their midpoint is (3, 3), so x₁ + x₂ = 6!'],
+    noteZh:'反函数对称通式：若 aˣ + x = c 与 logₐx + x = c，则无论能否解出根，恒有 x₁ + x₂ = c！',
+    noteEn:'Universal inverse symmetry: aˣ + x = c and logₐx + x = c always satisfy x₁ + x₂ = c!' },
+  { id:'L4-4', tier:'L4', par:1, base:2,
+    titleZh:'章节 BOSS：4ᵃ = 9ᵇ = m 与倒数和', titleEn:'CHAPTER BOSS: 4ᵃ = 9ᵇ = m Reciprocal Sum',
+    descZh:'终极压轴！已知正数 a, b 与常数 m > 1 满足 4ᵃ = 9ᵇ = m，且 1/a + 1/b = 2。请用换底公式反推常数 m 的精确值！',
+    descEn:'BOSS! Given 4ᵃ = 9ᵇ = m (m > 1) and 1/a + 1/b = 2, invert via change of base to find m!',
+    formula:'1/a + 1/b = log_m 4 + log_m 9 = log_m 36 = 2',
+    min:1, max:16, step:0.25, init:9, target:6.0, tol:0.05,
+    hintsZh:['取对数得 a = log₄m，b = log₉m；取倒数利用换底倒数性质：1/a = log_m 4，1/b = log_m 9！','log_m 4 + log_m 9 = log_m(36) = 2 ⇒ m² = 36 ⇒ m = 6！'],
+    hintsEn:['a = log₄m ⇒ 1/a = log_m 4; b = log₉m ⇒ 1/b = log_m 9.','log_m(36) = 2 ⇒ m² = 36 ⇒ m = 6!'],
+    noteZh:'恭喜通关指数与对数函数 BOSS！遇连等式 Aᵃ = Bᵇ = m 且出现 1/a + 1/b，立刻化为以 m 为底的对数之和！',
+    noteEn:'BOSS Mastered! Converting 1/a + 1/b into log_m(A) + log_m(B) unlocks any exponential chain!' }
+];
+
+const CODEX = [
+  { tZh:'1. 指数函数性质', tEn:'1. Exponential Function', dZh:'y = aˣ (a>0, a≠1) 定义域 R，值域 (0, +∞)，恒过定点 (0, 1)；a>1 单调递增，0<a<1 单调递减。', dEn:'y = aˣ has range (0,∞), anchor (0,1); increases for a>1, decreases for 0<a<1.' },
+  { tZh:'2. 对数函数性质', tEn:'2. Logarithm Function', dZh:'y = logₐx (a>0, a≠1) 定义域 (0, +∞)，值域 R，恒过定点 (1, 0)；与 y = aˣ 互为反函数。', dEn:'y = logₐx has domain (0,∞), anchor (1,0), inverse of y = aˣ.' },
+  { tZh:'3. 反函数镜像对称', tEn:'3. Mirror Symmetry', dZh:'y = aˣ 与 y = logₐx 的图像关于直线 y = x 严格对称；若 (x₀, y₀) 在指数曲线上，则 (y₀, x₀) 必在对数曲线上。', dEn:'y = aˣ and y = logₐx mirror each other across y = x.' },
+  { tZh:'4. 对数四则法则', tEn:'4. Logarithm Algebra', dZh:'logₐ(MN) = logₐM + logₐN；logₐ(M/N) = logₐM - logₐN；logₐ(Mⁿ) = n·logₐM（M, N > 0）。', dEn:'Product → sum, quotient → difference, power → scalar factor.' },
+  { tZh:'5. 换底公式与倒数', tEn:'5. Change of Base', dZh:'logₐb = log_c b / log_c a；推论：logₐb · log_b a = 1，即 1 / logₐm = log_m a。', dEn:'logₐb = ln(b)/ln(a) and 1/logₐm = log_m a.' },
+  { tZh:'6. 同增异减法则', tEn:'6. Composite Monotonicity', dZh:'复合函数 y = logₐ[g(x)] 须先保证 g(x) > 0；a>1 时与 g(x) 单调性相同，0<a<1 时相反。', dEn:'Ensure g(x)>0 first; same monotonicity for a>1, reversed for 0<a<1.' },
+  { tZh:'7. 指数爆炸 vs 对数压缩', tEn:'7. Growth Hierarchy', dZh:'当 x → +∞ 时，指数函数 aˣ (a>1) 远快于幂函数 xⁿ，而幂函数又远快于对数函数 logₐx。', dEn:'As x→∞: exponential ≫ polynomial ≫ logarithmic.' },
+  { tZh:'8. 半衰期与分贝标度', tEn:'8. Half-Life & Decibels', dZh:'半衰期 N(t) = N₀(1/2)^(t/T)；分贝 L = 10·lg(I/I₀)；pH = -lg[H⁺] 均利用对数压缩跨数量级物理量。', dEn:'Half-life, decibels, and pH all use exp/log scaling across orders of magnitude.' }
+];
+
+// ============================================================
+// 2. STATE, SAVE & AUDIO
+// ============================================================
+const SAVE_KEY = 'ga_m_g10s1_04_v1';
+let lang = 'zh-CN';
+let muted = false;
+let mode = 'campaign';
+let paused = false;
+let levelIdx = 0;
+let currentVal = 6;
+let probeX = 2.0;
+let sbBase = 2.0;
+let tries = 0;
+let hintCount = 0;
+
+let saveData = { stars: {}, bestTries: {}, recentRuns: [], lastLevel: 0 };
+try {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) saveData = Object.assign(saveData, JSON.parse(raw));
+} catch (_) {}
+function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (_) {} }
+
+let audioCtx = null;
+function playSfx(kind) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.connect(g); g.connect(audioCtx.destination);
+    if (kind === 'tick') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(600, t);
+      g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+      osc.start(t); osc.stop(t + 0.04);
+    } else if (kind === 'warn') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(200, t); osc.frequency.linearRampToValueAtTime(150, t + 0.16);
+      g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.start(t); osc.stop(t + 0.18);
+    } else if (kind === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const o = audioCtx.createOscillator(), gn = audioCtx.createGain();
+        o.type = 'triangle'; o.connect(gn); gn.connect(audioCtx.destination);
+        o.frequency.setValueAtTime(f, t + i * 0.08);
+        gn.gain.setValueAtTime(0.11, t + i * 0.08);
+        gn.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.22);
+        o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.24);
+      });
+    }
+  } catch (_) {}
+}
+
+// ============================================================
+// 3. UI & LOGIC
+// ============================================================
+const $ = id => document.getElementById(id);
+
+function getActiveBase() {
+  if (mode === 'sandbox') return Math.abs(sbBase - 1) < 0.04 ? 1.05 : sbBase;
+  return LEVELS[levelIdx].base || 2;
+}
+
+function loadLevel(idx) {
+  mode = 'campaign';
+  levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const lv = LEVELS[levelIdx];
+  currentVal = lv.init;
+  probeX = lv.base < 1 ? -1.5 : 2.0;
+  tries = 0;
+  hintCount = 0;
+  $('hintBox').classList.remove('show');
+  $('hintBox').textContent = '';
+  $('feedbackBox').className = 'feedback-box';
+  $('feedbackBox').textContent = lang === 'zh-CN'
+    ? '可滑动探针观察指数与对数的镜像对称关系，再标定精确结果并点击校验。'
+    : 'Slide the probe to inspect exp/log mirror symmetry, then calibrate and verify.';
+  renderUI();
+}
+
+function enterSandbox() {
+  mode = 'sandbox';
+  $('feedbackBox').className = 'feedback-box ok';
+  $('feedbackBox').textContent = lang === 'zh-CN'
+    ? '自由沙盒已启用：拖动底数 a 跨越 1，亲眼见证指数与对数单调性同步反转！'
+    : 'Sandbox active: sweep base a across 1 to watch exp & log flip monotonicity together!';
+  renderUI();
+}
+
+function setCalibValue(v) {
+  const lv = LEVELS[levelIdx];
+  const cl = Math.max(lv.min, Math.min(lv.max, Number(v)));
+  if (Number.isNaN(cl)) return;
+  currentVal = Number(cl.toFixed(2));
+  renderUI();
+}
+
+function verifyCampaign() {
+  if (mode !== 'campaign' || paused) return false;
+  const lv = LEVELS[levelIdx];
+  tries++;
+  const err = Math.abs(currentVal - lv.target);
+  const fb = $('feedbackBox');
+  if (err <= lv.tol) {
+    const stars = tries <= lv.par ? 3 : (tries <= lv.par + 2 ? 2 : 1);
+    if (!saveData.stars[lv.id] || stars > saveData.stars[lv.id]) saveData.stars[lv.id] = stars;
+    if (!saveData.bestTries[lv.id] || tries < saveData.bestTries[lv.id]) saveData.bestTries[lv.id] = tries;
+    saveData.lastLevel = Math.min(LEVELS.length - 1, levelIdx + 1);
+    saveData.recentRuns.unshift({
+      id: lv.id, title: lv.titleZh, tries, stars,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+    saveData.recentRuns = saveData.recentRuns.slice(0, 5);
+    persistSave();
+    playSfx('win');
+    fb.className = 'feedback-box ok';
+    fb.textContent = lang === 'zh-CN' ? `✓ 校准精确！你的答案 ${currentVal}（理论值 ${lv.target}）。` : `✓ Exact match: ${currentVal}!`;
+
+    $('resTitle').textContent = lang === 'zh-CN' ? `${lv.id} 校验通过！` : `${lv.id} Passed!`;
+    $('resStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    $('resSummary').textContent = lang === 'zh-CN'
+      ? `本次校准 ${tries} 次（Par ${lv.par} 次），获得 ${stars} 星评价！`
+      : `Completed in ${tries} tries (Par ${lv.par}) — ${stars} stars!`;
+    $('resNote').textContent = lang === 'zh-CN' ? lv.noteZh : lv.noteEn;
+    $('btnResNext').style.display = levelIdx < LEVELS.length - 1 ? 'inline-block' : 'none';
+    $('resultModal').classList.add('show');
+    renderUI();
+    return true;
+  } else {
+    playSfx('warn');
+    fb.className = 'feedback-box warn';
+    fb.textContent = lang === 'zh-CN'
+      ? `✗ 未命中：当前 ${currentVal} ${currentVal < lv.target ? '偏小' : '偏大'}，可点击提示查看换底或换元推导。`
+      : `✗ Missed: ${currentVal} is too ${currentVal < lv.target ? 'low' : 'high'}.`;
+    renderUI();
+    return false;
+  }
+}
+
+function showHint() {
+  if (mode !== 'campaign') return;
+  const lv = LEVELS[levelIdx];
+  const hints = lang === 'zh-CN' ? lv.hintsZh : lv.hintsEn;
+  if (hintCount < hints.length) hintCount++;
+  const box = $('hintBox');
+  box.innerHTML = hints.slice(0, hintCount).map((h, i) => `<div><strong>${lang === 'zh-CN' ? '提示' : 'Hint'} ${i+1}:</strong> ${h}</div>`).join('');
+  box.classList.add('show');
+  renderUI();
+}
+
+function renderUI() {
+  const isZh = lang === 'zh-CN';
+  $('backLink').textContent = isZh ? '← 返回图谱' : '← Hub';
+  $('gameTitle').textContent = isZh ? '指数增长、对数反演与换底衰减工坊' : 'Exponential & Logarithm Symmetry Lab';
+  $('btnCampaign').textContent = isZh ? '战役模式' : 'Campaign';
+  $('btnSandbox').textContent = isZh ? '自由沙盒' : 'Sandbox';
+  $('btnLevels').textContent = isZh ? '选关 (18)' : 'Levels (18)';
+  $('btnCodex').textContent = isZh ? '指对图鉴' : 'Codex';
+  $('btnPause').textContent = isZh ? '暂停' : 'Pause';
+  $('btnMute').textContent = muted ? (isZh ? '🔇 静音' : '🔇 Muted') : (isZh ? '🔊 音效' : '🔊 SFX');
+  $('btnLang').textContent = isZh ? 'EN' : '中文';
+
+  $('btnCampaign').classList.toggle('active', mode === 'campaign');
+  $('btnSandbox').classList.toggle('active', mode === 'sandbox');
+  $('campaignCtrl').style.display = mode === 'campaign' ? 'flex' : 'none';
+  $('sandboxCtrl').style.display = mode === 'sandbox' ? 'flex' : 'none';
+  $('btnVerify').style.display = mode === 'campaign' ? 'inline-block' : 'none';
+  $('btnVerify2').style.display = mode === 'campaign' ? 'inline-block' : 'none';
+  $('btnHint').style.display = mode === 'campaign' ? 'inline-block' : 'none';
+
+  const a = getActiveBase();
+  const yExp = Math.pow(a, probeX);
+  $('valProbe').textContent = yExp.toFixed(2);
+  $('probeVal').textContent = `x = ${probeX.toFixed(1)}`;
+  $('probeSlider').value = probeX;
+  $('hudBase').textContent = isZh
+    ? `当前底数 a = ${a.toFixed(2)} (${a > 1 ? '单调递增' : '单调递减'})`
+    : `Base a = ${a.toFixed(2)} (${a > 1 ? 'Increasing' : 'Decreasing'})`;
+
+  const totalStars = Object.values(saveData.stars).reduce((s, b) => s + b, 0);
+  $('valStars').textContent = `${totalStars} / ${LEVELS.length * 3}`;
+
+  if (mode === 'campaign') {
+    const lv = LEVELS[levelIdx];
+    $('leftHead').textContent = isZh ? '当前指对任务' : 'Active Mission';
+    const pill = $('tierPill');
+    pill.textContent = `${lv.tier} · ${levelIdx + 1}/${LEVELS.length}`;
+    pill.className = 'pill ' + lv.tier.toLowerCase();
+    $('missionTitle').textContent = `${lv.id} ${isZh ? lv.titleZh : lv.titleEn}`;
+    $('missionDesc').textContent = isZh ? lv.descZh : lv.descEn;
+    $('formulaStrip').textContent = lv.formula;
+    $('valTries').textContent = `${tries} / ${lv.par}`;
+    $('btnHint').textContent = isZh ? `💡 提示 (${hintCount}/2)` : `💡 Hint (${hintCount}/2)`;
+    $('valReadout').textContent = String(currentVal);
+    $('valSlider').min = lv.min; $('valSlider').max = lv.max; $('valSlider').step = lv.step; $('valSlider').value = currentVal;
+    $('valInput').step = lv.step; $('valInput').value = currentVal;
+
+    const big = lv.max - lv.min > 30 ? 5 : 1;
+    const sm = lv.step <= 0.1 ? 0.25 : 0.5;
+    $('btnSubBig').textContent = `-${big}`; $('btnSubSm').textContent = `-${sm}`;
+    $('btnAddSm').textContent = `+${sm}`; $('btnAddBig').textContent = `+${big}`;
+    $('btnSubBig').onclick = () => { playSfx('tick'); setCalibValue(currentVal - big); };
+    $('btnSubSm').onclick = () => { playSfx('tick'); setCalibValue(currentVal - sm); };
+    $('btnAddSm').onclick = () => { playSfx('tick'); setCalibValue(currentVal + sm); };
+    $('btnAddBig').onclick = () => { playSfx('tick'); setCalibValue(currentVal + big); };
+  } else {
+    $('leftHead').textContent = isZh ? '自由指对沙盒' : 'Free Exp/Log Sandbox';
+    const pill = $('tierPill');
+    pill.textContent = isZh ? '沙盒模式' : 'SANDBOX';
+    pill.className = 'pill sb';
+    $('missionTitle').textContent = `y = ${a.toFixed(2)}ˣ  ↔  y = log_${a.toFixed(2)}(x)`;
+    $('missionDesc').textContent = isZh
+      ? '拖动底数滑块 a ∈ [0.25, 4.0]，实时观察指数曲线与对数曲线关于 y=x 的镜像对称与半对数线性化！'
+      : 'Sweep base a ∈ [0.25, 4.0] to explore inverse mirror symmetry and semi-log linearization!';
+    $('formulaStrip').textContent = `${a.toFixed(2)}^(${probeX.toFixed(1)}) = ${yExp.toFixed(2)} ⇔ log_a(${yExp.toFixed(2)}) = ${probeX.toFixed(1)}`;
+    $('sbBaseVal').textContent = a.toFixed(2);
+    $('sbBaseSlider').value = sbBase;
+    $('sbReadout').textContent = `a=${a.toFixed(2)} (${a>1?'递增':'递减'}) | (${probeX.toFixed(1)}, ${yExp.toFixed(2)}) ↔ (${yExp.toFixed(2)}, ${probeX.toFixed(1)})`;
+    $('valTries').textContent = '∞';
+  }
+
+  drawMain();
+  drawAux();
+}
+
+function renderLevelModal() {
+  const isZh = lang === 'zh-CN';
+  const gridEl = $('levelGrid');
+  gridEl.innerHTML = '';
+  LEVELS.forEach((lv, i) => {
+    const st = saveData.stars[lv.id] || 0;
+    const div = document.createElement('div');
+    div.className = 'lvl-card' + (mode === 'campaign' && i === levelIdx ? ' current' : '');
+    div.innerHTML = `
+      <div class="lid"><span>${lv.id}</span><span class="pill ${lv.tier.toLowerCase()}">${lv.tier}</span></div>
+      <div class="lname">${isZh ? lv.titleZh : lv.titleEn}</div>
+      <div class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+    `;
+    div.onclick = () => { loadLevel(i); $('levelModal').classList.remove('show'); };
+    gridEl.appendChild(div);
+  });
+  const tbody = $('runsBody');
+  tbody.innerHTML = '';
+  if (saveData.recentRuns.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);text-align:center;">${isZh ? '暂无通关记录' : 'No runs yet'}</td></tr>`;
+  } else {
+    for (const r of saveData.recentRuns) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.id} ${r.title}</td><td>${r.tries}</td><td style="color:var(--warn)">${'★'.repeat(r.stars)}</td><td>${r.time}</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+}
+
+function renderCodexModal() {
+  const isZh = lang === 'zh-CN';
+  $('codexGrid').innerHTML = CODEX.map(c => `
+    <div class="codex-item"><h4>${isZh ? c.tZh : c.tEn}</h4><p>${isZh ? c.dZh : c.dEn}</p></div>
+  `).join('');
+}
+
+// ============================================================
+// 4. DUAL-CANVAS RENDERERS (Mirror Symmetry + Semi-Log Linearization)
+// ============================================================
+function resizeCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+    canvas.width = Math.max(100, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(100, Math.floor(rect.height * dpr));
+  }
+  return { w: rect.width, h: rect.height, dpr };
+}
+
+function drawMain() {
+  const canvas = $('mainCanvas');
+  if (!canvas) return;
+  const { w, h, dpr } = resizeCanvas(canvas);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const a = getActiveBase();
+  const padL = 42, padR = 24, padT = 38, padB = 28;
+  const cw = w - padL - padR, ch = h - padT - padB;
+  const minV = -3, maxV = 7;
+  const toX = x => padL + ((x - minV) / (maxV - minV)) * cw;
+  const toY = y => padT + ch - ((y - minV) / (maxV - minV)) * ch;
+
+  // Grid & axes
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)'; ctx.lineWidth = 1;
+  for (let g = -2; g <= 6; g += 2) {
+    ctx.beginPath(); ctx.moveTo(toX(g), padT); ctx.lineTo(toX(g), padT + ch); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL, toY(g)); ctx.lineTo(padL + cw, toY(g)); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(padL, toY(0)); ctx.lineTo(padL + cw, toY(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(toX(0), padT); ctx.lineTo(toX(0), padT + ch); ctx.stroke();
+
+  // Symmetry line y = x (amber dashed)
+  ctx.setLineDash([5, 4]);
+  ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(toX(minV), toY(minV)); ctx.lineTo(toX(maxV), toY(maxV)); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Optional L4-3 line y = 6 - x
+  if (mode === 'campaign' && LEVELS[levelIdx].symLine) {
+    const c = LEVELS[levelIdx].symLine;
+    ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(toX(minV), toY(c - minV)); ctx.lineTo(toX(maxV), toY(c - maxV)); ctx.stroke();
+    ctx.fillStyle = '#d8b4fe'; ctx.font = 'bold 11px monospace';
+    ctx.fillText(`y = ${c} - x`, toX(4.2), toY(c - 4.2) - 8);
+  }
+
+  // Exponential curve y = a^x (cyan)
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  let started = false;
+  for (let i = 0; i <= 140; i++) {
+    const x = minV + (i / 140) * (maxV - minV);
+    const y = Math.pow(a, x);
+    if (y >= minV && y <= maxV) {
+      if (!started) { ctx.moveTo(toX(x), toY(y)); started = true; }
+      else ctx.lineTo(toX(x), toY(y));
+    } else started = false;
+  }
+  ctx.stroke();
+
+  // Logarithm curve y = log_a(x) (emerald)
+  ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  started = false;
+  const lnA = Math.log(a);
+  for (let i = 1; i <= 160; i++) {
+    const x = 0.04 + (i / 160) * (maxV - 0.04);
+    const y = Math.log(x) / lnA;
+    if (y >= minV && y <= maxV) {
+      if (!started) { ctx.moveTo(toX(x), toY(y)); started = true; }
+      else ctx.lineTo(toX(x), toY(y));
+    } else started = false;
+  }
+  ctx.stroke();
+
+  // Fixed anchors (0, 1) and (1, 0)
+  ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(toX(0), toY(1), 4.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.arc(toX(1), toY(0), 4.5, 0, Math.PI * 2); ctx.fill();
+
+  // Probe point (probeX, a^probeX) and mirror (a^probeX, probeX)
+  const py = Math.pow(a, probeX);
+  if (py >= minV && py <= maxV && probeX >= minV && probeX <= maxV) {
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(toX(probeX), toY(py)); ctx.lineTo(toX(py), toY(probeX)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(toX(probeX), toY(py), 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#a7f3d0';
+    ctx.beginPath(); ctx.arc(toX(py), toY(probeX), 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = 'bold 10px monospace'; ctx.fillStyle = '#fde68a';
+    ctx.fillText(`(${probeX.toFixed(1)}, ${py.toFixed(1)})`, toX(probeX) + 8, toY(py) - 6);
+  }
+}
+
+function drawAux() {
+  const canvas = $('auxCanvas');
+  if (!canvas) return;
+  const { w, h, dpr } = resizeCanvas(canvas);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const a = getActiveBase();
+  const padL = 44, padR = 24, padT = 36, padB = 26;
+  const cw = w - padL - padR, ch = h - padT - padB;
+
+  // Semi-log linearization: y = log_2(a^x) = x · log_2(a) — a straight line!
+  const xMin = -3, xMax = 5, yMin = -5, yMax = 6;
+  const toX = x => padL + ((x - xMin) / (xMax - xMin)) * cw;
+  const toY = y => padT + ch - ((y - yMin) / (yMax - yMin)) * ch;
+
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(padL, toY(0)); ctx.lineTo(padL + cw, toY(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(toX(0), padT); ctx.lineTo(toX(0), padT + ch); ctx.stroke();
+
+  // Reference slope-1 line log_2(2^x) = x
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+  ctx.beginPath(); ctx.moveTo(toX(xMin), toY(xMin)); ctx.lineTo(toX(xMax), toY(xMax)); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Active semi-log line: Y = x * log_2(a)
+  const k = Math.log2(a);
+  ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.moveTo(toX(xMin), toY(k * xMin));
+  ctx.lineTo(toX(xMax), toY(k * xMax));
+  ctx.stroke();
+
+  const curY = k * probeX;
+  if (curY >= yMin && curY <= yMax) {
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(toX(probeX), toY(curY), 5.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.fillStyle = '#d8b4fe'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
+  ctx.fillText(`log₂(aˣ) = (${k.toFixed(2)})·x`, padL + 8, padT + 14);
+}
+
+// ============================================================
+// 5. EVENTS & DETERMINISTIC AGENT API
+// ============================================================
+$('btnStartPlay').onclick = () => { $('startOverlay').classList.remove('show'); loadLevel(saveData.lastLevel || 0); };
+$('btnStartSandbox').onclick = () => { $('startOverlay').classList.remove('show'); enterSandbox(); };
+$('btnCampaign').onclick = () => loadLevel(levelIdx);
+$('btnSandbox').onclick = () => enterSandbox();
+$('btnLevels').onclick = () => { renderLevelModal(); $('levelModal').classList.add('show'); };
+$('btnCloseLevels').onclick = () => $('levelModal').classList.remove('show');
+$('btnCodex').onclick = () => { renderCodexModal(); $('codexModal').classList.add('show'); };
+$('btnCloseCodex').onclick = () => $('codexModal').classList.remove('show');
+$('btnPause').onclick = () => { paused = true; $('pauseModal').classList.add('show'); };
+$('btnResume').onclick = $('btnResume2').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); };
+$('btnPauseReset').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); mode === 'campaign' ? loadLevel(levelIdx) : enterSandbox(); };
+$('btnPauseLevels').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); renderLevelModal(); $('levelModal').classList.add('show'); };
+$('btnMute').onclick = () => { muted = !muted; renderUI(); };
+$('btnLang').onclick = () => { lang = lang === 'zh-CN' ? 'en' : 'zh-CN'; renderUI(); };
+$('btnHint').onclick = () => showHint();
+$('btnVerify').onclick = $('btnVerify2').onclick = () => verifyCampaign();
+$('btnReset').onclick = () => mode === 'campaign' ? loadLevel(levelIdx) : enterSandbox();
+$('btnCloseRes').onclick = () => $('resultModal').classList.remove('show');
+$('btnResRetry').onclick = () => { $('resultModal').classList.remove('show'); loadLevel(levelIdx); };
+$('btnResNext').onclick = () => { $('resultModal').classList.remove('show'); loadLevel(levelIdx + 1); };
+$('btnClearSave').onclick = () => {
+  saveData = { stars: {}, bestTries: {}, recentRuns: [], lastLevel: 0 };
+  persistSave(); renderLevelModal(); renderUI();
+};
+
+$('valSlider').oninput = e => setCalibValue(e.target.value);
+$('valInput').onchange = e => setCalibValue(e.target.value);
+$('probeSlider').oninput = e => { probeX = Number(e.target.value); renderUI(); };
+$('sbBaseSlider').oninput = e => { sbBase = Number(e.target.value); renderUI(); };
+document.querySelectorAll('[data-base]').forEach(b => {
+  b.onclick = () => { sbBase = Number(b.dataset.base); playSfx('tick'); renderUI(); };
+});
+
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') {
+    if (e.key === 'Enter' && mode === 'campaign') verifyCampaign();
+    return;
+  }
+  const k = e.key.toLowerCase();
+  if (k === 'r') mode === 'campaign' ? loadLevel(levelIdx) : enterSandbox();
+  else if (k === 'h') showHint();
+  else if (k === 'p') { paused = !paused; $('pauseModal').classList.toggle('show', paused); }
+  else if (k === 'enter' && mode === 'campaign') verifyCampaign();
+  else if (e.key === 'ArrowLeft' && mode === 'campaign') setCalibValue(currentVal - LEVELS[levelIdx].step);
+  else if (e.key === 'ArrowRight' && mode === 'campaign') setCalibValue(currentVal + LEVELS[levelIdx].step);
+});
+window.addEventListener('resize', () => { drawMain(); drawAux(); });
+
+window.__GA__ = {
+  version: '1.0',
+  gameId: 'm-g10s1-04',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  getState() {
+    const lv = LEVELS[levelIdx];
+    const a = getActiveBase();
+    return {
+      mode, levelIndex: levelIdx, levelId: lv.id,
+      value: currentVal, target: lv.target, base: a, probeX,
+      expVal: Math.pow(a, probeX), tries, par: lv.par,
+      passed: mode === 'campaign' ? Math.abs(currentVal - lv.target) <= lv.tol : false
+    };
+  },
+  loadLevel(idx) { $('startOverlay').classList.remove('show'); loadLevel(idx); return this.getState(); },
+  setMode(m) { $('startOverlay').classList.remove('show'); if (m === 'sandbox') enterSandbox(); else loadLevel(levelIdx); return this.getState(); },
+  reset() { mode === 'campaign' ? loadLevel(levelIdx) : enterSandbox(); return this.getState(); },
+  step(action) {
+    if (!action) return this.getState();
+    if (action.type === 'set') setCalibValue(action.value);
+    else if (action.type === 'probe') { probeX = action.x; renderUI(); }
+    else if (action.type === 'base') { sbBase = action.base; renderUI(); }
+    else if (action.type === 'verify') verifyCampaign();
+    return this.getState();
+  }
+};
+window.__GA_READY__ = true;
+
+loadLevel(saveData.lastLevel || 0);
+})();
+</script>
+</body>
+</html>

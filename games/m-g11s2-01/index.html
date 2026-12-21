@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>数列通项、裂项求和与蛛网迭代工坊 · Sequences & Cobweb Lab</title>
+<style>
+:root{
+  --bg:#070d17;--panel:#0e1726;--panel2:#132036;--border:#1e3252;
+  --text:#e6f0ff;--muted:#8aa4c8;--cyan:#38bdf8;--emerald:#34d399;
+  --amber:#fbbf24;--rose:#fb7185;--violet:#a78bfa;--gold:#facc15;
+  --radius:12px;--shadow:0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;overflow-x:hidden}
+body{display:flex;flex-direction:column;min-height:100vh}
+button,input,select{font-family:inherit;color:inherit}
+a{color:var(--cyan);text-decoration:none}
+
+/* Top Bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:rgba(14,23,38,.95);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.back-link{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:9px;background:var(--panel2);border:1px solid var(--border);color:var(--cyan);font-size:13px;font-weight:600;min-height:38px}
+.back-link:hover{border-color:var(--cyan);background:#172a47}
+.title-wrap{min-width:0}
+.title-main{font-size:15px;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title-sub{font-size:11px;color:var(--muted)}
+.top-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 11px;min-height:38px;min-width:38px;border-radius:9px;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+.pill-btn:hover{border-color:var(--cyan);background:#182b4a}
+.pill-btn.active{background:rgba(56,189,248,.16);border-color:var(--cyan);color:var(--cyan)}
+.pill-btn.warn{border-color:rgba(251,191,36,.45);color:var(--amber)}
+.pill-btn.danger{border-color:rgba(251,113,133,.45);color:var(--rose)}
+
+/* Main Layout */
+.workspace{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:14px;padding:14px;flex:1;max-width:1460px;width:100%;margin:0 auto}
+@media(max-width:960px){.workspace{grid-template-columns:1fr;padding:10px}}
+
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:rgba(19,32,54,.75);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.card-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(56,189,248,.15);color:var(--cyan);border:1px solid rgba(56,189,248,.3)}
+.badge.l1{background:rgba(52,211,153,.15);color:var(--emerald);border-color:rgba(52,211,153,.35)}
+.badge.l2{background:rgba(56,189,248,.15);color:var(--cyan);border-color:rgba(56,189,248,.35)}
+.badge.l3{background:rgba(251,191,36,.15);color:var(--amber);border-color:rgba(251,191,36,.35)}
+.badge.l4{background:rgba(167,139,250,.18);color:var(--violet);border-color:rgba(167,139,250,.4)}
+.badge.boss{background:rgba(251,113,133,.2);color:var(--rose);border-color:rgba(251,113,133,.45)}
+
+/* Visual Stage */
+.stage-col{display:flex;flex-direction:column;gap:12px}
+.canvas-wrap{position:relative;background:radial-gradient(circle at 20% 20%,#0f1e36,#070d17 75%);padding:10px}
+canvas{display:block;width:100%;border-radius:8px;background:#060c16;border:1px solid rgba(56,189,248,.16)}
+#mainCanvas{height:330px}
+#subCanvas{height:155px;margin-top:10px}
+@media(max-width:600px){#mainCanvas{height:250px}#subCanvas{height:130px}}
+
+.hud-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px;background:rgba(10,18,32,.9);border-top:1px solid var(--border)}
+@media(max-width:600px){.hud-strip{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:7px 10px}
+.metric-k{font-size:11px;color:var(--muted)}
+.metric-v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px;color:var(--cyan)}
+.metric-v.em{color:var(--emerald)}.metric-v.am{color:var(--amber)}.metric-v.vi{color:var(--violet)}
+
+.scrubber-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--border);flex-wrap:wrap;background:rgba(13,22,38,.7)}
+.scrubber-bar input[type=range]{flex:1;min-width:120px;accent-color:var(--cyan);cursor:pointer}
+.mini-btn{padding:6px 10px;min-height:36px;min-width:36px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:12px;font-weight:600;cursor:pointer}
+.mini-btn:hover{border-color:var(--cyan)}
+.mini-btn.primary{background:rgba(56,189,248,.18);border-color:var(--cyan);color:var(--cyan)}
+
+/* Control Panel */
+.ctrl-col{display:flex;flex-direction:column;gap:12px}
+.mission-body{padding:14px;display:flex;flex-direction:column;gap:12px}
+.formula-box{background:#091222;border:1px solid rgba(56,189,248,.28);border-radius:10px;padding:11px 13px;font-family:"Cambria Math","Times New Roman",serif;font-size:15px;line-height:1.6;color:#e0f2fe}
+.mission-desc{font-size:13.5px;line-height:1.65;color:#cfe0f7}
+.goal-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:9px;background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.3);font-size:13px;font-weight:600;color:var(--emerald)}
+
+/* Tuning & Lock Input */
+.tune-box{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:10px;background:rgba(19,32,54,.65);border:1px solid var(--border)}
+.input-row{display:flex;gap:8px;align-items:center}
+.num-input{flex:1;min-height:44px;padding:8px 12px;border-radius:9px;border:1px solid var(--cyan);background:#07101f;color:var(--text);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;outline:none}
+.num-input:focus{box-shadow:0 0 0 3px rgba(56,189,248,.2)}
+.submit-btn{min-height:44px;padding:0 18px;border-radius:9px;border:none;background:linear-gradient(135deg,#0284c7,#10b981);color:#04101c;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
+.submit-btn:hover{filter:brightness(1.1)}
+.step-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.step-btn{min-height:40px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
+.step-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+
+.feedback-banner{padding:10px 12px;border-radius:9px;font-size:13px;line-height:1.55;display:none}
+.feedback-banner.show{display:block}
+.feedback-banner.ok{background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.45);color:#a7f3d0}
+.feedback-banner.err{background:rgba(251,113,133,.14);border:1px solid rgba(251,113,133,.45);color:#fecdd3}
+.feedback-banner.info{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4);color:#fde68a}
+
+.hint-row{display:flex;gap:8px;flex-wrap:wrap}
+.hint-box{padding:10px 12px;border-radius:9px;background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.32);font-size:12.5px;line-height:1.6;color:#ddd6fe;display:none}
+.hint-box.show{display:block}
+
+/* Sandbox Controls */
+.sandbox-panel{display:none;padding:14px;flex-direction:column;gap:12px}
+.sandbox-panel.active{display:flex}
+.sb-field{display:flex;flex-direction:column;gap:5px}
+.sb-label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.sb-label strong{color:var(--cyan);font-variant-numeric:tabular-nums}
+.sb-select{min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:#07101f;color:var(--text);font-size:13px}
+.sb-summary{padding:10px 12px;border-radius:9px;background:#091325;border:1px solid var(--border);font-size:12.5px;line-height:1.65;color:#cfe0f7}
+
+/* Overlays & Modals */
+.overlay{position:fixed;inset:0;background:rgba(4,9,18,.86);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
+.overlay.show{display:flex}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:16px;max-width:680px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.65);padding:20px}
+.modal h2{font-size:20px;margin-bottom:8px;color:#f0f9ff}
+.modal p{font-size:13.5px;line-height:1.65;color:#bfd4f0;margin-bottom:10px}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.cta-btn{min-height:44px;padding:10px 20px;border-radius:10px;border:none;background:linear-gradient(135deg,#38bdf8,#34d399);color:#04101c;font-size:14px;font-weight:800;cursor:pointer}
+.sec-btn{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
+.sec-btn:hover{border-color:var(--cyan)}
+
+.level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-top:10px}
+.lvl-tile{padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:76px}
+.lvl-tile:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.lvl-tile.current{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(56,189,248,.22)}
+.lvl-tile.cleared{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.08)}
+.lvl-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700}
+.lvl-name{font-size:12px;font-weight:600;color:var(--text);line-height:1.3}
+.stars{color:var(--gold);letter-spacing:1px;font-size:12px}
+
+.codex-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px}
+.codex-item{padding:11px;border-radius:10px;background:var(--panel2);border:1px solid var(--border)}
+.codex-item h4{font-size:13px;color:var(--cyan);margin-bottom:4px}
+.codex-item code{display:block;font-size:12px;color:var(--amber);margin-bottom:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.codex-item p{font-size:12px;color:var(--muted);margin:0}
+
+.runs-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.run-row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--border);font-size:12px}
+
+.term-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+.term-table th,.term-table td{padding:5px 7px;border-bottom:1px solid rgba(30,50,82,.7);text-align:right;font-variant-numeric:tabular-nums}
+.term-table th{color:var(--muted);font-weight:600}
+.term-table tr.active-row{background:rgba(56,189,248,.14);color:var(--cyan);font-weight:700}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="back-link" href="../../index.html" id="backLink">← 返回图谱</a>
+    <div class="title-wrap">
+      <div class="title-main" id="appTitle">数列通项、裂项求和与蛛网迭代工坊</div>
+      <div class="title-sub" id="appSub">节点 #70 · m-g11s2-01 · 18 关深度战役 + 自由沙盒</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn active" id="btnCampaign">战役 (18)</button>
+    <button class="pill-btn" id="btnSandbox">自由沙盒</button>
+    <button class="pill-btn" id="btnLevels">选关</button>
+    <button class="pill-btn" id="btnCodex">法则典</button>
+    <button class="pill-btn" id="btnPause">暂停</button>
+    <button class="pill-btn" id="btnMute">🔊</button>
+    <button class="pill-btn" id="btnLang">EN</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- Left: Dual Canvas Visualizer -->
+  <section class="stage-col">
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">
+          <span id="vizTitle">实时离散序列与蛛网相位图</span>
+          <span class="badge" id="vizBadge">Stem + Sₙ</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="mini-btn primary" id="btnModeStem">通项与前n项和</button>
+          <button class="mini-btn" id="btnModeCobweb">蛛网迭代图</button>
+          <button class="mini-btn" id="btnAnimCobweb">▶ 步进演化</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="mainCanvas" width="840" height="360"></canvas>
+        <canvas id="subCanvas" width="840" height="170"></canvas>
+      </div>
+      <div class="scrubber-bar">
+        <span style="font-size:12px;color:var(--muted)" id="probeLabel">探针项 n = <strong id="probeNVal" style="color:var(--cyan)">1</strong></span>
+        <button class="mini-btn" id="btnNPrev">n − 1</button>
+        <input type="range" id="probeSlider" min="1" max="12" value="1">
+        <button class="mini-btn" id="btnNNext">n + 1</button>
+        <span style="font-size:11.5px;color:var(--muted)" id="parDisplay">三星标准 ≤ 2 步</span>
+      </div>
+      <div class="hud-strip">
+        <div class="metric"><div class="metric-k" id="mkAn">当前项 aₙ</div><div class="metric-v" id="mvAn">—</div></div>
+        <div class="metric"><div class="metric-k" id="mkSn">前 n 项和 Sₙ</div><div class="metric-v am" id="mvSn">—</div></div>
+        <div class="metric"><div class="metric-k" id="mkDiff">一阶差分 Δaₙ</div><div class="metric-v em" id="mvDiff">—</div></div>
+        <div class="metric"><div class="metric-k" id="mkRatio">相邻比 / 极限</div><div class="metric-v vi" id="mvRatio">—</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title" id="tableTitle">序列采样观察表（点击行定位探针）</div>
+        <div style="font-size:12px;color:var(--muted)" id="statsBanner">总星数 0 / 54 · 已通关 0 / 18</div>
+      </div>
+      <div style="padding:8px 12px;max-height:170px;overflow-y:auto">
+        <table class="term-table">
+          <thead>
+            <tr><th>n</th><th>aₙ</th><th>Sₙ</th><th>Δaₙ</th><th>aₙ₊₁/aₙ</th></tr>
+          </thead>
+          <tbody id="termTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right: Mission Console / Sandbox Console -->
+  <section class="ctrl-col">
+    <!-- Campaign Console -->
+    <div class="card" id="campaignCard">
+      <div class="card-hd">
+        <div class="card-title">
+          <span id="lvlCode">L1-1</span>
+          <span id="lvlTitle">等差脉冲标定</span>
+        </div>
+        <span class="badge l1" id="tierBadge">L1 基础</span>
+      </div>
+      <div class="mission-body">
+        <div class="formula-box" id="lvlFormula"></div>
+        <div class="mission-desc" id="lvlDesc"></div>
+        <div class="goal-line">
+          <span id="lvlGoalText">目标：锁定精确值</span>
+          <span id="attemptCounter">尝试：0 次</span>
+        </div>
+
+        <div class="tune-box">
+          <div class="input-row">
+            <input type="number" step="any" class="num-input" id="answerInput" placeholder="输入数值或微调...">
+            <button class="submit-btn" id="btnSubmit">锁定验证</button>
+          </div>
+          <div class="step-grid">
+            <button class="step-btn" data-delta="-10">−10</button>
+            <button class="step-btn" data-delta="-1">−1</button>
+            <button class="step-btn" data-delta="-0.1">−0.1</button>
+            <button class="step-btn" data-delta="0.1">+0.1</button>
+            <button class="step-btn" data-delta="1">+1</button>
+            <button class="step-btn" data-delta="10">+10</button>
+          </div>
+        </div>
+
+        <div class="feedback-banner" id="feedbackBanner"></div>
+
+        <div class="hint-row">
+          <button class="pill-btn warn" id="btnHint1">💡 一级提示（结构直觉）</button>
+          <button class="pill-btn warn" id="btnHint2">📐 二级提示（解析公式）</button>
+          <button class="pill-btn" id="btnRetry">↺ 重置本关</button>
+        </div>
+        <div class="hint-box" id="hintBox"></div>
+      </div>
+    </div>
+
+    <!-- Sandbox Console -->
+    <div class="card sandbox-panel" id="sandboxCard">
+      <div class="card-hd">
+        <div class="card-title" id="sbTitle">自由数列与蛛网实验室</div>
+        <span class="badge l3">Sandbox</span>
+      </div>
+      <div class="sb-field">
+        <label class="sb-label"><span id="sbFamilyLbl">数列 / 递推模型</span></label>
+        <select class="sb-select" id="sbFamily">
+          <option value="arith">等差数列 aₙ = a₁ + (n−1)d</option>
+          <option value="geom">等比数列 aₙ = a₁·qⁿ⁻¹</option>
+          <option value="linear">线性递推 aₙ₊₁ = p·aₙ + r</option>
+          <option value="logistic">逻辑斯蒂映射 aₙ₊₁ = r·aₙ(1−aₙ)</option>
+          <option value="mobius">分式递推 aₙ₊₁ = (p·aₙ + r)/(aₙ + 4)</option>
+        </select>
+      </div>
+      <div class="sb-field">
+        <label class="sb-label"><span>初值 a₁</span><strong id="sbA1Val">1.0</strong></label>
+        <input type="range" id="sbA1" min="-5" max="12" step="0.2" value="1">
+      </div>
+      <div class="sb-field">
+        <label class="sb-label"><span id="sbP1Lbl">主参数 (d / q / p / r)</span><strong id="sbP1Val">2.0</strong></label>
+        <input type="range" id="sbP1" min="-2" max="4" step="0.1" value="2">
+      </div>
+      <div class="sb-field" id="sbP2Wrap">
+        <label class="sb-label"><span id="sbP2Lbl">偏置参数 r</span><strong id="sbP2Val">3.0</strong></label>
+        <input type="range" id="sbP2" min="-6" max="10" step="0.5" value="3">
+      </div>
+      <div class="sb-field">
+        <label class="sb-label"><span>迭代步数 N</span><strong id="sbNVal">12</strong></label>
+        <input type="range" id="sbN" min="5" max="24" step="1" value="12">
+      </div>
+      <div class="sb-summary" id="sbSummary"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="pill-btn" data-preset="fib">黄金线性收敛</button>
+        <button class="pill-btn" data-preset="chaos">逻辑斯蒂混沌 r=3.8</button>
+        <button class="pill-btn" data-preset="mobius">莫比乌斯不动点 x*=3</button>
+      </div>
+    </div>
+
+    <!-- Recent Runs & Save Card -->
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title" id="runsTitle">最近 5 次结算记录（自动存档）</div>
+        <button class="pill-btn danger" id="btnClearSave">清空存档</button>
+      </div>
+      <div style="padding:10px 14px" id="runsContainer">
+        <div style="font-size:12px;color:var(--muted)" id="noRunsMsg">尚无结算记录，完成任意关卡后自动写入本地存档。</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal">
+    <h2 id="startHeading">数列通项、裂项求和与蛛网迭代工坊</h2>
+    <p id="startIntro">通过双画布离散序列示波器与蛛网相位图，直观操控等差、等比、累加/累乘、裂项相消、错位相减与不动点递推系统。每一关都需要结合图像特征（恒定差分、恒定公比、蛛网螺旋收敛）与代数结构，锁定精确通项、前 n 项和或吸引不动点。</p>
+    <p id="startRules" style="color:var(--amber)">核心规则：步数越少星级越高（达到 Par 标准获三星）；错误尝试超过 4 次本关失败并可立即重玩。随时可切入「自由沙盒」探索非线性递推与混沌分岔。</p>
+    <div class="modal-actions">
+      <button class="cta-btn" id="btnStartPlay">开始 18 关深度战役</button>
+      <button class="sec-btn" id="btnStartSandbox">先进入自由沙盒</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div class="overlay" id="pauseOverlay">
+  <div class="modal" style="max-width:440px">
+    <h2 id="pauseHeading">仿真已暂停</h2>
+    <p id="pauseDesc">当前进度已实时保存至浏览器本地存储。您可以继续当前关卡、重新开始或切换至选关界面。</p>
+    <div class="modal-actions">
+      <button class="cta-btn" id="btnResume">继续挑战</button>
+      <button class="sec-btn" id="btnPauseRetry">重玩本关</button>
+      <button class="sec-btn" id="btnPauseLevels">打开选关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Overlay -->
+<div class="overlay" id="resultOverlay">
+  <div class="modal" style="max-width:540px">
+    <h2 id="resHeading">关卡突破！</h2>
+    <div id="resStars" class="stars" style="font-size:24px;margin-bottom:8px">★★★</div>
+    <p id="resSummary"></p>
+    <div class="formula-box" id="resDerivation" style="margin-bottom:12px;font-size:13.5px"></div>
+    <div class="modal-actions">
+      <button class="cta-btn" id="btnNextLvl">下一关 →</button>
+      <button class="sec-btn" id="btnResRetry">再挑战一次</button>
+      <button class="sec-btn" id="btnResLevels">返回选关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Level Select Overlay -->
+<div class="overlay" id="levelsOverlay">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+      <h2 id="levelsHeading" style="margin:0">18 关递进战役地图（L1 – L4）</h2>
+      <button class="pill-btn" id="btnCloseLevels">✕</button>
+    </div>
+    <p id="levelsSub" style="margin-bottom:6px">所有关卡均可自由跳转练习，星级与最佳步数自动保存。</p>
+    <div class="level-grid" id="levelGrid"></div>
+  </div>
+</div>
+
+<!-- Codex Overlay -->
+<div class="overlay" id="codexOverlay">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+      <h2 id="codexHeading" style="margin:0">数列与递推八大核心法则典</h2>
+      <button class="pill-btn" id="btnCloseCodex">✕</button>
+    </div>
+    <div class="codex-list" id="codexList"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'ga_m_g11s2_01_v1';
+  const MAX_ATTEMPTS = 5;
+
+  // Deterministic PRNG for __GA__
+  function mulberry32(a) {
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // 18 Python-verified levels
+  const LEVELS = [
+    // L1 (5 levels)
+    {
+      id: 'L1-1', tier: 'L1', par: 1, viz: 'stem', nMax: 10, targetN: 10, answer: 39, tol: 1e-6,
+      zh: {
+        title: '等差脉冲标定',
+        formula: 'a₁ = 3,  aₙ₊₁ − aₙ = 4   ⇒   求 a₁₀',
+        desc: '信号发生器按恒定步长 d = 4 线性递增。观察下方差分谱中恒定的 Δaₙ = 4，锁定第 10 项的输出幅值 a₁₀。',
+        goal: '锁定精确值 a₁₀',
+        h1: '从 a₁ 到 a₁₀ 一共跨越了 9 个公差间隔，而不是 10 个。',
+        h2: '等差通项公式：aₙ = a₁ + (n−1)d = 3 + 9×4 = 39。',
+        deriv: 'a₁₀ = a₁ + (10 − 1)·d = 3 + 9 × 4 = 39'
+      },
+      en: {
+        title: 'Arithmetic Pulse Calibration',
+        formula: 'a₁ = 3,  aₙ₊₁ − aₙ = 4   ⇒   Find a₁₀',
+        desc: 'The signal generator increases linearly with constant step d = 4. Observe constant Δaₙ = 4 in the difference spectrum and lock a₁₀.',
+        goal: 'Lock exact value a₁₀',
+        h1: 'Moving from a₁ to a₁₀ spans 9 steps of d, not 10.',
+        h2: 'Arithmetic formula: aₙ = a₁ + (n−1)d = 3 + 9×4 = 39.',
+        deriv: 'a₁₀ = 3 + 9 × 4 = 39'
+      },
+      gen: (N) => Array.from({length: N}, (_, i) => 3 + i * 4)
+    },
+    {
+      id: 'L1-2', tier: 'L1', par: 1, viz: 'stem', nMax: 10, targetN: 10, answer: 155, tol: 1e-6,
+      zh: {
+        title: '高斯倒序蓄能和',
+        formula: 'a₁ = 2,  d = 3   ⇒   求前 10 项和 S₁₀',
+        desc: '蓄能器每周期注入等差能量脉冲。利用首尾配对对称性（倒序相加），锁定前 10 项总能量 S₁₀。',
+        goal: '锁定精确值 S₁₀',
+        h1: '先算出末项 a₁₀ = 2 + 9×3 = 29，再把首尾配对。',
+        h2: 'S₁₀ = 10 × (a₁ + a₁₀) / 2 = 10 × (2 + 29) / 2 = 155。',
+        deriv: 'a₁₀ = 29,  S₁₀ = 10·(2 + 29)/2 = 155'
+      },
+      en: {
+        title: 'Gauss Pairing Sum',
+        formula: 'a₁ = 2,  d = 3   ⇒   Find S₁₀',
+        desc: 'Energy pulses grow arithmetically. Pair the first and last terms to lock the cumulative sum S₁₀.',
+        goal: 'Lock exact value S₁₀',
+        h1: 'Compute a₁₀ = 2 + 9×3 = 29 first, then pair a₁ + a₁₀.',
+        h2: 'S₁₀ = 10 × (2 + 29) / 2 = 155.',
+        deriv: 'a₁₀ = 29,  S₁₀ = 10·(2 + 29)/2 = 155'
+      },
+      gen: (N) => Array.from({length: N}, (_, i) => 2 + i * 3)
+    },
+    {
+      id: 'L1-3', tier: 'L1', par: 1, viz: 'stem', nMax: 6, targetN: 6, answer: 486, tol: 1e-6,
+      zh: {
+        title: '等比级联增益',
+        formula: 'a₁ = 2,  aₙ₊₁ / aₙ = 3   ⇒   求 a₆',
+        desc: '每级放大器将信号乘以恒定增益 q = 3。观察下方比值谱中恒定的 3.00 水平线，计算第 6 级输出 a₆。',
+        goal: '锁定精确值 a₆',
+        h1: 'a₆ 经过了 5 次乘以 3 的级联放大：3⁵ = 243。',
+        h2: '等比通项公式：a₆ = a₁·q⁵ = 2 × 243 = 486。',
+        deriv: 'a₆ = 2 × 3⁵ = 2 × 243 = 486'
+      },
+      en: {
+        title: 'Geometric Cascade Gain',
+        formula: 'a₁ = 2,  aₙ₊₁ / aₙ = 3   ⇒   Find a₆',
+        desc: 'Each amplifier stage multiplies the signal by q = 3. Notice the constant ratio line 3.00 and lock a₆.',
+        goal: 'Lock exact value a₆',
+        h1: 'Five amplification steps occur from a₁ to a₆: 3⁵ = 243.',
+        h2: 'a₆ = a₁·q⁵ = 2 × 243 = 486.',
+        deriv: 'a₆ = 2 × 3⁵ = 486'
+      },
+      gen: (N) => Array.from({length: N}, (_, i) => 2 * Math.pow(3, i))
+    },
+    {
+      id: 'L1-4', tier: 'L1', par: 1, viz: 'stem', nMax: 8, targetN: 8, answer: 255, tol: 1e-6,
+      zh: {
+        title: '二进制倍增求和',
+        formula: 'a₁ = 1,  q = 2   ⇒   求前 8 项和 S₈',
+        desc: '8 位二进制寄存器的位权构成首项 1、公比 2 的等比数列。计算全部 8 位全亮时的总和 S₈。',
+        goal: '锁定精确值 S₈',
+        h1: '给 S₈ 加上 1 会触发连锁进位，恰好等于 2⁸。',
+        h2: 'S₈ = 1·(2⁸ − 1)/(2 − 1) = 256 − 1 = 255。',
+        deriv: 'S₈ = (2⁸ − 1)/(2 − 1) = 255'
+      },
+      en: {
+        title: 'Binary Geometric Sum',
+        formula: 'a₁ = 1,  q = 2   ⇒   Find S₈',
+        desc: 'An 8-bit register forms a geometric sequence with a₁ = 1, q = 2. Lock the total sum S₈.',
+        goal: 'Lock exact value S₈',
+        h1: 'Adding 1 to S₈ triggers a cascade carry to 2⁸.',
+        h2: 'S₈ = (2⁸ − 1)/(2 − 1) = 255.',
+        deriv: 'S₈ = 2⁸ − 1 = 255'
+      },
+      gen: (N) => Array.from({length: N}, (_, i) => Math.pow(2, i))
+    },
+    {
+      id: 'L1-5', tier: 'L1', par: 1, viz: 'stem', nMax: 10, targetN: 6, answer: 12, tol: 1e-6,
+      zh: {
+        title: '等差中项对称律',
+        formula: '等差数列 {aₙ} 满足 a₃ + a₉ = 24   ⇒   求 a₆',
+        desc: '哪怕未知首项与公差，只要下标满足 m + n = 2p，等差中项便唯一锁定。求对称中心项 a₆。',
+        goal: '锁定精确值 a₆',
+        h1: '3 + 9 = 12 = 2 × 6，说明 a₆ 是 a₃ 与 a₉ 的等差中项。',
+        h2: '2a₆ = a₃ + a₉ = 24 ⇒ a₆ = 12。',
+        deriv: 'a₃ + a₉ = 2a₆ = 24 ⇒ a₆ = 12'
+      },
+      en: {
+        title: 'Arithmetic Mean Symmetry',
+        formula: 'Arithmetic {aₙ}: a₃ + a₉ = 24   ⇒   Find a₆',
+        desc: 'Even without knowing a₁ or d, index symmetry m + n = 2p uniquely locks the midpoint term a₆.',
+        goal: 'Lock exact value a₆',
+        h1: 'Since 3 + 9 = 2 × 6, a₆ is the arithmetic mean of a₃ and a₉.',
+        h2: '2a₆ = 24 ⇒ a₆ = 12.',
+        deriv: 'a₆ = (a₃ + a₉)/2 = 12'
+      },
+      gen: (N) => Array.from({length: N}, (_, i) => 2 + i * 2) // sample with a3=6, a9=18, a6=12
+    },
+
+    // L2 (5 levels)
+    {
+      id: 'L2-1', tier: 'L2', par: 2, viz: 'stem', nMax: 8, targetN: 5, answer: 11, tol: 1e-6,
+      zh: {
+        title: '由前 n 项和反演通项',
+        formula: 'Sₙ = n² + 2n   ⇒   求第 5 项 a₅',
+        desc: '传感器只上报累计积分 Sₙ = n² + 2n。利用差分还原法则 aₙ = Sₙ − Sₙ₋₁（n ≥ 2），提取瞬时项 a₅。',
+        goal: '锁定精确值 a₅',
+        h1: 'a₅ 是前 5 项和减去前 4 项和，即 S₅ − S₄。',
+        h2: 'S₅ = 25 + 10 = 35，S₄ = 16 + 8 = 24，故 a₅ = 35 − 24 = 11。',
+        deriv: 'a₅ = S₅ − S₄ = (25 + 10) − (16 + 8) = 11'
+      },
+      en: {
+        title: 'Recovering aₙ from Sₙ',
+        formula: 'Sₙ = n² + 2n   ⇒   Find a₅',
+        desc: 'Only the cumulative sum Sₙ = n² + 2n is observed. Use aₙ = Sₙ − Sₙ₋₁ to extract a₅.',
+        goal: 'Lock exact value a₅',
+        h1: 'Compute S₅ and S₄ separately, then subtract.',
+        h2: 'S₅ = 35, S₄ = 24 ⇒ a₅ = 11.',
+        deriv: 'a₅ = S₅ − S₄ = 35 − 24 = 11'
+      },
+      gen: (N) => Array.from({length: N}, (_, i) => {
+        const n = i + 1;
+        return (n*n + 2*n) - ((n-1)*(n-1) + 2*(n-1));
+      })
+    },
+    {
+      id: 'L2-2', tier: 'L2', par: 2, viz: 'stem', nMax: 9, targetN: 9, answer: 511, tol: 1e-6,
+      zh: {
+        title: '等比片段和成等比',
+        formula: '等比数列 {aₙ} 满足 S₃ = 7,  S₆ = 63   ⇒   求 S₉',
+        desc: '等比数列每连续 k 项之和仍构成等比数列：S₃, S₆ − S₃, S₉ − S₆ 成等比。据此锁定 S₉。',
+        goal: '锁定精确值 S₉',
+        h1: '第一段 S₃ = 7，第二段 S₆ − S₃ = 56，片段公比为 56 / 7 = 8。',
+        h2: '第三段 S₉ − S₆ = 56 × 8 = 448，故 S₉ = 63 + 448 = 511。',
+        deriv: 'S₃ = 7, S₆−S₃ = 56 (×8) ⇒ S₉−S₆ = 448 ⇒ S₉ = 511'
+      },
+      en: {
+        title: 'Geometric Block-Sum Scaling',
+        formula: 'Geometric {aₙ}: S₃ = 7,  S₆ = 63   ⇒   Find S₉',
+        desc: 'Consecutive 3-term blocks S₃, S₆ − S₃, S₉ − S₆ form a geometric sequence. Lock S₉.',
+        goal: 'Lock exact value S₉',
+        h1: 'Block 1 is 7, Block 2 is 63 − 7 = 56, so the block ratio is 8.',
+        h2: 'Block 3 is 56 × 8 = 448, hence S₉ = 63 + 448 = 511.',
+        deriv: 'S₉ = S₆ + 8(S₆ − S₃) = 63 + 448 = 511'
+      },
+      gen: (N) => Array.from({length: N}, (_, i) => Math.pow(2, i))
+    },
+    {
+      id: 'L2-3', tier: 'L2', par: 2, viz: 'cobweb', nMax: 8, targetN: 7, answer: 127, tol: 1e-6,
+      cobweb: { f: x => 2 * x + 1, a1: 1, xMin: -2, xMax: 140, fixed: -1 },
+      zh: {
+        title: '待定系数构造等比',
+        formula: 'a₁ = 1,  aₙ₊₁ = 2aₙ + 1   ⇒   求 a₇',
+        desc: '线性递推 aₙ₊₁ = paₙ + r 的蛛网沿斜率 2 发散。两侧同加常数 1 构造等比数列 bₙ = aₙ + 1，锁定 a₇。',
+        goal: '锁定精确值 a₇',
+        h1: '令 aₙ₊₁ + c = 2(aₙ + c)，解得 c = 1，则 bₙ = aₙ + 1 是公比为 2 的等比数列。',
+        h2: 'b₁ = 2 ⇒ bₙ = 2ⁿ ⇒ a₇ = 2⁷ − 1 = 127。',
+        deriv: 'aₙ₊₁ + 1 = 2(aₙ + 1),  b₁ = 2 ⇒ a₇ = 2⁷ − 1 = 127'
+      },
+      en: {
+        title: 'Shifted Linear Recurrence',
+        formula: 'a₁ = 1,  aₙ₊₁ = 2aₙ + 1   ⇒   Find a₇',
+        desc: 'Add 1 to both sides of aₙ₊₁ = 2aₙ + 1 to build a pure geometric sequence bₙ = aₙ + 1. Lock a₇.',
+        goal: 'Lock exact value a₇',
+        h1: 'aₙ₊₁ + 1 = 2(aₙ + 1), with b₁ = a₁ + 1 = 2.',
+        h2: 'b₇ = 2⁷ = 128 ⇒ a₇ = 127.',
+        deriv: 'aₙ = 2ⁿ − 1 ⇒ a₇ = 127'
+      },
+      gen: (N) => { const s = [1]; for (let i = 1; i < N; i++) s.push(2*s[i-1] + 1); return s; }
+    },
+    {
+      id: 'L2-4', tier: 'L2', par: 2, viz: 'stem', nMax: 7, targetN: 6, answer: 32, tol: 1e-6,
+      zh: {
+        title: '变步长累加法',
+        formula: 'a₁ = 2,  aₙ₊₁ − aₙ = 2n   ⇒   求 a₆',
+        desc: '观察下方差分谱：Δaₙ 呈等差阶梯 2, 4, 6, 8, 10 线性上升。将相邻差分累加消去中间项，求 a₆。',
+        goal: '锁定精确值 a₆',
+        h1: 'a₆ − a₁ = (a₂−a₁) + (a₃−a₂) + … + (a₆−a₅) = 2(1+2+3+4+5)。',
+        h2: '1+2+3+4+5 = 15，故 a₆ = 2 + 2×15 = 32。',
+        deriv: 'a₆ = a₁ + ∑_{k=1}^{5} 2k = 2 + 30 = 32'
+      },
+      en: {
+        title: 'Telescoping Differences (累加法)',
+        formula: 'a₁ = 2,  aₙ₊₁ − aₙ = 2n   ⇒   Find a₆',
+        desc: 'The first differences Δaₙ = 2n grow linearly. Sum the differences from k = 1 to 5 to lock a₆.',
+        goal: 'Lock exact value a₆',
+        h1: 'a₆ − a₁ = 2(1 + 2 + 3 + 4 + 5).',
+        h2: 'a₆ = 2 + 2×15 = 32.',
+        deriv: 'a₆ = 2 + 2·(5·6/2) = 32'
+      },
+      gen: (N) => { const s = [2]; for (let i = 1; i < N; i++) s.push(s[i-1] + 2*i); return s; }
+    },
+    {
+      id: 'L2-5', tier: 'L2', par: 2, viz: 'stem', nMax: 6, targetN: 5, answer: 15, tol: 1e-6,
+      zh: {
+        title: '分子分母约分累乘法',
+        formula: 'a₁ = 1,  aₙ₊₁ / aₙ = (n + 2) / n   ⇒   求 a₅',
+        desc: '递推比值随 n 变化，将连续比值连乘触发交叉约分，只保留首尾因子，锁定第 5 项 a₅。',
+        goal: '锁定精确值 a₅',
+        h1: 'a₅/a₁ = (3/1)·(4/2)·(5/3)·(6/4)，注意 3 与 4 上下抵消。',
+        h2: '约分后剩 (5×6)/(1×2) = 15，故 a₅ = 15。',
+        deriv: 'a₅ = 1 · (3/1)(4/2)(5/3)(6/4) = 30/2 = 15'
+      },
+      en: {
+        title: 'Telescoping Ratios (累乘法)',
+        formula: 'a₁ = 1,  aₙ₊₁ / aₙ = (n + 2) / n   ⇒   Find a₅',
+        desc: 'Multiply consecutive ratios together so intermediate factors cancel cleanly. Lock a₅.',
+        goal: 'Lock exact value a₅',
+        h1: 'a₅ = (3/1)·(4/2)·(5/3)·(6/4); cancel 3 and 4.',
+        h2: 'Remaining factors give (5×6)/(1×2) = 15.',
+        deriv: 'a₅ = (5·6)/(1·2) = 15'
+      },
+      gen: (N) => { const s = [1]; for (let i = 1; i < N; i++) s.push(s[i-1] * (i + 2) / i); return s; }
+    },
+
+    // L3 (4 levels)
+    {
+      id: 'L3-1', tier: 'L3', par: 2, viz: 'stem', nMax: 9, targetN: 9, answer: 9, tol: 1e-6,
+      zh: {
+        title: '裂项相消滤波器',
+        formula: 'aₙ = 1 / [n(n+1)]   ⇒   求 10 · S₉',
+        desc: '每项分式可裂解为相邻倒数之差 1/n − 1/(n+1)，求和时中间项成对湮灭。计算放大 10 倍后的精确值 10·S₉。',
+        goal: '锁定精确值 10·S₉',
+        h1: '1/[n(n+1)] = 1/n − 1/(n+1)，写出前几项观察正负抵消。',
+        h2: 'S₉ = 1 − 1/10 = 9/10，因此 10·S₉ = 9。',
+        deriv: 'S₉ = (1 − 1/2) + (1/2 − 1/3) + … + (1/9 − 1/10) = 9/10 ⇒ 10·S₉ = 9'
+      },
+      en: {
+        title: 'Telescoping Partial Fractions',
+        formula: 'aₙ = 1 / [n(n+1)]   ⇒   Find 10 · S₉',
+        desc: 'Split each term into 1/n − 1/(n+1) so interior terms cancel in pairs. Lock 10·S₉.',
+        goal: 'Lock exact value 10·S₉',
+        h1: 'S₉ collapses to 1 − 1/10.',
+        h2: '10 · S₉ = 10 × (9/10) = 9.',
+        deriv: 'S₉ = 1 − 1/10 = 0.9 ⇒ 10·S₉ = 9'
+      },
+      gen: (N) => Array.from({length: N}, (_, i) => 1 / ((i+1)*(i+2)))
+    },
+    {
+      id: 'L3-2', tier: 'L3', par: 2, viz: 'stem', nMax: 6, targetN: 5, answer: 129, tol: 1e-6,
+      zh: {
+        title: '错位相减混合波',
+        formula: 'aₙ = n · 2ⁿ⁻¹   ⇒   求前 5 项和 S₅',
+        desc: '通项为「等差 × 等比」复合结构。将 Sₙ 乘以公比 2 后错位一行相减，转化为纯等比求和，锁定 S₅。',
+        goal: '锁定精确值 S₅',
+        h1: '2S₅ − S₅ = 5·2⁵ − (1 + 2 + 4 + 8 + 16)。',
+        h2: '通用公式 Sₙ = (n−1)2ⁿ + 1 ⇒ S₅ = 4×32 + 1 = 129。',
+        deriv: 'S₅ = 1 + 4 + 12 + 32 + 80 = 4·2⁵ + 1 = 129'
+      },
+      en: {
+        title: 'Shift-and-Subtract (错位相减)',
+        formula: 'aₙ = n · 2ⁿ⁻¹   ⇒   Find S₅',
+        desc: 'Multiply S₅ by q = 2 and subtract shifted terms to turn the hybrid sum into a geometric sum. Lock S₅.',
+        goal: 'Lock exact value S₅',
+        h1: '2S₅ − S₅ = 5·32 − (2⁵ − 1).',
+        h2: 'S₅ = 4·32 + 1 = 129.',
+        deriv: 'S₅ = (5−1)·2⁵ + 1 = 129'
+      },
+      gen: (N) => Array.from({length: N}, (_, i) => (i+1) * Math.pow(2, i))
+    },
+    {
+      id: 'L3-3', tier: 'L3', par: 2, viz: 'stem', nMax: 12, targetN: 7, answer: 91, tol: 1e-6,
+      zh: {
+        title: '递减等差前 n 项和峰值',
+        formula: 'a₁ = 25,  d = −4   ⇒   求 Sₙ 的最大值',
+        desc: '观察主画布：当通项 aₙ 由正转负的瞬间，累计和 Sₙ 达到抛物线顶点。找出正项截止位置并锁定 max Sₙ。',
+        goal: '锁定最大值 max Sₙ',
+        h1: '解 aₙ = 25 − 4(n−1) ≥ 0 ⇒ n ≤ 7.25，故前 7 项均为正，第 8 项为 −3。',
+        h2: 'a₇ = 1，最大值 S₇ = 7 × (25 + 1) / 2 = 91。',
+        deriv: 'a₇ = 1 > 0, a₈ = −3 < 0 ⇒ max Sₙ = S₇ = 7·(25+1)/2 = 91'
+      },
+      en: {
+        title: 'Peak Partial Sum of Decreasing AP',
+        formula: 'a₁ = 25,  d = −4   ⇒   Find max Sₙ',
+        desc: 'Watch Sₙ peak at the exact index where aₙ crosses zero from positive to negative. Lock max Sₙ.',
+        goal: 'Lock maximum value max Sₙ',
+        h1: 'aₙ = 29 − 4n > 0 for n ≤ 7; a₈ = −3 < 0.',
+        h2: 'max Sₙ = S₇ = 7 × (25 + 1) / 2 = 91.',
+        deriv: 'max Sₙ = S₇ = 91'
+      },
+      gen: (N) => Array.from({length: N}, (_, i) => 25 - 4 * i)
+    },
+    {
+      id: 'L3-4', tier: 'L3', par: 2, viz: 'cobweb', nMax: 12, targetN: 12, answer: 12, tol: 1e-6,
+      cobweb: { f: x => 0.5 * x + 6, a1: 2, xMin: 0, xMax: 16, fixed: 12 },
+      zh: {
+        title: '线性蛛网吸引不动点',
+        formula: 'a₁ = 2,  aₙ₊₁ = 0.5·aₙ + 6   ⇒   求极限不动点 x*',
+        desc: '斜率 |f′(x)| = 0.5 < 1 时，蛛网阶梯必然单调收敛至直线 y = f(x) 与 y = x 的交点。锁定平衡态 x*。',
+        goal: '锁定吸引不动点 x*',
+        h1: '当 n → ∞ 时，aₙ₊₁ 与 aₙ 趋于同一常数 x*，满足 x* = 0.5x* + 6。',
+        h2: '0.5x* = 6 ⇒ x* = 12（误差每步缩小一半）。',
+        deriv: 'x* = 0.5x* + 6 ⇒ 0.5x* = 6 ⇒ x* = 12'
+      },
+      en: {
+        title: 'Linear Cobweb Fixed Point',
+        formula: 'a₁ = 2,  aₙ₊₁ = 0.5·aₙ + 6   ⇒   Find limit x*',
+        desc: 'Since |f′(x)| = 0.5 < 1, the cobweb staircase converges to the intersection of y = f(x) and y = x. Lock x*.',
+        goal: 'Lock attracting fixed point x*',
+        h1: 'At equilibrium, x* = 0.5x* + 6.',
+        h2: '0.5x* = 6 ⇒ x* = 12.',
+        deriv: 'x* = 0.5x* + 6 ⇒ x* = 12'
+      },
+      gen: (N) => { const s = [2]; for (let i = 1; i < N; i++) s.push(0.5*s[i-1] + 6); return s; }
+    },
+
+    // L4 (4 levels — Olympiad & Boss)
+    {
+      id: 'L4-1', tier: 'L4', par: 2, viz: 'cobweb', nMax: 10, targetN: 10, answer: 19, tol: 1e-6,
+      cobweb: { f: x => x / (2 * x + 1), a1: 1, xMin: 0, xMax: 1.15, fixed: 0 },
+      zh: {
+        title: '倒数线性化变换',
+        formula: 'a₁ = 1,  aₙ₊₁ = aₙ / (2aₙ + 1)   ⇒   求 1 / a₁₀',
+        desc: '非线性分式递推看似棘手，但两边同时取倒数即可瞬间拉直为等差数列！锁定第 10 项的倒数 1/a₁₀。',
+        goal: '锁定精确值 1/a₁₀',
+        h1: '两边取倒数：1/aₙ₊₁ = (2aₙ + 1)/aₙ = 2 + 1/aₙ。',
+        h2: '{1/aₙ} 是首项 1、公差 2 的等差数列 ⇒ 1/a₁₀ = 1 + 9×2 = 19。',
+        deriv: '1/aₙ₊₁ − 1/aₙ = 2,  1/a₁ = 1 ⇒ 1/a₁₀ = 2×10 − 1 = 19'
+      },
+      en: {
+        title: 'Reciprocal Linearization',
+        formula: 'a₁ = 1,  aₙ₊₁ = aₙ / (2aₙ + 1)   ⇒   Find 1 / a₁₀',
+        desc: 'Take reciprocals of both sides to straighten this nonlinear recurrence into an arithmetic progression. Lock 1/a₁₀.',
+        goal: 'Lock exact value 1/a₁₀',
+        h1: '1/aₙ₊₁ = 1/aₙ + 2.',
+        h2: '1/a₁₀ = 1 + 9×2 = 19.',
+        deriv: '1/aₙ = 2n − 1 ⇒ 1/a₁₀ = 19'
+      },
+      gen: (N) => { const s = [1]; for (let i = 1; i < N; i++) s.push(s[i-1] / (2*s[i-1] + 1)); return s; }
+    },
+    {
+      id: 'L4-2', tier: 'L4', par: 2, viz: 'stem', nMax: 6, targetN: 5, answer: 211, tol: 1e-6,
+      zh: {
+        title: '二阶特征根方程',
+        formula: 'a₁ = 1, a₂ = 5,  aₙ₊₂ = 5aₙ₊₁ − 6aₙ   ⇒   求 a₅',
+        desc: '经典二阶线性常系数递推。构造特征方程 r² − 5r + 6 = 0 解出双特征根，或直接推演锁定 a₅。',
+        goal: '锁定精确值 a₅',
+        h1: '特征根为 r₁ = 3, r₂ = 2，通项形如 aₙ = A·3ⁿ + B·2ⁿ。',
+        h2: '由 a₁ = 1, a₂ = 5 解得 aₙ = 3ⁿ − 2ⁿ ⇒ a₅ = 243 − 32 = 211。',
+        deriv: 'r²−5r+6=0 ⇒ r=2,3; aₙ = 3ⁿ − 2ⁿ ⇒ a₅ = 243 − 32 = 211'
+      },
+      en: {
+        title: '2nd-Order Characteristic Roots',
+        formula: 'a₁ = 1, a₂ = 5,  aₙ₊₂ = 5aₙ₊₁ − 6aₙ   ⇒   Find a₅',
+        desc: 'Solve the characteristic equation r² − 5r + 6 = 0 to obtain the closed form and lock a₅.',
+        goal: 'Lock exact value a₅',
+        h1: 'Roots are r = 3 and r = 2, giving aₙ = A·3ⁿ + B·2ⁿ.',
+        h2: 'Matching a₁ = 1, a₂ = 5 yields aₙ = 3ⁿ − 2ⁿ ⇒ a₅ = 211.',
+        deriv: 'aₙ = 3ⁿ − 2ⁿ ⇒ a₅ = 243 − 32 = 211'
+      },
+      gen: (N) => { const s = [1, 5]; for (let i = 2; i < N; i++) s.push(5*s[i-1] - 6*s[i-2]); return s; }
+    },
+    {
+      id: 'L4-3', tier: 'L4', par: 2, viz: 'cobweb', nMax: 14, targetN: 14, answer: 0.6, tol: 1e-3,
+      cobweb: { f: x => 2.5 * x * (1 - x), a1: 0.2, xMin: 0, xMax: 1.05, fixed: 0.6 },
+      zh: {
+        title: '逻辑斯蒂螺旋不动点',
+        formula: 'a₁ = 0.2,  aₙ₊₁ = 2.5·aₙ(1 − aₙ)   ⇒   求非零稳定不动点 x*',
+        desc: '生态种群递推抛物线在 r = 2.5 处呈阻尼蛛网螺旋收敛。求抛物线与 y = x 的非零交点 x*（保留小数）。',
+        goal: '锁定稳定不动点 x*',
+        h1: '令 x = 2.5x(1 − x)，因 x ≠ 0，两边同除 x 得 1 = 2.5(1 − x)。',
+        h2: '1 − x = 0.4 ⇒ x* = 0.6，且 |f′(0.6)| = |2.5(1−1.2)| = 0.5 < 1 稳定吸引。',
+        deriv: 'x* = 1 − 1/2.5 = 0.6,  |f′(0.6)| = 0.5 < 1'
+      },
+      en: {
+        title: 'Logistic Spiral Fixed Point',
+        formula: 'a₁ = 0.2,  aₙ₊₁ = 2.5·aₙ(1 − aₙ)   ⇒   Find nonzero stable x*',
+        desc: 'At r = 2.5, the logistic map spirals inward onto its attracting fixed point. Lock x*.',
+        goal: 'Lock attracting fixed point x*',
+        h1: 'Solve x = 2.5x(1 − x) for x > 0 ⇒ 1 = 2.5(1 − x).',
+        h2: 'x* = 1 − 0.4 = 0.6 (stable since |f′(0.6)| = 0.5 < 1).',
+        deriv: 'x* = 1 − 1/2.5 = 0.6'
+      },
+      gen: (N) => { const s = [0.2]; for (let i = 1; i < N; i++) s.push(2.5*s[i-1]*(1 - s[i-1])); return s; }
+    },
+    {
+      id: 'L4-4', tier: 'L4', boss: true, par: 2, viz: 'cobweb', nMax: 12, targetN: 12, answer: 3, tol: 1e-6,
+      cobweb: { f: x => (5 * x + 6) / (x + 4), a1: 0, xMin: 0, xMax: 4.5, fixed: 3 },
+      zh: {
+        title: 'BOSS · 莫比乌斯双不动点压缩',
+        formula: 'a₁ = 0,  aₙ₊₁ = (5aₙ + 6) / (aₙ + 4)   ⇒   求吸引不动点 x*',
+        desc: '章节终极 Boss：分式线性变换存在两个不动点（一吸引、一排斥）。构造不动点方程并判定吸引点，锁定极限 x*。',
+        goal: '锁定吸引不动点 x*',
+        h1: '解不动点方程 x = (5x + 6)/(x + 4) ⇒ x² − x − 6 = 0，得两根 3 与 −2。',
+        h2: '因 a₁ = 0 > 0 且迭代恒正，构造 bₙ = (aₙ−3)/(aₙ+2) 满足 bₙ₊₁ = (2/7)bₙ → 0，故极限为 x* = 3。',
+        deriv: 'x² − x − 6 = 0 ⇒ x = 3 或 −2;  bₙ₊₁ = (2/7)bₙ → 0 ⇒ lim aₙ = 3'
+      },
+      en: {
+        title: 'BOSS · Möbius Fixed-Point Contraction',
+        formula: 'a₁ = 0,  aₙ₊₁ = (5aₙ + 6) / (aₙ + 4)   ⇒   Find attracting x*',
+        desc: 'Chapter Boss: solve the Möbius fixed-point quadratic and identify the attracting fixed point x* for a₁ = 0.',
+        goal: 'Lock attracting fixed point x*',
+        h1: 'x(x + 4) = 5x + 6 ⇒ x² − x − 6 = 0 ⇒ x = 3 or −2.',
+        h2: 'bₙ = (aₙ−3)/(aₙ+2) satisfies bₙ₊₁ = (2/7)bₙ → 0, so aₙ → 3.',
+        deriv: '(aₙ₊₁−3)/(aₙ₊₁+2) = (2/7)·(aₙ−3)/(aₙ+2) ⇒ x* = 3'
+      },
+      gen: (N) => { const s = [0]; for (let i = 1; i < N; i++) s.push((5*s[i-1] + 6) / (s[i-1] + 4)); return s; }
+    }
+  ];
+
+  const CODEX = [
+    { zh: ['等差通项与求和', 'aₙ = a₁ + (n−1)d,  Sₙ = n(a₁+aₙ)/2', '恒定一阶差分 Δaₙ = d；对称下标满足 m+n=p+q ⇒ aₘ+aₙ=aₚ+a_q。'],
+      en: ['Arithmetic Progression', 'aₙ = a₁ + (n−1)d,  Sₙ = n(a₁+aₙ)/2', 'Constant first difference Δaₙ = d; index symmetry m+n=p+q.'] },
+    { zh: ['等比通项与片段和', 'aₙ = a₁qⁿ⁻¹,  Sₙ = a₁(1−qⁿ)/(1−q)', '恒定相邻比 q；每 k 项片段和 Sₖ, S₂ₖ−Sₖ, S₃ₖ−S₂ₖ 仍成等比。'],
+      en: ['Geometric Progression', 'aₙ = a₁qⁿ⁻¹,  Sₙ = a₁(1−qⁿ)/(1−q)', 'Constant ratio q; consecutive k-term block sums remain geometric.'] },
+    { zh: ['由 Sₙ 反演 aₙ', 'a₁ = S₁;  aₙ = Sₙ − Sₙ₋₁ (n ≥ 2)', '务必检验 n = 1 是否能合并进 n ≥ 2 的表达式。'],
+      en: ['Recovering aₙ from Sₙ', 'a₁ = S₁;  aₙ = Sₙ − Sₙ₋₁ (n ≥ 2)', 'Always verify whether n = 1 matches the n ≥ 2 closed form.'] },
+    { zh: ['累加法与累乘法', 'aₙ = a₁ + ∑Δaₖ  |  aₙ = a₁·∏(aₖ₊₁/aₖ)', '适用于 aₙ₊₁ − aₙ = f(n) 或 aₙ₊₁ / aₙ = g(n) 型递推。'],
+      en: ['Telescoping Sums & Products', 'aₙ = a₁ + ∑Δaₖ  |  aₙ = a₁·∏(aₖ₊₁/aₖ)', 'Collapses variable-step additive or multiplicative recurrences.'] },
+    { zh: ['待定系数构造法', 'aₙ₊₁ = paₙ + r ⇒ aₙ₊₁ + c = p(aₙ + c)', '令 c = r/(p−1)，将非齐次线性递推平移为纯等比数列。'],
+      en: ['Shifted Linear Construction', 'aₙ₊₁ + c = p(aₙ + c), c = r/(p−1)', 'Shifts an affine recurrence into a pure geometric sequence.'] },
+    { zh: ['裂项相消法', '1/[n(n+k)] = (1/k)·[1/n − 1/(n+k)]', '将分式拆成相邻项之差，求和时中间项成对抵消。'],
+      en: ['Partial-Fraction Telescoping', '1/[n(n+k)] = (1/k)·[1/n − 1/(n+k)]', 'Cancels interior fractions in pairs, leaving only boundary terms.'] },
+    { zh: ['错位相减法', 'Sₙ − qSₙ = a₁ + d·(等比和) − aₙq', '专攻「等差 × 等比」混合通项求前 n 项和。'],
+      en: ['Shift-and-Subtract', 'Sₙ − qSₙ reduces AP×GP to GP sum', 'Standard method for arithmetico-geometric series ∑(an+b)qⁿ.'] },
+    { zh: ['不动点与蛛网收敛判据', 'x* = f(x*),  稳定吸引 ⇔ |f′(x*)| < 1', '蛛网图上 y=f(x) 与 y=x 交点为平衡态；导数绝对值小于 1 时吸引收敛。'],
+      en: ['Fixed Point & Cobweb Stability', 'x* = f(x*),  attracting ⇔ |f′(x*)| < 1', 'Cobweb staircase converges when the slope at x* has magnitude < 1.'] }
+  ];
+
+  // State
+  let lang = 'zh';
+  let muted = false;
+  let audioCtx = null;
+  let mode = 'campaign'; // 'campaign' | 'sandbox'
+  let vizMode = 'stem';  // 'stem' | 'cobweb'
+  let phase = 'start';   // 'start' | 'playing' | 'paused' | 'won' | 'lost'
+  let levelIdx = 0;
+  let probeN = 1;
+  let attempts = 0;
+  let hintsUsed = 0;
+  let animTimer = null;
+  let seed = 702026;
+  let rng = mulberry32(seed);
+
+  let sandbox = { family: 'linear', a1: 1.0, p1: 0.6, p2: 3.0, n: 12 };
+
+  // Persistence
+  let saveData = { stars: {}, bestSteps: {}, recentRuns: [] };
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          saveData.stars = parsed.stars || {};
+          saveData.bestSteps = parsed.bestSteps || {};
+          saveData.recentRuns = Array.isArray(parsed.recentRuns) ? parsed.recentRuns.slice(0, 5) : [];
+        }
+      }
+    } catch (_) {}
+  }
+  function persistSave() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch (_) {}
+  }
+
+  // Web Audio
+  function playTone(freq, dur = 0.09, type = 'sine', vol = 0.08) {
+    if (muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  function sfxWin() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.14, 'triangle', 0.09), i * 75)); }
+  function sfxErr() { playTone(190, 0.16, 'sawtooth', 0.07); }
+  function sfxTick() { playTone(440 + probeN * 18, 0.045, 'sine', 0.05); }
+
+  // Sequence computation
+  function getActiveSeries() {
+    if (mode === 'campaign') {
+      const lv = LEVELS[levelIdx];
+      const seq = lv.gen(lv.nMax);
+      return { seq, cobweb: lv.cobweb || null, targetN: lv.targetN, nMax: lv.nMax };
+    }
+    const N = sandbox.n;
+    const seq = [sandbox.a1];
+    let cb = null;
+    if (sandbox.family === 'arith') {
+      for (let i = 1; i < N; i++) seq.push(sandbox.a1 + i * sandbox.p1);
+      cb = { f: x => x + sandbox.p1, a1: sandbox.a1, xMin: Math.min(...seq) - 2, xMax: Math.max(...seq) + 2, fixed: null };
+    } else if (sandbox.family === 'geom') {
+      for (let i = 1; i < N; i++) seq.push(seq[i-1] * sandbox.p1);
+      cb = { f: x => sandbox.p1 * x, a1: sandbox.a1, xMin: Math.min(0, ...seq) - 1, xMax: Math.max(2, ...seq) + 1, fixed: 0 };
+    } else if (sandbox.family === 'linear') {
+      for (let i = 1; i < N; i++) seq.push(sandbox.p1 * seq[i-1] + sandbox.p2);
+      const fp = Math.abs(1 - sandbox.p1) > 1e-6 ? sandbox.p2 / (1 - sandbox.p1) : null;
+      const mn = Math.min(...seq, fp ?? seq[0]) - 1.5;
+      const mx = Math.max(...seq, fp ?? seq[0]) + 1.5;
+      cb = { f: x => sandbox.p1 * x + sandbox.p2, a1: sandbox.a1, xMin: mn, xMax: mx, fixed: fp };
+    } else if (sandbox.family === 'logistic') {
+      const a0 = Math.max(0.02, Math.min(0.98, Math.abs(sandbox.a1) > 1 ? 0.2 : Math.abs(sandbox.a1) || 0.2));
+      seq[0] = a0;
+      const r = Math.max(0.2, Math.min(4.0, Math.abs(sandbox.p1)));
+      for (let i = 1; i < N; i++) seq.push(r * seq[i-1] * (1 - seq[i-1]));
+      const fp = r > 1 ? 1 - 1 / r : 0;
+      cb = { f: x => r * x * (1 - x), a1: a0, xMin: 0, xMax: 1.05, fixed: fp };
+    } else {
+      const p = sandbox.p1, r = sandbox.p2;
+      for (let i = 1; i < N; i++) {
+        const denom = seq[i-1] + 4;
+        seq.push(Math.abs(denom) < 1e-4 ? seq[i-1] : (p * seq[i-1] + r) / denom);
+      }
+      // x^2 + (4-p)x - r = 0
+      const disc = (4 - p) * (4 - p) + 4 * r;
+      const fp = disc >= 0 ? (-(4 - p) + Math.sqrt(disc)) / 2 : null;
+      const mn = Math.min(0, ...seq, fp ?? 0) - 0.5;
+      const mx = Math.max(2, ...seq, fp ?? 2) + 0.8;
+      cb = { f: x => (p * x + r) / (x + 4), a1: sandbox.a1, xMin: mn, xMax: mx, fixed: fp };
+    }
+    return { seq, cobweb: cb, targetN: N, nMax: N };
+  }
+
+  function fmt(v) {
+    if (!Number.isFinite(v)) return '∞';
+    if (Math.abs(v) >= 1e5) return v.toExponential(2);
+    if (Math.abs(v - Math.round(v)) < 1e-7) return String(Math.round(v));
+    return Number(v.toFixed(4)).toString();
+  }
+
+  // DOM refs
+  const $ = id => document.getElementById(id);
+  const mainCanvas = $('mainCanvas');
+  const subCanvas = $('subCanvas');
+  const mctx = mainCanvas.getContext('2d');
+  const sctx = subCanvas.getContext('2d');
+
+  function drawAll() {
+    const { seq, cobweb, targetN } = getActiveSeries();
+    const partials = [];
+    let acc = 0;
+    for (let i = 0; i < seq.length; i++) { acc += seq[i]; partials.push(acc); }
+    const idx = Math.max(0, Math.min(seq.length - 1, probeN - 1));
+
+    // Update HUD metrics
+    $('probeNVal').textContent = String(probeN);
+    $('probeSlider').max = String(seq.length);
+    $('probeSlider').value = String(probeN);
+    $('mvAn').textContent = fmt(seq[idx]);
+    $('mvSn').textContent = fmt(partials[idx]);
+    const diff = idx + 1 < seq.length ? seq[idx + 1] - seq[idx] : (idx > 0 ? seq[idx] - seq[idx - 1] : 0);
+    $('mvDiff').textContent = fmt(diff);
+    const ratio = idx + 1 < seq.length && Math.abs(seq[idx]) > 1e-9
+      ? seq[idx + 1] / seq[idx]
+      : (cobweb && cobweb.fixed !== null ? cobweb.fixed : NaN);
+    $('mvRatio').textContent = Number.isFinite(ratio) ? fmt(ratio) : '—';
+
+    // Update table
+    const tbody = $('termTableBody');
+    tbody.innerHTML = '';
+    for (let i = 0; i < seq.length; i++) {
+      const tr = document.createElement('tr');
+      if (i === idx) tr.className = 'active-row';
+      const d = i + 1 < seq.length ? fmt(seq[i+1] - seq[i]) : '—';
+      const r = i + 1 < seq.length && Math.abs(seq[i]) > 1e-9 ? fmt(seq[i+1] / seq[i]) : '—';
+      tr.innerHTML = `<td>${i+1}</td><td>${fmt(seq[i])}</td><td>${fmt(partials[i])}</td><td>${d}</td><td>${r}</td>`;
+      tr.style.cursor = 'pointer';
+      tr.onclick = () => { probeN = i + 1; sfxTick(); drawAll(); };
+      tbody.appendChild(tr);
+    }
+
+    // Draw Main Canvas
+    if (vizMode === 'cobweb' && cobweb) {
+      drawCobweb(seq, cobweb, idx);
+      $('vizBadge').textContent = 'Cobweb y=f(x)';
+    } else {
+      drawStemAndSum(seq, partials, idx, targetN);
+      $('vizBadge').textContent = 'Stem aₙ + Sum Sₙ';
+    }
+    drawSubSpectrum(seq, idx);
+  }
+
+  function drawStemAndSum(seq, partials, activeIdx, targetN) {
+    const W = mainCanvas.width, H = mainCanvas.height;
+    mctx.clearRect(0, 0, W, H);
+    const pad = { l: 58, r: 58, t: 28, b: 36 };
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+    // Grid
+    mctx.strokeStyle = 'rgba(138,164,200,0.12)';
+    mctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + (ph * i) / 4;
+      mctx.beginPath(); mctx.moveTo(pad.l, y); mctx.lineTo(W - pad.r, y); mctx.stroke();
+    }
+
+    const aMin = Math.min(0, ...seq), aMax = Math.max(1, ...seq);
+    const sMin = Math.min(0, ...partials), sMax = Math.max(1, ...partials);
+    const aSpan = Math.max(1e-6, aMax - aMin);
+    const sSpan = Math.max(1e-6, sMax - sMin);
+    const xOf = i => pad.l + (seq.length === 1 ? pw / 2 : (pw * i) / (seq.length - 1));
+    const yA = v => pad.t + ph - ((v - aMin) / aSpan) * ph;
+    const yS = v => pad.t + ph - ((v - sMin) / sSpan) * ph;
+
+    // Zero line for a_n
+    const y0 = yA(0);
+    mctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    mctx.beginPath(); mctx.moveTo(pad.l, y0); mctx.lineTo(W - pad.r, y0); mctx.stroke();
+
+    // Partial sum curve (amber)
+    mctx.strokeStyle = '#fbbf24';
+    mctx.lineWidth = 2.4;
+    mctx.beginPath();
+    partials.forEach((sv, i) => {
+      const x = xOf(i), y = yS(sv);
+      if (i === 0) mctx.moveTo(x, y); else mctx.lineTo(x, y);
+    });
+    mctx.stroke();
+
+    // Stems for a_n (cyan)
+    seq.forEach((av, i) => {
+      const x = xOf(i), y = yA(av);
+      const isAct = i === activeIdx;
+      const isTgt = (i + 1) === targetN;
+      mctx.strokeStyle = isAct ? '#34d399' : (isTgt ? '#a78bfa' : 'rgba(56,189,248,0.65)');
+      mctx.lineWidth = isAct ? 3.5 : 2;
+      mctx.beginPath(); mctx.moveTo(x, y0); mctx.lineTo(x, y); mctx.stroke();
+
+      mctx.fillStyle = isAct ? '#34d399' : (isTgt ? '#a78bfa' : '#38bdf8');
+      mctx.beginPath(); mctx.arc(x, y, isAct ? 6.5 : 4.5, 0, Math.PI * 2); mctx.fill();
+
+      // Sum dot
+      mctx.fillStyle = '#fbbf24';
+      mctx.beginPath(); mctx.arc(x, yS(partials[i]), isAct ? 5 : 3.2, 0, Math.PI * 2); mctx.fill();
+
+      // X axis label
+      mctx.fillStyle = isAct ? '#34d399' : '#8aa4c8';
+      mctx.font = isAct ? 'bold 12px sans-serif' : '11px sans-serif';
+      mctx.textAlign = 'center';
+      mctx.fillText('n=' + (i + 1), x, H - 12);
+    });
+
+    // Axis legends
+    mctx.textAlign = 'left';
+    mctx.fillStyle = '#38bdf8'; mctx.font = 'bold 12px sans-serif';
+    mctx.fillText('● aₙ (' + fmt(aMax) + ')', pad.l, 18);
+    mctx.textAlign = 'right';
+    mctx.fillStyle = '#fbbf24';
+    mctx.fillText('━ Sₙ (' + fmt(sMax) + ')', W - pad.r, 18);
+  }
+
+  function drawCobweb(seq, cb, activeIdx) {
+    const W = mainCanvas.width, H = mainCanvas.height;
+    mctx.clearRect(0, 0, W, H);
+    const pad = 42;
+    const size = Math.min(W - pad * 2, H - pad * 2);
+    const ox = (W - size) / 2, oy = pad;
+    const span = Math.max(1e-4, cb.xMax - cb.xMin);
+    const toX = v => ox + ((v - cb.xMin) / span) * size;
+    const toY = v => oy + size - ((v - cb.xMin) / span) * size;
+
+    // Frame & grid
+    mctx.strokeStyle = 'rgba(138,164,200,0.16)';
+    mctx.strokeRect(ox, oy, size, size);
+    for (let i = 1; i < 4; i++) {
+      const t = (size * i) / 4;
+      mctx.beginPath(); mctx.moveTo(ox + t, oy); mctx.lineTo(ox + t, oy + size); mctx.stroke();
+      mctx.beginPath(); mctx.moveTo(ox, oy + t); mctx.lineTo(ox + size, oy + t); mctx.stroke();
+    }
+
+    // y = x diagonal (amber dashed)
+    mctx.save();
+    mctx.strokeStyle = 'rgba(251,191,36,0.75)';
+    mctx.setLineDash([6, 5]);
+    mctx.lineWidth = 1.8;
+    mctx.beginPath(); mctx.moveTo(ox, oy + size); mctx.lineTo(ox + size, oy); mctx.stroke();
+    mctx.restore();
+
+    // y = f(x) curve (cyan)
+    mctx.save();
+    mctx.beginPath(); mctx.rect(ox, oy, size, size); mctx.clip();
+    mctx.strokeStyle = '#38bdf8';
+    mctx.lineWidth = 2.6;
+    mctx.beginPath();
+    let started = false;
+    for (let i = 0; i <= 160; i++) {
+      const x = cb.xMin + (span * i) / 160;
+      const y = cb.f(x);
+      if (!Number.isFinite(y)) { started = false; continue; }
+      const px = toX(x), py = toY(y);
+      if (!started) { mctx.moveTo(px, py); started = true; } else mctx.lineTo(px, py);
+    }
+    mctx.stroke();
+
+    // Cobweb path up to activeIdx
+    mctx.strokeStyle = '#34d399';
+    mctx.lineWidth = 2;
+    mctx.beginPath();
+    const x0 = seq[0];
+    mctx.moveTo(toX(x0), toY(cb.xMin));
+    for (let i = 0; i < Math.min(activeIdx + 1, seq.length - 1); i++) {
+      const cur = seq[i], nxt = seq[i + 1];
+      mctx.lineTo(toX(cur), toY(nxt));
+      mctx.lineTo(toX(nxt), toY(nxt));
+    }
+    mctx.stroke();
+
+    // Fixed point halo
+    if (cb.fixed !== null && Number.isFinite(cb.fixed) && cb.fixed >= cb.xMin && cb.fixed <= cb.xMax) {
+      const fx = toX(cb.fixed), fy = toY(cb.fixed);
+      mctx.strokeStyle = '#a78bfa';
+      mctx.lineWidth = 2;
+      mctx.beginPath(); mctx.arc(fx, fy, 8, 0, Math.PI * 2); mctx.stroke();
+      mctx.fillStyle = '#a78bfa';
+      mctx.beginPath(); mctx.arc(fx, fy, 3.5, 0, Math.PI * 2); mctx.fill();
+    }
+
+    // Active probe dot
+    const ax = toX(seq[activeIdx]), ay = toY(seq[activeIdx]);
+    mctx.fillStyle = '#fb7185';
+    mctx.beginPath(); mctx.arc(ax, ay, 5.5, 0, Math.PI * 2); mctx.fill();
+    mctx.restore();
+
+    // Labels
+    mctx.fillStyle = '#38bdf8'; mctx.font = 'bold 12px sans-serif'; mctx.textAlign = 'left';
+    mctx.fillText('━ y = f(x)', 16, 22);
+    mctx.fillStyle = '#fbbf24'; mctx.fillText('┄ y = x', 105, 22);
+    mctx.fillStyle = '#34d399'; mctx.fillText('━ Cobweb (n=' + (activeIdx + 1) + ')', 180, 22);
+    mctx.fillStyle = '#8aa4c8'; mctx.font = '11px sans-serif'; mctx.textAlign = 'center';
+    mctx.fillText('[' + fmt(cb.xMin) + ', ' + fmt(cb.xMax) + ']', W / 2, H - 10);
+  }
+
+  function drawSubSpectrum(seq, activeIdx) {
+    const W = subCanvas.width, H = subCanvas.height;
+    sctx.clearRect(0, 0, W, H);
+    const pad = { l: 54, r: 54, t: 24, b: 26 };
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+    const diffs = [];
+    const ratios = [];
+    for (let i = 0; i < seq.length - 1; i++) {
+      diffs.push(seq[i + 1] - seq[i]);
+      ratios.push(Math.abs(seq[i]) > 1e-9 ? seq[i + 1] / seq[i] : NaN);
+    }
+    if (!diffs.length) return;
+
+    const dMin = Math.min(0, ...diffs), dMax = Math.max(1e-3, ...diffs);
+    const dSpan = Math.max(1e-6, dMax - dMin);
+    const y0 = pad.t + ph - ((0 - dMin) / dSpan) * ph;
+
+    sctx.strokeStyle = 'rgba(255,255,255,0.2)';
+    sctx.beginPath(); sctx.moveTo(pad.l, y0); sctx.lineTo(W - pad.r, y0); sctx.stroke();
+
+    const barW = Math.max(10, Math.min(34, (pw / diffs.length) * 0.52));
+    diffs.forEach((d, i) => {
+      const cx = pad.l + (diffs.length === 1 ? pw / 2 : (pw * i) / (diffs.length - 1));
+      const y = pad.t + ph - ((d - dMin) / dSpan) * ph;
+      sctx.fillStyle = i === activeIdx ? '#34d399' : 'rgba(52,211,153,0.48)';
+      sctx.fillRect(cx - barW / 2, Math.min(y, y0), barW, Math.max(2, Math.abs(y - y0)));
+      sctx.fillStyle = '#8aa4c8'; sctx.font = '10px sans-serif'; sctx.textAlign = 'center';
+      sctx.fillText('Δ' + (i + 1), cx, H - 8);
+    });
+
+    // Overlay ratios (rose line)
+    const validR = ratios.filter(Number.isFinite);
+    if (validR.length) {
+      const rMin = Math.min(...validR) - 0.5, rMax = Math.max(...validR) + 0.5;
+      const rSpan = Math.max(1e-4, rMax - rMin);
+      sctx.strokeStyle = '#fb7185';
+      sctx.lineWidth = 2;
+      sctx.beginPath();
+      let st = false;
+      ratios.forEach((r, i) => {
+        if (!Number.isFinite(r)) { st = false; return; }
+        const cx = pad.l + (diffs.length === 1 ? pw / 2 : (pw * i) / (diffs.length - 1));
+        const ry = pad.t + ph - ((r - rMin) / rSpan) * ph;
+        if (!st) { sctx.moveTo(cx, ry); st = true; } else sctx.lineTo(cx, ry);
+      });
+      sctx.stroke();
+    }
+
+    sctx.font = 'bold 11px sans-serif'; sctx.textAlign = 'left';
+    sctx.fillStyle = '#34d399'; sctx.fillText('▮ Δaₙ = aₙ₊₁ − aₙ', pad.l, 15);
+    sctx.textAlign = 'right';
+    sctx.fillStyle = '#fb7185'; sctx.fillText('━ aₙ₊₁ / aₙ', W - pad.r, 15);
+  }
+
+  // UI Rendering
+  function renderLevel() {
+    const lv = LEVELS[levelIdx];
+    const t = lv[lang];
+    $('lvlCode').textContent = lv.id;
+    $('lvlTitle').textContent = t.title;
+    $('lvlFormula').textContent = t.formula;
+    $('lvlDesc').textContent = t.desc;
+    $('lvlGoalText').textContent = t.goal;
+    $('attemptCounter').textContent = lang === 'zh' ? `尝试：${attempts} / ${MAX_ATTEMPTS}` : `Tries: ${attempts} / ${MAX_ATTEMPTS}`;
+    $('parDisplay').textContent = lang === 'zh' ? `三星标准 ≤ ${lv.par} 次锁定` : `3★ Par ≤ ${lv.par} lock(s)`;
+
+    const tb = $('tierBadge');
+    tb.className = 'badge ' + (lv.boss ? 'boss' : lv.tier.toLowerCase());
+    tb.textContent = lv.boss ? 'BOSS' : lv.tier;
+
+    vizMode = lv.viz === 'cobweb' ? 'cobweb' : 'stem';
+    updateVizButtons();
+    probeN = Math.min(lv.nMax, lv.viz === 'cobweb' ? 5 : 1);
+    $('answerInput').value = '';
+    $('feedbackBanner').className = 'feedback-banner';
+    $('hintBox').className = 'hint-box';
+    drawAll();
+    renderStats();
+  }
+
+  function updateVizButtons() {
+    $('btnModeStem').classList.toggle('primary', vizMode === 'stem');
+    $('btnModeCobweb').classList.toggle('primary', vizMode === 'cobweb');
+  }
+
+  function renderStats() {
+    let totalStars = 0, cleared = 0;
+    LEVELS.forEach(l => {
+      const s = saveData.stars[l.id] || 0;
+      if (s > 0) { cleared++; totalStars += s; }
+    });
+    $('statsBanner').textContent = lang === 'zh'
+      ? `总星数 ${totalStars} / ${LEVELS.length * 3} · 已通关 ${cleared} / ${LEVELS.length}`
+      : `Stars ${totalStars} / ${LEVELS.length * 3} · Cleared ${cleared} / ${LEVELS.length}`;
+    renderRuns();
+  }
+
+  function renderRuns() {
+    const c = $('runsContainer');
+    if (!saveData.recentRuns.length) {
+      c.innerHTML = `<div style="font-size:12px;color:var(--muted)">${lang === 'zh' ? '尚无结算记录，完成任意关卡后自动写入本地存档。' : 'No runs recorded yet. Complete any level to auto-save.'}</div>`;
+      return;
+    }
+    c.innerHTML = '<div class="runs-list">' + saveData.recentRuns.map(r => {
+      const st = r.won ? '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars) : (lang === 'zh' ? '未通过' : 'Fail');
+      return `<div class="run-row"><span><strong>${r.levelId}</strong> · ${r.title}</span><span class="stars">${st}</span><span style="color:var(--muted)">${r.attempts} ${lang === 'zh' ? '次' : 'tries'}</span></div>`;
+    }).join('') + '</div>';
+  }
+
+  function renderLevelGrid() {
+    const g = $('levelGrid');
+    g.innerHTML = '';
+    LEVELS.forEach((lv, i) => {
+      const st = saveData.stars[lv.id] || 0;
+      const btn = document.createElement('button');
+      btn.className = 'lvl-tile' + (i === levelIdx ? ' current' : '') + (st > 0 ? ' cleared' : '');
+      btn.innerHTML = `<div class="lvl-top"><span class="badge ${lv.boss ? 'boss' : lv.tier.toLowerCase()}">${lv.id}</span><span class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span></div><div class="lvl-name">${lv[lang].title}</div>`;
+      btn.onclick = () => {
+        mode = 'campaign';
+        applyModeUI();
+        levelIdx = i;
+        attempts = 0; hintsUsed = 0; phase = 'playing';
+        $('levelsOverlay').classList.remove('show');
+        renderLevel();
+      };
+      g.appendChild(btn);
+    });
+  }
+
+  function renderCodex() {
+    $('codexList').innerHTML = CODEX.map(item => {
+      const [h, f, d] = item[lang];
+      return `<div class="codex-item"><h4>${h}</h4><code>${f}</code><p>${d}</p></div>`;
+    }).join('');
+  }
+
+  function updateSandboxSummary() {
+    const { seq, cobweb } = getActiveSeries();
+    const sum = seq.reduce((a, b) => a + b, 0);
+    const last = seq[seq.length - 1];
+    let fpText = lang === 'zh' ? '无有限不动点' : 'No finite fixed point';
+    if (cobweb && cobweb.fixed !== null && Number.isFinite(cobweb.fixed)) {
+      const eps = 1e-4;
+      const deriv = (cobweb.f(cobweb.fixed + eps) - cobweb.f(cobweb.fixed - eps)) / (2 * eps);
+      const stable = Math.abs(deriv) < 1;
+      fpText = lang === 'zh'
+        ? `理论不动点 x* = ${fmt(cobweb.fixed)}，|f′(x*)| ≈ ${fmt(Math.abs(deriv))}（${stable ? '稳定吸引' : '不稳定排斥'}）`
+        : `Fixed point x* = ${fmt(cobweb.fixed)}, |f′(x*)| ≈ ${fmt(Math.abs(deriv))} (${stable ? 'Attracting' : 'Repelling'})`;
+    }
+    $('sbSummary').innerHTML = lang === 'zh'
+      ? `末项 a<sub>${seq.length}</sub> = <strong>${fmt(last)}</strong> ｜ 累计和 S<sub>${seq.length}</sub> = <strong>${fmt(sum)}</strong><br>${fpText}`
+      : `Term a<sub>${seq.length}</sub> = <strong>${fmt(last)}</strong> | Sum S<sub>${seq.length}</sub> = <strong>${fmt(sum)}</strong><br>${fpText}`;
+  }
+
+  function applyModeUI() {
+    const isSb = mode === 'sandbox';
+    $('campaignCard').style.display = isSb ? 'none' : 'block';
+    $('sandboxCard').classList.toggle('active', isSb);
+    $('btnCampaign').classList.toggle('active', !isSb);
+    $('btnSandbox').classList.toggle('active', isSb);
+    if (isSb) {
+      $('sbA1Val').textContent = fmt(sandbox.a1);
+      $('sbP1Val').textContent = fmt(sandbox.p1);
+      $('sbP2Val').textContent = fmt(sandbox.p2);
+      $('sbNVal').textContent = String(sandbox.n);
+      $('sbP2Wrap').style.display = (sandbox.family === 'linear' || sandbox.family === 'mobius') ? 'flex' : 'none';
+      probeN = sandbox.n;
+      updateSandboxSummary();
+      drawAll();
+    } else {
+      renderLevel();
+    }
+  }
+
+  // Answer Submission
+  function submitAnswer(valRaw) {
+    if (mode !== 'campaign' || (phase !== 'playing' && phase !== 'start')) return { ok: false, reason: 'not_playing' };
+    phase = 'playing';
+    const val = typeof valRaw === 'number' ? valRaw : parseFloat($('answerInput').value);
+    if (!Number.isFinite(val)) {
+      showFeedback('err', lang === 'zh' ? '请先输入有效数值。' : 'Please enter a valid number.');
+      return { ok: false, reason: 'nan' };
+    }
+    attempts++;
+    const lv = LEVELS[levelIdx];
+    $('attemptCounter').textContent = lang === 'zh' ? `尝试：${attempts} / ${MAX_ATTEMPTS}` : `Tries: ${attempts} / ${MAX_ATTEMPTS}`;
+    const err = Math.abs(val - lv.answer);
+    if (err <= lv.tol) {
+      const stars = (attempts <= lv.par && hintsUsed === 0) ? 3 : (attempts <= lv.par + 1 ? 2 : 1);
+      saveData.stars[lv.id] = Math.max(saveData.stars[lv.id] || 0, stars);
+      saveData.bestSteps[lv.id] = Math.min(saveData.bestSteps[lv.id] || 99, attempts);
+      saveData.recentRuns.unshift({ levelId: lv.id, title: lv[lang].title, won: true, stars, attempts, ts: Date.now() });
+      saveData.recentRuns = saveData.recentRuns.slice(0, 5);
+      persistSave();
+      phase = 'won';
+      sfxWin();
+      showResult(true, stars);
+      renderStats();
+      return { ok: true, won: true, stars };
+    }
+    sfxErr();
+    if (attempts >= MAX_ATTEMPTS) {
+      saveData.recentRuns.unshift({ levelId: lv.id, title: lv[lang].title, won: false, stars: 0, attempts, ts: Date.now() });
+      saveData.recentRuns = saveData.recentRuns.slice(0, 5);
+      persistSave();
+      phase = 'lost';
+      showResult(false, 0);
+      renderStats();
+      return { ok: false, lost: true };
+    }
+    const dir = val < lv.answer
+      ? (lang === 'zh' ? '偏小' : 'too low')
+      : (lang === 'zh' ? '偏大' : 'too high');
+    showFeedback('err', lang === 'zh'
+      ? `锁定值 ${fmt(val)} ${dir}（剩余 ${MAX_ATTEMPTS - attempts} 次机会）。可拖动探针 n 或切换蛛网图观察趋势。`
+      : `Value ${fmt(val)} is ${dir} (${MAX_ATTEMPTS - attempts} tries left). Scrub probe n or toggle Cobweb view.`);
+    return { ok: false, dir };
+  }
+
+  function showFeedback(cls, msg) {
+    const fb = $('feedbackBanner');
+    fb.className = 'feedback-banner show ' + cls;
+    fb.textContent = msg;
+  }
+
+  function showResult(won, stars) {
+    const lv = LEVELS[levelIdx];
+    $('resHeading').textContent = won
+      ? (lang === 'zh' ? `${lv.id} 关卡突破！` : `${lv.id} Cleared!`)
+      : (lang === 'zh' ? `${lv.id} 锁定超限` : `${lv.id} Out of Tries`);
+    $('resStars').textContent = won ? ('★'.repeat(stars) + '☆'.repeat(3 - stars)) : '☆☆☆';
+    $('resSummary').textContent = won
+      ? (lang === 'zh' ? `你用 ${attempts} 次锁定精确解 ${fmt(lv.answer)}，获得 ${stars} 星评价！` : `Locked exact value ${fmt(lv.answer)} in ${attempts} try(s) for ${stars} star(s)!`)
+      : (lang === 'zh' ? `本关正确解为 ${fmt(lv.answer)}。查看下方解析后点击重玩即可再次挑战。` : `Exact value is ${fmt(lv.answer)}. Review the derivation below and retry.`);
+    $('resDerivation').textContent = lv[lang].deriv;
+    $('btnNextLvl').style.display = (won && levelIdx < LEVELS.length - 1) ? 'inline-block' : 'none';
+    $('resultOverlay').classList.add('show');
+  }
+
+  function applyLang() {
+    const zh = lang === 'zh';
+    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    $('backLink').textContent = zh ? '← 返回图谱' : '← Graph Hub';
+    $('appTitle').textContent = zh ? '数列通项、裂项求和与蛛网迭代工坊' : 'Sequences, Telescoping & Cobweb Lab';
+    $('appSub').textContent = zh ? '节点 #70 · m-g11s2-01 · 18 关深度战役 + 自由沙盒' : 'Node #70 · m-g11s2-01 · 18 Levels + Free Sandbox';
+    $('btnCampaign').textContent = zh ? '战役 (18)' : 'Campaign (18)';
+    $('btnSandbox').textContent = zh ? '自由沙盒' : 'Sandbox';
+    $('btnLevels').textContent = zh ? '选关' : 'Levels';
+    $('btnCodex').textContent = zh ? '法则典' : 'Codex';
+    $('btnPause').textContent = zh ? '暂停' : 'Pause';
+    $('btnLang').textContent = zh ? 'EN' : '中文';
+    $('vizTitle').textContent = zh ? '实时离散序列与蛛网相位图' : 'Live Sequence & Cobweb Phase Portrait';
+    $('btnModeStem').textContent = zh ? '通项与前n项和' : 'Stem & Sₙ';
+    $('btnModeCobweb').textContent = zh ? '蛛网迭代图' : 'Cobweb Map';
+    $('btnAnimCobweb').textContent = zh ? '▶ 步进演化' : '▶ Animate';
+    $('tableTitle').textContent = zh ? '序列采样观察表（点击行定位探针）' : 'Sequence Sampling Table (Click row to probe)';
+    $('btnSubmit').textContent = zh ? '锁定验证' : 'Lock Answer';
+    $('btnHint1').textContent = zh ? '💡 一级提示（结构直觉）' : '💡 Hint 1 (Intuition)';
+    $('btnHint2').textContent = zh ? '📐 二级提示（解析公式）' : '📐 Hint 2 (Formula)';
+    $('btnRetry').textContent = zh ? '↺ 重置本关' : '↺ Retry';
+    $('runsTitle').textContent = zh ? '最近 5 次结算记录（自动存档）' : 'Recent 5 Runs (Auto-Saved)';
+    $('btnClearSave').textContent = zh ? '清空存档' : 'Clear Save';
+    $('startHeading').textContent = zh ? '数列通项、裂项求和与蛛网迭代工坊' : 'Sequences, Telescoping & Cobweb Lab';
+    $('btnStartPlay').textContent = zh ? '开始 18 关深度战役' : 'Start 18-Level Campaign';
+    $('btnStartSandbox').textContent = zh ? '先进入自由沙盒' : 'Open Free Sandbox';
+    $('pauseHeading').textContent = zh ? '仿真已暂停' : 'Simulation Paused';
+    $('btnResume').textContent = zh ? '继续挑战' : 'Resume';
+    $('btnPauseRetry').textContent = zh ? '重玩本关' : 'Retry Level';
+    $('btnPauseLevels').textContent = zh ? '打开选关' : 'Level Map';
+    $('btnNextLvl').textContent = zh ? '下一关 →' : 'Next Level →';
+    $('btnResRetry').textContent = zh ? '再挑战一次' : 'Retry';
+    $('btnResLevels').textContent = zh ? '返回选关' : 'Levels';
+    $('levelsHeading').textContent = zh ? '18 关递进战役地图（L1 – L4）' : '18-Level Campaign Map (L1 – L4)';
+    $('codexHeading').textContent = zh ? '数列与递推八大核心法则典' : '8 Core Laws of Sequences & Recurrences';
+    renderCodex();
+    applyModeUI();
+  }
+
+  // Event Wiring
+  $('btnStartPlay').onclick = () => { $('startOverlay').classList.remove('show'); mode = 'campaign'; phase = 'playing'; applyModeUI(); playTone(520, 0.08); };
+  $('btnStartSandbox').onclick = () => { $('startOverlay').classList.remove('show'); mode = 'sandbox'; phase = 'playing'; vizMode = 'cobweb'; updateVizButtons(); applyModeUI(); playTone(520, 0.08); };
+  $('btnCampaign').onclick = () => { mode = 'campaign'; phase = 'playing'; applyModeUI(); };
+  $('btnSandbox').onclick = () => { mode = 'sandbox'; phase = 'playing'; applyModeUI(); };
+  $('btnLevels').onclick = () => { renderLevelGrid(); $('levelsOverlay').classList.add('show'); };
+  $('btnCloseLevels').onclick = () => $('levelsOverlay').classList.remove('show');
+  $('btnCodex').onclick = () => { renderCodex(); $('codexOverlay').classList.add('show'); };
+  $('btnCloseCodex').onclick = () => $('codexOverlay').classList.remove('show');
+  $('btnPause').onclick = () => { if (phase === 'playing') { phase = 'paused'; $('pauseOverlay').classList.add('show'); } };
+  $('btnResume').onclick = () => { phase = 'playing'; $('pauseOverlay').classList.remove('show'); };
+  $('btnPauseRetry').onclick = () => { $('pauseOverlay').classList.remove('show'); attempts = 0; hintsUsed = 0; phase = 'playing'; renderLevel(); };
+  $('btnPauseLevels').onclick = () => { $('pauseOverlay').classList.remove('show'); renderLevelGrid(); $('levelsOverlay').classList.add('show'); };
+  $('btnMute').onclick = () => { muted = !muted; $('btnMute').textContent = muted ? '🔇' : '🔊'; };
+  $('btnLang').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; applyLang(); };
+
+  $('btnModeStem').onclick = () => { vizMode = 'stem'; updateVizButtons(); drawAll(); };
+  $('btnModeCobweb').onclick = () => { vizMode = 'cobweb'; updateVizButtons(); drawAll(); };
+  $('btnAnimCobweb').onclick = () => {
+    if (animTimer) { clearInterval(animTimer); animTimer = null; return; }
+    const { nMax } = getActiveSeries();
+    probeN = 1; drawAll();
+    animTimer = setInterval(() => {
+      probeN++;
+      sfxTick();
+      drawAll();
+      if (probeN >= nMax) { clearInterval(animTimer); animTimer = null; }
+    }, 240);
+  };
+
+  $('btnNPrev').onclick = () => { probeN = Math.max(1, probeN - 1); sfxTick(); drawAll(); };
+  $('btnNNext').onclick = () => { probeN = Math.min(getActiveSeries().nMax, probeN + 1); sfxTick(); drawAll(); };
+  $('probeSlider').oninput = e => { probeN = parseInt(e.target.value, 10) || 1; drawAll(); };
+
+  $('btnSubmit').onclick = () => submitAnswer();
+  $('answerInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitAnswer(); });
+  document.querySelectorAll('.step-btn').forEach(b => {
+    b.onclick = () => {
+      const cur = parseFloat($('answerInput').value) || 0;
+      const d = parseFloat(b.dataset.delta);
+      $('answerInput').value = fmt(cur + d);
+      playTone(360, 0.03);
+    };
+  });
+
+  $('btnHint1').onclick = () => {
+    hintsUsed = Math.max(hintsUsed, 1);
+    const hb = $('hintBox');
+    hb.className = 'hint-box show';
+    hb.textContent = (lang === 'zh' ? '💡 一级提示：' : '💡 Hint 1: ') + LEVELS[levelIdx][lang].h1;
+  };
+  $('btnHint2').onclick = () => {
+    hintsUsed = 2;
+    const hb = $('hintBox');
+    hb.className = 'hint-box show';
+    hb.textContent = (lang === 'zh' ? '📐 二级提示：' : '📐 Hint 2: ') + LEVELS[levelIdx][lang].h2;
+  };
+  $('btnRetry').onclick = () => { attempts = 0; hintsUsed = 0; phase = 'playing'; renderLevel(); };
+  $('btnNextLvl').onclick = () => { $('resultOverlay').classList.remove('show'); levelIdx = Math.min(LEVELS.length - 1, levelIdx + 1); attempts = 0; hintsUsed = 0; phase = 'playing'; renderLevel(); };
+  $('btnResRetry').onclick = () => { $('resultOverlay').classList.remove('show'); attempts = 0; hintsUsed = 0; phase = 'playing'; renderLevel(); };
+  $('btnResLevels').onclick = () => { $('resultOverlay').classList.remove('show'); renderLevelGrid(); $('levelsOverlay').classList.add('show'); };
+
+  $('btnClearSave').onclick = () => {
+    saveData = { stars: {}, bestSteps: {}, recentRuns: [] };
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    renderStats();
+  };
+
+  // Sandbox bindings
+  $('sbFamily').onchange = e => { sandbox.family = e.target.value; applyModeUI(); };
+  $('sbA1').oninput = e => { sandbox.a1 = parseFloat(e.target.value); applyModeUI(); };
+  $('sbP1').oninput = e => { sandbox.p1 = parseFloat(e.target.value); applyModeUI(); };
+  $('sbP2').oninput = e => { sandbox.p2 = parseFloat(e.target.value); applyModeUI(); };
+  $('sbN').oninput = e => { sandbox.n = parseInt(e.target.value, 10); applyModeUI(); };
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.onclick = () => {
+      const p = btn.dataset.preset;
+      if (p === 'fib') { sandbox = { family: 'linear', a1: 1, p1: 0.6, p2: 3, n: 14 }; }
+      else if (p === 'chaos') { sandbox = { family: 'logistic', a1: 0.2, p1: 3.8, p2: 0, n: 20 }; }
+      else if (p === 'mobius') { sandbox = { family: 'mobius', a1: 0, p1: 5, p2: 6, n: 12 }; }
+      $('sbFamily').value = sandbox.family;
+      $('sbA1').value = sandbox.a1;
+      $('sbP1').value = sandbox.p1;
+      $('sbP2').value = sandbox.p2;
+      $('sbN').value = sandbox.n;
+      vizMode = 'cobweb'; updateVizButtons();
+      applyModeUI();
+    };
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', e => {
+    if (document.activeElement === $('answerInput')) return;
+    if (e.key === 'ArrowLeft') { probeN = Math.max(1, probeN - 1); drawAll(); }
+    else if (e.key === 'ArrowRight') { probeN = Math.min(getActiveSeries().nMax, probeN + 1); drawAll(); }
+    else if (e.key === 'h' || e.key === 'H') $('btnHint1').click();
+    else if (e.key === 'r' || e.key === 'R') $('btnRetry').click();
+    else if (e.key === 'm' || e.key === 'M') $('btnMute').click();
+  });
+
+  // Deterministic window.__GA__ v1 contract
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'm-g11s2-01',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    reset(newSeed = 702026) {
+      seed = Number(newSeed) || 702026;
+      rng = mulberry32(seed);
+      mode = 'campaign';
+      levelIdx = 0;
+      attempts = 0;
+      hintsUsed = 0;
+      phase = 'playing';
+      $('startOverlay').classList.remove('show');
+      $('resultOverlay').classList.remove('show');
+      $('pauseOverlay').classList.remove('show');
+      renderLevel();
+      return this.state();
+    },
+    state() {
+      const lv = LEVELS[levelIdx];
+      const { seq } = getActiveSeries();
+      return {
+        seed, mode, vizMode, phase, levelIdx, levelId: lv.id,
+        probeN, attempts, hintsUsed, lang,
+        currentTerm: seq[Math.max(0, Math.min(seq.length - 1, probeN - 1))],
+        clearedCount: Object.values(saveData.stars).filter(s => s > 0).length,
+        totalStars: Object.values(saveData.stars).reduce((a, b) => a + b, 0)
+      };
+    },
+    status() { return phase; },
+    phase() { return phase; },
+    progress() {
+      const cleared = Object.values(saveData.stars).filter(s => s > 0).length;
+      return { cleared, total: LEVELS.length, ratio: cleared / LEVELS.length };
+    },
+    legalActions() {
+      return [
+        { type: 'probe', n: 1 },
+        { type: 'select_level', index: levelIdx },
+        { type: 'toggle_viz', mode: vizMode === 'stem' ? 'cobweb' : 'stem' },
+        { type: 'submit', value: LEVELS[levelIdx].answer },
+        { type: 'sandbox', family: sandbox.family }
+      ];
+    },
+    actionTags(action) {
+      if (!action || !action.type) return ['unknown'];
+      return ['sequence', action.type];
+    },
+    step(action) {
+      if (!action || typeof action !== 'object') return this.state();
+      if (action.type === 'select_level') {
+        levelIdx = Math.max(0, Math.min(LEVELS.length - 1, Number(action.index) || 0));
+        attempts = 0; hintsUsed = 0; mode = 'campaign'; phase = 'playing';
+        renderLevel();
+      } else if (action.type === 'probe') {
+        probeN = Math.max(1, Math.min(getActiveSeries().nMax, Number(action.n) || 1));
+        drawAll();
+      } else if (action.type === 'toggle_viz') {
+        vizMode = action.mode === 'cobweb' ? 'cobweb' : 'stem';
+        updateVizButtons(); drawAll();
+      } else if (action.type === 'submit') {
+        submitAnswer(Number(action.value));
+      } else if (action.type === 'sandbox') {
+        mode = 'sandbox';
+        if (action.family) sandbox.family = action.family;
+        applyModeUI();
+      }
+      return this.state();
+    },
+    snapshot() {
+      return JSON.stringify({ seed, mode, vizMode, phase, levelIdx, probeN, attempts, hintsUsed, sandbox });
+    },
+    restore(snap) {
+      const s = typeof snap === 'string' ? JSON.parse(snap) : snap;
+      seed = s.seed; mode = s.mode; vizMode = s.vizMode; phase = s.phase;
+      levelIdx = s.levelIdx; probeN = s.probeN; attempts = s.attempts; hintsUsed = s.hintsUsed;
+      if (s.sandbox) sandbox = { ...s.sandbox };
+      applyModeUI();
+      return this.state();
+    }
+  };
+  window.__GA_READY__ = true;
+
+  // Boot
+  loadSave();
+  applyLang();
+})();
+</script>
+</body>
+</html>

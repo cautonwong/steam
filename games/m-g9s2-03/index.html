@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>锐角三角函数、激光测绘与坡度工坊 | Acute Trigonometry & Theodolite Lab</title>
+<style>
+:root {
+  --bg: #080d18;
+  --panel: #10192b;
+  --panel2: #16233b;
+  --border: #253b60;
+  --accent: #38bdf8;
+  --accent2: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --purple: #c084fc;
+  --text: #e6f0fb;
+  --muted: #8ea7c7;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(circle at 22% 12%, #132544 0%, var(--bg) 68%);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+}
+.app { display: grid; grid-template-rows: 52px 1fr; height: 100vh; width: 100vw; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; background: rgba(9, 15, 28, 0.94);
+  border-bottom: 1px solid var(--border); gap: 8px; z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.back-link {
+  text-decoration: none; color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.back-link:hover { background: rgba(56, 189, 248, 0.24); }
+.title-wrap h1 { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title-wrap .sub { font-size: 11px; color: var(--muted); }
+.top-controls { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.btn {
+  background: var(--panel2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 10px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); color: #fff; }
+.btn.active { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: linear-gradient(135deg, #0284c7, #0d9488); border-color: #38bdf8; color: #fff; }
+.btn.primary:hover { filter: brightness(1.12); }
+.btn.warn { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.5); color: var(--warn); }
+.btn.danger { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.5); color: var(--danger); }
+
+.main {
+  display: grid; grid-template-columns: 330px 1fr 330px;
+  gap: 10px; padding: 10px; overflow: hidden; min-height: 0;
+}
+@media (max-width: 1120px) { .main { grid-template-columns: 280px 1fr 280px; } }
+@media (max-width: 900px) {
+  html, body { overflow: auto; }
+  .app { height: auto; min-height: 100vh; }
+  .main { grid-template-columns: 1fr; overflow: visible; }
+}
+.card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; display: flex; flex-direction: column;
+  min-height: 0; overflow: hidden;
+}
+.card-head {
+  padding: 10px 12px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(22, 35, 59, 0.65); font-weight: 700; font-size: 13px;
+}
+.card-body {
+  padding: 10px 12px; overflow-y: auto; flex: 1;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+}
+.pill.l1 { background: rgba(52, 211, 153, 0.15); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.4); }
+.pill.l2 { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+.pill.l3 { background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); }
+.pill.l4 { background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.4); }
+.pill.sb { background: rgba(192, 132, 252, 0.18); color: #d8b4fe; border: 1px solid rgba(192, 132, 252, 0.45); }
+
+.mission-box {
+  background: rgba(8, 14, 26, 0.78); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px; line-height: 1.55;
+}
+.mission-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.mission-desc { font-size: 12.5px; color: #c7d9f0; }
+.formula-strip {
+  margin-top: 8px; padding: 6px 8px; border-radius: 7px;
+  background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px; color: #7dd3fc;
+}
+
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.stat-box {
+  background: rgba(8, 14, 26, 0.75); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 6px; text-align: center;
+}
+.stat-box .k { font-size: 10.5px; color: var(--muted); }
+.stat-box .v { font-size: 15px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+
+.hint-box {
+  background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #fde68a;
+  line-height: 1.5; display: none;
+}
+.hint-box.show { display: block; }
+
+.feedback-box {
+  background: rgba(8, 14, 26, 0.8); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #a7c4e5;
+  min-height: 54px; line-height: 1.5;
+}
+.feedback-box.ok { border-color: rgba(52, 211, 153, 0.6); color: #a7f3d0; }
+.feedback-box.warn { border-color: rgba(248, 113, 113, 0.6); color: #fecaca; }
+
+/* Center Canvases */
+.center-col { display: grid; grid-template-rows: 1.25fr 0.95fr; gap: 10px; min-height: 0; }
+@media (max-width: 900px) { .center-col { grid-template-rows: 340px 260px; } }
+.canvas-card {
+  position: relative; background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+}
+.canvas-wrap { position: relative; flex: 1; min-height: 0; }
+canvas { width: 100%; height: 100%; display: block; }
+.hud-badges {
+  position: absolute; top: 8px; left: 10px; right: 10px;
+  display: flex; justify-content: space-between; align-items: center;
+  pointer-events: none; gap: 6px; flex-wrap: wrap;
+}
+.hud-chip {
+  background: rgba(8, 13, 24, 0.84); border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 8px; padding: 4px 8px; font-size: 11.5px; font-weight: 700; color: var(--text);
+}
+
+/* Right Controls */
+.ctrl-box {
+  background: rgba(8, 14, 26, 0.78); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.ctrl-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; }
+.val-readout { font-size: 18px; font-weight: 800; color: var(--warn); font-family: ui-monospace, monospace; }
+input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.num-row { display: flex; gap: 6px; align-items: center; }
+.num-input {
+  flex: 1; background: var(--panel2); border: 1px solid var(--border);
+  color: #fff; border-radius: 7px; padding: 6px 9px; font-size: 14px; font-weight: 700;
+  font-family: ui-monospace, monospace;
+}
+.num-input:focus { outline: none; border-color: var(--accent); }
+.fine-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+.trig-table {
+  width: 100%; border-collapse: collapse; font-size: 11.5px;
+  background: rgba(8, 14, 26, 0.7); border-radius: 8px; overflow: hidden;
+}
+.trig-table th, .trig-table td {
+  padding: 5px 6px; border: 1px solid var(--border); text-align: center;
+  font-family: ui-monospace, monospace;
+}
+.trig-table th { background: rgba(22, 35, 59, 0.8); color: var(--accent); }
+
+/* Modals */
+.overlay {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(4, 9, 18, 0.85); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.overlay.show { display: flex; }
+.modal {
+  width: min(780px, 96vw); max-height: 88vh;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.modal-head {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(22, 35, 59, 0.72);
+}
+.modal-head h2 { font-size: 17px; }
+.modal-body { padding: 16px 18px; overflow-y: auto; line-height: 1.6; }
+.level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
+.lvl-card {
+  background: rgba(8, 14, 26, 0.82); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px; cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+.lvl-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.lvl-card.current { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+.lvl-card .lid { font-size: 11px; font-weight: 800; display: flex; justify-content: space-between; }
+.lvl-card .lname { font-size: 12.5px; font-weight: 700; margin-top: 4px; color: #fff; }
+.lvl-card .stars { font-size: 13px; color: var(--warn); margin-top: 4px; }
+.codex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.codex-item { background: rgba(8, 14, 26, 0.78); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.codex-item h4 { color: var(--accent); font-size: 13px; margin-bottom: 4px; }
+.codex-item p { font-size: 12px; color: #c7d9f0; }
+.runs-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+.runs-table th, .runs-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.runs-table th { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <a class="back-link" href="../../index.html" id="backLink">← 返回图谱</a>
+      <div class="title-wrap">
+        <h1 id="gameTitle">锐角三角函数、激光测绘与坡度工坊</h1>
+        <div class="sub" id="gameSub">九下数学 m-g9s2-03 · 实时经纬仪测绘与单位圆双画布引擎 · 18 关 + 自由沙盒</div>
+      </div>
+    </div>
+    <div class="top-controls">
+      <button class="btn active" id="btnCampaign">战役模式</button>
+      <button class="btn" id="btnSandbox">自由沙盒</button>
+      <button class="btn" id="btnLevels">选关 (18)</button>
+      <button class="btn" id="btnCodex">公式图鉴</button>
+      <button class="btn" id="btnPause">暂停</button>
+      <button class="btn" id="btnMute">🔊 音效</button>
+      <button class="btn" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Left Panel -->
+    <section class="card">
+      <div class="card-head">
+        <span id="leftHead">当前测绘任务</span>
+        <span class="pill l1" id="tierPill">L1 · 1/18</span>
+      </div>
+      <div class="card-body">
+        <div class="mission-box">
+          <div class="mission-title" id="missionTitle">L1-1 3-4-5 直角三角形求 sinA</div>
+          <div class="mission-desc" id="missionDesc"></div>
+          <div class="formula-strip" id="formulaStrip">sinA = 对边 / 斜边</div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="k" id="lblTries">校准次数 / Par</div>
+            <div class="v" id="valTries">0 / 1</div>
+          </div>
+          <div class="stat-box">
+            <div class="k" id="lblAngle">当前工作角 θ</div>
+            <div class="v" id="valAngle">36.9°</div>
+          </div>
+          <div class="stat-box">
+            <div class="k" id="lblStars">累计星级</div>
+            <div class="v" id="valStars">0 / 54</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn warn" id="btnHint">💡 提示 (0/2)</button>
+          <button class="btn primary" id="btnVerify">🎯 发射测绘校验</button>
+        </div>
+        <div class="hint-box" id="hintBox"></div>
+
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;" id="lblFeedback">激光经纬仪反馈</div>
+          <div class="feedback-box" id="feedbackBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center Dual Canvases -->
+    <section class="center-col">
+      <div class="canvas-card">
+        <div class="hud-badges">
+          <span class="hud-chip" id="hudScene">直角测绘场景：实时激光标定</span>
+          <span class="hud-chip" id="hudRatio">sinθ=0.600 · cosθ=0.800 · tanθ=0.750</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="sceneCanvas"></canvas></div>
+      </div>
+      <div class="canvas-card">
+        <div class="hud-badges">
+          <span class="hud-chip" id="hudChart">第一象限单位圆与 sinθ / cosθ / tanθ 联动曲线</span>
+          <span class="hud-chip" id="hudId">sin²θ + cos²θ = 1.000</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="chartCanvas"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Right Control Deck -->
+    <section class="card">
+      <div class="card-head">
+        <span id="rightHead">经纬仪标定控制台</span>
+        <span style="font-size:11px;color:var(--muted)" id="shortcutHint">←/→ 微调 · Enter 校验</span>
+      </div>
+      <div class="card-body">
+        <!-- Campaign Primary Control -->
+        <div class="ctrl-box" id="campaignCtrl">
+          <div class="ctrl-head">
+            <span id="ctrlLabel">标定目标值</span>
+            <span class="val-readout" id="valReadout">0.50</span>
+          </div>
+          <input type="range" id="valSlider" min="0" max="1" step="0.01" value="0.5">
+          <div class="num-row">
+            <input type="number" class="num-input" id="valInput" step="0.01" value="0.5">
+            <span id="unitBadge" style="font-size:12px;color:var(--muted);min-width:28px;"></span>
+          </div>
+          <div class="fine-row">
+            <button class="btn" id="btnSubBig">-1</button>
+            <button class="btn" id="btnSubSm">-0.1</button>
+            <button class="btn" id="btnAddSm">+0.1</button>
+            <button class="btn" id="btnAddBig">+1</button>
+          </div>
+        </div>
+
+        <!-- Sandbox Dual Controls -->
+        <div class="ctrl-box" id="sandboxCtrl" style="display:none;">
+          <div class="ctrl-head">
+            <span id="sbAngleLbl">锐角 θ (°)</span>
+            <span class="val-readout" id="sbAngleVal">30.0°</span>
+          </div>
+          <input type="range" id="sbAngleSlider" min="5" max="85" step="0.5" value="30">
+          <div class="fine-row">
+            <button class="btn" data-snap="30">30°</button>
+            <button class="btn" data-snap="45">45°</button>
+            <button class="btn" data-snap="60">60°</button>
+            <button class="btn" data-snap="37">37°</button>
+          </div>
+          <div class="ctrl-head" style="margin-top:6px;">
+            <span id="sbHypLbl">斜边长 c (m)</span>
+            <span class="val-readout" id="sbHypVal">20.0 m</span>
+          </div>
+          <input type="range" id="sbHypSlider" min="5" max="100" step="1" value="20">
+          <div class="formula-strip" id="sbReadout">a = 10.00m | b = 17.32m | 坡度 i = 1 : 1.73</div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn primary" id="btnVerify2">🎯 锁定测绘</button>
+          <button class="btn danger" id="btnReset">↺ 重置标定 (R)</button>
+        </div>
+
+        <div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;" id="lblSpecTable">特殊角三角函数速查（√2≈1.414, √3≈1.732）</div>
+          <table class="trig-table">
+            <thead><tr><th>θ</th><th>30°</th><th>45°</th><th>60°</th></tr></thead>
+            <tbody>
+              <tr><td>sinθ</td><td>1/2 (0.5)</td><td>√2/2 (0.707)</td><td>√3/2 (0.866)</td></tr>
+              <tr><td>cosθ</td><td>√3/2 (0.866)</td><td>√2/2 (0.707)</td><td>1/2 (0.5)</td></tr>
+              <tr><td>tanθ</td><td>√3/3 (0.577)</td><td>1</td><td>√3 (1.732)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-head">
+      <h2 id="startTitle">锐角三角函数、激光测绘与坡度工坊</h2>
+      <span class="pill l2">m-g9s2-03</span>
+    </div>
+    <div class="modal-body">
+      <p id="startIntro" style="color:#cce0f5;margin-bottom:12px;">
+        欢迎来到实时激光经纬仪测绘工坊！在这里，你将通过拖动标定滑块与精确计算，动态驱动直角三角形、仰俯角激光视线、堤坝坡度与双观测点测山模型，完成从 3-4-5 定义到穿山隧道双侧仰角 Boss 的 18 个递进工程任务。
+      </p>
+      <div class="codex-grid" style="margin-bottom:14px;">
+        <div class="codex-item">
+          <h4>实时几何与单位圆联动</h4>
+          <p>上方画布实时渲染激光射线、坡面与高度标尺；下方画布同步展示第一象限单位圆及 sin/cos/tan 三曲线。</p>
+        </div>
+        <div class="codex-item">
+          <h4>18 关 L1–L4 + 自由沙盒</h4>
+          <p>覆盖特殊角、同角/互余关系、坡度 i=1:k、航海方位角、无人机双俯角与穿山隧道 Boss，支持自动存档与 3 星评价。</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn primary" id="btnStartPlay" style="flex:1;padding:10px 14px;font-size:14px;">▶ 开始测绘战役</button>
+        <button class="btn" id="btnStartSandbox" style="padding:10px 14px;font-size:14px;">📐 进入自由沙盒</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Level Modal -->
+<div class="overlay" id="levelModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="lvlModalTitle">选择测绘关卡（18 关 L1–L4）</h2>
+      <div style="display:flex;gap:8px;">
+        <button class="btn danger" id="btnClearSave">清空存档</button>
+        <button class="btn" id="btnCloseLevels">关闭</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="level-grid" id="levelGrid"></div>
+      <div style="margin-top:16px;">
+        <h3 style="font-size:13px;color:var(--accent);margin-bottom:6px;">最近 5 次结算记录</h3>
+        <table class="runs-table">
+          <thead><tr><th>关卡</th><th>校准次数</th><th>星级</th><th>时间</th></tr></thead>
+          <tbody id="runsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Modal -->
+<div class="overlay" id="codexModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>锐角三角函数与测绘公式图鉴（8 条核心定理）</h2>
+      <button class="btn" id="btnCloseCodex">关闭</button>
+    </div>
+    <div class="modal-body"><div class="codex-grid" id="codexGrid"></div></div>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="overlay" id="pauseModal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <h2>测绘任务已暂停</h2>
+      <button class="btn" id="btnResume">继续</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+      <p style="color:var(--muted);">当前标定状态已保存，随时可恢复测绘或切换关卡。</p>
+      <button class="btn primary" id="btnResume2">▶ 恢复测绘</button>
+      <button class="btn" id="btnPauseReset">↺ 重置本关</button>
+      <button class="btn" id="btnPauseLevels">☰ 返回选关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="overlay" id="resultModal">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-head">
+      <h2 id="resTitle">测绘标定精准锁定！</h2>
+      <button class="btn" id="btnCloseRes">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div id="resStars" style="font-size:28px;color:var(--warn);text-align:center;margin-bottom:6px;">★★★</div>
+      <p id="resSummary" style="color:#d2e6fa;margin-bottom:10px;"></p>
+      <div id="resNote" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.35);border-radius:8px;padding:9px 11px;font-size:12.5px;color:#a7f3d0;margin-bottom:14px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn" id="btnResRetry">↺ 重玩本关</button>
+        <button class="btn primary" id="btnResNext">下一关 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const DEG = Math.PI / 180;
+const S3 = Math.sqrt(3);
+
+// ============================================================
+// 1. 18 PYTHON-VERIFIED TRIGONOMETRY & SURVEY LEVELS
+// ============================================================
+const LEVELS = [
+  {
+    id: 'L1-1', tier: 'L1', par: 1, scene: 'tri', angleDeg: Math.asin(3/5)/DEG,
+    titleZh: '3-4-5 直角三角形求 sinA', titleEn: '3-4-5 Right Triangle: sinA',
+    descZh: 'Rt△ABC 中 ∠C=90°，对边 a=3，邻边 b=4，斜边 c=5。请标定 sinA 的精确值。',
+    descEn: 'In Rt△ABC (∠C=90°), opposite a=3, adjacent b=4, hypotenuse c=5. Calibrate exact sinA.',
+    formula: 'sinA = a / c', labelZh: 'sinA 标定值', labelEn: 'sinA value', unit: '',
+    min: 0.1, max: 1.0, step: 0.01, init: 0.5, target: 0.6, tol: 0.01,
+    geom: { a: 3, b: 4, c: 5 },
+    hintsZh: ['正弦定义：sinA = ∠A的对边 / 斜边 = a / c。', '3 / 5 = 0.60。'],
+    hintsEn: ['sinA = opposite / hypotenuse = a / c.', '3 / 5 = 0.60.'],
+    noteZh: '3-4-5 是最经典的勾股数，sinA = 3/5 = 0.6，cosA = 4/5 = 0.8，tanA = 3/4 = 0.75。',
+    noteEn: '3-4-5 Pythagorean triple gives sinA = 0.6, cosA = 0.8, tanA = 0.75.'
+  },
+  {
+    id: 'L1-2', tier: 'L1', par: 1, scene: 'tri', angleDeg: Math.acos(12/13)/DEG,
+    titleZh: '5-12-13 直角三角形求 cosA', titleEn: '5-12-13 Right Triangle: cosA',
+    descZh: 'Rt△ABC 中 ∠C=90°，对边 a=5，邻边 b=12，斜边 c=13。请标定 cosA（保留三位小数）。',
+    descEn: 'In Rt△ABC, a=5, b=12, c=13. Calibrate cosA (to 3 decimals).',
+    formula: 'cosA = b / c', labelZh: 'cosA 标定值', labelEn: 'cosA value', unit: '',
+    min: 0.1, max: 1.0, step: 0.001, init: 0.8, target: 0.923, tol: 0.005,
+    geom: { a: 5, b: 12, c: 13 },
+    hintsZh: ['余弦定义：cosA = ∠A的邻边 / 斜边 = b / c。', '12 / 13 ≈ 0.923。'],
+    hintsEn: ['cosA = adjacent / hypotenuse = b / c.', '12 / 13 ≈ 0.923.'],
+    noteZh: '5-12-13 直角三角形中，较锐角 A 的余弦值接近 1（12/13 ≈ 0.923）。',
+    noteEn: 'In a 5-12-13 triangle, cosA = 12/13 ≈ 0.923.'
+  },
+  {
+    id: 'L1-3', tier: 'L1', par: 1, scene: 'tri', angleDeg: Math.atan(8/15)/DEG,
+    titleZh: '8-15-17 直角三角形求 tanA', titleEn: '8-15-17 Right Triangle: tanA',
+    descZh: 'Rt△ABC 中 ∠C=90°，对边 a=8，邻边 b=15，斜边 c=17。请标定 tanA（保留三位小数）。',
+    descEn: 'In Rt△ABC, a=8, b=15, c=17. Calibrate tanA (to 3 decimals).',
+    formula: 'tanA = a / b', labelZh: 'tanA 标定值', labelEn: 'tanA value', unit: '',
+    min: 0.1, max: 2.0, step: 0.001, init: 0.7, target: 0.533, tol: 0.005,
+    geom: { a: 8, b: 15, c: 17 },
+    hintsZh: ['正切定义：tanA = ∠A的对边 / 邻边 = a / b。', '8 / 15 ≈ 0.533。'],
+    hintsEn: ['tanA = opposite / adjacent = a / b.', '8 / 15 ≈ 0.533.'],
+    noteZh: '正切 tanA 只与两直角边之比有关，也是直线的斜率/坡度基础。',
+    noteEn: 'Tangent tanA = a/b directly defines slope.'
+  },
+  {
+    id: 'L1-4', tier: 'L1', par: 1, scene: 'survey', angleDeg: 30,
+    titleZh: '特殊角校准：30° 激光斜距测塔高', titleEn: 'Special Angle 30°: Tower Height',
+    descZh: '激光测距仪沿 30° 仰角射向塔顶，测得斜距 c = 20 m。请标定塔高 h (m)。',
+    descEn: 'Laser rangefinder aims at 30° elevation with slant distance c = 20 m. Find tower height h (m).',
+    formula: 'h = c · sin30°', labelZh: '塔高 h', labelEn: 'Tower height h', unit: 'm',
+    min: 2, max: 20, step: 0.5, init: 14, target: 10.0, tol: 0.15,
+    geom: { slant: 20, angle: 30, mode: 'elev' },
+    hintsZh: ['30° 所对直角边等于斜边的一半：sin30° = 1/2。', 'h = 20 × 0.5 = 10 m。'],
+    hintsEn: ['sin30° = 1/2.', 'h = 20 × 0.5 = 10 m.'],
+    noteZh: '在直角三角形中，30° 角所对的直角边恒等于斜边的一半。',
+    noteEn: 'Opposite side of 30° is always half the hypotenuse.'
+  },
+  {
+    id: 'L1-5', tier: 'L1', par: 1, scene: 'survey', angleDeg: 45,
+    titleZh: '特殊角校准：45° 等腰直角测距', titleEn: 'Special Angle 45°: Horizontal Distance',
+    descZh: '已知信号塔高 h = 15 m，观测点测得塔顶仰角为 45°。请标定观测点距塔底的水平距离 d (m)。',
+    descEn: 'Tower height is h = 15 m at 45° elevation. Find horizontal distance d (m).',
+    formula: 'd = h / tan45°', labelZh: '水平距离 d', labelEn: 'Distance d', unit: 'm',
+    min: 5, max: 30, step: 0.5, init: 22, target: 15.0, tol: 0.15,
+    geom: { h: 15, angle: 45, mode: 'elev_d' },
+    hintsZh: ['tan45° = 1，45° 直角三角形是等腰直角三角形。', 'd = 15 / 1 = 15 m。'],
+    hintsEn: ['tan45° = 1 (isosceles right triangle).', 'd = 15 m.'],
+    noteZh: '仰角 45° 时，水平距离与竖直高度严格相等，常用于快速野外估高。',
+    noteEn: 'At 45° elevation, horizontal distance equals vertical height.'
+  },
+  {
+    id: 'L2-1', tier: 'L2', par: 1, scene: 'tri', angleDeg: Math.asin(0.6)/DEG,
+    titleZh: '同角平方关系：已知 sinA=0.6 求 cosA', titleEn: 'Pythagorean Identity: sinA=0.6 → cosA',
+    descZh: '锐角 A 满足 sinA = 0.6。利用同角三角函数平方关系，标定 cosA 的精确值。',
+    descEn: 'Acute angle A has sinA = 0.6. Use sin²A + cos²A = 1 to calibrate cosA.',
+    formula: 'cosA = √(1 - sin²A)', labelZh: 'cosA 标定值', labelEn: 'cosA value', unit: '',
+    min: 0.1, max: 1.0, step: 0.01, init: 0.5, target: 0.8, tol: 0.01,
+    geom: { a: 6, b: 8, c: 10 },
+    hintsZh: ['同角关系：sin²A + cos²A = 1（锐角余弦为正）。', 'cosA = √(1 - 0.36) = √0.64 = 0.80。'],
+    hintsEn: ['sin²A + cos²A = 1.', 'cosA = √(1 - 0.36) = 0.80.'],
+    noteZh: '单位圆上任意点 (cosθ, sinθ) 到原点距离恒为 1，即 sin²θ + cos²θ = 1。',
+    noteEn: 'On the unit circle, every point (cosθ, sinθ) satisfies sin²θ + cos²θ = 1.'
+  },
+  {
+    id: 'L2-2', tier: 'L2', par: 1, scene: 'tri', angleDeg: 60,
+    titleZh: '互余角转换：已知 sinA=0.5 求 tanB', titleEn: 'Complementary Angles: sinA=0.5 → tanB',
+    descZh: 'Rt△ABC 中 ∠C=90°，已知 sinA = 0.5。求另一锐角 B 的正切值 tanB（保留三位小数）。',
+    descEn: 'In Rt△ABC (∠C=90°), sinA = 0.5. Find tanB (to 3 decimals).',
+    formula: 'A + B = 90°, tanB = tan(90° - A)', labelZh: 'tanB 标定值', labelEn: 'tanB value', unit: '',
+    min: 0.5, max: 2.5, step: 0.001, init: 1.0, target: 1.732, tol: 0.01,
+    geom: { a: 1, b: S3, c: 2 },
+    hintsZh: ['sinA = 0.5 ⇒ A = 30°，则互余角 B = 90° - 30° = 60°。', 'tan60° = √3 ≈ 1.732。'],
+    hintsEn: ['sinA = 0.5 ⇒ A = 30° ⇒ B = 60°.', 'tan60° = √3 ≈ 1.732.'],
+    noteZh: '互余两角满足 sinA = cosB、tanA·tanB = 1，是解直角三角形的常用桥梁。',
+    noteEn: 'Complementary angles obey sinA = cosB and tanA·tanB = 1.'
+  },
+  {
+    id: 'L2-3', tier: 'L2', par: 1, scene: 'slope', angleDeg: Math.atan(0.5)/DEG,
+    titleZh: '堤坝坡度工程：i = 1:2 求坝高', titleEn: 'Dam Slope Engineering: i = 1:2',
+    descZh: '防洪堤坝横截面迎水坡度 i = 1:2（即 tanα = 1/2），测得水平宽度 L = 24 m。请标定坝高 h (m)。',
+    descEn: 'Dam slope ratio is i = 1:2 (tanα = 0.5) with horizontal run L = 24 m. Find dam height h (m).',
+    formula: 'i = h / L = tanα', labelZh: '坝高 h', labelEn: 'Dam height h', unit: 'm',
+    min: 4, max: 24, step: 0.5, init: 16, target: 12.0, tol: 0.15,
+    geom: { L: 24, i: 0.5 },
+    hintsZh: ['坡度 i 是铅直高度 h 与水平宽度 L 之比：i = h / L = 1/2。', 'h = 24 × (1/2) = 12 m。'],
+    hintsEn: ['Slope i = vertical rise h / horizontal run L = 1/2.', 'h = 24 × 0.5 = 12 m.'],
+    noteZh: '工程中坡度常写作 i = 1:m，直接等于坡角 α 的正切值 tanα。',
+    noteEn: 'Engineering slope i = 1:m equals tanα.'
+  },
+  {
+    id: 'L2-4', tier: 'L2', par: 1, scene: 'survey', angleDeg: 60,
+    titleZh: '仰角测塔：距塔 30m 测仰角 60°', titleEn: 'Elevation Survey: 30m at 60°',
+    descZh: '测绘员站在距铁塔底部 30 m 处，测得塔顶仰角为 60°（忽略仪器高）。请标定塔高 h (m，保留两位小数)。',
+    descEn: 'Standing 30 m from a tower base, elevation angle to top is 60°. Find tower height h (m).',
+    formula: 'h = d · tan60° = 30√3', labelZh: '塔高 h', labelEn: 'Tower height h', unit: 'm',
+    min: 20, max: 70, step: 0.02, init: 40, target: 51.96, tol: 0.15,
+    geom: { d: 30, angle: 60, mode: 'elev' },
+    hintsZh: ['h = 30 × tan60° = 30√3。', '取 √3 ≈ 1.732，30 × 1.732 = 51.96 m。'],
+    hintsEn: ['h = 30 × tan60° = 30√3.', '30 × 1.732 = 51.96 m.'],
+    noteZh: '仰角是视线在水平线上方与水平线的夹角，h = d·tanα。',
+    noteEn: 'Elevation angle sits above horizontal: h = d·tanα.'
+  },
+  {
+    id: 'L2-5', tier: 'L2', par: 1, scene: 'survey', angleDeg: 30,
+    titleZh: '灯塔俯角测船：60m 高塔测俯角 30°', titleEn: 'Lighthouse Depression: 60m at 30°',
+    descZh: '海边灯塔高 60 m，塔顶观测员测得海面货船俯角为 30°。请标定货船距灯塔底部的水平距离 d (m)。',
+    descEn: 'From a 60 m lighthouse, depression angle to a ship is 30°. Find horizontal distance d (m).',
+    formula: 'd = h / tan30° = 60√3', labelZh: '水平距离 d', labelEn: 'Distance d', unit: 'm',
+    min: 50, max: 140, step: 0.02, init: 85, target: 103.92, tol: 0.2,
+    geom: { h: 60, angle: 30, mode: 'dep' },
+    hintsZh: ['内错角相等：俯角 30° 等于船看塔顶的仰角 30°！', 'd = 60 / tan30° = 60√3 ≈ 103.92 m。'],
+    hintsEn: ['Alternate interior angles: depression 30° equals ship elevation 30°.', 'd = 60√3 ≈ 103.92 m.'],
+    noteZh: '俯角在水平线下方，利用平行线内错角相等即可化归为直角三角形锐角。',
+    noteEn: 'Depression angle converts to interior triangle angle via parallel horizontal lines.'
+  },
+  {
+    id: 'L3-1', tier: 'L3', par: 1, scene: 'survey', angleDeg: 45,
+    titleZh: '含仪器高测旗杆：站高 1.5m、距 20m', titleEn: 'Instrument Height: 1.5m Stand, 20m',
+    descZh: '经纬仪支架高 h₀ = 1.5 m，距旗杆底部 20 m，测得旗杆顶端仰角 45°。请标定旗杆总高度 H (m)。',
+    descEn: 'Theodolite tripod height is 1.5 m, 20 m from flagpole, elevation 45°. Find total height H (m).',
+    formula: 'H = h₀ + d · tan45°', labelZh: '旗杆总高 H', labelEn: 'Total height H', unit: 'm',
+    min: 10, max: 30, step: 0.1, init: 18, target: 21.5, tol: 0.1,
+    geom: { d: 20, h0: 1.5, angle: 45, mode: 'elev_h0' },
+    hintsZh: ['先算仪器水平线以上的高度 20·tan45° = 20 m，切记加上支架高度 h₀！', 'H = 1.5 + 20 = 21.5 m。'],
+    hintsEn: ['Compute height above tripod first, then add h₀ = 1.5 m.', 'H = 1.5 + 20 = 21.5 m.'],
+    noteZh: '实际工程测绘中，忘记加仪器支架高（或人眼高）是最常见误差来源！',
+    noteEn: 'Never forget tripod/eye height h₀ in real field surveying.'
+  },
+  {
+    id: 'L3-2', tier: 'L3', par: 1, scene: 'slope', angleDeg: 30,
+    titleZh: '斜坡护岸：坝高 10m、坡角 30° 求坡面长', titleEn: 'Revetment Slope: 10m High, 30°',
+    descZh: '水库斜坡护岸垂直高度 h = 10 m，坡角 α = 30°。铺设混凝土护坡需知斜坡面长度 s (m)，请标定 s。',
+    descEn: 'Dam rise is 10 m at slope angle 30°. Find inclined surface length s (m).',
+    formula: 's = h / sin30°', labelZh: '斜坡面长 s', labelEn: 'Slope length s', unit: 'm',
+    min: 10, max: 35, step: 0.5, init: 15, target: 20.0, tol: 0.15,
+    geom: { h: 10, angle: 30, mode: 'hyp' },
+    hintsZh: ['已知对边 h 与角度 α，求斜边 s 用正弦：sinα = h / s。', 's = 10 / sin30° = 10 / 0.5 = 20 m。'],
+    hintsEn: ['Use sinα = h / s to find hypotenuse.', 's = 10 / 0.5 = 20 m.'],
+    noteZh: '区分坡度（tanα = h/L）与坡面长度（s = h/sinα），施工备料按坡面长 s 计算。',
+    noteEn: 'Material length follows the hypotenuse s = h/sinα, not horizontal run L.'
+  },
+  {
+    id: 'L3-3', tier: 'L3', par: 1, scene: 'dual', angleDeg: 45,
+    titleZh: '双观测点测山高：30° 前进 100m 变 45°', titleEn: 'Dual-Station Survey: 30° → 45°',
+    descZh: '无法靠近山底！在 A 点测山顶仰角 30°，向山脚直线前进 100 m 到 B 点测得仰角 45°。请标定山高 h (m)。',
+    descEn: 'At A, peak elevation is 30°; walking 100 m closer to B gives 45°. Find mountain height h (m).',
+    formula: 'h(cot30° - cot45°) = 100 ⇒ h = 50(√3+1)', labelZh: '山高 h', labelEn: 'Height h', unit: 'm',
+    min: 80, max: 180, step: 0.05, init: 110, target: 136.60, tol: 0.3,
+    geom: { d: 100, a1: 30, a2: 45, mode: 'same_side' },
+    hintsZh: ['设山高 h，则 A 距山脚 h√3，B 距山脚 h，故 h(√3 - 1) = 100。', 'h = 100 / (√3 - 1) = 50(√3 + 1) ≈ 50 × 2.732 = 136.60 m。'],
+    hintsEn: ['h(√3 - 1) = 100.', 'h = 50(√3 + 1) ≈ 136.60 m.'],
+    noteZh: '“双直角三角形联立消元”是野外不可达目标测高的核心模型（母子直角三角形）。',
+    noteEn: 'Two overlapping right triangles eliminate unknown base distance cleanly.'
+  },
+  {
+    id: 'L3-4', tier: 'L3', par: 1, scene: 'tri', angleDeg: 60,
+    titleZh: '航海方位角：北偏东 60° 航行 40km', titleEn: 'Navigation Bearing: N60°E for 40km',
+    descZh: '科考船从港口出发沿北偏东 60° 方向直线航行 40 km。请标定船只相对港口的正东偏距 x (km)。',
+    descEn: 'A ship sails 40 km at bearing N60°E. Calibrate its eastward displacement x (km).',
+    formula: 'x = 40 · sin60° = 20√3', labelZh: '正东偏距 x', labelEn: 'East offset x', unit: 'km',
+    min: 15, max: 45, step: 0.02, init: 25, target: 34.64, tol: 0.15,
+    geom: { a: 20*S3, b: 20, c: 40 },
+    hintsZh: ['北偏东 60° 与正北方向夹角 60°，正东分量是对边：x = 40·sin60°。', 'x = 40 × (√3/2) = 20√3 ≈ 34.64 km。'],
+    hintsEn: ['East component is opposite the 60° bearing from North: x = 40·sin60°.', '20√3 ≈ 34.64 km.'],
+    noteZh: '方位角以正北/正南为基准线偏转，正东/正西位移对应 sinθ，正北/正南位移对应 cosθ。',
+    noteEn: 'Bearings measure from North/South: East/West uses sinθ, North/South uses cosθ.'
+  },
+  {
+    id: 'L4-1', tier: 'L4', par: 1, scene: 'dual', angleDeg: 30,
+    titleZh: '非直角三角形作高：b=10, A=30°, C=45°', titleEn: 'Split Oblique Triangle: Find AC',
+    descZh: '斜三角形 △ABC 中，AB = 10，∠A = 30°，∠C = 45°。过 B 作高 BD⊥AC 化斜为直，求底边 AC 的长。',
+    descEn: 'In oblique △ABC, AB = 10, ∠A = 30°, ∠C = 45°. Drop altitude BD to AC and find AC.',
+    formula: 'AC = AB·cos30° + (AB·sin30°)/tan45°', labelZh: '底边 AC', labelEn: 'Base AC', unit: '',
+    min: 8, max: 20, step: 0.02, init: 11, target: 13.66, tol: 0.1,
+    geom: { ab: 10, a1: 30, a2: 45, mode: 'split' },
+    hintsZh: ['作高 BD：BD = 10·sin30° = 5，AD = 10·cos30° = 5√3。', '右侧 Rt△BDC 中 ∠C=45° ⇒ DC = BD = 5，故 AC = 5√3 + 5 ≈ 13.66。'],
+    hintsEn: ['BD = 10·sin30° = 5, AD = 5√3, and DC = BD = 5.', 'AC = 5√3 + 5 ≈ 13.66.'],
+    noteZh: '“作高化斜为直”是解非直角三角形的万能法宝，切忌破坏已知特殊角！',
+    noteEn: 'Drop an altitude that preserves both known special angles (30° and 45°).'
+  },
+  {
+    id: 'L4-2', tier: 'L4', par: 1, scene: 'survey', angleDeg: 45,
+    titleZh: '楼顶测电视塔：仰角 45° + 俯角 30°', titleEn: 'Rooftop Survey: Elev 45° & Dep 30°',
+    descZh: '在 20 m 高教学楼楼顶，测得对面电视塔顶仰角 45°、塔底俯角 30°。请标定电视塔总高度 H (m)。',
+    descEn: 'From a 20 m rooftop, tower top elevation is 45° and base depression is 30°. Find total tower height H (m).',
+    formula: 'd = 20/tan30°, H = 20 + d·tan45°', labelZh: '电视塔高 H', labelEn: 'Tower height H', unit: 'm',
+    min: 30, max: 75, step: 0.02, init: 45, target: 54.64, tol: 0.15,
+    geom: { h0: 20, a1: 45, a2: 30, mode: 'rooftop' },
+    hintsZh: ['先用俯角 30° 求两楼间距：d = 20 / tan30° = 20√3 ≈ 34.64 m。', '再用仰角 45° 得塔高出楼顶部分为 d·tan45° = 20√3，总高 H = 20 + 20√3 ≈ 54.64 m。'],
+    hintsEn: ['Distance d = 20 / tan30° = 20√3.', 'H = 20 + 20√3 ≈ 54.64 m.'],
+    noteZh: '楼顶一俯一仰联测，通过公共水平间距 d 串联上下两个直角三角形。',
+    noteEn: 'Shared horizontal distance d bridges the upper elevation and lower depression triangles.'
+  },
+  {
+    id: 'L4-3', tier: 'L4', par: 1, scene: 'dual', angleDeg: 60,
+    titleZh: '无人机双俯角测河宽：高 120m', titleEn: 'Drone River Width: 120m Alt, 60° & 30°',
+    descZh: '测绘无人机悬停在河岸上空 120 m 处，测得河流近岸与远岸的俯角分别为 60° 与 30°。请标定河宽 w (m)。',
+    descEn: 'Drone hovers at 120 m altitude; depression angles to near and far riverbanks are 60° and 30°. Find river width w (m).',
+    formula: 'w = 120/tan30° - 120/tan60° = 80√3', labelZh: '河宽 w', labelEn: 'River width w', unit: 'm',
+    min: 80, max: 180, step: 0.05, init: 115, target: 138.56, tol: 0.3,
+    geom: { h: 120, a1: 30, a2: 60, mode: 'drone' },
+    hintsZh: ['远岸水平距 = 120/tan30° = 120√3；近岸水平距 = 120/tan60° = 40√3。', '河宽 w = 120√3 - 40√3 = 80√3 ≈ 138.56 m。'],
+    hintsEn: ['Far bank = 120√3, near bank = 40√3.', 'w = 80√3 ≈ 138.56 m.'],
+    noteZh: '高空无人机双俯角测距避免跨河拉尺，本质仍是两直角三角形底边作差。',
+    noteEn: 'Drone dual-depression surveying measures river width via horizontal difference.'
+  },
+  {
+    id: 'L4-4', tier: 'L4', par: 1, scene: 'dual', angleDeg: 60,
+    titleZh: '章节 BOSS：穿山隧道双侧仰角测山高', titleEn: 'CHAPTER BOSS: Mountain Tunnel Dual Survey',
+    descZh: '终极工程挑战！拟在山体底部开挖长 120 m 的水平隧道，左洞口测山顶仰角 45°，右洞口测山顶仰角 60°。请标定山顶距隧道的垂直高度 H (m)！',
+    descEn: 'BOSS! A 120 m horizontal tunnel runs under a peak: left portal sees 45° elevation, right portal sees 60°. Calibrate peak height H (m)!',
+    formula: 'H/tan45° + H/tan60° = 120 ⇒ H = 180 - 60√3', labelZh: '山体高度 H', labelEn: 'Peak height H', unit: 'm',
+    min: 40, max: 110, step: 0.02, init: 60, target: 76.08, tol: 0.2,
+    geom: { base: 120, a1: 45, a2: 60, mode: 'tunnel' },
+    hintsZh: ['设山高 H：左侧水平距 H/tan45° = H，右侧水平距 H/tan60° = H/√3，两者之和等于隧道长 120 m。', 'H(1 + √3/3) = 120 ⇒ H = 360/(3+√3) = 180 - 60√3 ≈ 76.08 m。'],
+    hintsEn: ['H/tan45° + H/tan60° = 120 ⇒ H(1 + 1/√3) = 120.', 'H = 180 - 60√3 ≈ 76.08 m.'],
+    noteZh: '恭喜通关锐角三角函数 BOSS！背靠背双直角三角形（底边相加）与母子三角形（底边相减）构成了所有工程测绘的基础。',
+    noteEn: 'BOSS Mastered! Back-to-back (sum) and nested (difference) right triangles solve any real-world survey.'
+  }
+];
+
+const CODEX = [
+  { tZh: '1. 锐角三角函数定义', tEn: '1. SOH-CAH-TOA Definitions', dZh: '在 Rt△ABC (∠C=90°) 中：sinA = 对边/斜边 (a/c)，cosA = 邻边/斜边 (b/c)，tanA = 对边/邻边 (a/b)。', dEn: 'sinA = opp/hyp (a/c), cosA = adj/hyp (b/c), tanA = opp/adj (a/b).' },
+  { tZh: '2. 特殊角精确值', tEn: '2. Special Angle Values', dZh: '30°: (1/2, √3/2, √3/3)；45°: (√2/2, √2/2, 1)；60°: (√3/2, 1/2, √3)。常用近似 √2≈1.414, √3≈1.732。', dEn: '30°: (0.5, 0.866, 0.577); 45°: (0.707, 0.707, 1); 60°: (0.866, 0.5, 1.732).' },
+  { tZh: '3. 同角关系', tEn: '3. Fundamental Identities', dZh: 'sin²A + cos²A = 1；tanA = sinA / cosA。知一求二时锐角函数值均为正。', dEn: 'sin²A + cos²A = 1 and tanA = sinA / cosA.' },
+  { tZh: '4. 互余角转换', tEn: '4. Complementary Identities', dZh: '若 A + B = 90°，则 sinA = cosB，cosA = sinB，tanA · tanB = 1。', dEn: 'If A + B = 90°, then sinA = cosB and tanA·tanB = 1.' },
+  { tZh: '5. 单调性规律', tEn: '5. Monotonicity (0°–90°)', dZh: '当锐角 θ 增大时：sinθ 与 tanθ 单调递增，cosθ 单调递减；且始终有 0 < sinθ < 1, 0 < cosθ < 1。', dEn: 'As θ increases on (0°, 90°), sinθ & tanθ rise while cosθ falls.' },
+  { tZh: '6. 仰角与俯角', tEn: '6. Elevation & Depression', dZh: '视线在水平线上方为仰角，下方为俯角。平行线内错角相等，俯角常转化为底部直角三角形的仰角。', dEn: 'Elevation is above horizontal, depression below; parallel lines equate alternate angles.' },
+  { tZh: '7. 坡度与坡角', tEn: '7. Slope Ratio & Grade', dZh: '坡度 i = 铅直高度 h : 水平宽度 L = tanα（常化为 1:m）。坡度越大，坡角 α 越大，坡面越陡。', dEn: 'Slope i = h/L = tanα (written 1:m); steeper slope means larger tanα.' },
+  { tZh: '8. 化斜为直双模型', tEn: '8. Dual-Triangle Models', dZh: '不可达测高两大模型：同侧母子型 d = h(cotα - cotβ)；两侧背靠背型 d = h(cotα + cotβ)。', dEn: 'Same-side: d = h(cotα - cotβ); opposite-side tunnel: d = h(cotα + cotβ).' }
+];
+
+// ============================================================
+// 2. STATE, SAVE & AUDIO
+// ============================================================
+const SAVE_KEY = 'ga_m_g9s2_03_v1';
+let lang = 'zh-CN';
+let muted = false;
+let mode = 'campaign';
+let paused = false;
+let levelIdx = 0;
+let currentVal = 0.5;
+let tries = 0;
+let hintCount = 0;
+let sbAngle = 30;
+let sbHyp = 20;
+let pulseT = 0;
+
+let saveData = { stars: {}, bestTries: {}, recentRuns: [], lastLevel: 0 };
+try {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) saveData = Object.assign(saveData, JSON.parse(raw));
+} catch (_) {}
+function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (_) {} }
+
+let audioCtx = null;
+function playSfx(kind) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.connect(g); g.connect(audioCtx.destination);
+    if (kind === 'tick') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(620, t);
+      g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+      osc.start(t); osc.stop(t + 0.04);
+    } else if (kind === 'warn') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(210, t); osc.frequency.linearRampToValueAtTime(160, t + 0.16);
+      g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.start(t); osc.stop(t + 0.18);
+    } else if (kind === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const o = audioCtx.createOscillator(), gn = audioCtx.createGain();
+        o.type = 'triangle'; o.connect(gn); gn.connect(audioCtx.destination);
+        o.frequency.setValueAtTime(f, t + i * 0.08);
+        gn.gain.setValueAtTime(0.11, t + i * 0.08);
+        gn.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.22);
+        o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.24);
+      });
+    }
+  } catch (_) {}
+}
+
+// ============================================================
+// 3. UI & GAME LOGIC
+// ============================================================
+const $ = id => document.getElementById(id);
+
+function loadLevel(idx) {
+  mode = 'campaign';
+  levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const lv = LEVELS[levelIdx];
+  currentVal = lv.init;
+  tries = 0;
+  hintCount = 0;
+  $('hintBox').classList.remove('show');
+  $('hintBox').textContent = '';
+  $('feedbackBox').className = 'feedback-box';
+  $('feedbackBox').textContent = lang === 'zh-CN'
+    ? '拖动滑块或输入数值实时驱动几何模型，点击“发射测绘校验”完成锁定。'
+    : 'Drag the slider or type a value to drive the survey model, then click Verify.';
+  renderUI();
+}
+
+function enterSandbox() {
+  mode = 'sandbox';
+  $('feedbackBox').className = 'feedback-box ok';
+  $('feedbackBox').textContent = lang === 'zh-CN'
+    ? '自由沙盒已启用：拖动锐角 θ 与斜边 c，实时观测对边 a、邻边 b、坡度 i 与单位圆三曲线联动！'
+    : 'Sandbox active: adjust acute angle θ and hypotenuse c to inspect live trig ratios and unit circle!';
+  renderUI();
+}
+
+function setCalibValue(v) {
+  const lv = LEVELS[levelIdx];
+  const clamped = Math.max(lv.min, Math.min(lv.max, Number(v)));
+  if (Number.isNaN(clamped)) return;
+  currentVal = Number(clamped.toFixed(lv.step < 0.01 ? 3 : 2));
+  renderUI();
+}
+
+function verifyCampaign() {
+  if (mode !== 'campaign' || paused) return false;
+  const lv = LEVELS[levelIdx];
+  tries++;
+  const err = Math.abs(currentVal - lv.target);
+  const fb = $('feedbackBox');
+  if (err <= lv.tol) {
+    const stars = tries <= lv.par ? 3 : (tries <= lv.par + 2 ? 2 : 1);
+    if (!saveData.stars[lv.id] || stars > saveData.stars[lv.id]) saveData.stars[lv.id] = stars;
+    if (!saveData.bestTries[lv.id] || tries < saveData.bestTries[lv.id]) saveData.bestTries[lv.id] = tries;
+    saveData.lastLevel = Math.min(LEVELS.length - 1, levelIdx + 1);
+    saveData.recentRuns.unshift({
+      id: lv.id, title: lv.titleZh, tries, stars,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    });
+    saveData.recentRuns = saveData.recentRuns.slice(0, 5);
+    persistSave();
+    playSfx('win');
+    fb.className = 'feedback-box ok';
+    fb.textContent = lang === 'zh-CN'
+      ? `✓ 激光锁定成功！你的标定值 ${currentVal}${lv.unit}（理论值 ${lv.target}${lv.unit}，误差 ${err.toFixed(3)}）。`
+      : `✓ Target locked! Value ${currentVal}${lv.unit} (exact ${lv.target}${lv.unit}).`;
+
+    $('resTitle').textContent = lang === 'zh-CN' ? `${lv.id} 测绘锁定成功！` : `${lv.id} Survey Locked!`;
+    $('resStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    $('resSummary').textContent = lang === 'zh-CN'
+      ? `本次校准 ${tries} 次（Par ${lv.par} 次），获得 ${stars} 星评价！`
+      : `Locked in ${tries} attempt(s) (Par ${lv.par}) — ${stars} stars!`;
+    $('resNote').textContent = lang === 'zh-CN' ? lv.noteZh : lv.noteEn;
+    $('btnResNext').style.display = levelIdx < LEVELS.length - 1 ? 'inline-block' : 'none';
+    $('resultModal').classList.add('show');
+    renderUI();
+    return true;
+  } else {
+    playSfx('warn');
+    const dirZh = currentVal < lv.target ? '偏小，请调大标定值' : '偏大，请调小标定值';
+    const dirEn = currentVal < lv.target ? 'Too low — increase value' : 'Too high — decrease value';
+    fb.className = 'feedback-box warn';
+    fb.textContent = lang === 'zh-CN'
+      ? `✗ 未命中目标：当前 ${currentVal}${lv.unit} ${dirZh}（可查看提示或核对特殊角速查表）。`
+      : `✗ Missed target: ${currentVal}${lv.unit} (${dirEn}).`;
+    renderUI();
+    return false;
+  }
+}
+
+function showHint() {
+  if (mode !== 'campaign') return;
+  const lv = LEVELS[levelIdx];
+  const hints = lang === 'zh-CN' ? lv.hintsZh : lv.hintsEn;
+  if (hintCount < hints.length) hintCount++;
+  const box = $('hintBox');
+  box.innerHTML = hints.slice(0, hintCount).map((h, i) => `<div><strong>${lang === 'zh-CN' ? '提示' : 'Hint'} ${i+1}:</strong> ${h}</div>`).join('');
+  box.classList.add('show');
+  renderUI();
+}
+
+function getActiveAngleDeg() {
+  if (mode === 'sandbox') return sbAngle;
+  return LEVELS[levelIdx].angleDeg;
+}
+
+function renderUI() {
+  const isZh = lang === 'zh-CN';
+  $('backLink').textContent = isZh ? '← 返回图谱' : '← Hub';
+  $('gameTitle').textContent = isZh ? '锐角三角函数、激光测绘与坡度工坊' : 'Acute Trigonometry, Theodolite & Slope Lab';
+  $('btnCampaign').textContent = isZh ? '战役模式' : 'Campaign';
+  $('btnSandbox').textContent = isZh ? '自由沙盒' : 'Sandbox';
+  $('btnLevels').textContent = isZh ? '选关 (18)' : 'Levels (18)';
+  $('btnCodex').textContent = isZh ? '公式图鉴' : 'Codex';
+  $('btnPause').textContent = isZh ? '暂停' : 'Pause';
+  $('btnMute').textContent = muted ? (isZh ? '🔇 静音' : '🔇 Muted') : (isZh ? '🔊 音效' : '🔊 SFX');
+  $('btnLang').textContent = isZh ? 'EN' : '中文';
+
+  $('btnCampaign').classList.toggle('active', mode === 'campaign');
+  $('btnSandbox').classList.toggle('active', mode === 'sandbox');
+  $('campaignCtrl').style.display = mode === 'campaign' ? 'flex' : 'none';
+  $('sandboxCtrl').style.display = mode === 'sandbox' ? 'flex' : 'none';
+  $('btnVerify').style.display = mode === 'campaign' ? 'inline-block' : 'none';
+  $('btnVerify2').style.display = mode === 'campaign' ? 'inline-block' : 'none';
+  $('btnHint').style.display = mode === 'campaign' ? 'inline-block' : 'none';
+
+  const totalStars = Object.values(saveData.stars).reduce((a, b) => a + b, 0);
+  $('valStars').textContent = `${totalStars} / ${LEVELS.length * 3}`;
+
+  const ang = getActiveAngleDeg();
+  const s = Math.sin(ang * DEG), c = Math.cos(ang * DEG), t = Math.tan(ang * DEG);
+  $('valAngle').textContent = `${ang.toFixed(1)}°`;
+  $('hudRatio').textContent = `sinθ=${s.toFixed(3)} · cosθ=${c.toFixed(3)} · tanθ=${t.toFixed(3)}`;
+  $('hudId').textContent = `sin²θ + cos²θ = ${(s*s + c*c).toFixed(3)}`;
+
+  if (mode === 'campaign') {
+    const lv = LEVELS[levelIdx];
+    $('leftHead').textContent = isZh ? '当前测绘任务' : 'Active Survey';
+    const pill = $('tierPill');
+    pill.textContent = `${lv.tier} · ${levelIdx + 1}/${LEVELS.length}`;
+    pill.className = 'pill ' + lv.tier.toLowerCase();
+    $('missionTitle').textContent = `${lv.id} ${isZh ? lv.titleZh : lv.titleEn}`;
+    $('missionDesc').textContent = isZh ? lv.descZh : lv.descEn;
+    $('formulaStrip').textContent = lv.formula;
+    $('valTries').textContent = `${tries} / ${lv.par}`;
+    $('btnHint').textContent = isZh ? `💡 提示 (${hintCount}/2)` : `💡 Hint (${hintCount}/2)`;
+    $('ctrlLabel').textContent = isZh ? lv.labelZh : lv.labelEn;
+    $('valReadout').textContent = `${currentVal}${lv.unit ? ' ' + lv.unit : ''}`;
+    $('unitBadge').textContent = lv.unit;
+    const sl = $('valSlider');
+    sl.min = lv.min; sl.max = lv.max; sl.step = lv.step; sl.value = currentVal;
+    const inp = $('valInput');
+    inp.step = lv.step; inp.value = currentVal;
+    const bigStep = lv.max <= 3 ? 0.1 : (lv.max <= 35 ? 1 : 5);
+    const smStep = lv.max <= 3 ? 0.01 : 0.1;
+    $('btnSubBig').textContent = `-${bigStep}`;
+    $('btnSubSm').textContent = `-${smStep}`;
+    $('btnAddSm').textContent = `+${smStep}`;
+    $('btnAddBig').textContent = `+${bigStep}`;
+    $('btnSubBig').onclick = () => { playSfx('tick'); setCalibValue(currentVal - bigStep); };
+    $('btnSubSm').onclick = () => { playSfx('tick'); setCalibValue(currentVal - smStep); };
+    $('btnAddSm').onclick = () => { playSfx('tick'); setCalibValue(currentVal + smStep); };
+    $('btnAddBig').onclick = () => { playSfx('tick'); setCalibValue(currentVal + bigStep); };
+  } else {
+    $('leftHead').textContent = isZh ? '自由三角实验室' : 'Free Trig Sandbox';
+    const pill = $('tierPill');
+    pill.textContent = isZh ? '沙盒模式' : 'SANDBOX';
+    pill.className = 'pill sb';
+    $('missionTitle').textContent = isZh ? '动态直角三角形与坡度沙盒' : 'Interactive Right Triangle Sandbox';
+    $('missionDesc').textContent = isZh
+      ? '自由调节锐角 θ (5°–85°) 与斜边 c (5–100 m)，实时联动观察直角边 a/b、工程坡度 i = 1:cotθ 与单位圆三曲线。'
+      : 'Freely vary θ (5°–85°) and hypotenuse c (5–100 m) to explore live geometry, slope i = 1:cotθ, and trig curves.';
+    $('formulaStrip').textContent = `a = c·sinθ, b = c·cosθ, i = 1 : ${(1/t).toFixed(2)}`;
+    $('valTries').textContent = '∞';
+    $('sbAngleVal').textContent = `${sbAngle.toFixed(1)}°`;
+    $('sbHypVal').textContent = `${sbHyp.toFixed(0)} m`;
+    $('sbAngleSlider').value = sbAngle;
+    $('sbHypSlider').value = sbHyp;
+    const a = sbHyp * s, b = sbHyp * c;
+    $('sbReadout').textContent = `a = ${a.toFixed(2)}m | b = ${b.toFixed(2)}m | i = 1 : ${(1/t).toFixed(2)}`;
+  }
+
+  drawChart();
+}
+
+function renderLevelModal() {
+  const isZh = lang === 'zh-CN';
+  const grid = $('levelGrid');
+  grid.innerHTML = '';
+  LEVELS.forEach((lv, i) => {
+    const st = saveData.stars[lv.id] || 0;
+    const div = document.createElement('div');
+    div.className = 'lvl-card' + (mode === 'campaign' && i === levelIdx ? ' current' : '');
+    div.innerHTML = `
+      <div class="lid"><span>${lv.id}</span><span class="pill ${lv.tier.toLowerCase()}">${lv.tier}</span></div>
+      <div class="lname">${isZh ? lv.titleZh : lv.titleEn}</div>
+      <div class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+    `;
+    div.onclick = () => { loadLevel(i); $('levelModal').classList.remove('show'); };
+    grid.appendChild(div);
+  });
+  const tbody = $('runsBody');
+  tbody.innerHTML = '';
+  if (saveData.recentRuns.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);text-align:center;">${isZh ? '暂无通关记录' : 'No runs yet'}</td></tr>`;
+  } else {
+    for (const r of saveData.recentRuns) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.id} ${r.title}</td><td>${r.tries}</td><td style="color:var(--warn)">${'★'.repeat(r.stars)}</td><td>${r.time}</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+}
+
+function renderCodexModal() {
+  const isZh = lang === 'zh-CN';
+  $('codexGrid').innerHTML = CODEX.map(c => `
+    <div class="codex-item"><h4>${isZh ? c.tZh : c.tEn}</h4><p>${isZh ? c.dZh : c.dEn}</p></div>
+  `).join('');
+}
+
+// ============================================================
+// 4. DUAL-CANVAS RENDERERS
+// ============================================================
+function resizeCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+    canvas.width = Math.max(100, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(100, Math.floor(rect.height * dpr));
+  }
+  return { w: rect.width, h: rect.height, dpr };
+}
+
+function drawScene(ts) {
+  const canvas = $('sceneCanvas');
+  if (!canvas) return;
+  const { w, h, dpr } = resizeCanvas(canvas);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  // Blueprint grid
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = 0; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+  const groundY = h - 38;
+  // Ground baseline
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(24, groundY); ctx.lineTo(w - 24, groundY); ctx.stroke();
+
+  const ang = getActiveAngleDeg();
+  const rad = ang * DEG;
+  const lv = LEVELS[levelIdx];
+  const ratioFactor = mode === 'sandbox' ? 1.0 : Math.max(0.45, Math.min(1.55, currentVal / lv.target));
+
+  // Compute triangle coordinates
+  const maxW = w * 0.62;
+  const maxH = h * 0.56;
+  let baseW = Math.min(maxW, maxH / Math.max(0.25, Math.tan(rad)));
+  let triH = baseW * Math.tan(rad);
+  if (triH > maxH) { triH = maxH; baseW = triH / Math.tan(rad); }
+
+  const xA = (w - baseW) * 0.48;
+  const xC = xA + baseW;
+  const yB = groundY - triH;
+  const yB_user = groundY - Math.min(maxH * 1.15, Math.max(24, triH * ratioFactor));
+
+  // Draw right-angle triangle fill
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+  ctx.beginPath();
+  ctx.moveTo(xA, groundY); ctx.lineTo(xC, groundY); ctx.lineTo(xC, yB);
+  ctx.closePath(); ctx.fill();
+
+  // Adjacent side b (cyan)
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(xA, groundY); ctx.lineTo(xC, groundY); ctx.stroke();
+
+  // Opposite side a (amber) — tower / dam / mountain altitude
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(xC, groundY); ctx.lineTo(xC, yB); ctx.stroke();
+
+  // Right angle mark at C
+  const sq = 12;
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.6;
+  ctx.strokeRect(xC - sq, groundY - sq, sq, sq);
+
+  // Hypotenuse / True laser ray (emerald dashed)
+  ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.2;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(xA, groundY); ctx.lineTo(xC, yB); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Live Player Calibrated Laser Beam (purple glowing)
+  if (mode === 'campaign') {
+    const locked = Math.abs(currentVal - lv.target) <= lv.tol;
+    ctx.strokeStyle = locked ? '#34d399' : '#c084fc';
+    ctx.lineWidth = locked ? 3.2 : 2.6;
+    ctx.beginPath(); ctx.moveTo(xA, groundY); ctx.lineTo(xC, yB_user); ctx.stroke();
+    // Moving laser pulse dot
+    const prog = (ts * 0.0012) % 1;
+    const lx = xA + (xC - xA) * prog;
+    const ly = groundY + (yB_user - groundY) * prog;
+    ctx.fillStyle = locked ? '#6ee7b7' : '#e879f9';
+    ctx.beginPath(); ctx.arc(lx, ly, 4.5, 0, Math.PI * 2); ctx.fill();
+    // Calibration reticle at (xC, yB_user)
+    ctx.strokeStyle = locked ? '#34d399' : '#f472b6';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(xC, yB_user, 7, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  // Dual-station secondary sightline for dual scenes
+  if (mode === 'campaign' && lv.scene === 'dual') {
+    const xA2 = lv.geom.mode === 'tunnel' ? xC + baseW * 0.58 : xA + baseW * 0.42;
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(xA2, groundY); ctx.lineTo(xC, yB); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(xA2, groundY, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(lv.geom.mode === 'tunnel' ? '60°' : 'B', xA2, groundY + 15);
+  }
+
+  // Angle arc at A
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(xA, groundY, 34, -rad, 0);
+  ctx.stroke();
+  ctx.fillStyle = '#fde68a';
+  ctx.font = 'bold 12px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(`${ang.toFixed(1)}°`, xA + 38, groundY - 8);
+
+  // Vertex markers & labels
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath(); ctx.arc(xA, groundY, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath(); ctx.arc(xC, yB, 5, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#e6f0fb';
+  ctx.font = 'bold 12px monospace';
+  ctx.textAlign = 'center';
+  if (mode === 'sandbox') {
+    const a = sbHyp * Math.sin(rad), b = sbHyp * Math.cos(rad);
+    ctx.fillText(`b = ${b.toFixed(1)}m`, (xA + xC) / 2, groundY + 18);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#fde68a';
+    ctx.fillText(`a = ${a.toFixed(1)}m`, xC + 10, (groundY + yB) / 2);
+    ctx.fillStyle = '#6ee7b7';
+    ctx.fillText(`c = ${sbHyp}m`, (xA + xC) / 2 - 28, (groundY + yB) / 2 - 12);
+  } else {
+    ctx.fillText(lang === 'zh-CN' ? '观测站 A' : 'Station A', xA, groundY + 18);
+    ctx.fillText('C (90°)', xC, groundY + 18);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#fde68a';
+    ctx.fillText(`${lv.labelZh}: ${currentVal}${lv.unit}`, xC + 12, Math.max(44, yB_user + 4));
+  }
+}
+
+function drawChart() {
+  const canvas = $('chartCanvas');
+  if (!canvas) return;
+  const { w, h, dpr } = resizeCanvas(canvas);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const ang = getActiveAngleDeg();
+  const rad = ang * DEG;
+  const s = Math.sin(rad), c = Math.cos(rad), t = Math.tan(rad);
+
+  // Left: First-Quadrant Unit Circle
+  const padT = 36, padB = 24;
+  const R = Math.min(w * 0.24, h - padT - padB - 14);
+  const cx = 36, cy = h - padB;
+  if (R > 25) {
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(cx, cy - R - 10); ctx.lineTo(cx, cy); ctx.lineTo(cx + R + 16, cy); ctx.stroke();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, 0); ctx.stroke();
+
+    const px = cx + c * R, py = cy - s * R;
+    // cos segment (cyan)
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, cy); ctx.stroke();
+    // sin segment (amber)
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(px, cy); ctx.lineTo(px, py); ctx.stroke();
+    // radius (white)
+    ctx.strokeStyle = '#e6f0fb'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+    ctx.fillStyle = '#34d399';
+    ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(`Unit Circle (θ=${ang.toFixed(0)}°)`, cx + R / 2, cy + 16);
+  }
+
+  // Right: sin / cos / tan curves on (0°, 90°)
+  const rx = Math.max(cx + R + 54, w * 0.38);
+  const rw = w - rx - 24;
+  const rh = h - padT - padB;
+  if (rw > 60 && rh > 40) {
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(rx, padT); ctx.lineTo(rx, padT + rh); ctx.lineTo(rx + rw, padT + rh); ctx.stroke();
+
+    const maxY = 2.0;
+    const toX = d => rx + (d / 90) * rw;
+    const toY = v => padT + rh - (Math.min(maxY, v) / maxY) * rh;
+
+    // y=1 reference line
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    ctx.beginPath(); ctx.moveTo(rx, toY(1)); ctx.lineTo(rx + rw, toY(1)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Curves
+    const plot = (fn, col) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let d = 1; d <= 86; d += 1) {
+        const v = fn(d * DEG);
+        if (v > maxY) break;
+        const x = toX(d), y = toY(v);
+        if (d === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    };
+    plot(Math.sin, '#fbbf24');
+    plot(Math.cos, '#38bdf8');
+    plot(Math.tan, '#34d399');
+
+    // Current θ cursor
+    const curX = toX(ang);
+    ctx.strokeStyle = 'rgba(192, 132, 252, 0.8)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(curX, padT); ctx.lineTo(curX, padT + rh); ctx.stroke();
+    [ [s, '#fbbf24'], [c, '#38bdf8'], [Math.min(maxY, t), '#34d399'] ].forEach(([v, col]) => {
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(curX, toY(v), 4, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Axis labels & legend
+    ctx.font = '10px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#94a3b8';
+    [0, 30, 45, 60, 90].forEach(d => ctx.fillText(`${d}°`, toX(d), padT + rh + 14));
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#fbbf24'; ctx.fillText('sinθ', rx + 6, padT + 12);
+    ctx.fillStyle = '#38bdf8'; ctx.fillText('cosθ', rx + 42, padT + 12);
+    ctx.fillStyle = '#34d399'; ctx.fillText('tanθ', rx + 78, padT + 12);
+  }
+}
+
+function loop(ts) {
+  pulseT = ts;
+  if (!paused) drawScene(ts);
+  requestAnimationFrame(loop);
+}
+
+// ============================================================
+// 5. EVENTS & DETERMINISTIC AGENT API
+// ============================================================
+$('btnStartPlay').onclick = () => { $('startOverlay').classList.remove('show'); loadLevel(saveData.lastLevel || 0); };
+$('btnStartSandbox').onclick = () => { $('startOverlay').classList.remove('show'); enterSandbox(); };
+$('btnCampaign').onclick = () => loadLevel(levelIdx);
+$('btnSandbox').onclick = () => enterSandbox();
+$('btnLevels').onclick = () => { renderLevelModal(); $('levelModal').classList.add('show'); };
+$('btnCloseLevels').onclick = () => $('levelModal').classList.remove('show');
+$('btnCodex').onclick = () => { renderCodexModal(); $('codexModal').classList.add('show'); };
+$('btnCloseCodex').onclick = () => $('codexModal').classList.remove('show');
+$('btnPause').onclick = () => { paused = true; $('pauseModal').classList.add('show'); };
+$('btnResume').onclick = $('btnResume2').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); };
+$('btnPauseReset').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); mode === 'campaign' ? loadLevel(levelIdx) : enterSandbox(); };
+$('btnPauseLevels').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); renderLevelModal(); $('levelModal').classList.add('show'); };
+$('btnMute').onclick = () => { muted = !muted; renderUI(); };
+$('btnLang').onclick = () => { lang = lang === 'zh-CN' ? 'en' : 'zh-CN'; renderUI(); };
+$('btnHint').onclick = () => showHint();
+$('btnVerify').onclick = $('btnVerify2').onclick = () => verifyCampaign();
+$('btnReset').onclick = () => mode === 'campaign' ? loadLevel(levelIdx) : enterSandbox();
+$('btnCloseRes').onclick = () => $('resultModal').classList.remove('show');
+$('btnResRetry').onclick = () => { $('resultModal').classList.remove('show'); loadLevel(levelIdx); };
+$('btnResNext').onclick = () => { $('resultModal').classList.remove('show'); loadLevel(levelIdx + 1); };
+$('btnClearSave').onclick = () => {
+  saveData = { stars: {}, bestTries: {}, recentRuns: [], lastLevel: 0 };
+  persistSave(); renderLevelModal(); renderUI();
+};
+
+$('valSlider').oninput = e => setCalibValue(e.target.value);
+$('valInput').onchange = e => setCalibValue(e.target.value);
+$('sbAngleSlider').oninput = e => { sbAngle = Number(e.target.value); renderUI(); };
+$('sbHypSlider').oninput = e => { sbHyp = Number(e.target.value); renderUI(); };
+document.querySelectorAll('[data-snap]').forEach(b => {
+  b.onclick = () => { sbAngle = Number(b.dataset.snap); playSfx('tick'); renderUI(); };
+});
+
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') {
+    if (e.key === 'Enter' && mode === 'campaign') verifyCampaign();
+    return;
+  }
+  const k = e.key.toLowerCase();
+  if (k === 'r') mode === 'campaign' ? loadLevel(levelIdx) : enterSandbox();
+  else if (k === 'h') showHint();
+  else if (k === 'p') { paused = !paused; $('pauseModal').classList.toggle('show', paused); }
+  else if (k === 'enter' && mode === 'campaign') verifyCampaign();
+  else if (e.key === 'ArrowLeft' && mode === 'campaign') setCalibValue(currentVal - LEVELS[levelIdx].step);
+  else if (e.key === 'ArrowRight' && mode === 'campaign') setCalibValue(currentVal + LEVELS[levelIdx].step);
+});
+window.addEventListener('resize', () => drawChart());
+
+window.__GA__ = {
+  version: '1.0',
+  gameId: 'm-g9s2-03',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  getState() {
+    const lv = LEVELS[levelIdx];
+    const ang = getActiveAngleDeg();
+    return {
+      mode, levelIndex: levelIdx, levelId: lv.id,
+      value: currentVal, target: lv.target, tries, par: lv.par,
+      angleDeg: ang,
+      sin: Math.sin(ang * DEG), cos: Math.cos(ang * DEG), tan: Math.tan(ang * DEG),
+      passed: mode === 'campaign' ? Math.abs(currentVal - lv.target) <= lv.tol : false
+    };
+  },
+  loadLevel(idx) { $('startOverlay').classList.remove('show'); loadLevel(idx); return this.getState(); },
+  setMode(m) { $('startOverlay').classList.remove('show'); if (m === 'sandbox') enterSandbox(); else loadLevel(levelIdx); return this.getState(); },
+  reset() { mode === 'campaign' ? loadLevel(levelIdx) : enterSandbox(); return this.getState(); },
+  step(action) {
+    if (!action) return this.getState();
+    if (action.type === 'set') setCalibValue(action.value);
+    else if (action.type === 'verify') verifyCampaign();
+    else if (action.type === 'sandbox') {
+      if (action.angle !== undefined) sbAngle = action.angle;
+      if (action.hyp !== undefined) sbHyp = action.hyp;
+      renderUI();
+    }
+    return this.getState();
+  }
+};
+window.__GA_READY__ = true;
+
+loadLevel(saveData.lastLevel || 0);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

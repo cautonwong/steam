@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>正投影、三视图空间反演与体素工坊 | Orthographic Projection & 3D Voxel Lab</title>
+<style>
+:root {
+  --bg: #090c16;
+  --panel: #111829;
+  --panel2: #18233c;
+  --border: #27395e;
+  --accent: #38bdf8;
+  --accent2: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --purple: #a78bfa;
+  --text: #e6eefb;
+  --muted: #8ea5c7;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(circle at 20% 10%, #152240 0%, var(--bg) 68%);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+}
+.app { display: grid; grid-template-rows: 52px 1fr; height: 100vh; width: 100vw; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; background: rgba(9, 13, 24, 0.94);
+  border-bottom: 1px solid var(--border); gap: 8px; z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.back-link {
+  text-decoration: none; color: var(--accent);
+  background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+  padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.back-link:hover { background: rgba(56, 189, 248, 0.24); }
+.title-wrap h1 { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title-wrap .sub { font-size: 11px; color: var(--muted); }
+.top-controls { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.btn {
+  background: var(--panel2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 10px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); color: #fff; }
+.btn.active { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: linear-gradient(135deg, #0284c7, #0d9488); border-color: #38bdf8; color: #fff; }
+.btn.primary:hover { filter: brightness(1.12); }
+.btn.warn { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.5); color: var(--warn); }
+.btn.danger { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.5); color: var(--danger); }
+
+.main {
+  display: grid; grid-template-columns: 325px 1fr 330px;
+  gap: 10px; padding: 10px; overflow: hidden; min-height: 0;
+}
+@media (max-width: 1120px) { .main { grid-template-columns: 275px 1fr 280px; } }
+@media (max-width: 900px) {
+  html, body { overflow: auto; }
+  .app { height: auto; min-height: 100vh; }
+  .main { grid-template-columns: 1fr; overflow: visible; }
+}
+.card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; display: flex; flex-direction: column;
+  min-height: 0; overflow: hidden;
+}
+.card-head {
+  padding: 10px 12px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(24, 35, 60, 0.65); font-weight: 700; font-size: 13px;
+}
+.card-body {
+  padding: 10px 12px; overflow-y: auto; flex: 1;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+}
+.pill.l1 { background: rgba(52, 211, 153, 0.15); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.4); }
+.pill.l2 { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+.pill.l3 { background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); }
+.pill.l4 { background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.4); }
+.pill.sb { background: rgba(167, 139, 250, 0.18); color: #d8b4fe; border: 1px solid rgba(167, 139, 250, 0.45); }
+
+.mission-box {
+  background: rgba(9, 13, 24, 0.78); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px; line-height: 1.55;
+}
+.mission-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.mission-desc { font-size: 12.5px; color: #c7d9f0; }
+.goal-list { list-style: none; display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+.goal-item {
+  font-size: 12px; padding: 6px 8px; border-radius: 7px;
+  background: rgba(24, 35, 60, 0.75); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.goal-item.ok { border-color: rgba(52, 211, 153, 0.65); background: rgba(52, 211, 153, 0.12); color: #a7f3d0; }
+
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.stat-box {
+  background: rgba(9, 13, 24, 0.75); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 6px; text-align: center;
+}
+.stat-box .k { font-size: 10.5px; color: var(--muted); }
+.stat-box .v { font-size: 15px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+
+.hint-box {
+  background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #fde68a;
+  line-height: 1.5; display: none;
+}
+.hint-box.show { display: block; }
+
+.feedback-box {
+  background: rgba(9, 13, 24, 0.8); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #a7c4e5;
+  min-height: 46px; line-height: 1.5;
+}
+.feedback-box.ok { border-color: rgba(52, 211, 153, 0.6); color: #a7f3d0; }
+.feedback-box.warn { border-color: rgba(248, 113, 113, 0.6); color: #fecaca; }
+
+/* Center Canvases */
+.center-col { display: grid; grid-template-rows: 1.25fr 0.95fr; gap: 10px; min-height: 0; }
+@media (max-width: 900px) { .center-col { grid-template-rows: 330px 250px; } }
+.canvas-card {
+  position: relative; background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+}
+.canvas-wrap { position: relative; flex: 1; min-height: 0; }
+canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+canvas:active { cursor: grabbing; }
+.hud-badges {
+  position: absolute; top: 8px; left: 10px; right: 10px;
+  display: flex; justify-content: space-between; align-items: center;
+  pointer-events: none; gap: 6px; flex-wrap: wrap;
+}
+.hud-chip {
+  background: rgba(9, 13, 24, 0.84); border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 8px; padding: 4px 8px; font-size: 11.5px; font-weight: 700; color: var(--text);
+}
+
+/* Right Builder Grid */
+.builder-wrap {
+  background: rgba(9, 13, 24, 0.78); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.builder-grid {
+  display: grid; gap: 6px; aspect-ratio: 1 / 1; width: 100%; max-width: 248px; margin: 0 auto;
+}
+.vcell {
+  border-radius: 9px; border: 1.5px solid var(--border);
+  background: rgba(24, 35, 60, 0.72); color: var(--text);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; user-select: none; transition: transform 0.08s ease, border-color 0.15s ease;
+  font-family: ui-monospace, monospace;
+}
+.vcell:hover { border-color: var(--accent); transform: scale(1.03); }
+.vcell.h1 { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; }
+.vcell.h2 { background: rgba(52, 211, 153, 0.28); border-color: #34d399; }
+.vcell.h3 { background: rgba(251, 191, 36, 0.32); border-color: #fbbf24; }
+.vcell.req-empty { border-style: dashed; opacity: 0.5; }
+.vcell .vh { font-size: 20px; font-weight: 800; }
+.vcell .vc { font-size: 9.5px; color: var(--muted); }
+
+.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; }
+input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+
+/* Modals */
+.overlay {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(4, 8, 18, 0.86); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.overlay.show { display: flex; }
+.modal {
+  width: min(780px, 96vw); max-height: 88vh;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.modal-head {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(24, 35, 60, 0.72);
+}
+.modal-head h2 { font-size: 17px; }
+.modal-body { padding: 16px 18px; overflow-y: auto; line-height: 1.6; }
+.level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
+.lvl-card {
+  background: rgba(9, 13, 24, 0.82); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px; cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+.lvl-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.lvl-card.current { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+.lvl-card .lid { font-size: 11px; font-weight: 800; display: flex; justify-content: space-between; }
+.lvl-card .lname { font-size: 12.5px; font-weight: 700; margin-top: 4px; color: #fff; }
+.lvl-card .stars { font-size: 13px; color: var(--warn); margin-top: 4px; }
+.codex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.codex-item { background: rgba(9, 13, 24, 0.78); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.codex-item h4 { color: var(--accent); font-size: 13px; margin-bottom: 4px; }
+.codex-item p { font-size: 12px; color: #c7d9f0; }
+.runs-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+.runs-table th, .runs-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.runs-table th { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <a class="back-link" href="../../index.html" id="backLink">← 返回图谱</a>
+      <div class="title-wrap">
+        <h1 id="gameTitle">正投影、三视图空间反演与体素工坊</h1>
+        <div class="sub" id="gameSub">九下数学 m-g9s2-04 · 3D 体素正投影/中心投影双画布引擎 · 18 关 + 自由沙盒</div>
+      </div>
+    </div>
+    <div class="top-controls">
+      <button class="btn active" id="btnCampaign">战役模式</button>
+      <button class="btn" id="btnSandbox">自由沙盒</button>
+      <button class="btn" id="btnLevels">选关 (18)</button>
+      <button class="btn" id="btnCodex">投影图鉴</button>
+      <button class="btn" id="btnPause">暂停</button>
+      <button class="btn" id="btnMute">🔊 音效</button>
+      <button class="btn" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Left Panel -->
+    <section class="card">
+      <div class="card-head">
+        <span id="leftHead">空间反演任务</span>
+        <span class="pill l1" id="tierPill">L1 · 1/18</span>
+      </div>
+      <div class="card-body">
+        <div class="mission-box">
+          <div class="mission-title" id="missionTitle">L1-1 L型基础积木</div>
+          <div class="mission-desc" id="missionDesc"></div>
+          <ul class="goal-list" id="goalList"></ul>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="k" id="lblCubes">当前方块数 N</div>
+            <div class="v" id="valCubes">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="k" id="lblClicks">操作步数 / Par</div>
+            <div class="v" id="valClicks">0 / 6</div>
+          </div>
+          <div class="stat-box">
+            <div class="k" id="lblStars">累计星级</div>
+            <div class="v" id="valStars">0 / 54</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn warn" id="btnHint">💡 提示 (0/2)</button>
+          <button class="btn primary" id="btnVerify">✓ 提交验收</button>
+        </div>
+        <div class="hint-box" id="hintBox"></div>
+        <div class="feedback-box" id="feedbackBox"></div>
+      </div>
+    </section>
+
+    <!-- Center Dual Canvases -->
+    <section class="center-col">
+      <div class="canvas-card">
+        <div class="hud-badges">
+          <span class="hud-chip" id="hud3D">3D 立体体素视图（拖动或 ←/→ 旋转视角）</span>
+          <span class="hud-chip" id="hudProj">投影模式：太阳平行正投影</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="isoCanvas"></canvas></div>
+      </div>
+      <div class="canvas-card">
+        <div class="hud-badges">
+          <span class="hud-chip" id="hudViews">实时三视图：主视图 (Front) · 左视图 (Left) · 俯视图 (Top)</span>
+          <span class="hud-chip" id="hudBounds">体积 V=0 · 表面积 S=0</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="viewsCanvas"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Right Builder Panel -->
+    <section class="card">
+      <div class="card-head">
+        <span id="rightHead">俯视底盘堆叠板</span>
+        <span style="font-size:11px;color:var(--muted)" id="toolHint">左键 +1 · 右键 -1</span>
+      </div>
+      <div class="card-body">
+        <div class="builder-wrap">
+          <div class="ctrl-row">
+            <span style="font-weight:700;" id="lblGridHelp">点击格子增高 (0→1→2→3→0)</span>
+            <button class="btn" id="btnDecMode">模式：+1 堆叠</button>
+          </div>
+          <div class="builder-grid" id="builderGrid"></div>
+          <div style="font-size:11px;color:var(--muted);text-align:center;" id="orientNote">↑ 后排 (左视图左侧) · ↓ 前排 (主视图朝向)</div>
+        </div>
+
+        <div class="builder-wrap">
+          <div class="ctrl-row">
+            <span id="lblYaw">旋转角</span>
+            <input type="range" id="yawSlider" min="-60" max="60" step="1" value="28">
+            <span id="yawVal" style="font-family:monospace;min-width:36px;text-align:right;">28°</span>
+          </div>
+          <div class="action-row">
+            <button class="btn" id="btnProjToggle">☀️ 平行正投影</button>
+            <button class="btn danger" id="btnReset">↺ 清空底盘 (R)</button>
+          </div>
+          <div class="action-row" id="sandboxBtns" style="display:none;">
+            <button class="btn active" id="btnGrid3">3×3 底盘</button>
+            <button class="btn" id="btnGrid4">4×4 底盘</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-head">
+      <h2>正投影、三视图空间反演与体素工坊</h2>
+      <span class="pill l2">m-g9s2-04</span>
+    </div>
+    <div class="modal-body">
+      <p style="color:#cce0f5;margin-bottom:12px;">
+        欢迎来到 3D 空间体素与三视图反演工坊！在这里，你将通过点击俯视底盘堆叠小正方体，实时旋转 3D 立体模型、切换平行正投影与点光源中心投影，并观察主视图、左视图与俯视图的“长对正、高平齐、宽相等”联动变化，挑战从基础搭积木到“无俯视图最少/最多方块数”及 4×4 空间要塞 BOSS 的 18 个关卡。
+      </p>
+      <div class="codex-grid" style="margin-bottom:14px;">
+        <div class="codex-item">
+          <h4>真实 3D 体素与正/中心投影</h4>
+          <p>任意堆叠即时计算主/左/俯三视图、体积 V、表面积 S 与地面投影阴影轮廓。</p>
+        </div>
+        <div class="codex-item">
+          <h4>18 关 L1–L4 + 自由沙盒</h4>
+          <p>覆盖经典三视图还原、最少/最多小正方体反演（双视图 & 三视图）与 4×4 极简 Boss。</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn primary" id="btnStartPlay" style="flex:1;padding:10px 14px;font-size:14px;">▶ 开始反演战役</button>
+        <button class="btn" id="btnStartSandbox" style="padding:10px 14px;font-size:14px;">🧊 进入自由沙盒</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Level Modal -->
+<div class="overlay" id="levelModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>选择关卡（18 关 L1–L4）</h2>
+      <div style="display:flex;gap:8px;">
+        <button class="btn danger" id="btnClearSave">清空存档</button>
+        <button class="btn" id="btnCloseLevels">关闭</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="level-grid" id="levelGrid"></div>
+      <div style="margin-top:16px;">
+        <h3 style="font-size:13px;color:var(--accent);margin-bottom:6px;">最近 5 次结算记录</h3>
+        <table class="runs-table">
+          <thead><tr><th>关卡</th><th>方块/步数</th><th>星级</th><th>时间</th></tr></thead>
+          <tbody id="runsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Modal -->
+<div class="overlay" id="codexModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>投影与三视图核心图鉴（8 条法则）</h2>
+      <button class="btn" id="btnCloseCodex">关闭</button>
+    </div>
+    <div class="modal-body"><div class="codex-grid" id="codexGrid"></div></div>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="overlay" id="pauseModal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <h2>工坊已暂停</h2>
+      <button class="btn" id="btnResume">继续</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+      <p style="color:var(--muted);">当前体素堆叠状态已保留，随时可继续搭建。</p>
+      <button class="btn primary" id="btnResume2">▶ 恢复搭建</button>
+      <button class="btn" id="btnPauseReset">↺ 清空当前底盘</button>
+      <button class="btn" id="btnPauseLevels">☰ 返回选关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="overlay" id="resultModal">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-head">
+      <h2 id="resTitle">三视图反演通过！</h2>
+      <button class="btn" id="btnCloseRes">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div id="resStars" style="font-size:28px;color:var(--warn);text-align:center;margin-bottom:6px;">★★★</div>
+      <p id="resSummary" style="color:#d2e6fa;margin-bottom:10px;"></p>
+      <div id="resNote" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.35);border-radius:8px;padding:9px 11px;font-size:12.5px;color:#a7f3d0;margin-bottom:14px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn" id="btnResRetry">↺ 重玩本关</button>
+        <button class="btn primary" id="btnResNext">下一关 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================
+// 1. 18 PYTHON-VERIFIED 3-VIEW & VOXEL INVERSION LEVELS
+// ============================================================
+const LEVELS = [
+  { id:'L1-1', tier:'L1', size:2, kind:'match', nMin:4, nMax:4, par:6,
+    titleZh:'L型基础积木', titleEn:'Basic L-Block',
+    front:[1,2], left:[2,1], top:[[1,1],[1,0]],
+    descZh:'根据下方主视图、左视图与俯视图虚线轮廓，在 2×2 底盘上堆叠出完全匹配的立体模型。',
+    descEn:'Stack cubes on the 2×2 grid to match all three orthographic target views.',
+    hintsZh:['主视图列高 [1, 2]，左视图行高 [2, 1]，第 1 行第 2 列必须为 2 层。','底盘高度为 [[1, 2], [1, 0]]，共 4 块。'],
+    hintsEn:['Front=[1,2], Left=[2,1] ⇒ row 0 col 1 must be height 2.','Exact heights: [[1,2],[1,0]].'],
+    noteZh:'三视图口诀：主俯长对正、主左高平齐、俯左宽相等。', noteEn:'Front/Top align in length, Front/Left in height, Top/Left in width.' },
+  { id:'L1-2', tier:'L1', size:3, kind:'match', nMin:6, nMax:6, par:8,
+    titleZh:'三阶台阶', titleEn:'Three-Step Staircase',
+    front:[1,2,3], left:[3,0,0], top:[[1,1,1],[0,0,0],[0,0,0]],
+    descZh:'所有方块仅分布在第 1 排，主视图呈 1-2-3 阶梯上升。搭出该立体台阶。',
+    descEn:'All cubes lie in row 0 with heights 1-2-3 in Front View.',
+    hintsZh:['俯视图仅第一行有方块，对应主视图从左到右高度 1, 2, 3。','高度矩阵第 1 行为 [1, 2, 3]，其余为 0。'],
+    hintsEn:['Only row 0 is occupied; heights are 1, 2, 3 from left to right.','Row 0 = [1, 2, 3], others 0.'],
+    noteZh:'当俯视图只有单排时，主视图直接唯一决定了每个格子的层数。', noteEn:'A single occupied row uniquely fixes heights from the Front View.' },
+  { id:'L1-3', tier:'L1', size:3, kind:'match', nMin:6, nMax:6, par:8,
+    titleZh:'拐角瞭望塔', titleEn:'Corner Watchtower',
+    front:[2,1,1], left:[2,1,1], top:[[1,1,1],[1,0,0],[1,0,0]],
+    descZh:'俯视图呈 L 形，主视图与左视图均为 [2, 1, 1]。请还原拐角最高点。',
+    descEn:'L-shaped footprint with Front & Left silhouettes [2, 1, 1].',
+    hintsZh:['第 0 行与第 0 列的交点 (0,0) 同时决定最高高度 2。','(0,0) 叠 2 层，其余 4 个占格各 1 层。'],
+    hintsEn:['Corner (0,0) carries height 2; the other 4 occupied cells are height 1.','Heights: row0=[2,1,1], col0=[2,1,1].'],
+    noteZh:'行列最大值交汇处是锁定最高柱体的关键锚点。', noteEn:'Row-max and col-max intersections anchor the tallest column.' },
+  { id:'L1-4', tier:'L1', size:3, kind:'match', nMin:6, nMax:6, par:8,
+    titleZh:'十字对称台', titleEn:'Symmetric Cross Pedestal',
+    front:[1,2,1], left:[1,2,1], top:[[0,1,0],[1,1,1],[0,1,0]],
+    descZh:'俯视图为十字形，中心高 2 层，四周四翼各 1 层。',
+    descEn:'Cross footprint with center column 2 and four arms of height 1.',
+    hintsZh:['四个角落必须留空（俯视图为 0）。','中心 (1,1) 叠 2 层，上下左右四格各 1 层。'],
+    hintsEn:['Leave all 4 corners empty.','Center (1,1)=2, four orthogonal neighbors=1.'],
+    noteZh:'对称几何体的主视图与左视图完全一致。', noteEn:'Symmetric solids yield identical Front and Left projections.' },
+  { id:'L1-5', tier:'L1', size:3, kind:'match', nMin:7, nMax:7, par:9,
+    titleZh:'双峰门楼', titleEn:'Twin-Peak Gate',
+    front:[2,1,2], left:[2,1,0], top:[[1,1,1],[1,0,1],[0,0,0]],
+    descZh:'前两排构成 U 形底座，主视图呈双峰 [2, 1, 2]，左视图为 [2, 1, 0]。',
+    descEn:'U-shaped base with twin peaks [2,1,2] in Front and [2,1,0] in Left.',
+    hintsZh:['第 2 排最大高度只能为 1，故两座 2 层高塔必在第 1 排两侧！','第 0 排 [2,1,2]，第 1 排 [1,0,1]。'],
+    hintsEn:['Row 1 max is 1, so both height-2 towers must sit in Row 0!','Row0=[2,1,2], Row1=[1,0,1].'],
+    noteZh:'左视图的每一行高度上限直接约束了该行所有列的最大层数。', noteEn:'Left View caps the maximum allowed height of every cell in that row.' },
+  { id:'L2-1', tier:'L2', size:3, kind:'match', nMin:6, nMax:6, par:8,
+    titleZh:'对角阶梯', titleEn:'Diagonal Stairway',
+    front:[1,2,3], left:[1,2,3], top:[[1,0,0],[0,1,0],[0,0,1]],
+    descZh:'俯视图仅主对角线有方块，主、左视图均为 [1, 2, 3]。',
+    descEn:'Only the main diagonal is occupied; Front and Left are both [1, 2, 3].',
+    hintsZh:['每个对角格独占一行与一列，层数被完全唯一锁定。','(0,0)=1, (1,1)=2, (2,2)=3。'],
+    hintsEn:['Each diagonal cell uniquely owns its row and column.','Set (0,0)=1, (1,1)=2, (2,2)=3.'],
+    noteZh:'对角分布使每个方块同时独立支撑一个行高与一个列高。', noteEn:'Diagonal placement lets one column satisfy both row and column heights.' },
+  { id:'L2-2', tier:'L2', size:3, kind:'match', nMin:10, nMax:12, par:14,
+    titleZh:'回字庭院', titleEn:'Hollow Courtyard',
+    front:[2,1,2], left:[2,1,2], top:[[1,1,1],[1,0,1],[1,1,1]],
+    descZh:'3×3 回字形外圈（中心镂空），主、左视图均为 [2, 1, 2]。任搭一种合法解即可通关！',
+    descEn:'Hollow 3×3 ring with Front & Left [2, 1, 2]. Build any valid solution!',
+    hintsZh:['中间行与中间列最高只能为 1，因此四个角落里至少要在一组对角放 2！','例如把 (0,2) 与 (2,0) 设为 2，其余外圈全为 1（共 10 块）。'],
+    hintsEn:['Middle row/col are capped at 1, so height-2 towers go in corners.','Set (0,2)=2 and (2,0)=2, other ring cells=1.'],
+    noteZh:'同一组三视图可以对应多种不同方块数的立体图形（本关 10~12 块皆合法）。', noteEn:'One set of 3 views can admit multiple valid solids (10–12 cubes here).' },
+  { id:'L2-3', tier:'L2', size:3, kind:'match', nMin:8, nMax:9, par:11,
+    titleZh:'阶梯山脊', titleEn:'Stepped Ridge',
+    front:[3,2,1], left:[1,2,3], top:[[0,0,1],[0,1,1],[1,1,0]],
+    descZh:'斜向山脊底座，主视图 [3, 2, 1]，左视图 [1, 2, 3]。注意主视图与左视图的上限交集！',
+    descEn:'Diagonal ridge with Front [3,2,1] and Left [1,2,3].',
+    hintsZh:['左视图第 2 行最高 3，主视图第 0 列最高 3 ⇒ (2,0) 必为 3！','第 0 排 [0,0,1]，第 1 排 [0,2,1]，第 2 排 [3,1,0]。'],
+    hintsEn:['Row 2 and Col 0 both need 3 ⇒ (2,0)=3!','Row0=[0,0,1], Row1=[0,2,1], Row2=[3,1,0].'],
+    noteZh:'任意格子的最大可能高度 = min(所在列主视图高, 所在行左视图高)。', noteEn:'Every cell height is bounded by min(front[c], left[r]).' },
+  { id:'L2-4', tier:'L2', size:3, kind:'match', nMin:9, nMax:9, par:11,
+    titleZh:'三塔错落', titleEn:'Three Offset Towers',
+    front:[3,1,2], left:[2,3,1], top:[[0,1,1],[1,1,0],[1,0,1]],
+    descZh:'6 个占格构成错落三塔，主视图 [3, 1, 2]，左视图 [2, 3, 1]，存在唯一解！',
+    descEn:'6 occupied cells with Front [3,1,2] and Left [2,3,1] (unique solution!).',
+    hintsZh:['(1,0) 是 3 与 3 的交点，(0,2) 是 2 与 2 的交点。','唯一解：[[0,1,2],[3,1,0],[1,0,1]]。'],
+    hintsEn:['(1,0)=3 and (0,2)=2 satisfy the peaks.','Unique solution: [[0,1,2],[3,1,0],[1,0,1]].'],
+    noteZh:'通过排除法锁定每个极值所在格，是空间反演的通用方法。', noteEn:'Elimination by row/col caps rapidly locks extreme columns.' },
+  { id:'L2-5', tier:'L2', size:3, kind:'match', nMin:8, nMax:9, par:11,
+    titleZh:'双层Z字堡', titleEn:'Stepped Z-Fortress',
+    front:[2,3,1], left:[2,3,1], top:[[1,1,0],[0,1,0],[0,1,1]],
+    descZh:'俯视图呈 Z 字形，主、左视图均为 [2, 3, 1]。搭出匹配三视图的立体堡垒。',
+    descEn:'Z-shaped footprint with Front & Left [2, 3, 1].',
+    hintsZh:['中心 (1,1) 是唯一能放 3 的格子；(0,0) 必放 2。','可搭 [[2,1,0],[0,3,0],[0,1,1]]（8 块）。'],
+    hintsEn:['Center (1,1) must be 3; (0,0) must be 2.','Example: [[2,1,0],[0,3,0],[0,1,1]].'],
+    noteZh:'中心格子 (1,1) 被第 1 行与第 1 列夹逼，直接唯一确定为 3。', noteEn:'Center (1,1) is uniquely forced to height 3.' },
+  { id:'L3-1', tier:'L3', size:3, kind:'min', nMin:10, nMax:12, par:12,
+    titleZh:'最少方块挑战：3×3 三视图下界', titleEn:'Minimum Cubes: 3×3 Lower Bound',
+    front:[2,3,1], left:[2,3,1], top:[[1,1,0],[1,1,1],[0,1,1]],
+    descZh:'强基核心题型！匹配全部三视图的同时，必须用**最少的小正方体个数（N_min = 10）**搭出该几何体！',
+    descEn:'Match all 3 views using the EXACT MINIMUM cube count (N_min = 10)!',
+    hintsZh:['7 个占格先各放 1 块垫底（7 块），再尽量把 2 和 3 放在行列交点上！','把 (0,0)=2 和 (1,1)=3 即可一次性同时满足主/左视图：7 + 1 + 2 = 10 块！'],
+    hintsEn:['Put 1 cube on each of 7 occupied cells (7), then place 2 at (0,0) and 3 at (1,1).','Total = 7 + 1 + 2 = 10 cubes!'],
+    noteZh:'求最少方块秘诀：所有俯视占格先填 1，再将相同高度的行列需求合并在交点处！', noteEn:'Min-cube trick: fill top cells with 1, then merge equal row/col maxima at intersections.' },
+  { id:'L3-2', tier:'L3', size:3, kind:'max', nMin:10, nMax:12, par:14,
+    titleZh:'最多方块挑战：3×3 三视图上界', titleEn:'Maximum Cubes: 3×3 Upper Bound',
+    front:[2,3,1], left:[2,3,1], top:[[1,1,0],[1,1,1],[0,1,1]],
+    descZh:'与上一关完全相同的三视图！这一次请用**最多的小正方体个数（N_max = 12）**填满每一个合法空间！',
+    descEn:'Same 3 views as L3-1! Now achieve the EXACT MAXIMUM cube count (N_max = 12)!',
+    hintsZh:['求最多方块秘诀：每个俯视占格都直接填满其理论上限 min(主视图列高, 左视图行高)！','高度矩阵：[[2,2,0],[2,3,1],[0,1,1]]，总计 12 块！'],
+    hintsEn:['Max-cube rule: set every occupied cell to min(front[c], left[r])!','[[2,2,0],[2,3,1],[0,1,1]] = 12 cubes.'],
+    noteZh:'求最多方块万能公式：每个占格取 min(front[c], left[r]) 并求和，必得严格上界！', noteEn:'Universal Max formula: sum min(front[c], left[r]) over all occupied cells.' },
+  { id:'L3-3', tier:'L3', size:3, kind:'min', nMin:6, nMax:14, par:8,
+    titleZh:'无俯视图反演：主+左最少方块', titleEn:'Two-View Only: Minimum Cubes',
+    front:[3,2,1], left:[3,2,1], top:null,
+    descZh:'注意！本关**没有给定俯视图**，仅给定主视图 [3, 2, 1] 与左视图 [3, 2, 1]。请用**最少方块数（N_min = 6）**搭出满足两视图的立体！',
+    descEn:'NO Top View given! Match Front [3,2,1] & Left [3,2,1] using the EXACT MINIMUM (6 cubes)!',
+    hintsZh:['没有俯视图约束时，不需要填满底盘！让每个非零柱体同时满足一行与一列。','沿对角线放置 (0,0)=3, (1,1)=2, (2,2)=1，其余留空，仅需 3+2+1 = 6 块！'],
+    hintsEn:['Without Top View, leave other cells 0! Pair equal heights along the diagonal.','(0,0)=3, (1,1)=2, (2,2)=1 ⇒ 6 cubes total.'],
+    noteZh:'无俯视图求最少：尽可能把相同高度的行列配对到同一格，其余格全部置 0。', noteEn:'2-view minimum: pair matching row/col heights into single columns, leave rest 0.' },
+  { id:'L3-4', tier:'L3', size:3, kind:'max', nMin:5, nMax:13, par:16,
+    titleZh:'无俯视图反演：主+左最多方块', titleEn:'Two-View Only: Maximum Cubes',
+    front:[2,2,1], left:[2,1,2], top:null,
+    descZh:'仅给定主视图 [2, 2, 1] 与左视图 [2, 1, 2]，不限俯视图。请用**最多方块数（N_max = 13）**堆满全部允许空间！',
+    descEn:'NO Top View! Match Front [2,2,1] & Left [2,1,2] with the EXACT MAXIMUM (13 cubes)!',
+    hintsZh:['每一格 (r,c) 都取 min(front[c], left[r]) 即可得到无俯视图时的理论最大体积。','三行分别为 [2,2,1]、[1,1,1]、[2,2,1]，合计 5+3+5 = 13 块。'],
+    hintsEn:['Set every cell (r,c) to min(front[c], left[r]).','Rows: [2,2,1], [1,1,1], [2,2,1] ⇒ 13 cubes.'],
+    noteZh:'无俯视图求最多等价于把 3×3 全部 9 格均按 min(主高, 左高) 填满。', noteEn:'2-view maximum fills all cells to min(front[c], left[r]).' },
+  { id:'L4-1', tier:'L4', size:3, kind:'min', nMin:13, nMax:19, par:15,
+    titleZh:'竞赛下界：全满底盘极简搭法', titleEn:'Olympiad Min: Full 3×3 Base',
+    front:[3,2,2], left:[2,3,2], top:[[1,1,1],[1,1,1],[1,1,1]],
+    descZh:'全满 3×3 底盘（9 格均 ≥1），主视图 [3, 2, 2]，左视图 [2, 3, 2]。请在满足全部三视图前提下达到**最少方块数（N_min = 13）**！',
+    descEn:'Full 3×3 base, Front [3,2,2], Left [2,3,2]. Match all 3 views with EXACT MINIMUM (13 cubes)!',
+    hintsZh:['9 格先各垫 1 块（9 块）；再把高度 3 放在 (1,0)，高度 2 分别放在 (0,2) 与 (2,1)！','9 + (3-1) + (2-1) + (2-1) = 13 块！'],
+    hintsEn:['Start with 1 everywhere (9), put 3 at (1,0), and two 2s at (0,2) & (2,1).','9 + 2 + 1 + 1 = 13 cubes!'],
+    noteZh:'利用二分图最大匹配思想：把相同的行高与列高两两配对到交叉格，能把额外增量压到绝对极限！', noteEn:'Bipartite matching of equal row/col maxima yields the provable global minimum.' },
+  { id:'L4-2', tier:'L4', size:3, kind:'max', nMin:13, nMax:16, par:18,
+    titleZh:'竞赛上界：全满底盘极限容积', titleEn:'Olympiad Max: Full 3×3 Base',
+    front:[3,2,1], left:[2,3,2], top:[[1,1,1],[1,1,1],[1,1,1]],
+    descZh:'全满 3×3 底盘，主视图 [3, 2, 1]，左视图 [2, 3, 2]。请精准填满每一格的理论高度上限（N_max = 16）！',
+    descEn:'Full 3×3 base, Front [3,2,1], Left [2,3,2]. Reach EXACT MAXIMUM (16 cubes)!',
+    hintsZh:['逐格取 min(front[c], left[r])：第 2 列上限全为 1，仅 (1,0) 能达到 3。','三行：[2,2,1]、[3,2,1]、[2,2,1] ⇒ 5+6+5 = 16 块。'],
+    hintsEn:['Fill every cell with min(front[c], left[r]).','Rows: [2,2,1], [3,2,1], [2,2,1] ⇒ 16 cubes.'],
+    noteZh:'上界模型唯一存在，只需按行列最小值矩阵直接赋值。', noteEn:'The maximum solid is always unique: h[r][c] = min(front[c], left[r]).' },
+  { id:'L4-3', tier:'L4', size:3, kind:'min', nMin:8, nMax:22, par:10,
+    titleZh:'奥赛双视图：错位配对最少方块', titleEn:'Olympiad 2-View: Cross-Matching Min',
+    front:[3,3,2], left:[2,3,3], top:null,
+    descZh:'无俯视图！主视图 [3, 3, 2]，左视图 [2, 3, 3]（最多可放 22 块）。请用**惊人的极简 8 块（N_min = 8）**完成空间反演！',
+    descEn:'No Top View! Front [3,3,2], Left [2,3,3] (max 22). Achieve the shocking MINIMUM of 8 cubes!',
+    hintsZh:['注意：两组 3 和一组 2 恰好可以一一配对！不要把 3 放在第 0 行或第 2 列。','沿反对角线放：(0,2)=2, (1,1)=3, (2,0)=3，其余全 0，总计 2+3+3 = 8 块！'],
+    hintsEn:['Pair 2 with 2 and two 3s with two 3s along the anti-diagonal!','(0,2)=2, (1,1)=3, (2,0)=3 ⇒ 8 cubes!'],
+    noteZh:'同一双视图下，最少 8 块与最多 22 块相差近 3 倍，这就是空间反演的几何魅力！', noteEn:'Same two views span from 8 to 22 cubes — nearly a 3× volume range!' },
+  { id:'L4-4', tier:'L4', size:4, kind:'min', nMin:15, nMax:19, par:18,
+    titleZh:'章节 BOSS：4×4 空间要塞极简反演', titleEn:'CHAPTER BOSS: 4×4 Fortress Min Inversion',
+    front:[3,2,3,1], left:[2,3,1,3],
+    top:[[1,1,0,0],[1,1,1,0],[0,1,1,1],[0,0,1,1]],
+    descZh:'终极 4×4 空间挑战！根据 10 格带状俯视图、主视图 [3, 2, 3, 1] 与左视图 [2, 3, 1, 3]，在满足全部三视图前提下达成**绝对最少方块数（N_min = 15）**！',
+    descEn:'BOSS! 4×4 band footprint (10 cells), Front [3,2,3,1], Left [2,3,1,3]. Match all 3 views with EXACT MINIMUM (15 cubes)!',
+    hintsZh:['10 个占格先各放 1 块（10 块）；需补齐两个 3 和一个 2，恰好全落在占格交点上！','把 (1,0)=3、(3,2)=3、(0,1)=2，其余 7 个占格全为 1：10 + 2 + 2 + 1 = 15 块！'],
+    hintsEn:['Base 10 occupied cells with 1, then place 3 at (1,0), 3 at (3,2), and 2 at (0,1)!','10 + 2 + 2 + 1 = 15 cubes!'],
+    noteZh:'恭喜通关投影与三视图 BOSS！你已掌握三维体素正投影、中心投影与上下界空间反演的全部核心方法。', noteEn:'BOSS Mastered! You have conquered 3D orthographic projection and exact spatial inversion bounds.' }
+];
+
+const CODEX = [
+  { tZh:'1. 平行投影与正投影', tEn:'1. Parallel & Orthographic Projection', dZh:'太阳光近似为平行光线，当投射线垂直于投影面时称为**正投影**，三视图正是三个互相垂直平面上的正投影。', dEn:'Sunlight approximates parallel rays; perpendicular rays produce orthographic views.' },
+  { tZh:'2. 中心投影', tEn:'2. Central Projection', dZh:'由点光源（如路灯、探照灯）发出的放射状光线形成中心投影，物体越靠近光源，地面影子越大且向四周发散。', dEn:'Point-light rays diverge radially, enlarging shadows closer to the light source.' },
+  { tZh:'3. 三视图九字口诀', tEn:'3. The 9-Word Alignment Rule', dZh:'**主俯长对正**（列数一致）、**主左高平齐**（最大高度一致）、**俯左宽相等**（行数一致）。', dEn:'Front-Top match length, Front-Left match height, Top-Left match width.' },
+  { tZh:'4. 数学投影公式', tEn:'4. Exact Projection Formulas', dZh:'主视图第 c 列高 = max_r h[r][c]；左视图第 r 行高 = max_c h[r][c]；俯视图 (r,c) 占格 ⇔ h[r][c] > 0。', dEn:'front[c] = max_r h[r][c]; left[r] = max_c h[r][c]; top[r][c] = (h[r][c] > 0).' },
+  { tZh:'5. 最多小正方体上界', tEn:'5. Maximum Cube Count', dZh:'每个允许占格均取理论上限 h_max[r][c] = min(front[c], left[r])，求和即得唯一严格上界 N_max。', dEn:'Setting every valid cell to min(front[c], left[r]) gives the unique upper bound N_max.' },
+  { tZh:'6. 最少小正方体下界', tEn:'6. Minimum Cube Count', dZh:'有俯视图时先给每占格填 1，再将相同高度的行列需求合并在交叉占格；无俯视图时未配对格全置 0。', dEn:'Match equal row/col maxima at intersections to minimize redundant cubes.' },
+  { tZh:'7. 体积与表面积', tEn:'7. Volume & Surface Area', dZh:'体积 V = Σh[r][c]；表面积 S 可按六个方向（上/下/前/后/左/右）可见正方形面数求和（含内凹侧面）。', dEn:'Volume V = sum of heights; Surface Area counts all exposed unit faces.' },
+  { tZh:'8. 虚线与实线规范', tEn:'8. Visible vs Hidden Edges', dZh:'工程制图中可见轮廓线画实线，被遮挡的不可见轮廓线画虚线；体素轮廓校验以最外层正投影为准。', dEn:'Visible edges use solid lines; occluded edges use dashed lines in technical drafting.' }
+];
+
+// ============================================================
+// 2. ENGINE HELPERS, STATE & PERSISTENCE
+// ============================================================
+const SAVE_KEY = 'ga_m_g9s2_04_v1';
+let lang = 'zh-CN';
+let muted = false;
+let mode = 'campaign';
+let paused = false;
+let levelIdx = 0;
+let gridSize = 3;
+let grid = [];
+let clicks = 0;
+let hintCount = 0;
+let decMode = false;
+let yawDeg = 28;
+let projMode = 'parallel'; // 'parallel' | 'central'
+let sbSize = 3;
+let dragging = false, dragX = 0;
+
+let saveData = { stars: {}, bestClicks: {}, recentRuns: [], lastLevel: 0 };
+try {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) saveData = Object.assign(saveData, JSON.parse(raw));
+} catch (_) {}
+function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (_) {} }
+
+let audioCtx = null;
+function playSfx(kind) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.connect(g); g.connect(audioCtx.destination);
+    if (kind === 'place') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(380, t); osc.frequency.exponentialRampToValueAtTime(560, t + 0.07);
+      g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      osc.start(t); osc.stop(t + 0.08);
+    } else if (kind === 'remove') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(320, t); osc.frequency.exponentialRampToValueAtTime(190, t + 0.07);
+      g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      osc.start(t); osc.stop(t + 0.08);
+    } else if (kind === 'warn') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(200, t); osc.frequency.linearRampToValueAtTime(150, t + 0.16);
+      g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.start(t); osc.stop(t + 0.18);
+    } else if (kind === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const o = audioCtx.createOscillator(), gn = audioCtx.createGain();
+        o.type = 'triangle'; o.connect(gn); gn.connect(audioCtx.destination);
+        o.frequency.setValueAtTime(f, t + i * 0.08);
+        gn.gain.setValueAtTime(0.11, t + i * 0.08);
+        gn.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.22);
+        o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.24);
+      });
+    }
+  } catch (_) {}
+}
+
+function makeEmptyGrid(n) { return Array.from({ length: n }, () => Array(n).fill(0)); }
+
+function computeProjections(g) {
+  const n = g.length;
+  const front = Array(n).fill(0), left = Array(n).fill(0);
+  const top = Array.from({ length: n }, () => Array(n).fill(0));
+  let vol = 0, area = 0;
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const h = g[r][c];
+      vol += h;
+      if (h > front[c]) front[c] = h;
+      if (h > left[r]) left[r] = h;
+      if (h > 0) {
+        top[r][c] = 1;
+        area += 2; // top + bottom face
+        const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          const nh = (nr >= 0 && nr < n && nc >= 0 && nc < n) ? g[nr][nc] : 0;
+          if (h > nh) area += (h - nh);
+        }
+      }
+    }
+  }
+  return { front, left, top, vol, area };
+}
+
+function arrEq(a, b) { return a.length === b.length && a.every((v, i) => v === b[i]); }
+function matEq(a, b) { return a.length === b.length && a.every((row, r) => arrEq(row, b[r])); }
+
+function evalLevelGoals(lv, g) {
+  const p = computeProjections(g);
+  const fOk = arrEq(p.front, lv.front);
+  const lOk = arrEq(p.left, lv.left);
+  const tOk = lv.top === null ? true : matEq(p.top, lv.top);
+  const goals = [
+    { zh: `主视图匹配 [${lv.front.join(',')}]`, en: `Front [${lv.front.join(',')}]`, ok: fOk },
+    { zh: `左视图匹配 [${lv.left.join(',')}]`, en: `Left [${lv.left.join(',')}]`, ok: lOk }
+  ];
+  if (lv.top !== null) {
+    goals.push({ zh: '俯视图占格完全一致', en: 'Top footprint exact match', ok: tOk });
+  }
+  if (lv.kind === 'min') {
+    goals.push({ zh: `达到最少方块数 N = ${lv.nMin}`, en: `Exact Min Cubes N = ${lv.nMin}`, ok: p.vol === lv.nMin });
+  } else if (lv.kind === 'max') {
+    goals.push({ zh: `达到最多方块数 N = ${lv.nMax}`, en: `Exact Max Cubes N = ${lv.nMax}`, ok: p.vol === lv.nMax });
+  }
+  return { goals, allOk: goals.every(x => x.ok), proj: p };
+}
+
+// ============================================================
+// 3. UI ACTIONS
+// ============================================================
+const $ = id => document.getElementById(id);
+
+function loadLevel(idx) {
+  mode = 'campaign';
+  levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  const lv = LEVELS[levelIdx];
+  gridSize = lv.size;
+  grid = makeEmptyGrid(gridSize);
+  clicks = 0;
+  hintCount = 0;
+  $('hintBox').classList.remove('show');
+  $('hintBox').textContent = '';
+  $('feedbackBox').className = 'feedback-box';
+  $('feedbackBox').textContent = lang === 'zh-CN'
+    ? '点击右侧底盘格子堆叠小正方体，使下方三视图实心方块与虚线目标轮廓完全重合！'
+    : 'Click cells on the floor grid to stack cubes until solid views match dashed targets!';
+  renderUI();
+}
+
+function enterSandbox(sz) {
+  mode = 'sandbox';
+  if (sz) sbSize = sz;
+  gridSize = sbSize;
+  grid = makeEmptyGrid(gridSize);
+  grid[0][0] = 2; grid[0][1] = 1; grid[1][1] = 3;
+  clicks = 0;
+  $('feedbackBox').className = 'feedback-box ok';
+  $('feedbackBox').textContent = lang === 'zh-CN'
+    ? '自由沙盒已启用：任意搭建 3×3 或 4×4 体素建筑，切换平行/中心投影并实时查看三视图与表面积！'
+    : 'Sandbox active: sculpt on 3×3 or 4×4 grids, toggle parallel/central projection, and inspect live 3 views!';
+  renderUI();
+}
+
+function modifyCell(r, c, delta) {
+  if (paused) return;
+  const cur = grid[r][c];
+  let next;
+  if (delta > 0) next = (cur + 1) % 4;
+  else next = (cur + 3) % 4;
+  grid[r][c] = next;
+  clicks++;
+  playSfx(next > cur ? 'place' : 'remove');
+  renderUI();
+}
+
+function verifyCampaign() {
+  if (mode !== 'campaign' || paused) return false;
+  const lv = LEVELS[levelIdx];
+  const res = evalLevelGoals(lv, grid);
+  const fb = $('feedbackBox');
+  if (!res.allOk) {
+    playSfx('warn');
+    fb.className = 'feedback-box warn';
+    fb.textContent = lang === 'zh-CN'
+      ? '✗ 尚未完全达标：请对照左侧未勾选条件与下方三视图红色偏差提示继续调整。'
+      : '✗ Not matched yet: check unmet goals on left and red indicators in the 3 views.';
+    renderUI();
+    return false;
+  }
+  const stars = clicks <= lv.par ? 3 : (clicks <= lv.par + 4 ? 2 : 1);
+  if (!saveData.stars[lv.id] || stars > saveData.stars[lv.id]) saveData.stars[lv.id] = stars;
+  if (!saveData.bestClicks[lv.id] || clicks < saveData.bestClicks[lv.id]) saveData.bestClicks[lv.id] = clicks;
+  saveData.lastLevel = Math.min(LEVELS.length - 1, levelIdx + 1);
+  saveData.recentRuns.unshift({
+    id: lv.id, title: lv.titleZh, detail: `${res.proj.vol}块 / ${clicks}步`, stars,
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  });
+  saveData.recentRuns = saveData.recentRuns.slice(0, 5);
+  persistSave();
+  playSfx('win');
+  fb.className = 'feedback-box ok';
+  fb.textContent = lang === 'zh-CN'
+    ? `✓ 空间反演成功！共使用 ${res.proj.vol} 块小正方体，操作 ${clicks} 步！`
+    : `✓ Inversion passed! ${res.proj.vol} cubes in ${clicks} clicks!`;
+
+  $('resTitle').textContent = lang === 'zh-CN' ? `${lv.id} 反演成功！` : `${lv.id} Passed!`;
+  $('resStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  $('resSummary').textContent = lang === 'zh-CN'
+    ? `本次使用 ${res.proj.vol} 块方块、操作 ${clicks} 步（Par ${lv.par} 步），获得 ${stars} 星！`
+    : `Solved with ${res.proj.vol} cubes in ${clicks} clicks (Par ${lv.par}) — ${stars} stars!`;
+  $('resNote').textContent = lang === 'zh-CN' ? lv.noteZh : lv.noteEn;
+  $('btnResNext').style.display = levelIdx < LEVELS.length - 1 ? 'inline-block' : 'none';
+  $('resultModal').classList.add('show');
+  renderUI();
+  return true;
+}
+
+function showHint() {
+  if (mode !== 'campaign') return;
+  const lv = LEVELS[levelIdx];
+  const hints = lang === 'zh-CN' ? lv.hintsZh : lv.hintsEn;
+  if (hintCount < hints.length) hintCount++;
+  const box = $('hintBox');
+  box.innerHTML = hints.slice(0, hintCount).map((h, i) => `<div><strong>${lang === 'zh-CN' ? '提示' : 'Hint'} ${i+1}:</strong> ${h}</div>`).join('');
+  box.classList.add('show');
+  renderUI();
+}
+
+function renderUI() {
+  const isZh = lang === 'zh-CN';
+  $('backLink').textContent = isZh ? '← 返回图谱' : '← Hub';
+  $('gameTitle').textContent = isZh ? '正投影、三视图空间反演与体素工坊' : 'Orthographic Projection & 3D Voxel Lab';
+  $('btnCampaign').textContent = isZh ? '战役模式' : 'Campaign';
+  $('btnSandbox').textContent = isZh ? '自由沙盒' : 'Sandbox';
+  $('btnLevels').textContent = isZh ? '选关 (18)' : 'Levels (18)';
+  $('btnCodex').textContent = isZh ? '投影图鉴' : 'Codex';
+  $('btnPause').textContent = isZh ? '暂停' : 'Pause';
+  $('btnMute').textContent = muted ? (isZh ? '🔇 静音' : '🔇 Muted') : (isZh ? '🔊 音效' : '🔊 SFX');
+  $('btnLang').textContent = isZh ? 'EN' : '中文';
+  $('btnDecMode').textContent = decMode ? (isZh ? '模式：-1 移除' : 'Mode: -1') : (isZh ? '模式：+1 堆叠' : 'Mode: +1');
+  $('btnProjToggle').textContent = projMode === 'parallel' ? (isZh ? '☀️ 平行正投影' : '☀️ Parallel') : (isZh ? '💡 点光源中心投影' : '💡 Central Light');
+  $('hudProj').textContent = projMode === 'parallel'
+    ? (isZh ? '投影模式：太阳平行正投影' : 'Projection: Parallel Orthographic')
+    : (isZh ? '投影模式：点光源中心投影（近大远小）' : 'Projection: Central Point-Light');
+
+  $('btnCampaign').classList.toggle('active', mode === 'campaign');
+  $('btnSandbox').classList.toggle('active', mode === 'sandbox');
+  $('sandboxBtns').style.display = mode === 'sandbox' ? 'grid' : 'none';
+  $('btnGrid3').classList.toggle('active', sbSize === 3);
+  $('btnGrid4').classList.toggle('active', sbSize === 4);
+  $('btnVerify').style.display = mode === 'campaign' ? 'inline-block' : 'none';
+  $('btnHint').style.display = mode === 'campaign' ? 'inline-block' : 'none';
+
+  const p = computeProjections(grid);
+  $('valCubes').textContent = String(p.vol);
+  $('hudBounds').textContent = isZh ? `体积 V = ${p.vol} · 表面积 S = ${p.area}` : `Volume V=${p.vol} · Area S=${p.area}`;
+  const totalStars = Object.values(saveData.stars).reduce((a, b) => a + b, 0);
+  $('valStars').textContent = `${totalStars} / ${LEVELS.length * 3}`;
+  $('yawSlider').value = yawDeg;
+  $('yawVal').textContent = `${yawDeg}°`;
+
+  if (mode === 'campaign') {
+    const lv = LEVELS[levelIdx];
+    $('leftHead').textContent = isZh ? '空间反演任务' : 'Inversion Mission';
+    const pill = $('tierPill');
+    pill.textContent = `${lv.tier} · ${levelIdx + 1}/${LEVELS.length}`;
+    pill.className = 'pill ' + lv.tier.toLowerCase();
+    $('missionTitle').textContent = `${lv.id} ${isZh ? lv.titleZh : lv.titleEn}`;
+    $('missionDesc').textContent = isZh ? lv.descZh : lv.descEn;
+    $('valClicks').textContent = `${clicks} / ${lv.par}`;
+    $('btnHint').textContent = isZh ? `💡 提示 (${hintCount}/2)` : `💡 Hint (${hintCount}/2)`;
+    const res = evalLevelGoals(lv, grid);
+    const gl = $('goalList');
+    gl.innerHTML = '';
+    for (const g of res.goals) {
+      const li = document.createElement('li');
+      li.className = 'goal-item ' + (g.ok ? 'ok' : '');
+      li.innerHTML = `<span>${isZh ? g.zh : g.en}</span><span>${g.ok ? '✓' : '○'}</span>`;
+      gl.appendChild(li);
+    }
+  } else {
+    $('leftHead').textContent = isZh ? '自由体素沙盒' : 'Free Voxel Sandbox';
+    const pill = $('tierPill');
+    pill.textContent = isZh ? '沙盒模式' : 'SANDBOX';
+    pill.className = 'pill sb';
+    $('missionTitle').textContent = isZh ? `${gridSize}×${gridSize} 自由三视图实验室` : `${gridSize}×${gridSize} Projection Sandbox`;
+    $('missionDesc').textContent = isZh
+      ? '自由增减方块，实时观测 3D 旋转视图、平行/中心投影地面阴影，以及主/左/俯三视图与表面积变化。'
+      : 'Sculpt freely and observe live 3D isometric rotation, parallel vs central shadows, and exact 3 views.';
+    $('valClicks').textContent = `${clicks} / ∞`;
+    $('goalList').innerHTML = `
+      <li class="goal-item ok"><span>Front: [${p.front.join(', ')}]</span><span>主</span></li>
+      <li class="goal-item ok"><span>Left: [${p.left.join(', ')}]</span><span>左</span></li>
+    `;
+  }
+
+  // Render right builder grid
+  const bg = $('builderGrid');
+  bg.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+  bg.innerHTML = '';
+  const lvTop = mode === 'campaign' ? LEVELS[levelIdx].top : null;
+  for (let r = 0; r < gridSize; r++) {
+    for (let c = 0; c < gridSize; c++) {
+      const h = grid[r][c];
+      const cell = document.createElement('button');
+      cell.className = 'vcell' + (h > 0 ? ` h${h}` : '') + (lvTop && lvTop[r][c] === 0 ? ' req-empty' : '');
+      cell.innerHTML = `<span class="vh">${h}</span><span class="vc">(${r+1},${c+1})</span>`;
+      cell.onclick = () => modifyCell(r, c, decMode ? -1 : 1);
+      cell.oncontextmenu = e => { e.preventDefault(); modifyCell(r, c, -1); };
+      bg.appendChild(cell);
+    }
+  }
+
+  drawIso();
+  drawViews();
+}
+
+function renderLevelModal() {
+  const isZh = lang === 'zh-CN';
+  const gridEl = $('levelGrid');
+  gridEl.innerHTML = '';
+  LEVELS.forEach((lv, i) => {
+    const st = saveData.stars[lv.id] || 0;
+    const div = document.createElement('div');
+    div.className = 'lvl-card' + (mode === 'campaign' && i === levelIdx ? ' current' : '');
+    div.innerHTML = `
+      <div class="lid"><span>${lv.id}</span><span class="pill ${lv.tier.toLowerCase()}">${lv.tier}</span></div>
+      <div class="lname">${isZh ? lv.titleZh : lv.titleEn}</div>
+      <div class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+    `;
+    div.onclick = () => { loadLevel(i); $('levelModal').classList.remove('show'); };
+    gridEl.appendChild(div);
+  });
+  const tbody = $('runsBody');
+  tbody.innerHTML = '';
+  if (saveData.recentRuns.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);text-align:center;">${isZh ? '暂无通关记录' : 'No runs yet'}</td></tr>`;
+  } else {
+    for (const r of saveData.recentRuns) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.id} ${r.title}</td><td>${r.detail}</td><td style="color:var(--warn)">${'★'.repeat(r.stars)}</td><td>${r.time}</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+}
+
+function renderCodexModal() {
+  const isZh = lang === 'zh-CN';
+  $('codexGrid').innerHTML = CODEX.map(c => `
+    <div class="codex-item"><h4>${isZh ? c.tZh : c.tEn}</h4><p>${isZh ? c.dZh : c.dEn}</p></div>
+  `).join('');
+}
+
+// ============================================================
+// 4. 3D ISOMETRIC VOXEL RENDERER & 3-VIEW BLUEPRINT RENDERER
+// ============================================================
+function resizeCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+    canvas.width = Math.max(100, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(100, Math.floor(rect.height * dpr));
+  }
+  return { w: rect.width, h: rect.height, dpr };
+}
+
+function drawIso() {
+  const canvas = $('isoCanvas');
+  if (!canvas) return;
+  const { w, h, dpr } = resizeCanvas(canvas);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const n = gridSize;
+  const yaw = (yawDeg + 35) * Math.PI / 180;
+  const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+  const pitch = 0.56;
+  const unit = Math.min(w, h) / (n * 2.4 + 2.2);
+  const ox = w * 0.5, oy = h * 0.64;
+
+  const project = (x, y, z) => {
+    const cx = x - n / 2, cy = y - n / 2;
+    const rx = cx * cosY - cy * sinY;
+    const ry = cx * sinY + cy * cosY;
+    return [ox + rx * unit, oy + ry * unit * pitch - z * unit * 0.88];
+  };
+
+  // Ground floor grid
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const p0 = project(c, r, 0), p1 = project(c + 1, r, 0);
+      const p2 = project(c + 1, r + 1, 0), p3 = project(c, r + 1, 0);
+      ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(30, 58, 95, 0.35)' : 'rgba(20, 38, 66, 0.35)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  }
+
+  // Projection shadows on ground plane
+  const lamp = [n / 2 - 1.6, -1.6, 5.2];
+  ctx.fillStyle = projMode === 'parallel' ? 'rgba(56, 189, 248, 0.14)' : 'rgba(251, 191, 36, 0.16)';
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const ht = grid[r][c];
+      if (ht <= 0) continue;
+      let sx, sy;
+      if (projMode === 'parallel') {
+        sx = c + 0.5 + ht * 0.45; sy = r + 0.5 + ht * 0.35;
+      } else {
+        const t = lamp[2] / Math.max(0.5, lamp[2] - ht);
+        sx = lamp[0] + (c + 0.5 - lamp[0]) * t;
+        sy = lamp[1] + (r + 0.5 - lamp[1]) * t;
+      }
+      const sp = project(sx, sy, 0);
+      ctx.beginPath(); ctx.arc(sp[0], sp[1], unit * 0.38, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  if (projMode === 'central') {
+    const lp = project(lamp[0], lamp[1], lamp[2] * 0.65);
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.arc(lp[0], lp[1], 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(lang === 'zh-CN' ? '点光源' : 'Lamp', lp[0], lp[1] - 10);
+  }
+
+  // Collect all unit cubes and depth-sort (painter's algorithm)
+  const cubes = [];
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      for (let z = 0; z < grid[r][c]; z++) {
+        const cx = c + 0.5 - n / 2, cy = r + 0.5 - n / 2;
+        const depth = (cx * sinY + cy * cosY) + z * 0.02;
+        cubes.push({ r, c, z, depth });
+      }
+    }
+  }
+  cubes.sort((a, b) => a.depth - b.depth);
+
+  const PAL = [
+    { top: '#38bdf8', left: '#0284c7', right: '#0369a1' },
+    { top: '#34d399', left: '#059669', right: '#047857' },
+    { top: '#fbbf24', left: '#d97706', right: '#b45309' }
+  ];
+
+  const drawFace = (pts, fill) => {
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = 'rgba(9, 13, 24, 0.72)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  };
+
+  for (const cb of cubes) {
+    const { c, r, z } = cb;
+    const pal = PAL[Math.min(2, z)];
+    const p000 = project(c, r, z), p100 = project(c + 1, r, z);
+    const p110 = project(c + 1, r + 1, z), p010 = project(c, r + 1, z);
+    const p001 = project(c, r, z + 1), p101 = project(c + 1, r, z + 1);
+    const p111 = project(c + 1, r + 1, z + 1), p011 = project(c, r + 1, z + 1);
+
+    // Draw visible side faces based on yaw
+    if (cosY >= 0) drawFace([p010, p110, p111, p011], pal.left);
+    else drawFace([p000, p100, p101, p001], pal.left);
+    if (sinY >= 0) drawFace([p100, p110, p111, p101], pal.right);
+    else drawFace([p000, p010, p011, p001], pal.right);
+    drawFace([p001, p101, p111, p011], pal.top);
+  }
+
+  // Front direction arrow
+  const af1 = project(n / 2, n + 0.55, 0), af2 = project(n / 2, n + 0.15, 0);
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(af1[0], af1[1]); ctx.lineTo(af2[0], af2[1]); ctx.stroke();
+  ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(lang === 'zh-CN' ? '主视方向' : 'FRONT', af1[0], af1[1] + 13);
+}
+
+function drawViews() {
+  const canvas = $('viewsCanvas');
+  if (!canvas) return;
+  const { w, h, dpr } = resizeCanvas(canvas);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const n = gridSize;
+  const p = computeProjections(grid);
+  const lv = mode === 'campaign' ? LEVELS[levelIdx] : null;
+  const padT = 40, padB = 26;
+  const boxW = (w - 48) / 3;
+  const cell = Math.min(34, (boxW - 22) / n, (h - padT - padB - 14) / Math.max(3, n));
+
+  const drawPanel = (idx, title, rows, cols, isOccupied, isTarget) => {
+    const cx = 16 + idx * (boxW + 8) + boxW / 2;
+    const gx = cx - (cols * cell) / 2;
+    const gy = padT + (h - padT - padB - rows * cell) / 2;
+    ctx.fillStyle = '#9ec5e6'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(title, cx, gy - 8);
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = gx + c * cell, y = gy + r * cell;
+        const occ = isOccupied(r, c);
+        const tgt = isTarget ? isTarget(r, c) : null;
+        ctx.fillStyle = 'rgba(9, 13, 24, 0.72)';
+        ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+        if (occ) {
+          const good = tgt === null || tgt === true;
+          ctx.fillStyle = good ? 'rgba(52, 211, 153, 0.78)' : 'rgba(248, 113, 113, 0.78)';
+          ctx.fillRect(x + 3, y + 3, cell - 6, cell - 6);
+        }
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 1, y + 1, cell - 2, cell - 2);
+        if (tgt === true) {
+          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = occ ? '#34d399' : '#fbbf24';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 2, y + 2, cell - 4, cell - 4);
+          ctx.setLineDash([]);
+        }
+      }
+    }
+  };
+
+  const isZh = lang === 'zh-CN';
+  // 1. Front View (height 3 x cols n)
+  drawPanel(0, isZh ? '主视图 (Front)' : 'Front View', 3, n,
+    (r, c) => p.front[c] >= (3 - r),
+    lv ? ((r, c) => lv.front[c] >= (3 - r)) : null
+  );
+  // 2. Left View (height 3 x cols n)
+  drawPanel(1, isZh ? '左视图 (Left)' : 'Left View', 3, n,
+    (r, c) => p.left[c] >= (3 - r),
+    lv ? ((r, c) => lv.left[c] >= (3 - r)) : null
+  );
+  // 3. Top View (rows n x cols n)
+  drawPanel(2, isZh ? (lv && !lv.top ? '俯视图 (自由)' : '俯视图 (Top)') : 'Top View', n, n,
+    (r, c) => p.top[r][c] === 1,
+    lv && lv.top ? ((r, c) => lv.top[r][c] === 1) : null
+  );
+}
+
+// ============================================================
+// 5. EVENTS & DETERMINISTIC AGENT API
+// ============================================================
+$('btnStartPlay').onclick = () => { $('startOverlay').classList.remove('show'); loadLevel(saveData.lastLevel || 0); };
+$('btnStartSandbox').onclick = () => { $('startOverlay').classList.remove('show'); enterSandbox(3); };
+$('btnCampaign').onclick = () => loadLevel(levelIdx);
+$('btnSandbox').onclick = () => enterSandbox();
+$('btnGrid3').onclick = () => enterSandbox(3);
+$('btnGrid4').onclick = () => enterSandbox(4);
+$('btnLevels').onclick = () => { renderLevelModal(); $('levelModal').classList.add('show'); };
+$('btnCloseLevels').onclick = () => $('levelModal').classList.remove('show');
+$('btnCodex').onclick = () => { renderCodexModal(); $('codexModal').classList.add('show'); };
+$('btnCloseCodex').onclick = () => $('codexModal').classList.remove('show');
+$('btnPause').onclick = () => { paused = true; $('pauseModal').classList.add('show'); };
+$('btnResume').onclick = $('btnResume2').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); };
+$('btnPauseReset').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); grid = makeEmptyGrid(gridSize); clicks = 0; renderUI(); };
+$('btnPauseLevels').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); renderLevelModal(); $('levelModal').classList.add('show'); };
+$('btnMute').onclick = () => { muted = !muted; renderUI(); };
+$('btnLang').onclick = () => { lang = lang === 'zh-CN' ? 'en' : 'zh-CN'; renderUI(); };
+$('btnDecMode').onclick = () => { decMode = !decMode; renderUI(); };
+$('btnProjToggle').onclick = () => { projMode = projMode === 'parallel' ? 'central' : 'parallel'; renderUI(); };
+$('btnHint').onclick = () => showHint();
+$('btnVerify').onclick = () => verifyCampaign();
+$('btnReset').onclick = () => { grid = makeEmptyGrid(gridSize); clicks = 0; renderUI(); };
+$('btnCloseRes').onclick = () => $('resultModal').classList.remove('show');
+$('btnResRetry').onclick = () => { $('resultModal').classList.remove('show'); loadLevel(levelIdx); };
+$('btnResNext').onclick = () => { $('resultModal').classList.remove('show'); loadLevel(levelIdx + 1); };
+$('btnClearSave').onclick = () => {
+  saveData = { stars: {}, bestClicks: {}, recentRuns: [], lastLevel: 0 };
+  persistSave(); renderLevelModal(); renderUI();
+};
+$('yawSlider').oninput = e => { yawDeg = Number(e.target.value); $('yawVal').textContent = `${yawDeg}°`; drawIso(); };
+
+const isoEl = $('isoCanvas');
+isoEl.addEventListener('pointerdown', e => { dragging = true; dragX = e.clientX; });
+window.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  yawDeg = Math.max(-60, Math.min(60, Math.round(yawDeg + (e.clientX - dragX) * 0.45)));
+  dragX = e.clientX;
+  $('yawSlider').value = yawDeg; $('yawVal').textContent = `${yawDeg}°`;
+  drawIso();
+});
+window.addEventListener('pointerup', () => { dragging = false; });
+
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if (k === 'r') { grid = makeEmptyGrid(gridSize); clicks = 0; renderUI(); }
+  else if (k === 'h') showHint();
+  else if (k === 'p') { paused = !paused; $('pauseModal').classList.toggle('show', paused); }
+  else if (k === 'enter' && mode === 'campaign') verifyCampaign();
+  else if (e.key === 'ArrowLeft') { yawDeg = Math.max(-60, yawDeg - 6); renderUI(); }
+  else if (e.key === 'ArrowRight') { yawDeg = Math.min(60, yawDeg + 6); renderUI(); }
+});
+window.addEventListener('resize', () => { drawIso(); drawViews(); });
+
+window.__GA__ = {
+  version: '1.0',
+  gameId: 'm-g9s2-04',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  getState() {
+    const lv = LEVELS[levelIdx];
+    const p = computeProjections(grid);
+    return {
+      mode, levelIndex: levelIdx, levelId: lv.id,
+      gridSize, grid: grid.map(row => row.slice()),
+      front: p.front, left: p.left, top: p.top,
+      volume: p.vol, surfaceArea: p.area, clicks, par: lv.par,
+      projMode, yawDeg,
+      passed: mode === 'campaign' ? evalLevelGoals(lv, grid).allOk : false
+    };
+  },
+  loadLevel(idx) { $('startOverlay').classList.remove('show'); loadLevel(idx); return this.getState(); },
+  setMode(m) { $('startOverlay').classList.remove('show'); if (m === 'sandbox') enterSandbox(3); else loadLevel(levelIdx); return this.getState(); },
+  reset() { grid = makeEmptyGrid(gridSize); clicks = 0; renderUI(); return this.getState(); },
+  step(action) {
+    if (!action) return this.getState();
+    if (action.type === 'setCell') {
+      grid[action.r][action.c] = Math.max(0, Math.min(3, action.h));
+      clicks++; renderUI();
+    } else if (action.type === 'setGrid') {
+      grid = action.grid.map(row => row.slice());
+      clicks++; renderUI();
+    } else if (action.type === 'verify') verifyCampaign();
+    return this.getState();
+  }
+};
+window.__GA_READY__ = true;
+
+loadLevel(saveData.lastLevel || 0);
+})();
+</script>
+</body>
+</html>

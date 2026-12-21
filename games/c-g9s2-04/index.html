@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>复分解反应、离子除杂与化肥配伍工坊 | Metathesis & Fertilizer Lab</title>
+<style>
+:root {
+  --bg: #07111a;
+  --panel: #0d1d2b;
+  --panel2: #122638;
+  --border: #1e3b54;
+  --accent: #22d3ee;
+  --accent2: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --purple: #a78bfa;
+  --text: #e2f1f8;
+  --muted: #86a8be;
+  --glass: rgba(13, 29, 43, 0.88);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(circle at 20% 10%, #0e2538 0%, var(--bg) 65%);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+}
+.app {
+  display: grid;
+  grid-template-rows: 52px 1fr;
+  height: 100vh;
+  width: 100vw;
+}
+/* Topbar */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px;
+  background: rgba(8, 18, 28, 0.94);
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+  z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.back-link {
+  text-decoration: none; color: var(--accent);
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+  white-space: nowrap;
+}
+.back-link:hover { background: rgba(34, 211, 238, 0.22); }
+.title-wrap h1 { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title-wrap .sub { font-size: 11px; color: var(--muted); }
+.top-controls { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.btn {
+  background: var(--panel2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 10px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); color: #fff; }
+.btn.active { background: rgba(34, 211, 238, 0.18); border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: linear-gradient(135deg, #0891b2, #0d9488); border-color: #22d3ee; color: #fff; }
+.btn.primary:hover { filter: brightness(1.12); }
+.btn.warn { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.5); color: var(--warn); }
+.btn.danger { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.5); color: var(--danger); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Main layout */
+.main {
+  display: grid;
+  grid-template-columns: 330px 1fr 330px;
+  gap: 10px;
+  padding: 10px;
+  overflow: hidden;
+  min-height: 0;
+}
+@media (max-width: 1120px) {
+  .main { grid-template-columns: 280px 1fr 280px; }
+}
+@media (max-width: 900px) {
+  html, body { overflow: auto; }
+  .app { height: auto; min-height: 100vh; }
+  .main { grid-template-columns: 1fr; overflow: visible; }
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex; flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.card-head {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(18, 38, 56, 0.55);
+  font-weight: 700; font-size: 13px;
+}
+.card-body {
+  padding: 10px 12px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex; flex-direction: column; gap: 10px;
+}
+/* Badges & tags */
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+}
+.pill.l1 { background: rgba(52, 211, 153, 0.15); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.4); }
+.pill.l2 { background: rgba(34, 211, 238, 0.15); color: #22d3ee; border: 1px solid rgba(34, 211, 238, 0.4); }
+.pill.l3 { background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); }
+.pill.l4 { background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.4); }
+.pill.sb { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.45); }
+
+.mission-box {
+  background: rgba(8, 19, 30, 0.72);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  line-height: 1.55;
+}
+.mission-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.mission-desc { font-size: 12.5px; color: #c2dce9; }
+.goal-list { list-style: none; display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+.goal-item {
+  font-size: 12px; padding: 6px 8px; border-radius: 7px;
+  background: rgba(18, 38, 56, 0.7); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.goal-item.ok { border-color: rgba(52, 211, 153, 0.6); background: rgba(52, 211, 153, 0.12); color: #a7f3d0; }
+.goal-item.fail { border-color: rgba(248, 113, 113, 0.6); background: rgba(248, 113, 113, 0.12); color: #fecaca; }
+
+.stats-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+}
+.stat-box {
+  background: rgba(8, 19, 30, 0.7); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 6px; text-align: center;
+}
+.stat-box .k { font-size: 10.5px; color: var(--muted); }
+.stat-box .v { font-size: 15px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+
+.hint-box {
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 8px; padding: 8px 10px;
+  font-size: 12px; color: #fde68a; line-height: 1.5;
+  display: none;
+}
+.hint-box.show { display: block; }
+
+.log-box {
+  background: rgba(5, 13, 20, 0.8);
+  border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px; color: #9ec5d8;
+  max-height: 150px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.log-entry { padding: 3px 5px; border-radius: 4px; background: rgba(255,255,255,0.03); }
+.log-entry.rxn { color: #67e8f9; border-left: 2px solid #22d3ee; }
+.log-entry.warn { color: #fca5a5; border-left: 2px solid #f87171; }
+.log-entry.ok { color: #6ee7b7; border-left: 2px solid #34d399; }
+
+/* Center Canvases */
+.center-col {
+  display: grid;
+  grid-template-rows: 1.25fr 0.95fr;
+  gap: 10px;
+  min-height: 0;
+}
+@media (max-width: 900px) {
+  .center-col { grid-template-rows: 340px 250px; }
+}
+.canvas-card {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.canvas-wrap { position: relative; flex: 1; min-height: 0; }
+canvas { width: 100%; height: 100%; display: block; }
+.hud-badges {
+  position: absolute; top: 8px; left: 10px; right: 10px;
+  display: flex; justify-content: space-between; align-items: center;
+  pointer-events: none; gap: 6px; flex-wrap: wrap;
+}
+.hud-chip {
+  background: rgba(7, 17, 26, 0.82);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  border-radius: 8px; padding: 4px 8px;
+  font-size: 11.5px; font-weight: 700; color: var(--text);
+}
+
+/* Right Controls */
+.dose-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(8, 19, 30, 0.75);
+  border: 1px solid var(--border);
+  border-radius: 9px; padding: 8px 10px; gap: 8px;
+}
+.dose-btns { display: flex; gap: 4px; }
+.dose-btn {
+  padding: 4px 9px; border-radius: 6px; font-size: 12px; font-weight: 700;
+  background: var(--panel2); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+}
+.dose-btn.active { background: var(--accent); color: #05131c; border-color: var(--accent); }
+
+.reagent-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+}
+.reagent-btn {
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: 7px 9px; border-radius: 9px;
+  background: rgba(18, 38, 56, 0.8);
+  border: 1px solid var(--border);
+  color: var(--text); cursor: pointer; text-align: left;
+  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.reagent-btn:hover { border-color: var(--accent); background: rgba(34, 211, 238, 0.14); transform: translateY(-1px); }
+.reagent-btn:active { transform: translateY(0); }
+.reagent-btn .rf { font-size: 13.5px; font-weight: 800; color: #fff; }
+.reagent-btn .rn { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.reagent-btn .ri { font-size: 10px; color: #67e8f9; margin-top: 2px; font-family: monospace; }
+.reagent-btn.acid { border-left: 3px solid #f87171; }
+.reagent-btn.base { border-left: 3px solid #60a5fa; }
+.reagent-btn.salt { border-left: 3px solid #34d399; }
+.reagent-btn.fert { border-left: 3px solid #fbbf24; }
+
+.action-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+}
+.ion-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.ion-chip {
+  padding: 3px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
+  background: rgba(34, 211, 238, 0.12); border: 1px solid rgba(34, 211, 238, 0.35);
+  font-family: ui-monospace, monospace;
+}
+.ion-chip.ppt { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.5); color: #fde68a; }
+.ion-chip.gas { background: rgba(167, 139, 250, 0.15); border-color: rgba(167, 139, 250, 0.5); color: #ddd6fe; }
+.ion-chip.flt { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.45); color: #a7f3d0; }
+
+/* Overlays / Modals */
+.overlay {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(4, 10, 16, 0.84);
+  backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.overlay.show { display: flex; }
+.modal {
+  width: min(780px, 96vw); max-height: 88vh;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden;
+  display: flex; flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.modal-head {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(18, 38, 56, 0.7);
+}
+.modal-head h2 { font-size: 17px; }
+.modal-body { padding: 16px 18px; overflow-y: auto; line-height: 1.6; }
+.level-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px;
+}
+.lvl-card {
+  background: rgba(8, 19, 30, 0.8); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px; cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+.lvl-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.lvl-card.current { border-color: var(--accent); background: rgba(34, 211, 238, 0.12); }
+.lvl-card .lid { font-size: 11px; font-weight: 800; display: flex; justify-content: space-between; }
+.lvl-card .lname { font-size: 12.5px; font-weight: 700; margin-top: 4px; color: #fff; }
+.lvl-card .stars { font-size: 13px; color: var(--warn); margin-top: 4px; }
+
+.codex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.codex-item {
+  background: rgba(8, 19, 30, 0.75); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 12px;
+}
+.codex-item h4 { color: var(--accent); font-size: 13px; margin-bottom: 4px; }
+.codex-item p { font-size: 12px; color: #c4dce8; }
+
+.runs-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+.runs-table th, .runs-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.runs-table th { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <a class="back-link" href="../../index.html" id="backLink">← 返回图谱</a>
+      <div class="title-wrap">
+        <h1 id="gameTitle">复分解反应、离子除杂与化肥配伍工坊</h1>
+        <div class="sub" id="gameSub">九下化学 c-g9s2-04 · 真实水溶液离子守恒引擎 · 18 关战役 + 自由沙盒</div>
+      </div>
+    </div>
+    <div class="top-controls">
+      <button class="btn active" id="btnCampaign">战役模式</button>
+      <button class="btn" id="btnSandbox">自由沙盒</button>
+      <button class="btn" id="btnLevels">选关 (18)</button>
+      <button class="btn" id="btnCodex">溶解度图鉴</button>
+      <button class="btn" id="btnPause">暂停</button>
+      <button class="btn" id="btnMute">🔊 音效</button>
+      <button class="btn" id="btnLang">EN</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Left Column: Mission, Goals, Hints, Log -->
+    <section class="card">
+      <div class="card-head">
+        <span id="leftHead">当前实验任务</span>
+        <span class="pill l1" id="tierPill">L1 · 1/18</span>
+      </div>
+      <div class="card-body">
+        <div class="mission-box">
+          <div class="mission-title" id="missionTitle">白色沉淀：氯化银生成</div>
+          <div class="mission-desc" id="missionDesc"></div>
+          <ul class="goal-list" id="goalList"></ul>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="k" id="lblSteps">操作步数 / Par</div>
+            <div class="v" id="valSteps">0 / 1</div>
+          </div>
+          <div class="stat-box">
+            <div class="k" id="lblPH">溶液 pH</div>
+            <div class="v" id="valPH">7.0</div>
+          </div>
+          <div class="stat-box">
+            <div class="k" id="lblStars">累计星级</div>
+            <div class="v" id="valStars">0 / 54</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn warn" id="btnHint">💡 提示 (0/2)</button>
+          <button class="btn primary" id="btnVerify">✓ 提交检验</button>
+        </div>
+        <div class="hint-box" id="hintBox"></div>
+
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;" id="lblLog">实时离子反应日志</div>
+          <div class="log-box" id="rxnLog"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center Column: Beaker Canvas + Ion Trajectory Chart -->
+    <section class="center-col">
+      <div class="canvas-card">
+        <div class="hud-badges">
+          <span class="hud-chip" id="hudSolution">溶液状态：无色透明 · 中性</span>
+          <span class="hud-chip" id="hudPrecip">未过滤沉淀：0 mmol</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="beakerCanvas"></canvas></div>
+      </div>
+      <div class="canvas-card">
+        <div class="hud-badges">
+          <span class="hud-chip" id="hudChart">实时离子物质的量 (mmol) 与 pH 变化轨迹</span>
+          <span class="hud-chip" id="hudCharge">电荷守恒：+0 / -0</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="chartCanvas"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Reagents, Dosage, Filter, Current Species -->
+    <section class="card">
+      <div class="card-head">
+        <span id="rightHead">试剂滴加台</span>
+        <span style="font-size:11px;color:var(--muted)" id="shortcutHint">F 过滤 · R 重置</span>
+      </div>
+      <div class="card-body">
+        <div class="dose-bar">
+          <span style="font-size:12px;font-weight:700;" id="lblDose">单次滴加量</span>
+          <div class="dose-btns" id="doseBtns">
+            <button class="dose-btn active" data-dose="1">1 mmol</button>
+            <button class="dose-btn" data-dose="2">2 mmol</button>
+            <button class="dose-btn" data-dose="3">3 mmol</button>
+            <button class="dose-btn" data-dose="4">4 mmol</button>
+          </div>
+        </div>
+
+        <div class="reagent-grid" id="reagentGrid"></div>
+
+        <div class="action-row">
+          <button class="btn primary" id="btnFilter">🧪 抽滤分离沉淀 (F)</button>
+          <button class="btn danger" id="btnReset">↺ 重置烧杯 (R)</button>
+        </div>
+
+        <div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px;" id="lblIons">烧杯内溶解离子 (mmol)</div>
+          <div class="ion-chips" id="ionChips"></div>
+        </div>
+        <div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px;" id="lblProducts">沉淀 / 滤渣 / 逸出气体</div>
+          <div class="ion-chips" id="prodChips"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Start Overlay -->
+<div class="overlay show" id="startOverlay">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-head">
+      <h2 id="startTitle">复分解反应、离子除杂与化肥配伍工坊</h2>
+      <span class="pill l2">c-g9s2-04</span>
+    </div>
+    <div class="modal-body">
+      <p id="startIntro" style="color:#cce3f0;margin-bottom:12px;">
+        欢迎来到水溶液离子化学工坊！本游戏内置真实离子守恒与复分解反应引擎（沉淀、气体、水、酸溶碳酸盐/氢氧化物与铵盐遇碱逸氨），你需要像真正的化学工程师一样选择试剂、精确控制物质的量（mmol）与抽滤时机，完成从基础离子检验到经典“粗盐提纯”全流程的 18 个递进关卡。
+      </p>
+      <div class="codex-grid" style="margin-bottom:14px;">
+        <div class="codex-item">
+          <h4 id="sc1t">真实化学后果</h4>
+          <p id="sc1d">错加过量酸会重溶未过滤的 CaCO₃↓ 与 Mg(OH)₂↓；铵态氮肥遇碱会立即逸出 NH₃↑ 导致肥效损失。</p>
+        </div>
+        <div class="codex-item">
+          <h4 id="sc2t">18 关 L1–L4 + 自由沙盒</h4>
+          <p id="sc2d">涵盖沉淀/气体/水、除杂三原则、NPK 配肥守卫与粗盐提纯 Boss，支持本地自动存档与 3 星评价。</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn primary" id="btnStartPlay" style="flex:1;padding:10px 14px;font-size:14px;">▶ 开始战役 / 继续进度</button>
+        <button class="btn" id="btnStartSandbox" style="padding:10px 14px;font-size:14px;">🧪 进入自由沙盒</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Level Select Modal -->
+<div class="overlay" id="levelModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="lvlModalTitle">选择关卡（18 关 L1–L4）</h2>
+      <div style="display:flex;gap:8px;">
+        <button class="btn danger" id="btnClearSave">清空存档</button>
+        <button class="btn" id="btnCloseLevels">关闭</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="level-grid" id="levelGrid"></div>
+      <div style="margin-top:16px;">
+        <h3 style="font-size:13px;color:var(--accent);margin-bottom:6px;" id="recentTitle">最近 5 次结算记录</h3>
+        <table class="runs-table">
+          <thead><tr><th id="thLvl">关卡</th><th id="thSteps">步数</th><th id="thStars">星级</th><th id="thTime">时间</th></tr></thead>
+          <tbody id="runsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Modal -->
+<div class="overlay" id="codexModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="codexTitle">溶解度与复分解反应图鉴（8 条核心法则）</h2>
+      <button class="btn" id="btnCloseCodex">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="codex-grid" id="codexGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="overlay" id="pauseModal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <h2 id="pauseTitle">实验已暂停</h2>
+      <button class="btn" id="btnResume">继续</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+      <p id="pauseDesc" style="color:var(--muted);">当前烧杯状态已保留，随时可恢复操作或切换模式。</p>
+      <button class="btn primary" id="btnResume2">▶ 恢复实验</button>
+      <button class="btn" id="btnPauseReset">↺ 重置当前关卡</button>
+      <button class="btn" id="btnPauseLevels">☰ 返回选关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="overlay" id="resultModal">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-head">
+      <h2 id="resTitle">实验验收通过！</h2>
+      <button class="btn" id="btnCloseRes">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div id="resStars" style="font-size:28px;color:var(--warn);text-align:center;margin-bottom:6px;">★★★</div>
+      <p id="resSummary" style="color:#d2e8f5;margin-bottom:10px;"></p>
+      <div id="resChemNote" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.35);border-radius:8px;padding:9px 11px;font-size:12.5px;color:#a7f3d0;margin-bottom:14px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn" id="btnResRetry">↺ 重玩本关</button>
+        <button class="btn primary" id="btnResNext">下一关 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================
+// 1. REAL AQUEOUS CHEMISTRY ENGINE (Stoichiometric Metathesis)
+// ============================================================
+const ION_CHARGE = {
+  'H+': 1, 'Na+': 1, 'K+': 1, 'NH4+': 1, 'Ag+': 1,
+  'Ca2+': 2, 'Ba2+': 2, 'Mg2+': 2, 'Cu2+': 2, 'Fe3+': 3,
+  'OH-': -1, 'Cl-': -1, 'NO3-': -1,
+  'SO4^2-': -2, 'CO3^2-': -2, 'PO4^3-': -3
+};
+
+const ION_COLOR = {
+  'H+': '#f87171', 'OH-': '#60a5fa', 'Na+': '#fbbf24', 'K+': '#c084fc',
+  'NH4+': '#34d399', 'Ag+': '#e2e8f0', 'Ca2+': '#f472b6', 'Ba2+': '#fb923c',
+  'Mg2+': '#94a3b8', 'Cu2+': '#38bdf8', 'Fe3+': '#d97706',
+  'Cl-': '#2dd4bf', 'NO3-': '#818cf8', 'SO4^2-': '#a3e635',
+  'CO3^2-': '#facc15', 'PO4^3-': '#f97316'
+};
+
+const PPT_STYLE = {
+  'AgCl':     { color: '#f1f5f9', labelZh: 'AgCl↓ 白色(不溶酸)', labelEn: 'AgCl↓ white (acid-insol)' },
+  'BaSO4':    { color: '#ffffff', labelZh: 'BaSO4↓ 白色(不溶酸)', labelEn: 'BaSO4↓ white (acid-insol)' },
+  'BaCO3':    { color: '#e2e8f0', labelZh: 'BaCO3↓ 白色(溶酸)', labelEn: 'BaCO3↓ white (acid-sol)' },
+  'CaCO3':    { color: '#e5e7eb', labelZh: 'CaCO3↓ 白色(溶酸)', labelEn: 'CaCO3↓ white (acid-sol)' },
+  'Cu(OH)2':  { color: '#38bdf8', labelZh: 'Cu(OH)2↓ 蓝色絮状', labelEn: 'Cu(OH)2↓ blue floc' },
+  'Fe(OH)3':  { color: '#b45309', labelZh: 'Fe(OH)3↓ 红褐色', labelEn: 'Fe(OH)3↓ rust-brown' },
+  'Mg(OH)2':  { color: '#cbd5e1', labelZh: 'Mg(OH)2↓ 白色', labelEn: 'Mg(OH)2↓ white' },
+  'Ca3(PO4)2':{ color: '#fef3c7', labelZh: 'Ca3(PO4)2↓ 磷酸钙(固磷)', labelEn: 'Ca3(PO4)2↓ (P-fixation)' }
+};
+
+const REAGENTS = {
+  'HCl':      { nameZh: '稀盐酸',   nameEn: 'Dilute HCl',      cat: 'acid', ions: { 'H+': 1, 'Cl-': 1 } },
+  'H2SO4':    { nameZh: '稀硫酸',   nameEn: 'Dilute H2SO4',    cat: 'acid', ions: { 'H+': 2, 'SO4^2-': 1 } },
+  'HNO3':     { nameZh: '稀硝酸',   nameEn: 'Dilute HNO3',     cat: 'acid', ions: { 'H+': 1, 'NO3-': 1 } },
+  'NaOH':     { nameZh: '氢氧化钠', nameEn: 'Sodium Hydroxide',cat: 'base', ions: { 'Na+': 1, 'OH-': 1 } },
+  'KOH':      { nameZh: '氢氧化钾', nameEn: 'Potassium Hydrox.',cat:'base', ions: { 'K+': 1, 'OH-': 1 } },
+  'Ca(OH)2':  { nameZh: '澄清石灰水',nameEn: 'Limewater',      cat: 'base', ions: { 'Ca2+': 1, 'OH-': 2 } },
+  'Na2CO3':   { nameZh: '纯碱溶液', nameEn: 'Sodium Carbonate',cat: 'salt', ions: { 'Na+': 2, 'CO3^2-': 1 } },
+  'K2CO3':    { nameZh: '草木灰(碳酸钾)', nameEn: 'Potash K2CO3', cat: 'salt', ions: { 'K+': 2, 'CO3^2-': 1 } },
+  'BaCl2':    { nameZh: '氯化钡',   nameEn: 'Barium Chloride', cat: 'salt', ions: { 'Ba2+': 1, 'Cl-': 2 } },
+  'Ba(NO3)2': { nameZh: '硝酸钡',   nameEn: 'Barium Nitrate',  cat: 'salt', ions: { 'Ba2+': 1, 'NO3-': 2 } },
+  'AgNO3':    { nameZh: '硝酸银',   nameEn: 'Silver Nitrate',  cat: 'salt', ions: { 'Ag+': 1, 'NO3-': 1 } },
+  'CaCl2':    { nameZh: '氯化钙',   nameEn: 'Calcium Chloride',cat: 'salt', ions: { 'Ca2+': 1, 'Cl-': 2 } },
+  'NH4NO3':   { nameZh: '硝酸铵(氮肥)', nameEn: 'NH4NO3 (N-Fert)', cat: 'fert', ions: { 'NH4+': 1, 'NO3-': 1 } },
+  'KH2PO4':   { nameZh: '磷酸二氢钾(PK)',nameEn: 'KH2PO4 (PK-Fert)',cat:'fert', ions: { 'K+': 1, 'PO4^3-': 1 } },
+  'KNO3':     { nameZh: '硝酸钾(复合肥)',nameEn: 'KNO3 (NK-Fert)',  cat: 'fert', ions: { 'K+': 1, 'NO3-': 1 } },
+  'CuSO4':    { nameZh: '硫酸铜',   nameEn: 'Copper Sulfate',  cat: 'salt', ions: { 'Cu2+': 1, 'SO4^2-': 1 } }
+};
+
+function round6(v) { return Math.round(v * 1e6) / 1e6; }
+function eq(a, b, tol = 1e-4) { return Math.abs((a || 0) - b) <= tol; }
+function ionsEqual(a, b) {
+  const ka = Object.keys(a).filter(k => a[k] > 1e-5);
+  const kb = Object.keys(b).filter(k => b[k] > 1e-5);
+  if (ka.length !== kb.length) return false;
+  return ka.every(k => eq(a[k], b[k] || 0));
+}
+
+function calcPH(ions) {
+  const h = ions['H+'] || 0;
+  const oh = ions['OH-'] || 0;
+  const co3 = ions['CO3^2-'] || 0;
+  const nh4 = ions['NH4+'] || 0;
+  if (h > 1e-5) return Math.max(1.0, +(2.2 - Math.log10(h + 0.15)).toFixed(1));
+  if (oh > 1e-5) return Math.min(13.8, +(11.8 + Math.log10(oh + 0.15)).toFixed(1));
+  if (co3 > 1e-5) return Math.min(11.2, +(9.8 + Math.log10(co3 + 0.5)).toFixed(1));
+  if (nh4 > 1e-5) return Math.max(5.2, +(6.2 - 0.3 * Math.log10(nh4 + 0.5)).toFixed(1));
+  return 7.0;
+}
+
+function runMetathesis(beaker) {
+  const ions = beaker.ions;
+  const ppt = beaker.ppt;
+  const gas = beaker.gas;
+  const events = [];
+
+  const get = k => ions[k] || 0;
+  const add = (k, v) => {
+    const nv = round6((ions[k] || 0) + v);
+    if (Math.abs(nv) < 1e-5) delete ions[k];
+    else ions[k] = nv;
+  };
+
+  let guard = 0;
+  let changed = true;
+  while (changed && guard++ < 40) {
+    changed = false;
+    // 1. Neutralization H+ + OH- -> H2O
+    let x = Math.min(get('H+'), get('OH-'));
+    if (x > 1e-5) {
+      add('H+', -x); add('OH-', -x);
+      beaker.water = round6(beaker.water + x);
+      events.push({ type: 'water', eq: `H⁺ + OH⁻ → H₂O (${x} mmol)`, kind: 'ok' });
+      changed = true; continue;
+    }
+    // 2. Carbonate + Acid: 2H+ + CO3^2- -> H2O + CO2↑
+    x = Math.min(get('H+') / 2, get('CO3^2-'));
+    if (x > 1e-5) {
+      add('H+', -2 * x); add('CO3^2-', -x);
+      beaker.water = round6(beaker.water + x);
+      gas['CO2'] = round6((gas['CO2'] || 0) + x);
+      events.push({ type: 'gas', species: 'CO2', amt: x, eq: `2H⁺ + CO₃²⁻ → H₂O + CO₂↑ (${x} mmol)`, kind: 'rxn' });
+      changed = true; continue;
+    }
+    // 3. Acid dissolves unfiltered acid-soluble precipitates
+    if (get('H+') > 1e-5) {
+      const specs = [
+        ['CaCO3', 'Ca2+', 1, 2, 'CO2'],
+        ['BaCO3', 'Ba2+', 1, 2, 'CO2'],
+        ['Cu(OH)2', 'Cu2+', 1, 2, null],
+        ['Mg(OH)2', 'Mg2+', 1, 2, null],
+        ['Fe(OH)3', 'Fe3+', 1, 3, null]
+      ];
+      for (const [solid, cat, cs, hn, gname] of specs) {
+        if ((ppt[solid] || 0) > 1e-5) {
+          x = Math.min(ppt[solid], get('H+') / hn);
+          if (x > 1e-5) {
+            ppt[solid] = round6(ppt[solid] - x);
+            if (ppt[solid] < 1e-5) delete ppt[solid];
+            add('H+', -hn * x);
+            add(cat, cs * x);
+            beaker.water = round6(beaker.water + (gname ? x : hn * x));
+            if (gname) gas[gname] = round6((gas[gname] || 0) + x);
+            events.push({ type: 'dissolve', solid, amt: x, eq: `${solid}↓ + ${hn}H⁺ → ${cat} + ${gname ? 'CO₂↑ + ' : ''}H₂O (${x} mmol)`, kind: 'warn' });
+            changed = true; break;
+          }
+        }
+      }
+      if (changed) continue;
+    }
+    // 4. Ammonium + Alkali -> NH3↑ + H2O
+    x = Math.min(get('NH4+'), get('OH-'));
+    if (x > 1e-5) {
+      add('NH4+', -x); add('OH-', -x);
+      beaker.water = round6(beaker.water + x);
+      gas['NH3'] = round6((gas['NH3'] || 0) + x);
+      events.push({ type: 'gas', species: 'NH3', amt: x, eq: `NH₄⁺ + OH⁻ → NH₃↑ + H₂O (${x} mmol)`, kind: 'warn' });
+      changed = true; continue;
+    }
+    // 5. Precipitation reactions
+    const rules = [
+      ['AgCl', 'Ag+', 1, 'Cl-', 1],
+      ['BaSO4', 'Ba2+', 1, 'SO4^2-', 1],
+      ['BaCO3', 'Ba2+', 1, 'CO3^2-', 1],
+      ['CaCO3', 'Ca2+', 1, 'CO3^2-', 1],
+      ['Cu(OH)2', 'Cu2+', 1, 'OH-', 2],
+      ['Fe(OH)3', 'Fe3+', 1, 'OH-', 3],
+      ['Mg(OH)2', 'Mg2+', 1, 'OH-', 2],
+      ['Ca3(PO4)2', 'Ca2+', 3, 'PO4^3-', 2]
+    ];
+    for (const [solid, c, cs, a, as_] of rules) {
+      x = Math.min(get(c) / cs, get(a) / as_);
+      if (x > 1e-5) {
+        add(c, -cs * x); add(a, -as_ * x);
+        ppt[solid] = round6((ppt[solid] || 0) + x);
+        events.push({ type: 'ppt', solid, amt: x, eq: `${cs>1?cs:''}${c} + ${as_>1?as_:''}${a} → ${solid}↓ (${x} mmol)`, kind: 'rxn' });
+        changed = true; break;
+      }
+    }
+  }
+  return events;
+}
+
+// ============================================================
+// 2. 18 VERIFIED LEVELS (L1:5, L2:5, L3:4, L4:4)
+// ============================================================
+const LEVELS = [
+  {
+    id: 'L1-1', tier: 'L1', par: 1,
+    titleZh: '白色沉淀：氯化银生成', titleEn: 'White Precipitate: AgCl',
+    descZh: '烧杯中含 2 mmol NaCl（Na⁺ 2, Cl⁻ 2）。请选择合适试剂与用量，将全部 Cl⁻ 转化为 2 mmol AgCl↓ 沉淀，且不残留过量 Ag⁺。',
+    descEn: 'Beaker contains 2 mmol NaCl. Add the exact reagent to convert all Cl⁻ into 2 mmol AgCl↓ with no excess Ag⁺.',
+    initIons: { 'Na+': 2, 'Cl-': 2 },
+    reagents: ['AgNO3', 'BaCl2', 'NaOH', 'HCl', 'Na2CO3'],
+    hintsZh: ['Cl⁻ 与 Ag⁺ 结合生成不溶于酸的白色沉淀 AgCl↓。', '选择 2 mmol 剂量，滴加 1 次 AgNO₃ 即可恰好完全沉淀。'],
+    hintsEn: ['Cl⁻ pairs with Ag⁺ to form insoluble white AgCl↓.', 'Set dosage to 2 mmol and add AgNO₃ once.'],
+    noteZh: '复分解反应条件之一：生成沉淀。Ag⁺ + Cl⁻ = AgCl↓ 是检验 Cl⁻ 的特征反应。',
+    noteEn: 'Metathesis driver #1: Precipitation. Ag⁺ + Cl⁻ → AgCl↓ is the signature halide test.',
+    goals: s => [
+      { labelZh: '生成 AgCl↓ = 2 mmol', labelEn: 'AgCl↓ = 2 mmol', ok: eq(s.ppt['AgCl'], 2) },
+      { labelZh: 'Cl⁻ 与 Ag⁺ 均恰好耗尽 (0)', labelEn: 'Cl⁻ & Ag⁺ both 0', ok: !s.ions['Cl-'] && !s.ions['Ag+'] }
+    ]
+  },
+  {
+    id: 'L1-2', tier: 'L1', par: 1,
+    titleZh: '蓝色絮状沉淀：氢氧化铜', titleEn: 'Blue Flocculent: Cu(OH)₂',
+    descZh: '烧杯中含 2 mmol CuSO₄ 蓝色溶液。加入恰当碱液将全部 Cu²⁺ 沉淀为 2 mmol Cu(OH)₂↓，且不残留 OH⁻。',
+    descEn: 'Beaker has 2 mmol blue CuSO₄. Precipitate all Cu²⁺ into 2 mmol Cu(OH)₂↓ with zero excess OH⁻.',
+    initIons: { 'Cu2+': 2, 'SO4^2-': 2 },
+    reagents: ['NaOH', 'HCl', 'BaCl2', 'AgNO3', 'Na2CO3'],
+    hintsZh: ['1 个 Cu²⁺ 需要 2 个 OH⁻：Cu²⁺ + 2OH⁻ = Cu(OH)₂↓。', '2 mmol Cu²⁺ 需要 4 mmol NaOH（选 4 mmol 剂量加 1 次）。'],
+    hintsEn: ['Each Cu²⁺ needs 2 OH⁻: Cu²⁺ + 2OH⁻ → Cu(OH)₂↓.', 'Select 4 mmol dosage and add NaOH once.'],
+    noteZh: 'Cu²⁺ 水溶液呈蓝色，遇 OH⁻ 生成蓝色絮状 Cu(OH)₂↓ 沉淀，溶液褪为无色。',
+    noteEn: 'Blue Cu²⁺ reacts with 2 OH⁻ to yield blue Cu(OH)₂↓, leaving clear solution.',
+    goals: s => [
+      { labelZh: '生成 Cu(OH)₂↓ = 2 mmol', labelEn: 'Cu(OH)₂↓ = 2 mmol', ok: eq(s.ppt['Cu(OH)2'], 2) },
+      { labelZh: 'Cu²⁺ 与 OH⁻ 均耗尽 (0)', labelEn: 'Cu²⁺ & OH⁻ both 0', ok: !s.ions['Cu2+'] && !s.ions['OH-'] }
+    ]
+  },
+  {
+    id: 'L1-3', tier: 'L1', par: 1,
+    titleZh: '气体逸出：碳酸钠与稀盐酸', titleEn: 'Gas Evolution: CO₂ from Carbonate',
+    descZh: '烧杯中含 2 mmol Na₂CO₃（Na⁺ 4, CO₃²⁻ 2）。滴加适量稀盐酸使全部碳酸根转化为 2 mmol CO₂↑，且最终呈中性（H⁺ = 0）。',
+    descEn: 'Beaker holds 2 mmol Na₂CO₃. Add HCl to convert all CO₃²⁻ into 2 mmol CO₂↑ with neutral final pH.',
+    initIons: { 'Na+': 4, 'CO3^2-': 2 },
+    reagents: ['HCl', 'NaOH', 'CaCl2', 'BaCl2', 'AgNO3'],
+    hintsZh: ['碳酸根与氢离子反应：2H⁺ + CO₃²⁻ = H₂O + CO₂↑。', '2 mmol CO₃²⁻ 需 4 mmol HCl，选 4 mmol 剂量滴加 1 次。'],
+    hintsEn: ['Carbonate reacts as 2H⁺ + CO₃²⁻ → H₂O + CO₂↑.', 'Set dosage to 4 mmol and add HCl once.'],
+    noteZh: '复分解反应条件之二：生成气体（CO₂↑）。碳酸盐遇酸迅速产生气泡。',
+    noteEn: 'Metathesis driver #2: Gas evolution (CO₂↑) drives carbonate-acid reactions to completion.',
+    goals: s => [
+      { labelZh: '逸出 CO₂↑ = 2 mmol', labelEn: 'CO₂↑ = 2 mmol', ok: eq(s.gas['CO2'], 2) },
+      { labelZh: 'CO₃²⁻ 与 H⁺ 均为 0', labelEn: 'CO₃²⁻ & H⁺ both 0', ok: !s.ions['CO3^2-'] && !s.ions['H+'] }
+    ]
+  },
+  {
+    id: 'L1-4', tier: 'L1', par: 1,
+    titleZh: '酸碱中和：生成水与中性盐', titleEn: 'Neutralization: Water Formation',
+    descZh: '烧杯中含 3 mmol HCl 强酸溶液。滴加碱液使其恰好完全中和，生成 3 mmol H₂O 并恢复中性 pH = 7.0。',
+    descEn: 'Beaker has 3 mmol HCl. Neutralize completely to form 3 mmol H₂O at pH 7.0.',
+    initIons: { 'H+': 3, 'Cl-': 3 },
+    reagents: ['NaOH', 'KOH', 'Na2CO3', 'AgNO3', 'BaCl2'],
+    hintsZh: ['复分解反应条件之三：生成水（H⁺ + OH⁻ = H₂O）。', '选 3 mmol 剂量滴加 NaOH（或 KOH）1 次即可精确中和。'],
+    hintsEn: ['Metathesis driver #3: Water formation (H⁺ + OH⁻ → H₂O).', 'Add 3 mmol NaOH (or KOH) once.'],
+    noteZh: '酸碱中和实质是 H⁺ + OH⁻ = H₂O，虽无沉淀与气泡，但生成难电离的水推动反应进行。',
+    noteEn: 'Neutralization is H⁺ + OH⁻ → H₂O: water formation drives the reaction without visible ppt or gas.',
+    goals: s => [
+      { labelZh: '生成 H₂O = 3 mmol', labelEn: 'H₂O formed = 3 mmol', ok: eq(s.water, 3) },
+      { labelZh: 'H⁺ 与 OH⁻ 均耗尽 (中性)', labelEn: 'Neutral (H⁺ & OH⁻ = 0)', ok: !s.ions['H+'] && !s.ions['OH-'] }
+    ]
+  },
+  {
+    id: 'L1-5', tier: 'L1', par: 1,
+    titleZh: '硫酸钡沉淀：检验硫酸根', titleEn: 'Sulfate Test: BaSO₄ Precipitate',
+    descZh: '烧杯中含 2 mmol Na₂SO₄。请加入恰好足量的钡盐生成 2 mmol BaSO₄↓ 白色沉淀，且不残留 Ba²⁺。',
+    descEn: 'Beaker has 2 mmol Na₂SO₄. Precipitate all SO₄²⁻ as 2 mmol BaSO₄↓ with zero excess Ba²⁺.',
+    initIons: { 'Na+': 4, 'SO4^2-': 2 },
+    reagents: ['BaCl2', 'Ba(NO3)2', 'HCl', 'NaOH', 'CaCl2'],
+    hintsZh: ['Ba²⁺ + SO₄²⁻ = BaSO₄↓，生成的硫酸钡既不溶于水也不溶于酸。', '选 2 mmol 剂量滴加 BaCl₂（或 Ba(NO₃)₂）1 次。'],
+    hintsEn: ['Ba²⁺ + SO₄²⁻ → BaSO₄↓ is insoluble in both water and acids.', 'Add 2 mmol BaCl₂ once.'],
+    noteZh: 'BaSO₄↓ 与 AgCl↓ 是初中化学两大不溶于稀硝酸的经典白色沉淀。',
+    noteEn: 'BaSO₄↓ and AgCl↓ are the two classic acid-insoluble white precipitates.',
+    goals: s => [
+      { labelZh: '生成 BaSO₄↓ = 2 mmol', labelEn: 'BaSO₄↓ = 2 mmol', ok: eq(s.ppt['BaSO4'], 2) },
+      { labelZh: 'SO₄²⁻ 与 Ba²⁺ 均为 0', labelEn: 'SO₄²⁻ & Ba²⁺ both 0', ok: !s.ions['SO4^2-'] && !s.ions['Ba2+'] }
+    ]
+  },
+  {
+    id: 'L2-1', tier: 'L2', par: 1,
+    titleZh: '铵态氮肥忌碱：氨气逸出鉴别', titleEn: 'Ammonium Fertilizer Alkali Test',
+    descZh: '烧杯中含 2 mmol 氯化铵（NH₄Cl）氮肥。模拟“铵态氮肥遇碱”检验，加入碱液使全部 NH₄⁺ 转化为 2 mmol NH₃↑ 逸出，且不留多余 OH⁻。',
+    descEn: 'Beaker contains 2 mmol NH₄Cl fertilizer. React all NH₄⁺ with alkali to release 2 mmol NH₃↑ with no excess OH⁻.',
+    initIons: { 'NH4+': 2, 'Cl-': 2 },
+    reagents: ['NaOH', 'Ca(OH)2', 'HCl', 'KNO3', 'Na2CO3'],
+    hintsZh: ['NH₄⁺ + OH⁻ = NH₃↑ + H₂O，故铵态氮肥不能与熟石灰、草木灰等碱性物质混用！', '滴加 2 mmol NaOH（或 1 mmol Ca(OH)₂）即可完全释放 2 mmol NH₃↑。'],
+    hintsEn: ['NH₄⁺ + OH⁻ → NH₃↑ + H₂O causes nitrogen loss when mixed with lime/alkali.', 'Add 2 mmol NaOH (or 1 mmol Ca(OH)₂).'],
+    noteZh: '农业生产铁律：铵态氮肥（如 NH₄Cl、NH₄NO₃）不可与碱性物质（熟石灰、草木灰）混施，否则逸出氨气降低肥效。',
+    noteEn: 'Agronomy rule: Never mix ammonium fertilizers with alkaline lime or potash—NH₃ gas escapes!',
+    goals: s => [
+      { labelZh: '逸出 NH₃↑ = 2 mmol', labelEn: 'NH₃↑ = 2 mmol', ok: eq(s.gas['NH3'], 2) },
+      { labelZh: 'NH₄⁺ 与 OH⁻ 均为 0', labelEn: 'NH₄⁺ & OH⁻ both 0', ok: !s.ions['NH4+'] && !s.ions['OH-'] }
+    ]
+  },
+  {
+    id: 'L2-2', tier: 'L2', par: 1,
+    titleZh: '氯化钠除碳酸钠（不引新杂）', titleEn: 'Purify NaCl: Remove Na₂CO₃',
+    descZh: '目标得到纯净 NaCl 溶液！当前含 2 mmol NaCl 与 2 mmol 杂质 Na₂CO₃（Na⁺ 6, Cl⁻ 2, CO₃²⁻ 2）。选择恰当试剂除去 CO₃²⁻ 且不引入任何新杂质离子。',
+    descEn: 'Purify NaCl containing 2 mmol Na₂CO₃ impurity. Remove CO₃²⁻ without introducing any foreign ions.',
+    initIons: { 'Na+': 6, 'Cl-': 2, 'CO3^2-': 2 },
+    reagents: ['HCl', 'H2SO4', 'HNO3', 'CaCl2', 'BaCl2'],
+    hintsZh: ['除杂原则：不增新杂！若加 H₂SO₄ 会引入 SO₄²⁻，加 HNO₃ 会引入 NO₃⁻。', '加 4 mmol HCl，CO₃²⁻ 化为 CO₂↑ 逸出，留下的 Cl⁻ 正是主料 NaCl 所需！'],
+    hintsEn: ['No foreign ions! H₂SO₄ adds SO₄²⁻; HNO₃ adds NO₃⁻.', 'Add 4 mmol HCl so CO₃²⁻ leaves as CO₂↑ and only Na⁺/Cl⁻ remain.'],
+    noteZh: '除杂黄金三原则：不增（不引入新杂质）、不减（不消耗主料）、易分离（化为气体或沉淀）。',
+    noteEn: 'Three Purification Rules: No new impurities, preserve target salt, easy separation.',
+    goals: s => [
+      { labelZh: '溶液仅剩 Na⁺(6) 与 Cl⁻(6)', labelEn: 'Only Na⁺(6) & Cl⁻(6) remain', ok: ionsEqual(s.ions, { 'Na+': 6, 'Cl-': 6 }) },
+      { labelZh: 'CO₂↑ = 2 mmol', labelEn: 'CO₂↑ = 2 mmol', ok: eq(s.gas['CO2'], 2) }
+    ]
+  },
+  {
+    id: 'L2-3', tier: 'L2', par: 2,
+    titleZh: '氯化钠除硫酸钠（沉淀 + 抽滤）', titleEn: 'Purify NaCl: Remove Na₂SO₄',
+    descZh: '烧杯中含 NaCl 与 2 mmol 杂质 Na₂SO₄（Na⁺ 6, Cl⁻ 2, SO₄²⁻ 2）。请精确沉淀 SO₄²⁻ 并**抽滤**分离滤渣，得到纯净 NaCl 滤液。',
+    descEn: 'Remove 2 mmol Na₂SO₄ from NaCl solution via exact precipitation AND filtration to obtain pure NaCl filtrate.',
+    initIons: { 'Na+': 6, 'Cl-': 2, 'SO4^2-': 2 },
+    reagents: ['BaCl2', 'Ba(NO3)2', 'AgNO3', 'NaOH', 'HCl'],
+    hintsZh: ['不能用 Ba(NO₃)₂，否则会引入新杂质 NO₃⁻！应选用 BaCl₂。', '滴加 2 mmol BaCl₂ 生成 BaSO₄↓ 后，别忘了点击“抽滤分离沉淀”！'],
+    hintsEn: ['Avoid Ba(NO₃)₂ (adds NO₃⁻). Use BaCl₂.', 'Add 2 mmol BaCl₂, then click Filter!'],
+    noteZh: '精确沉淀 + 抽滤后，SO₄²⁻ 以 BaSO₄ 滤渣分离，滤液只剩纯净 Na⁺ 与 Cl⁻。',
+    noteEn: 'Precipitation + filtration removes SO₄²⁻ cleanly as BaSO₄ cake, yielding pure NaCl.',
+    goals: s => [
+      { labelZh: '滤液仅含 Na⁺(6) 与 Cl⁻(6)', labelEn: 'Filtrate only Na⁺(6), Cl⁻(6)', ok: ionsEqual(s.ions, { 'Na+': 6, 'Cl-': 6 }) },
+      { labelZh: '已过滤出 BaSO₄ 滤渣 2 mmol', labelEn: 'Filtered BaSO₄ = 2 mmol', ok: eq(s.filtered['BaSO4'], 2) && !s.ppt['BaSO4'] }
+    ]
+  },
+  {
+    id: 'L2-4', tier: 'L2', par: 2,
+    titleZh: '硝酸钾除氯化钾（银盐除杂）', titleEn: 'Purify KNO₃: Remove KCl',
+    descZh: '复合肥 KNO₃ 溶液中混有 2 mmol 杂质 KCl（K⁺ 4, NO₃⁻ 2, Cl⁻ 2）。请除去 Cl⁻ 并抽滤，得到不含杂离子的纯净 KNO₃ 溶液。',
+    descEn: 'Remove 2 mmol KCl from KNO₃ solution and filter to get pure KNO₃.',
+    initIons: { 'K+': 4, 'NO3-': 2, 'Cl-': 2 },
+    reagents: ['AgNO3', 'Ba(NO3)2', 'NaOH', 'HCl', 'HNO3'],
+    hintsZh: ['能沉淀 Cl⁻ 且阴离子为 NO₃⁻ 的试剂只有 AgNO₃。', '滴加 2 mmol AgNO₃，再抽滤分离 2 mmol AgCl 滤渣。'],
+    hintsEn: ['Only AgNO₃ precipitates Cl⁻ while matching the NO₃⁻ anion.', 'Add 2 mmol AgNO₃, then Filter.'],
+    noteZh: '选择除杂试剂时，通常让试剂的“另一半离子”与主料离子一致（如 KNO₃ 除 Cl⁻ 用 AgNO₃）。',
+    noteEn: 'Match the counter-ion of your reagent to the target salt (AgNO₃ for KNO₃ purification).',
+    goals: s => [
+      { labelZh: '滤液仅含 K⁺(4) 与 NO₃⁻(4)', labelEn: 'Filtrate only K⁺(4), NO₃⁻(4)', ok: ionsEqual(s.ions, { 'K+': 4, 'NO3-': 4 }) },
+      { labelZh: '已过滤出 AgCl 滤渣 2 mmol', labelEn: 'Filtered AgCl = 2 mmol', ok: eq(s.filtered['AgCl'], 2) && !s.ppt['AgCl'] }
+    ]
+  },
+  {
+    id: 'L2-5', tier: 'L2', par: 2,
+    titleZh: '红褐色沉淀：三价铁离子去除', titleEn: 'Rust-Brown Precipitate: Remove Fe³⁺',
+    descZh: '淡黄色食盐水含 1 mmol 杂质 FeCl₃（Na⁺ 3, Fe³⁺ 1, Cl⁻ 6）。请精确沉淀 Fe³⁺ 并抽滤，得到无色纯净 NaCl 溶液。',
+    descEn: 'Yellowish NaCl brine contains 1 mmol FeCl₃. Precipitate Fe³⁺ as Fe(OH)₃↓ and filter.',
+    initIons: { 'Na+': 3, 'Fe3+': 1, 'Cl-': 6 },
+    reagents: ['NaOH', 'KOH', 'Ca(OH)2', 'Na2CO3', 'HCl'],
+    hintsZh: ['Fe³⁺ + 3OH⁻ = Fe(OH)₃↓（红褐色沉淀）；为避免引入 K⁺/Ca²⁺，应选 NaOH。', '滴加 3 mmol NaOH 后抽滤分离 Fe(OH)₃↓。'],
+    hintsEn: ['Fe³⁺ + 3OH⁻ → Fe(OH)₃↓. Use NaOH to avoid adding K⁺ or Ca²⁺.', 'Add 3 mmol NaOH, then Filter.'],
+    noteZh: '1 mol Fe³⁺ 需消耗 3 mol OH⁻，红褐色沉淀滤除后，溶液由黄色恢复无色透明。',
+    noteEn: 'Each Fe³⁺ consumes 3 OH⁻; filtering rust-brown Fe(OH)₃ restores colorless brine.',
+    goals: s => [
+      { labelZh: '滤液仅含 Na⁺(6) 与 Cl⁻(6)', labelEn: 'Filtrate only Na⁺(6), Cl⁻(6)', ok: ionsEqual(s.ions, { 'Na+': 6, 'Cl-': 6 }) },
+      { labelZh: '已过滤出 Fe(OH)₃ 滤渣 1 mmol', labelEn: 'Filtered Fe(OH)₃ = 1 mmol', ok: eq(s.filtered['Fe(OH)3'], 1) && !s.ppt['Fe(OH)3'] }
+    ]
+  },
+  {
+    id: 'L3-1', tier: 'L3', par: 2,
+    titleZh: '烧碱除纯碱（NaOH 变质修复）', titleEn: 'Restore NaOH: Remove Na₂CO₃',
+    descZh: '久置 NaOH 溶液吸收 CO₂ 变质，现含 2 mmol NaOH 与 2 mmol Na₂CO₃（Na⁺ 6, OH⁻ 2, CO₃²⁻ 2）。请将其修复为纯净 NaOH 溶液！',
+    descEn: 'Degraded NaOH contains 2 mmol Na₂CO₃. Restore pure NaOH solution without adding Cl⁻ or SO₄²⁻.',
+    initIons: { 'Na+': 6, 'OH-': 2, 'CO3^2-': 2 },
+    reagents: ['Ca(OH)2', 'HCl', 'CaCl2', 'BaCl2', 'NaOH'],
+    hintsZh: ['绝不能加 HCl（会顺带中和主料 NaOH 并引入 Cl⁻）！也不能用 CaCl₂（引入 Cl⁻）。', '滴加 2 mmol 澄清石灰水 Ca(OH)₂：Ca²⁺ 沉淀 CO₃²⁻，OH⁻ 补充主料，再抽滤 CaCO₃↓！'],
+    hintsEn: ['HCl destroys NaOH! CaCl₂ introduces Cl⁻. Use Ca(OH)₂.', 'Add 2 mmol Ca(OH)₂, then Filter CaCO₃↓.'],
+    noteZh: '工业苛化法原理：Na₂CO₃ + Ca(OH)₂ = CaCO₃↓ + 2NaOH，既除杂又增产主料。',
+    noteEn: 'Causticization reaction: Na₂CO₃ + Ca(OH)₂ → CaCO₃↓ + 2NaOH.',
+    goals: s => [
+      { labelZh: '滤液仅含 Na⁺(6) 与 OH⁻(6)', labelEn: 'Filtrate only Na⁺(6), OH⁻(6)', ok: ionsEqual(s.ions, { 'Na+': 6, 'OH-': 6 }) },
+      { labelZh: '已过滤出 CaCO₃ 滤渣 2 mmol', labelEn: 'Filtered CaCO₃ = 2 mmol', ok: eq(s.filtered['CaCO3'], 2) && !s.ppt['CaCO3'] }
+    ]
+  },
+  {
+    id: 'L3-2', tier: 'L3', par: 2,
+    titleZh: '农田配肥守卫：零损失 NPK 营养液', titleEn: 'NPK Fertilizer Tank: Zero Loss',
+    descZh: '水肥一体化配液罐已有 2 mmol KNO₃。请补充化肥使液中同时满足 NH₄⁺ ≥ 2、K⁺ ≥ 4、PO₄³⁻ ≥ 2 mmol，且**严禁产生任何沉淀或 NH₃↑ 气体损失**！',
+    descEn: 'Tank has 2 mmol KNO₃. Formulate NH₄⁺ ≥ 2, K⁺ ≥ 4, PO₄³⁻ ≥ 2 mmol with ZERO precipitation or NH₃↑ loss!',
+    initIons: { 'K+': 2, 'NO3-': 2 },
+    reagents: ['NH4NO3', 'KH2PO4', 'Ca(OH)2', 'K2CO3', 'KNO3', 'NaOH'],
+    hintsZh: ['严禁加入 Ca(OH)₂ 或 NaOH（会与 NH₄⁺ 逸出 NH₃↑，Ca²⁺ 还会固定 PO₄³⁻ 成沉淀）！', '分别加入 2 mmol NH₄NO₃ 与 2 mmol KH₂PO₄ 即可完美兼容。'],
+    hintsEn: ['Never add Ca(OH)₂ or NaOH (causes NH₃↑ loss and Ca₃(PO₄)₂↓ fixation).', 'Add 2 mmol NH₄NO₃ and 2 mmol KH₂PO₄.'],
+    noteZh: '科学配肥原则：氮(N)促叶、磷(P)促根花、钾(K)抗倒伏；铵态氮肥忌碱，水溶磷肥忌钙碱固磷。',
+    noteEn: 'NPK compatibility: Keep ammonium away from alkali and soluble phosphate away from excess Ca²⁺.',
+    goals: s => [
+      { labelZh: 'NH₄⁺ ≥ 2, K⁺ ≥ 4, PO₄³⁻ ≥ 2', labelEn: 'NH₄⁺≥2, K⁺≥4, PO₄³⁻≥2', ok: (s.ions['NH4+']||0)>=2 && (s.ions['K+']||0)>=4 && (s.ions['PO4^3-']||0)>=2 },
+      { labelZh: '零 NH₃↑ 逸出且零沉淀', labelEn: 'Zero NH₃↑ & zero ppt', ok: !s.gas['NH3'] && Object.keys(s.ppt).length === 0 }
+    ]
+  },
+  {
+    id: 'L3-3', tier: 'L3', par: 4,
+    titleZh: '双沉淀鉴别：酸溶 CaCO₃ 保留 BaSO₄', titleEn: 'Acid Test: Dissolve CaCO₃, Keep BaSO₄',
+    descZh: '烧杯含 Na⁺ 4, SO₄²⁻ 1, CO₃²⁻ 1。请先分别沉淀两种酸根，再**在过滤前**用稀盐酸溶解碳酸钙沉淀（释放 1 mmol CO₂↑），最后抽滤只留下 1 mmol 酸不溶的 BaSO₄ 滤渣！',
+    descEn: 'Precipitate both SO₄²⁻ and CO₃²⁻, then add HCl BEFORE filtering to dissolve CaCO₃↓ (1 mmol CO₂↑) while keeping 1 mmol BaSO₄↓, then Filter!',
+    initIons: { 'Na+': 4, 'SO4^2-': 1, 'CO3^2-': 1 },
+    reagents: ['BaCl2', 'CaCl2', 'HCl', 'NaOH', 'AgNO3'],
+    hintsZh: ['先加 1 mmol BaCl₂（生成 BaSO₄↓）和 1 mmol CaCl₂（生成 CaCO₃↓）。', '过滤前加 2 mmol HCl 溶解 CaCO₃↓ 并放出 CO₂↑，BaSO₄↓ 不溶酸，最后抽滤！'],
+    hintsEn: ['Add 1 mmol BaCl₂ and 1 mmol CaCl₂ first.', 'Before filtering, add 2 mmol HCl to dissolve CaCO₃↓, then Filter BaSO₄↓.'],
+    noteZh: '酸溶鉴别实验：BaSO₄↓ 不溶于稀盐酸，而 CaCO₃↓/BaCO₃↓ 遇酸溶解并产生 CO₂↑ 气泡。',
+    noteEn: 'Acid differentiation: BaSO₄ resists HCl while CaCO₃ dissolves with CO₂ effervescence.',
+    goals: s => [
+      { labelZh: '滤渣仅含 BaSO₄ = 1 mmol', labelEn: 'Filtered only BaSO₄ (1 mmol)', ok: eq(s.filtered['BaSO4'], 1) && !s.filtered['CaCO3'] && !s.filtered['BaCO3'] },
+      { labelZh: '逸出 CO₂↑ = 1 mmol 且无余沉淀', labelEn: 'CO₂↑ = 1 mmol & no leftover ppt', ok: eq(s.gas['CO2'], 1) && Object.keys(s.ppt).length === 0 }
+    ]
+  },
+  {
+    id: 'L3-4', tier: 'L3', par: 3,
+    titleZh: '两步除杂：同除 Mg²⁺ 与 SO₄²⁻', titleEn: 'Dual Impurity: Remove Mg²⁺ & SO₄²⁻',
+    descZh: '食盐水混有 1 mmol MgCl₂ 与 1 mmol Na₂SO₄（Na⁺ 4, Cl⁻ 4, Mg²⁺ 1, SO₄²⁻ 1）。请联用两种沉淀剂并一次性抽滤，得到纯净 NaCl 溶液。',
+    descEn: 'NaCl brine has 1 mmol MgCl₂ and 1 mmol Na₂SO₄. Precipitate both impurities and filter once for pure NaCl.',
+    initIons: { 'Na+': 4, 'Cl-': 4, 'Mg2+': 1, 'SO4^2-': 1 },
+    reagents: ['BaCl2', 'NaOH', 'Na2CO3', 'HCl', 'Ba(NO3)2'],
+    hintsZh: ['用 BaCl₂ 除 SO₄²⁻，用 NaOH 除 Mg²⁺，两种沉淀互不干扰可一次抽滤。', '加 1 mmol BaCl₂、2 mmol NaOH，然后抽滤。'],
+    hintsEn: ['BaCl₂ removes SO₄²⁻; NaOH removes Mg²⁺.', 'Add 1 mmol BaCl₂, 2 mmol NaOH, then Filter.'],
+    noteZh: '多杂质除杂可将无冲突的沉淀合并过滤，减少操作步数与溶液损耗。',
+    noteEn: 'Compatible precipitates (BaSO₄ + Mg(OH)₂) can be co-precipitated and filtered together.',
+    goals: s => [
+      { labelZh: '滤液仅含 Na⁺(6) 与 Cl⁻(6)', labelEn: 'Filtrate only Na⁺(6), Cl⁻(6)', ok: ionsEqual(s.ions, { 'Na+': 6, 'Cl-': 6 }) },
+      { labelZh: '滤渣含 BaSO₄(1) 与 Mg(OH)₂(1)', labelEn: 'Filtered BaSO₄(1) & Mg(OH)₂(1)', ok: eq(s.filtered['BaSO4'], 1) && eq(s.filtered['Mg(OH)2'], 1) }
+    ]
+  },
+  {
+    id: 'L4-1', tier: 'L4', par: 3,
+    titleZh: '过量除杂回修：先除 SO₄²⁻ 再除过量 Ba²⁺', titleEn: 'Excess Reagent Recovery: Ba²⁺ Cleanup',
+    descZh: '实际工业生产常加入**过量** BaCl₂ 确保 SO₄²⁻ 除尽！烧杯含 Na⁺ 4, Cl⁻ 2, SO₄²⁻ 1。请模拟先加 **2 mmol BaCl₂**（过量 1 mmol），再用合适盐类除去过量 Ba²⁺，最后抽滤得纯净 NaCl！',
+    descEn: 'Simulate industrial excess dosing: add 2 mmol BaCl₂ (1 mmol excess) to remove 1 mmol SO₄²⁻, then remove excess Ba²⁺ with carbonate and Filter!',
+    initIons: { 'Na+': 4, 'Cl-': 2, 'SO4^2-': 1 },
+    reagents: ['BaCl2', 'Na2CO3', 'NaOH', 'HCl', 'CaCl2'],
+    hintsZh: ['BaCl₂ 必须在 Na₂CO₃ 之前加入，这样 Na₂CO₃ 才能把过量的 Ba²⁺ 沉淀为 BaCO₃↓！', '顺序：2 mmol BaCl₂ → 1 mmol Na₂CO₃ → 抽滤。'],
+    hintsEn: ['BaCl₂ MUST precede Na₂CO₃ so CO₃²⁻ precipitates excess Ba²⁺ as BaCO₃↓.', 'Order: 2 mmol BaCl₂ → 1 mmol Na₂CO₃ → Filter.'],
+    noteZh: '粗盐提纯核心顺序律：Na₂CO₃ 一定要在 BaCl₂ 之后加入，才能一举清除过量 Ba²⁺。',
+    noteEn: 'Golden order rule: Na₂CO₃ must always follow BaCl₂ to capture excess Ba²⁺.',
+    goals: s => [
+      { labelZh: '滤液仅含 Na⁺(6) 与 Cl⁻(6)', labelEn: 'Filtrate only Na⁺(6), Cl⁻(6)', ok: ionsEqual(s.ions, { 'Na+': 6, 'Cl-': 6 }) },
+      { labelZh: '滤渣同时含 BaSO₄(1) 与 BaCO₃(1)', labelEn: 'Filtered BaSO₄(1) & BaCO₃(1)', ok: eq(s.filtered['BaSO4'], 1) && eq(s.filtered['BaCO3'], 1) }
+    ]
+  },
+  {
+    id: 'L4-2', tier: 'L4', par: 3,
+    titleZh: '工业废水达标：双重金属与硫酸根清零', titleEn: 'Wastewater Cleanup: Cu²⁺/Fe³⁺/SO₄²⁻',
+    descZh: '电镀废水含 Na⁺ 2, Cu²⁺ 1, Fe³⁺ 1, Cl⁻ 5, SO₄²⁻ 1。请精准沉淀全部 Cu²⁺、Fe³⁺ 与 SO₄²⁻ 并抽滤，使出水仅剩中性 NaCl（Na⁺ 7, Cl⁻ 7）。',
+    descEn: 'Wastewater has Cu²⁺(1), Fe³⁺(1), SO₄²⁻(1). Precipitate all heavy metals and sulfate, then Filter to neutral NaCl.',
+    initIons: { 'Na+': 2, 'Cu2+': 1, 'Fe3+': 1, 'Cl-': 5, 'SO4^2-': 1 },
+    reagents: ['BaCl2', 'NaOH', 'Na2CO3', 'HCl', 'Ca(OH)2'],
+    hintsZh: ['1 mmol Cu²⁺ 需 2 mmol OH⁻，1 mmol Fe³⁺ 需 3 mmol OH⁻，合计需 5 mmol NaOH；另需 1 mmol BaCl₂。', '可先加 1 mmol BaCl₂，再分步加共 5 mmol NaOH（如 4+1 或 3+2），最后抽滤。'],
+    hintsEn: ['Cu²⁺ needs 2 OH⁻ and Fe³⁺ needs 3 OH⁻ (5 mmol NaOH total) plus 1 mmol BaCl₂.', 'Add 1 mmol BaCl₂, 5 mmol NaOH total, then Filter.'],
+    noteZh: '总 OH⁻ 计量守恒：n(OH⁻) = 2n(Cu²⁺) + 3n(Fe³⁺) = 5 mmol，精确配药实现零重金属排放。',
+    noteEn: 'Hydroxide stoichiometry: 2×n(Cu²⁺) + 3×n(Fe³⁺) = 5 mmol achieves neutral zero-metal effluent.',
+    goals: s => [
+      { labelZh: '出水仅含 Na⁺(7) 与 Cl⁻(7)', labelEn: 'Effluent only Na⁺(7), Cl⁻(7)', ok: ionsEqual(s.ions, { 'Na+': 7, 'Cl-': 7 }) },
+      { labelZh: '滤渣含 Cu(OH)₂(1), Fe(OH)₃(1), BaSO₄(1)', labelEn: 'Filtered all 3 precipitates', ok: eq(s.filtered['Cu(OH)2'], 1) && eq(s.filtered['Fe(OH)3'], 1) && eq(s.filtered['BaSO4'], 1) }
+    ]
+  },
+  {
+    id: 'L4-3', tier: 'L4', par: 3,
+    titleZh: '高纯 KNO₃ 制备：禁入 Na⁺ 与 Cl⁻', titleEn: 'High-Purity KNO₃: No Na⁺/Cl⁻',
+    descZh: '农用硝酸钾母液含 K⁺ 4, NO₃⁻ 4, Ca²⁺ 1, SO₄²⁻ 1。严禁引入任何 Na⁺ 或 Cl⁻！请选用正确钾盐与硝酸钡除去 Ca²⁺ 与 SO₄²⁻ 并抽滤。',
+    descEn: 'Purify KNO₃ containing Ca²⁺(1) and SO₄²⁻(1) with ZERO Na⁺ or Cl⁻ introduced!',
+    initIons: { 'K+': 4, 'NO3-': 4, 'Ca2+': 1, 'SO4^2-': 1 },
+    reagents: ['Ba(NO3)2', 'K2CO3', 'BaCl2', 'Na2CO3', 'HNO3'],
+    hintsZh: ['主料是 KNO₃，因此除 SO₄²⁻ 必须用 Ba(NO₃)₂，除 Ca²⁺ 必须用 K₂CO₃！', '加 1 mmol Ba(NO₃)₂、1 mmol K₂CO₃，然后抽滤。'],
+    hintsEn: ['Match K⁺ and NO₃⁻: use Ba(NO₃)₂ and K₂CO₃ (never BaCl₂ or Na₂CO₃).', 'Add 1 mmol Ba(NO₃)₂, 1 mmol K₂CO₃, then Filter.'],
+    noteZh: '换主料就换除杂试剂体系：提纯 KNO₃ 必须全线使用 K⁺ / NO₃⁻ 试剂家族。',
+    noteEn: 'Always match the reagent counter-ion family to the target salt (K⁺/NO₃⁻ here).',
+    goals: s => [
+      { labelZh: '滤液仅含 K⁺(6) 与 NO₃⁻(6)', labelEn: 'Filtrate only K⁺(6), NO₃⁻(6)', ok: ionsEqual(s.ions, { 'K+': 6, 'NO3-': 6 }) },
+      { labelZh: '滤渣含 BaSO₄(1) 与 CaCO₃(1)', labelEn: 'Filtered BaSO₄(1) & CaCO₃(1)', ok: eq(s.filtered['BaSO4'], 1) && eq(s.filtered['CaCO3'], 1) }
+    ]
+  },
+  {
+    id: 'L4-4', tier: 'L4', par: 5,
+    titleZh: '章节 BOSS：经典粗盐提纯全流程', titleEn: 'CHAPTER BOSS: Classic Crude Salt Refinery',
+    descZh: '终极挑战！粗盐水含 Na⁺ 4, Cl⁻ 6 及三大杂质 Mg²⁺(1)、Ca²⁺(1)、SO₄²⁻(1)。模拟工业过量除杂工艺：先加过量 **2 mmol BaCl₂** 除尽 SO₄²⁻，加 **2 mmol NaOH** 除 Mg²⁺，加过量 **3 mmol Na₂CO₃** 一并除尽 Ca²⁺ 与过量 Ba²⁺，**先抽滤**，再加 **2 mmol HCl** 除去滤液中过量 CO₃²⁻！',
+    descEn: 'BOSS! Crude brine has Mg²⁺(1), Ca²⁺(1), SO₄²⁻(1). Run full industrial excess flow: 2 mmol BaCl₂ → 2 mmol NaOH → 3 mmol Na₂CO₃ → FILTER → 2 mmol HCl!',
+    initIons: { 'Na+': 4, 'Cl-': 6, 'Mg2+': 1, 'Ca2+': 1, 'SO4^2-': 1 },
+    reagents: ['BaCl2', 'NaOH', 'Na2CO3', 'HCl', 'Ba(NO3)2', 'K2CO3'],
+    hintsZh: ['顺序不可颠倒：① BaCl₂(2) 必须在 Na₂CO₃(3) 之前；② 抽滤必须在加 HCl(2) 之前！', '精确流程：BaCl₂(2) → NaOH(2) → Na₂CO₃(3) → 抽滤 → HCl(2)（产生 1 mmol CO₂↑，得纯净 NaCl 12 mmol）。'],
+    hintsEn: ['Order is critical: BaCl₂(2) before Na₂CO₃(3), and FILTER before HCl(2)!', 'Exact flow: BaCl₂(2) → NaOH(2) → Na₂CO₃(3) → Filter → HCl(2).'],
+    noteZh: '恭喜通关粗盐提纯 BOSS！三大铁律：BaCl₂ 先于 Na₂CO₃，过滤先于加 HCl，最终得高纯中性 NaCl。',
+    noteEn: 'Crude Salt Refinery Mastered! BaCl₂ before Na₂CO₃, Filter before HCl, pure neutral NaCl achieved.',
+    goals: s => [
+      { labelZh: '滤液仅含纯净 Na⁺(12) 与 Cl⁻(12)', labelEn: 'Pure Na⁺(12) & Cl⁻(12)', ok: ionsEqual(s.ions, { 'Na+': 12, 'Cl-': 12 }) },
+      { labelZh: '四沉淀已滤出 (BaSO₄/BaCO₃/CaCO₃/Mg(OH)₂)', labelEn: 'All 4 precipitates filtered', ok: eq(s.filtered['BaSO4'],1) && eq(s.filtered['BaCO3'],1) && eq(s.filtered['CaCO3'],1) && eq(s.filtered['Mg(OH)2'],1) },
+      { labelZh: '过量 CO₃²⁻ 已酸化逸出 CO₂↑(1)', labelEn: 'Excess CO₃²⁻ vented as CO₂↑(1)', ok: eq(s.gas['CO2'], 1) }
+    ]
+  }
+];
+
+const CODEX = [
+  { tZh: '1. 复分解反应三条件', tEn: '1. Metathesis 3 Drivers', dZh: '两种化合物互相交换成分（AB + CD → AD + CB），必须有**沉淀↓、气体↑或水（H₂O）**生成，反应才能发生。', dEn: 'Double displacement (AB + CD → AD + CB) proceeds only when precipitate↓, gas↑, or water forms.' },
+  { tZh: '2. 溶解性总口诀', tEn: '2. Solubility Rhyme', dZh: '钾、钠、铵、硝皆可溶；盐酸不溶氯化银（AgCl↓）；硫酸不溶硫酸钡（BaSO₄↓）；碳酸只溶钾钠铵。', dEn: 'K⁺, Na⁺, NH₄⁺, NO₃⁻ always soluble; Cl⁻ insoluble with Ag⁺; SO₄²⁻ insoluble with Ba²⁺; CO₃²⁻ only soluble with K⁺/Na⁺/NH₄⁺.' },
+  { tZh: '3. 酸溶 vs 酸不溶沉淀', tEn: '3. Acid-Soluble vs Insoluble', dZh: 'AgCl↓ 与 BaSO₄↓ 不溶于稀酸；而 CaCO₃↓、BaCO₃↓、Mg(OH)₂↓、Cu(OH)₂↓、Fe(OH)₃↓ 遇酸会重新溶解！', dEn: 'AgCl↓ & BaSO₄↓ resist acid; carbonates and hydroxides redissolve in H⁺.' },
+  { tZh: '4. 除杂三大铁律', tEn: '4. Purification 3 Rules', dZh: '不增（不引入新杂质）、不减（不消耗主料）、易分离（转化为沉淀抽滤或气体逸出）。', dEn: 'No foreign ions introduced, target substance preserved, impurity easily separated as ppt or gas.' },
+  { tZh: '5. 粗盐提纯顺序法则', tEn: '5. Crude Salt Order Rule', dZh: '除 Mg²⁺/Ca²⁺/SO₄²⁻ 时，BaCl₂ 必须在 Na₂CO₃ 之前，且**抽滤必须在加 HCl 之前**，否则沉淀会回溶！', dEn: 'BaCl₂ must precede Na₂CO₃ (to remove excess Ba²⁺), and Filtration must precede HCl.' },
+  { tZh: '6. 离子特征颜色', tEn: '6. Characteristic Colors', dZh: 'Cu²⁺ 溶液蓝色、Fe³⁺ 溶液黄色；Cu(OH)₂↓ 蓝色絮状、Fe(OH)₃↓ 红褐色、AgCl/BaSO₄/CaCO₃ 均为白色。', dEn: 'Cu²⁺ is blue, Fe³⁺ is amber-yellow; Cu(OH)₂↓ is blue, Fe(OH)₃↓ is rust-brown.' },
+  { tZh: '7. 化肥 NPK 功能与配伍', tEn: '7. NPK Fertilizer Roles', dZh: '氮(N)促枝叶茂盛、磷(P)促根系抗寒、钾(K)促茎秆抗倒伏；KNO₃、KH₂PO₄ 属于复合肥。', dEn: 'N boosts leaves, P boosts roots/blooms, K strengthens stems; KNO₃ & KH₂PO₄ are compound fertilizers.' },
+  { tZh: '8. 铵态氮肥忌碱定律', tEn: '8. Ammonium-Alkali Warning', dZh: 'NH₄⁺ + OH⁻ = NH₃↑ + H₂O。铵态氮肥严禁与熟石灰 Ca(OH)₂、草木灰 K₂CO₃ 等碱性物质混施，避免氨挥发失肥！', dEn: 'NH₄⁺ + OH⁻ → NH₃↑ + H₂O causes severe nitrogen loss when mixed with lime or potash.' }
+];
+
+// ============================================================
+// 3. STATE, PERSISTENCE & AUDIO
+// ============================================================
+const SAVE_KEY = 'ga_c_g9s2_04_v1';
+let lang = 'zh-CN';
+let muted = false;
+let mode = 'campaign'; // 'campaign' | 'sandbox'
+let paused = false;
+let levelIdx = 0;
+let dose = 1;
+let hintCount = 0;
+let steps = 0;
+let beaker = null;
+let history = []; // [{ step, ph, totalIons, ions }]
+let bubbles = [];
+let particles = [];
+let filterFlash = 0;
+
+let saveData = { stars: {}, bestSteps: {}, recentRuns: [], lastLevel: 0 };
+try {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) saveData = Object.assign(saveData, JSON.parse(raw));
+} catch (_) {}
+
+function persistSave() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (_) {}
+}
+
+let audioCtx = null;
+function playSfx(kind) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.connect(g); g.connect(audioCtx.destination);
+    if (kind === 'drop') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(520, t); osc.frequency.exponentialRampToValueAtTime(280, t + 0.09);
+      g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+      osc.start(t); osc.stop(t + 0.1);
+    } else if (kind === 'ppt') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(420, t); osc.frequency.exponentialRampToValueAtTime(660, t + 0.16);
+      g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.start(t); osc.stop(t + 0.18);
+    } else if (kind === 'gas') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(240, t); osc.frequency.linearRampToValueAtTime(580, t + 0.18);
+      g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      osc.start(t); osc.stop(t + 0.2);
+    } else if (kind === 'filter') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(340, t); osc.frequency.exponentialRampToValueAtTime(160, t + 0.22);
+      g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      osc.start(t); osc.stop(t + 0.24);
+    } else if (kind === 'warn') {
+      osc.type = 'square'; osc.frequency.setValueAtTime(190, t); osc.frequency.setValueAtTime(150, t + 0.09);
+      g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      osc.start(t); osc.stop(t + 0.22);
+    } else if (kind === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const o = audioCtx.createOscillator(), gn = audioCtx.createGain();
+        o.type = 'triangle'; o.connect(gn); gn.connect(audioCtx.destination);
+        o.frequency.setValueAtTime(freq, t + i * 0.08);
+        gn.gain.setValueAtTime(0.12, t + i * 0.08);
+        gn.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.22);
+        o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.24);
+      });
+    }
+  } catch (_) {}
+}
+
+// ============================================================
+// 4. GAME LOGIC & DOM BINDINGS
+// ============================================================
+const $ = id => document.getElementById(id);
+
+function initBeaker(initIons) {
+  beaker = {
+    ions: Object.assign({}, initIons),
+    ppt: {},
+    filtered: {},
+    gas: {},
+    water: 0
+  };
+  steps = 0;
+  hintCount = 0;
+  bubbles = [];
+  history = [{ step: 0, ph: calcPH(beaker.ions), ions: Object.assign({}, beaker.ions) }];
+  syncParticles();
+  $('rxnLog').innerHTML = '';
+  addLog(lang === 'zh-CN' ? '烧杯已就绪，请选择试剂与剂量开始实验。' : 'Beaker ready. Choose dosage and reagent.', '');
+  $('hintBox').classList.remove('show');
+  $('hintBox').textContent = '';
+}
+
+function addLog(msg, kind = '') {
+  const el = document.createElement('div');
+  el.className = 'log-entry ' + kind;
+  el.textContent = `[#${steps}] ${msg}`;
+  const box = $('rxnLog');
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+}
+
+function syncParticles() {
+  particles = [];
+  const entries = Object.entries(beaker.ions);
+  for (const [ion, amt] of entries) {
+    const count = Math.min(12, Math.max(1, Math.round(amt * 2)));
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        ion,
+        x: 0.2 + Math.random() * 0.6,
+        y: 0.25 + Math.random() * 0.55,
+        vx: (Math.random() - 0.5) * 0.004,
+        vy: (Math.random() - 0.5) * 0.004
+      });
+    }
+  }
+}
+
+function spawnBubbles(species, amt) {
+  const n = Math.min(24, Math.max(6, Math.round(amt * 8)));
+  for (let i = 0; i < n; i++) {
+    bubbles.push({
+      species,
+      x: 0.24 + Math.random() * 0.52,
+      y: 0.72 + Math.random() * 0.14,
+      r: 3 + Math.random() * 4,
+      vy: 0.006 + Math.random() * 0.008,
+      life: 1.0
+    });
+  }
+}
+
+function addReagent(rkey, customDose) {
+  if (paused) return;
+  const reg = REAGENTS[rkey];
+  if (!reg) return;
+  const amt = customDose !== undefined ? customDose : dose;
+  steps++;
+  for (const [ion, mult] of Object.entries(reg.ions)) {
+    beaker.ions[ion] = round6((beaker.ions[ion] || 0) + mult * amt);
+  }
+  addLog(lang === 'zh-CN' ? `滴加 ${amt} mmol ${rkey} (${reg.nameZh})` : `Added ${amt} mmol ${rkey}`, '');
+  const evs = runMetathesis(beaker);
+  if (evs.length === 0) {
+    playSfx('drop');
+  } else {
+    let played = false;
+    for (const ev of evs) {
+      addLog(ev.eq, ev.kind);
+      if (ev.type === 'gas') {
+        spawnBubbles(ev.species, ev.amt);
+        if (!played) { playSfx(ev.species === 'NH3' ? 'warn' : 'gas'); played = true; }
+      } else if (ev.type === 'ppt') {
+        if (!played) { playSfx('ppt'); played = true; }
+      } else if (ev.type === 'dissolve') {
+        if (ev.solid === 'CaCO3' || ev.solid === 'BaCO3') spawnBubbles('CO2', ev.amt);
+        if (!played) { playSfx('warn'); played = true; }
+      } else if (ev.type === 'water') {
+        if (!played) { playSfx('drop'); played = true; }
+      }
+    }
+  }
+  history.push({ step: steps, ph: calcPH(beaker.ions), ions: Object.assign({}, beaker.ions) });
+  syncParticles();
+  renderUI();
+}
+
+function filterPrecipitate() {
+  if (paused) return;
+  const keys = Object.keys(beaker.ppt);
+  if (keys.length === 0) {
+    playSfx('warn');
+    addLog(lang === 'zh-CN' ? '当前烧杯中没有可过滤的沉淀。' : 'No precipitate to filter.', 'warn');
+    return;
+  }
+  steps++;
+  const names = [];
+  for (const k of keys) {
+    beaker.filtered[k] = round6((beaker.filtered[k] || 0) + beaker.ppt[k]);
+    names.push(`${k}(${beaker.ppt[k]} mmol)`);
+  }
+  beaker.ppt = {};
+  filterFlash = 1.0;
+  playSfx('filter');
+  addLog((lang === 'zh-CN' ? '抽滤分离滤渣：' : 'Filtered cake: ') + names.join(', '), 'ok');
+  history.push({ step: steps, ph: calcPH(beaker.ions), ions: Object.assign({}, beaker.ions) });
+  renderUI();
+}
+
+function checkLevelVictory() {
+  if (mode !== 'campaign') return false;
+  const lv = LEVELS[levelIdx];
+  const gs = lv.goals(beaker);
+  const allOk = gs.every(g => g.ok);
+  if (!allOk) {
+    playSfx('warn');
+    addLog(lang === 'zh-CN' ? '验收未通过：请检查左侧未达成目标与滤渣/杂离子状态。' : 'Verification failed: check unmet goals on left.', 'warn');
+    renderUI();
+    return false;
+  }
+  const stars = steps <= lv.par ? 3 : (steps <= lv.par + 2 ? 2 : 1);
+  if (!saveData.stars[lv.id] || stars > saveData.stars[lv.id]) saveData.stars[lv.id] = stars;
+  if (!saveData.bestSteps[lv.id] || steps < saveData.bestSteps[lv.id]) saveData.bestSteps[lv.id] = steps;
+  saveData.lastLevel = Math.min(LEVELS.length - 1, levelIdx + 1);
+  saveData.recentRuns.unshift({
+    id: lv.id,
+    title: lv.titleZh,
+    steps,
+    stars,
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  });
+  saveData.recentRuns = saveData.recentRuns.slice(0, 5);
+  persistSave();
+  playSfx('win');
+
+  $('resTitle').textContent = lang === 'zh-CN' ? `${lv.id} 验收通过！` : `${lv.id} Passed!`;
+  $('resStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  $('resSummary').textContent = lang === 'zh-CN'
+    ? `本关用时 ${steps} 步（Par ${lv.par} 步），获得 ${stars} 星评价！`
+    : `Completed in ${steps} steps (Par ${lv.par}) — ${stars} stars!`;
+  $('resChemNote').textContent = lang === 'zh-CN' ? lv.noteZh : lv.noteEn;
+  $('btnResNext').style.display = levelIdx < LEVELS.length - 1 ? 'inline-block' : 'none';
+  $('resultModal').classList.add('show');
+  renderUI();
+  return true;
+}
+
+function loadLevel(idx) {
+  mode = 'campaign';
+  levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+  initBeaker(LEVELS[levelIdx].initIons);
+  renderUI();
+}
+
+function enterSandbox() {
+  mode = 'sandbox';
+  initBeaker({ 'Na+': 2, 'Cl-': 2 });
+  addLog(lang === 'zh-CN' ? '已进入自由实验室：任意配制溶液、测试复分解沉淀/气体/酸溶与化肥忌碱！' : 'Sandbox mode active: freely mix any reagents and test metathesis rules!', 'ok');
+  renderUI();
+}
+
+function showHint() {
+  if (mode !== 'campaign') return;
+  const lv = LEVELS[levelIdx];
+  const hints = lang === 'zh-CN' ? lv.hintsZh : lv.hintsEn;
+  if (hintCount < hints.length) hintCount++;
+  const box = $('hintBox');
+  box.innerHTML = hints.slice(0, hintCount).map((h, i) => `<div><strong>${lang === 'zh-CN' ? '提示' : 'Hint'} ${i+1}:</strong> ${h}</div>`).join('');
+  box.classList.add('show');
+  renderUI();
+}
+
+function renderUI() {
+  const isZh = lang === 'zh-CN';
+  $('backLink').textContent = isZh ? '← 返回图谱' : '← Hub';
+  $('gameTitle').textContent = isZh ? '复分解反应、离子除杂与化肥配伍工坊' : 'Metathesis, Ion Purification & Fertilizer Lab';
+  $('gameSub').textContent = isZh ? '九下化学 c-g9s2-04 · 真实水溶液离子守恒引擎 · 18 关战役 + 自由沙盒' : 'Chem c-g9s2-04 · Aqueous Ion Stoichiometry · 18 Levels + Sandbox';
+  $('btnCampaign').textContent = isZh ? '战役模式' : 'Campaign';
+  $('btnSandbox').textContent = isZh ? '自由沙盒' : 'Sandbox';
+  $('btnLevels').textContent = isZh ? '选关 (18)' : 'Levels (18)';
+  $('btnCodex').textContent = isZh ? '溶解度图鉴' : 'Codex';
+  $('btnPause').textContent = isZh ? '暂停' : 'Pause';
+  $('btnMute').textContent = muted ? (isZh ? '🔇 静音' : '🔇 Muted') : (isZh ? '🔊 音效' : '🔊 SFX');
+  $('btnLang').textContent = isZh ? 'EN' : '中文';
+
+  $('btnCampaign').classList.toggle('active', mode === 'campaign');
+  $('btnSandbox').classList.toggle('active', mode === 'sandbox');
+  $('btnVerify').style.display = mode === 'campaign' ? 'inline-block' : 'none';
+  $('btnHint').style.display = mode === 'campaign' ? 'inline-block' : 'none';
+
+  const totalStars = Object.values(saveData.stars).reduce((a, b) => a + b, 0);
+  $('valStars').textContent = `${totalStars} / ${LEVELS.length * 3}`;
+  const ph = calcPH(beaker.ions);
+  $('valPH').textContent = ph.toFixed(1);
+
+  if (mode === 'campaign') {
+    const lv = LEVELS[levelIdx];
+    $('leftHead').textContent = isZh ? '当前实验任务' : 'Active Mission';
+    const pill = $('tierPill');
+    pill.textContent = `${lv.tier} · ${levelIdx + 1}/${LEVELS.length}`;
+    pill.className = 'pill ' + lv.tier.toLowerCase();
+    $('missionTitle').textContent = `${lv.id} ${isZh ? lv.titleZh : lv.titleEn}`;
+    $('missionDesc').textContent = isZh ? lv.descZh : lv.descEn;
+    $('valSteps').textContent = `${steps} / ${lv.par}`;
+    $('btnHint').textContent = isZh ? `💡 提示 (${hintCount}/2)` : `💡 Hint (${hintCount}/2)`;
+    $('btnVerify').textContent = isZh ? '✓ 提交检验' : '✓ Verify';
+
+    const gl = $('goalList');
+    gl.innerHTML = '';
+    for (const g of lv.goals(beaker)) {
+      const li = document.createElement('li');
+      li.className = 'goal-item ' + (g.ok ? 'ok' : '');
+      li.innerHTML = `<span>${isZh ? g.labelZh : g.labelEn}</span><span>${g.ok ? '✓' : '○'}</span>`;
+      gl.appendChild(li);
+    }
+  } else {
+    $('leftHead').textContent = isZh ? '自由实验室' : 'Free Chemistry Sandbox';
+    const pill = $('tierPill');
+    pill.textContent = isZh ? '沙盒模式' : 'SANDBOX';
+    pill.className = 'pill sb';
+    $('missionTitle').textContent = isZh ? '水溶液复分解自由沙盒' : 'Aqueous Metathesis Sandbox';
+    $('missionDesc').textContent = isZh
+      ? '自由滴加 16 种酸/碱/盐/化肥试剂，观察实时离子守恒、沉淀生成、酸溶碳酸盐、氨气逸出与 pH 曲线变化。'
+      : 'Freely mix 16 acids, bases, salts, and fertilizers to inspect real-time ion conservation, precipitates, gas evolution, and pH.';
+    $('valSteps').textContent = `${steps} / ∞`;
+    $('goalList').innerHTML = `<li class="goal-item ok"><span>${isZh ? '沙盒不限步数，点击任意试剂即时反应' : 'Unlimited steps — click any reagent to react'}</span><span>🧪</span></li>`;
+  }
+
+  // Reagents panel
+  const rKeys = mode === 'campaign' ? LEVELS[levelIdx].reagents : Object.keys(REAGENTS);
+  const grid = $('reagentGrid');
+  grid.innerHTML = '';
+  for (const rk of rKeys) {
+    const r = REAGENTS[rk];
+    const btn = document.createElement('button');
+    btn.className = `reagent-btn ${r.cat}`;
+    const ionText = Object.entries(r.ions).map(([k, v]) => `${v>1?v:''}${k}`).join(' + ');
+    btn.innerHTML = `<span class="rf">${rk}</span><span class="rn">${isZh ? r.nameZh : r.nameEn}</span><span class="ri">${ionText}</span>`;
+    btn.onclick = () => addReagent(rk);
+    grid.appendChild(btn);
+  }
+
+  // Ion & product chips
+  const ic = $('ionChips');
+  ic.innerHTML = '';
+  const ionEntries = Object.entries(beaker.ions);
+  if (ionEntries.length === 0) {
+    ic.innerHTML = `<span style="font-size:11.5px;color:var(--muted)">${isZh ? '无溶解离子' : 'No dissolved ions'}</span>`;
+  } else {
+    for (const [k, v] of ionEntries) {
+      const sp = document.createElement('span');
+      sp.className = 'ion-chip';
+      sp.style.borderColor = ION_COLOR[k] || '#22d3ee';
+      sp.style.color = ION_COLOR[k] || '#e2f1f8';
+      sp.textContent = `${k}: ${v}`;
+      ic.appendChild(sp);
+    }
+  }
+
+  const pc = $('prodChips');
+  pc.innerHTML = '';
+  let hasProd = false;
+  for (const [k, v] of Object.entries(beaker.ppt)) {
+    hasProd = true;
+    const sp = document.createElement('span');
+    sp.className = 'ion-chip ppt';
+    sp.textContent = `${k}↓: ${v}`;
+    pc.appendChild(sp);
+  }
+  for (const [k, v] of Object.entries(beaker.filtered)) {
+    hasProd = true;
+    const sp = document.createElement('span');
+    sp.className = 'ion-chip flt';
+    sp.textContent = `${isZh ? '已滤' : 'Flt'} ${k}: ${v}`;
+    pc.appendChild(sp);
+  }
+  for (const [k, v] of Object.entries(beaker.gas)) {
+    hasProd = true;
+    const sp = document.createElement('span');
+    sp.className = 'ion-chip gas';
+    sp.textContent = `${k}↑: ${v}`;
+    pc.appendChild(sp);
+  }
+  if (beaker.water > 0) {
+    hasProd = true;
+    const sp = document.createElement('span');
+    sp.className = 'ion-chip';
+    sp.textContent = `H₂O: +${beaker.water}`;
+    pc.appendChild(sp);
+  }
+  if (!hasProd) {
+    pc.innerHTML = `<span style="font-size:11.5px;color:var(--muted)">${isZh ? '暂无生成物' : 'None yet'}</span>`;
+  }
+
+  // HUD chips
+  const pptTot = round6(Object.values(beaker.ppt).reduce((a, b) => a + b, 0));
+  let posC = 0, negC = 0;
+  for (const [k, v] of Object.entries(beaker.ions)) {
+    const ch = ION_CHARGE[k] || 0;
+    if (ch > 0) posC += ch * v; else negC += Math.abs(ch) * v;
+  }
+  const colDesc = beaker.ions['Cu2+'] ? (isZh ? '蓝色含铜液' : 'Blue Cu²⁺')
+    : (beaker.ions['Fe3+'] ? (isZh ? '黄色含铁液' : 'Amber Fe³⁺') : (isZh ? '无色透明' : 'Clear'));
+  const phDesc = ph < 6.8 ? (isZh ? '酸性' : 'Acidic') : (ph > 7.2 ? (isZh ? '碱性' : 'Alkaline') : (isZh ? '中性' : 'Neutral'));
+  $('hudSolution').textContent = isZh ? `溶液：${colDesc} · ${phDesc} (pH ${ph.toFixed(1)})` : `Solution: ${colDesc} · ${phDesc} (pH ${ph.toFixed(1)})`;
+  $('hudPrecip').textContent = isZh ? `未过滤沉淀：${pptTot} mmol` : `Unfiltered ppt: ${pptTot} mmol`;
+  $('hudCharge').textContent = isZh ? `电荷守恒：+${round6(posC)} / -${round6(negC)}` : `Charge Balance: +${round6(posC)} / -${round6(negC)}`;
+  $('btnFilter').textContent = isZh ? '🧪 抽滤分离沉淀 (F)' : '🧪 Filter Precipitate (F)';
+  $('btnReset').textContent = isZh ? '↺ 重置烧杯 (R)' : '↺ Reset Beaker (R)';
+
+  drawChart();
+}
+
+function renderLevelModal() {
+  const isZh = lang === 'zh-CN';
+  const grid = $('levelGrid');
+  grid.innerHTML = '';
+  LEVELS.forEach((lv, i) => {
+    const st = saveData.stars[lv.id] || 0;
+    const div = document.createElement('div');
+    div.className = 'lvl-card' + (mode === 'campaign' && i === levelIdx ? ' current' : '');
+    div.innerHTML = `
+      <div class="lid"><span>${lv.id}</span><span class="pill ${lv.tier.toLowerCase()}">${lv.tier}</span></div>
+      <div class="lname">${isZh ? lv.titleZh : lv.titleEn}</div>
+      <div class="stars">${'★'.repeat(st)}${'☆'.repeat(3 - st)} <span style="font-size:10.5px;color:var(--muted)">Par ${lv.par}</span></div>
+    `;
+    div.onclick = () => { loadLevel(i); $('levelModal').classList.remove('show'); };
+    grid.appendChild(div);
+  });
+
+  const tbody = $('runsBody');
+  tbody.innerHTML = '';
+  if (saveData.recentRuns.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);text-align:center;">${isZh ? '暂无通关记录' : 'No completed runs yet'}</td></tr>`;
+  } else {
+    for (const r of saveData.recentRuns) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.id} ${r.title}</td><td>${r.steps}</td><td style="color:var(--warn)">${'★'.repeat(r.stars)}</td><td>${r.time}</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+}
+
+function renderCodexModal() {
+  const isZh = lang === 'zh-CN';
+  $('codexGrid').innerHTML = CODEX.map(c => `
+    <div class="codex-item">
+      <h4>${isZh ? c.tZh : c.tEn}</h4>
+      <p>${isZh ? c.dZh : c.dEn}</p>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// 5. DUAL-CANVAS RENDERERS (Beaker Animation + Ion/pH Chart)
+// ============================================================
+function resizeCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+    canvas.width = Math.max(100, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(100, Math.floor(rect.height * dpr));
+  }
+  return { w: rect.width, h: rect.height, dpr };
+}
+
+function drawBeaker(ts) {
+  const canvas = $('beakerCanvas');
+  if (!canvas || !beaker) return;
+  const { w, h, dpr } = resizeCanvas(canvas);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  // Lab grid background
+  ctx.strokeStyle = 'rgba(34, 211, 238, 0.05)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  for (let y = 0; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+  // Beaker geometry
+  const bw = Math.min(300, w * 0.52);
+  const bh = Math.min(220, h * 0.68);
+  const bx = (w - bw) * 0.44;
+  const by = h - bh - 24;
+
+  // Liquid color based on Cu2+ / Fe3+
+  let liqCol = 'rgba(56, 189, 248, 0.16)';
+  if ((beaker.ions['Cu2+'] || 0) > 0) liqCol = 'rgba(14, 165, 233, 0.42)';
+  else if ((beaker.ions['Fe3+'] || 0) > 0) liqCol = 'rgba(217, 119, 6, 0.36)';
+
+  const liqTop = by + bh * 0.22;
+  const wave = Math.sin(ts * 0.003) * 3;
+  ctx.fillStyle = liqCol;
+  ctx.beginPath();
+  ctx.moveTo(bx + 4, liqTop + wave);
+  ctx.quadraticCurveTo(bx + bw / 2, liqTop - wave, bx + bw - 4, liqTop + wave);
+  ctx.lineTo(bx + bw - 4, by + bh - 6);
+  ctx.lineTo(bx + 4, by + bh - 6);
+  ctx.closePath();
+  ctx.fill();
+
+  // Precipitate layer at bottom
+  const pptEntries = Object.entries(beaker.ppt);
+  let yCursor = by + bh - 6;
+  for (const [solid, amt] of pptEntries) {
+    const layerH = Math.min(44, 10 + amt * 9);
+    ctx.fillStyle = (PPT_STYLE[solid] && PPT_STYLE[solid].color) || '#e2e8f0';
+    ctx.globalAlpha = 0.88;
+    ctx.fillRect(bx + 6, yCursor - layerH, bw - 12, layerH);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${solid}↓ (${amt})`, bx + bw / 2, yCursor - layerH / 2 + 4);
+    yCursor -= layerH + 2;
+  }
+
+  // Floating ion particles
+  for (const p of particles) {
+    if (!paused) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0.1 || p.x > 0.9) p.vx *= -1;
+      if (p.y < 0.28 || p.y > 0.78) p.vy *= -1;
+    }
+    const px = bx + p.x * bw;
+    const py = by + p.y * bh;
+    ctx.beginPath();
+    ctx.arc(px, py, 11, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(7, 17, 26, 0.78)';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = ION_COLOR[p.ion] || '#22d3ee';
+    ctx.stroke();
+    ctx.fillStyle = ION_COLOR[p.ion] || '#fff';
+    ctx.font = 'bold 9.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.ion.replace('^2-', '²⁻').replace('^3-', '³⁻'), px, py + 3);
+  }
+
+  // Rising gas bubbles
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i];
+    if (!paused) {
+      b.y -= b.vy;
+      b.life -= 0.008;
+    }
+    if (b.life <= 0 || b.y < 0.05) { bubbles.splice(i, 1); continue; }
+    const gx = bx + b.x * bw;
+    const gy = by + b.y * bh;
+    ctx.beginPath();
+    ctx.arc(gx, gy, b.r, 0, Math.PI * 2);
+    ctx.strokeStyle = b.species === 'NH3' ? `rgba(52, 211, 153, ${b.life})` : `rgba(226, 232, 240, ${b.life})`;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.fillStyle = b.species === 'NH3' ? `rgba(110, 231, 183, ${b.life})` : `rgba(255,255,255,${b.life * 0.8})`;
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText(b.species + '↑', gx, gy - b.r - 2);
+  }
+
+  // Glass beaker outline & tick marks
+  ctx.strokeStyle = 'rgba(186, 230, 253, 0.72)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(bx - 6, by);
+  ctx.lineTo(bx, by + 10);
+  ctx.lineTo(bx, by + bh - 8);
+  ctx.quadraticCurveTo(bx, by + bh, bx + 10, by + bh);
+  ctx.lineTo(bx + bw - 10, by + bh);
+  ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw, by + bh - 8);
+  ctx.lineTo(bx + bw, by + 10);
+  ctx.lineTo(bx + bw + 6, by);
+  ctx.stroke();
+
+  // Side pH indicator strip
+  const ph = calcPH(beaker.ions);
+  const sx = bx + bw + 26;
+  const sy = by + 14;
+  const sh = bh - 20;
+  const grad = ctx.createLinearGradient(0, sy, 0, sy + sh);
+  grad.addColorStop(0, '#ef4444');
+  grad.addColorStop(0.5, '#22c55e');
+  grad.addColorStop(1, '#3b82f6');
+  ctx.fillStyle = grad;
+  ctx.fillRect(sx, sy, 12, sh);
+  const phY = sy + ((ph - 1) / 13) * sh;
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.moveTo(sx + 14, phY);
+  ctx.lineTo(sx + 22, phY - 5);
+  ctx.lineTo(sx + 22, phY + 5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.font = 'bold 11px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(`pH ${ph.toFixed(1)}`, sx + 26, phY + 4);
+
+  // Filtered cake side badge
+  const fltEntries = Object.entries(beaker.filtered);
+  if (fltEntries.length > 0 || filterFlash > 0) {
+    if (filterFlash > 0) filterFlash = Math.max(0, filterFlash - 0.025);
+    const fx = sx + 22;
+    const fy = by + bh - 56;
+    ctx.fillStyle = `rgba(52, 211, 153, ${0.14 + filterFlash * 0.35})`;
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(fx, fy, 118, 52);
+    ctx.strokeRect(fx, fy, 118, 52);
+    ctx.fillStyle = '#a7f3d0';
+    ctx.font = 'bold 10.5px sans-serif';
+    ctx.fillText(lang === 'zh-CN' ? '抽滤滤渣盘' : 'Filter Cake', fx + 6, fy + 15);
+    ctx.font = '10px monospace';
+    fltEntries.slice(0, 3).forEach(([k, v], idx) => {
+      ctx.fillText(`${k}: ${v}`, fx + 6, fy + 29 + idx * 11);
+    });
+  }
+}
+
+function drawChart() {
+  const canvas = $('chartCanvas');
+  if (!canvas || !beaker) return;
+  const { w, h, dpr } = resizeCanvas(canvas);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 42, padR = 44, padT = 36, padB = 26;
+  const cw = w - padL - padR;
+  const ch = h - padT - padB;
+  if (cw <= 20 || ch <= 20) return;
+
+  // Left half: Active Ion Molarity Bar Chart; Right half: pH Trajectory
+  const split = cw * 0.56;
+
+  // 1) Bar Chart of current ions
+  const ions = Object.entries(beaker.ions);
+  const maxMol = Math.max(4, ...ions.map(([, v]) => v));
+  ctx.strokeStyle = 'rgba(134, 168, 190, 0.25)';
+  ctx.beginPath();
+  ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ch); ctx.lineTo(padL + split, padT + ch);
+  ctx.stroke();
+
+  if (ions.length > 0) {
+    const bw = Math.min(34, (split - 16) / ions.length - 6);
+    ions.forEach(([k, v], i) => {
+      const x = padL + 10 + i * (bw + 6);
+      const bh = (v / maxMol) * (ch - 8);
+      const y = padT + ch - bh;
+      ctx.fillStyle = ION_COLOR[k] || '#22d3ee';
+      ctx.fillRect(x, y, bw, bh);
+      ctx.fillStyle = '#e2f1f8';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(v), x + bw / 2, y - 4);
+      ctx.fillStyle = '#9ec5d8';
+      ctx.fillText(k.replace('^2-', '').replace('^3-', ''), x + bw / 2, padT + ch + 14);
+    });
+  }
+
+  // 2) pH step trajectory on right half
+  const rx = padL + split + 28;
+  const rw = cw - split - 28;
+  if (rw > 40) {
+    ctx.strokeStyle = 'rgba(134, 168, 190, 0.25)';
+    ctx.beginPath();
+    ctx.moveTo(rx, padT); ctx.lineTo(rx, padT + ch); ctx.lineTo(rx + rw, padT + ch);
+    ctx.stroke();
+    // Neutral pH=7 reference line
+    const y7 = padT + ch - ((7 - 1) / 13) * ch;
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
+    ctx.beginPath(); ctx.moveTo(rx, y7); ctx.lineTo(rx + rw, y7); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#34d399';
+    ctx.font = '10px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('pH 7', rx + rw + 4, y7 + 3);
+
+    // Plot pH history
+    const pts = history;
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    pts.forEach((pt, idx) => {
+      const px = rx + (pts.length === 1 ? rw / 2 : (idx / (pts.length - 1)) * rw);
+      const py = padT + ch - ((pt.ph - 1) / 13) * ch;
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    pts.forEach((pt, idx) => {
+      const px = rx + (pts.length === 1 ? rw / 2 : (idx / (pts.length - 1)) * rw);
+      const py = padT + ch - ((pt.ph - 1) / 13) * ch;
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = '#9ec5d8';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(lang === 'zh-CN' ? '步数 → pH 轨迹' : 'Step → pH Curve', rx + rw / 2, padT + ch + 14);
+  }
+}
+
+function loop(ts) {
+  drawBeaker(ts);
+  requestAnimationFrame(loop);
+}
+
+// ============================================================
+// 6. EVENT LISTENERS & KEYBOARD SHORTCUTS
+// ============================================================
+$('btnStartPlay').onclick = () => { $('startOverlay').classList.remove('show'); loadLevel(saveData.lastLevel || 0); };
+$('btnStartSandbox').onclick = () => { $('startOverlay').classList.remove('show'); enterSandbox(); };
+$('btnCampaign').onclick = () => loadLevel(levelIdx);
+$('btnSandbox').onclick = () => enterSandbox();
+$('btnLevels').onclick = () => { renderLevelModal(); $('levelModal').classList.add('show'); };
+$('btnCloseLevels').onclick = () => $('levelModal').classList.remove('show');
+$('btnCodex').onclick = () => { renderCodexModal(); $('codexModal').classList.add('show'); };
+$('btnCloseCodex').onclick = () => $('codexModal').classList.remove('show');
+$('btnPause').onclick = () => { paused = true; $('pauseModal').classList.add('show'); };
+$('btnResume').onclick = $('btnResume2').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); };
+$('btnPauseReset').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); mode === 'campaign' ? loadLevel(levelIdx) : enterSandbox(); };
+$('btnPauseLevels').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); renderLevelModal(); $('levelModal').classList.add('show'); };
+$('btnMute').onclick = () => { muted = !muted; renderUI(); };
+$('btnLang').onclick = () => { lang = lang === 'zh-CN' ? 'en' : 'zh-CN'; renderUI(); };
+$('btnFilter').onclick = () => filterPrecipitate();
+$('btnReset').onclick = () => mode === 'campaign' ? loadLevel(levelIdx) : enterSandbox();
+$('btnHint').onclick = () => showHint();
+$('btnVerify').onclick = () => checkLevelVictory();
+$('btnCloseRes').onclick = () => $('resultModal').classList.remove('show');
+$('btnResRetry').onclick = () => { $('resultModal').classList.remove('show'); loadLevel(levelIdx); };
+$('btnResNext').onclick = () => { $('resultModal').classList.remove('show'); loadLevel(levelIdx + 1); };
+$('btnClearSave').onclick = () => {
+  saveData = { stars: {}, bestSteps: {}, recentRuns: [], lastLevel: 0 };
+  persistSave();
+  renderLevelModal();
+  renderUI();
+};
+
+document.querySelectorAll('.dose-btn').forEach(btn => {
+  btn.onclick = () => {
+    dose = Number(btn.dataset.dose);
+    document.querySelectorAll('.dose-btn').forEach(b => b.classList.toggle('active', b === btn));
+  };
+});
+
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  const k = e.key.toLowerCase();
+  if (k === 'f') filterPrecipitate();
+  else if (k === 'r') mode === 'campaign' ? loadLevel(levelIdx) : enterSandbox();
+  else if (k === 'h') showHint();
+  else if (k === 'p') { paused = !paused; $('pauseModal').classList.toggle('show', paused); }
+  else if (k === 'enter' && mode === 'campaign') checkLevelVictory();
+  else if (k >= '1' && k <= '4') {
+    dose = Number(k);
+    document.querySelectorAll('.dose-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.dose) === dose));
+  }
+});
+window.addEventListener('resize', () => drawChart());
+
+// ============================================================
+// 7. DETERMINISTIC AGENT API (window.__GA__ v1)
+// ============================================================
+window.__GA__ = {
+  version: '1.0',
+  gameId: 'c-g9s2-04',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  getState() {
+    const lv = LEVELS[levelIdx];
+    return {
+      mode,
+      levelIndex: levelIdx,
+      levelId: lv.id,
+      steps,
+      par: lv.par,
+      ph: calcPH(beaker.ions),
+      ions: Object.assign({}, beaker.ions),
+      ppt: Object.assign({}, beaker.ppt),
+      filtered: Object.assign({}, beaker.filtered),
+      gas: Object.assign({}, beaker.gas),
+      water: beaker.water,
+      passed: mode === 'campaign' ? lv.goals(beaker).every(g => g.ok) : false
+    };
+  },
+  loadLevel(idx) { $('startOverlay').classList.remove('show'); loadLevel(idx); return this.getState(); },
+  setMode(m) { $('startOverlay').classList.remove('show'); if (m === 'sandbox') enterSandbox(); else loadLevel(levelIdx); return this.getState(); },
+  reset() { mode === 'campaign' ? loadLevel(levelIdx) : enterSandbox(); return this.getState(); },
+  step(action) {
+    if (!action) return this.getState();
+    if (action.type === 'add') addReagent(action.reagent, action.amount || 1);
+    else if (action.type === 'filter') filterPrecipitate();
+    else if (action.type === 'verify') checkLevelVictory();
+    return this.getState();
+  }
+};
+window.__GA_READY__ = true;
+
+// Boot
+loadLevel(saveData.lastLevel || 0);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

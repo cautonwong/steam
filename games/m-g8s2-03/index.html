@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>四边形对称与对角线力学工坊 · 平行四边形与特殊四边形</title>
+<style>
+:root{
+  --bg:#070c18;--bg2:#0e1629;--panel:#131f38;--panel2:#1b2b4d;--border:#2b416e;
+  --text:#ebf2ff;--muted:#96accf;--cyan:#38bdf8;--indigo:#818cf8;--emerald:#10b981;
+  --amber:#f59e0b;--rose:#f43f5e;--violet:#a855f7;
+  --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden}
+button,input,select{font-family:inherit;color:inherit}
+a{color:var(--cyan);text-decoration:none}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:10px 16px;background:rgba(14,22,41,.95);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:30;backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.back-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;
+  background:var(--panel2);border:1px solid var(--border);font-size:12px;color:var(--text);
+  transition:.15s;white-space:nowrap;
+}
+.back-btn:hover{border-color:var(--indigo);color:#a5b4fc}
+.title-wrap h1{font-size:15px;font-weight:700;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title-wrap .sub{font-size:11px;color:var(--muted)}
+.nav-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab-btn{
+  padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--panel);
+  font-size:12px;font-weight:600;cursor:pointer;transition:.15s;color:var(--muted);
+}
+.tab-btn:hover{color:var(--text);border-color:#4464a3}
+.tab-btn.active{background:rgba(129,140,248,.2);border-color:var(--indigo);color:#c7d2fe}
+.tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.icon-btn{
+  padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--panel);
+  font-size:12px;cursor:pointer;transition:.15s;color:var(--text);
+}
+.icon-btn:hover{border-color:var(--indigo)}
+.pill-stat{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  background:var(--panel2);border:1px solid var(--border);font-size:12px;font-family:var(--mono);
+}
+.pill-stat .star{color:var(--amber)}
+
+.app-shell{
+  display:grid;grid-template-columns:270px 1fr 340px;gap:12px;
+  padding:12px 16px 20px;max-width:1600px;margin:0 auto;min-height:calc(100vh - 58px);
+}
+@media(max-width:1180px){.app-shell{grid-template-columns:240px 1fr;}}
+@media(max-width:860px){.app-shell{grid-template-columns:1fr;}}
+
+.card{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:12px;display:flex;flex-direction:column;gap:10px;
+}
+.card-title{
+  font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;
+  color:var(--text);padding-bottom:6px;border-bottom:1px solid rgba(43,65,110,.75);
+}
+.badge{
+  font-size:11px;padding:2px 7px;border-radius:999px;font-family:var(--mono);font-weight:600;
+  background:rgba(129,140,248,.18);color:#c7d2fe;border:1px solid rgba(129,140,248,.4);
+}
+.badge.l1{background:rgba(16,185,129,.15);color:var(--emerald);border-color:rgba(16,185,129,.35)}
+.badge.l2{background:rgba(56,189,248,.15);color:var(--cyan);border-color:rgba(56,189,248,.35)}
+.badge.l3{background:rgba(168,85,247,.15);color:var(--violet);border-color:rgba(168,85,247,.35)}
+.badge.l4{background:rgba(244,63,94,.16);color:var(--rose);border-color:rgba(244,63,94,.4)}
+
+.tier-filters{display:flex;gap:4px;flex-wrap:wrap}
+.tier-pill{
+  flex:1;min-width:44px;padding:5px 6px;border-radius:7px;border:1px solid var(--border);
+  background:var(--bg2);font-size:11px;font-weight:600;cursor:pointer;text-align:center;color:var(--muted);
+}
+.tier-pill.active{background:rgba(129,140,248,.22);border-color:var(--indigo);color:#c7d2fe}
+.level-list{display:flex;flex-direction:column;gap:5px;max-height:520px;overflow-y:auto;padding-right:2px}
+.lvl-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--bg2);
+  cursor:pointer;transition:.15s;text-align:left;width:100%;
+}
+.lvl-item:hover{border-color:#4464a3;background:#152340}
+.lvl-item.active{border-color:var(--indigo);background:rgba(129,140,248,.15)}
+.lvl-item.done{border-color:rgba(16,185,129,.45)}
+.lvl-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lvl-code{font-size:11px;font-family:var(--mono);color:#a5b4fc;font-weight:700}
+.lvl-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvl-stars{font-size:12px;letter-spacing:1px;color:var(--amber);white-space:nowrap}
+.lvl-stars .dim{color:#2d4066}
+
+.stage-card{gap:10px}
+.canvas-wrap{
+  position:relative;width:100%;aspect-ratio:16/10;min-height:320px;
+  background:#050914;border:1px solid var(--border);border-radius:10px;overflow:hidden;
+}
+#mainCanvas,#sandboxCanvas{width:100%;height:100%;display:block}
+.canvas-hud{
+  position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;
+  pointer-events:none;font-size:11px;font-family:var(--mono);color:var(--muted);
+}
+.hud-chip{
+  background:rgba(7,12,24,.84);border:1px solid rgba(43,65,110,.85);padding:4px 8px;border-radius:7px;
+  backdrop-filter:blur(4px);
+}
+.formula-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:8px 12px;border-radius:9px;background:var(--bg2);border:1px solid var(--border);
+  font-family:var(--mono);font-size:12px;color:#dce6fa;
+}
+.formula-strip strong{color:#a5b4fc}
+.prompt-box{
+  padding:12px;border-radius:10px;background:rgba(14,22,41,.92);border:1px solid var(--border);
+  font-size:13px;line-height:1.65;color:var(--text);
+}
+.prompt-box .scenario-tag{
+  display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;
+  background:rgba(129,140,248,.2);color:#c7d2fe;margin-right:6px;
+}
+
+.inputs-group{display:flex;flex-direction:column;gap:10px}
+.input-row{
+  background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px;
+  display:flex;flex-direction:column;gap:6px;
+}
+.input-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.input-head label{font-weight:600;color:var(--text)}
+.input-head .unit{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.input-controls{display:flex;align-items:center;gap:8px}
+.input-controls input[type=range]{flex:1;accent-color:var(--indigo);cursor:pointer}
+.num-box{
+  width:98px;padding:6px 8px;border-radius:7px;border:1px solid var(--border);background:var(--bg);
+  font-family:var(--mono);font-size:13px;font-weight:700;color:#a5b4fc;text-align:right;
+}
+.num-box:focus{outline:none;border-color:var(--indigo)}
+.nudge-row{display:flex;gap:4px;flex-wrap:wrap}
+.nudge-btn{
+  padding:3px 7px;border-radius:6px;border:1px solid var(--border);background:var(--panel);
+  font-size:11px;font-family:var(--mono);cursor:pointer;color:var(--muted);
+}
+.nudge-btn:hover{border-color:var(--indigo);color:var(--text)}
+
+.action-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn-primary{
+  grid-column:1 / -1;padding:10px 14px;border-radius:9px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#4f46e5,#2563eb);color:#fff;font-size:13px;font-weight:700;
+  transition:.15s;
+}
+.btn-primary:hover{filter:brightness(1.12)}
+.btn-sec{
+  padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);
+  color:var(--text);font-size:12px;font-weight:600;cursor:pointer;transition:.15s;
+}
+.btn-sec:hover{border-color:var(--indigo);color:#c7d2fe}
+.btn-danger{
+  padding:7px 10px;border-radius:8px;border:1px solid rgba(244,63,94,.4);background:rgba(244,63,94,.12);
+  color:#fda4af;font-size:11px;font-weight:600;cursor:pointer;
+}
+.btn-danger:hover{background:rgba(244,63,94,.22)}
+
+.feedback-box{
+  padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);
+  font-size:12px;line-height:1.6;min-height:66px;
+}
+.feedback-box.ok{border-color:rgba(16,185,129,.6);background:rgba(16,185,129,.12);color:#a7f3d0}
+.feedback-box.err{border-color:rgba(244,63,94,.6);background:rgba(244,63,94,.12);color:#fecdd3}
+.feedback-box.hint{border-color:rgba(245,158,11,.6);background:rgba(245,158,11,.12);color:#fde68a}
+
+.history-list{display:flex;flex-direction:column;gap:4px;font-size:11px;font-family:var(--mono);color:var(--muted)}
+.history-row{
+  display:flex;justify-content:space-between;padding:4px 7px;border-radius:6px;background:var(--bg2);
+  border:1px solid rgba(43,65,110,.5);
+}
+
+.full-view{max-width:1400px;margin:0 auto;padding:14px 16px 24px;display:none}
+.full-view.active{display:block}
+.sandbox-grid{display:grid;grid-template-columns:1fr 360px;gap:14px}
+@media(max-width:960px){.sandbox-grid{grid-template-columns:1fr}}
+.codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.codex-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.codex-card h3{font-size:14px;color:#a5b4fc}
+.codex-formula{
+  font-family:var(--mono);font-size:12px;background:var(--bg2);border:1px solid var(--border);
+  padding:8px 10px;border-radius:8px;color:#e2e8f0;line-height:1.5;
+}
+.codex-note{font-size:12px;color:var(--muted);line-height:1.6}
+.codex-trap{font-size:11px;color:#fda4af;background:rgba(244,63,94,.1);padding:6px 8px;border-radius:7px;border:1px solid rgba(244,63,94,.28)}
+
+.overlay{
+  position:fixed;inset:0;background:rgba(5,9,20,.86);backdrop-filter:blur(7px);
+  display:flex;align-items:center;justify-content:center;z-index:60;padding:16px;
+}
+.overlay.hidden{display:none}
+.modal{
+  max-width:560px;width:100%;background:var(--panel);border:1px solid var(--border);
+  border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);
+}
+.modal h2{font-size:20px;font-weight:800;color:var(--text)}
+.modal p{font-size:13px;color:var(--muted);line-height:1.65}
+.feature-pills{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fpill{
+  padding:9px 10px;border-radius:9px;background:var(--bg2);border:1px solid var(--border);
+  font-size:12px;color:#dce6fa;
+}
+.fpill b{color:#a5b4fc;display:block;margin-bottom:2px}
+.modal-actions{display:flex;gap:10px;margin-top:4px}
+.modal-actions button{flex:1}
+.kbd-hint{font-size:11px;color:var(--muted);text-align:center;font-family:var(--mono)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="back-btn" href="../../index.html">← <span data-i18n="back">图谱主页</span></a>
+    <div class="title-wrap">
+      <h1 data-i18n="appTitle">四边形对称与对角线力学工坊</h1>
+      <div class="sub" data-i18n="appSub">初中数学 · m-g8s2-03 · 平行四边形、矩形、菱形、正方形与对角线几何</div>
+    </div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="campaign" data-i18n="tabCampaign">18关战役</button>
+    <button class="tab-btn" data-tab="sandbox" data-i18n="tabSandbox">自由沙盒</button>
+    <button class="tab-btn" data-tab="codex" data-i18n="tabCodex">规律图鉴</button>
+  </nav>
+  <div class="tools">
+    <span class="pill-stat"><span class="star">★</span> <span id="statStars">0/54</span></span>
+    <span class="pill-stat"><span id="statCleared">0/18</span></span>
+    <button class="icon-btn" id="btnPause" title="Space">⏸</button>
+    <button class="icon-btn" id="btnMute" title="Audio">🔊</button>
+    <button class="icon-btn" id="btnLang">EN</button>
+  </div>
+</header>
+
+<main class="app-shell" id="viewCampaign">
+  <aside class="card">
+    <div class="card-title">
+      <span data-i18n="levelSelect">关卡序列 (L1–L4)</span>
+      <span class="badge">18 关</span>
+    </div>
+    <div class="tier-filters">
+      <button class="tier-pill active" data-tier="ALL">ALL</button>
+      <button class="tier-pill" data-tier="L1">L1</button>
+      <button class="tier-pill" data-tier="L2">L2</button>
+      <button class="tier-pill" data-tier="L3">L3</button>
+      <button class="tier-pill" data-tier="L4">L4</button>
+    </div>
+    <div class="level-list" id="levelList"></div>
+    <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--border)">
+      <span style="font-size:11px;color:var(--muted)" data-i18n="autoSaved">本地自动存档</span>
+      <button class="btn-danger" id="btnClearSave" data-i18n="clearSave">清除存档</button>
+    </div>
+  </aside>
+
+  <section class="card stage-card">
+    <div class="card-title">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0">
+        <span class="badge l1" id="lvlBadge">L1-1</span>
+        <span id="lvlTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">加载中...</span>
+      </div>
+      <span class="badge" id="engineTag">PARA ENGINE</span>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="mainCanvas"></canvas>
+      <div class="canvas-hud">
+        <span class="hud-chip" id="hudTimer">00:00</span>
+        <span class="hud-chip" id="hudPar">Par: 1 试 / 55s</span>
+      </div>
+    </div>
+    <div class="formula-strip">
+      <span>几何定理：<strong id="formulaText">对边平行且相等 · 对角线互相平分</strong></span>
+      <span id="liveMetric">欧氏平面动态画板</span>
+    </div>
+    <div class="prompt-box" id="promptBox"></div>
+  </section>
+
+  <aside class="card">
+    <div class="card-title">
+      <span data-i18n="consoleTitle">几何量精确核验台</span>
+      <span style="font-size:11px;font-family:var(--mono);color:var(--muted)" id="attemptLabel">尝试: 0</span>
+    </div>
+    <div class="inputs-group" id="inputsGroup"></div>
+    <div class="action-bar">
+      <button class="btn-primary" id="btnSubmit" data-i18n="submitBtn">验证并提交几何解 (Enter)</button>
+      <button class="btn-sec" id="btnHint" data-i18n="hintBtn">阶梯提示 (H)</button>
+      <button class="btn-sec" id="btnRetry" data-i18n="retryBtn">重置本关 (R)</button>
+      <button class="btn-sec" id="btnNext" style="grid-column:1/-1;display:none" data-i18n="nextBtn">进入下一关 →</button>
+    </div>
+    <div class="feedback-box" id="feedbackBox" data-i18n="readyMsg">调整参数或直接输入数值，观察左侧几何构造与对角线辅助线后提交。</div>
+    <div class="card-title" style="margin-top:4px;font-size:12px">
+      <span data-i18n="recentRuns">最近 5 次通关记录</span>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </aside>
+</main>
+
+<section class="full-view" id="viewSandbox">
+  <div class="sandbox-grid">
+    <div class="card">
+      <div class="card-title">
+        <span data-i18n="sbTitle">四边形变形与瓦里尼翁双模沙盒</span>
+        <div style="display:flex;gap:6px">
+          <button class="tab-btn active" id="sbModeMorph" data-i18n="sbMorph">四边形变形分类台</button>
+          <button class="tab-btn" id="sbModeVarignon" data-i18n="sbVarignon">瓦里尼翁中点实验室</button>
+        </div>
+      </div>
+      <div class="canvas-wrap" style="aspect-ratio:16/10;min-height:380px">
+        <canvas id="sandboxCanvas"></canvas>
+      </div>
+      <div class="formula-strip" id="sbFormula"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" data-i18n="sbControls">实时边长/夹角/对角线调节</div>
+      <div class="inputs-group" id="sbInputs"></div>
+      <div class="action-bar">
+        <button class="btn-primary" id="sbPresetBtn" data-i18n="sbPreset">一键切换特殊形态（矩形/菱形/正方形）</button>
+        <button class="btn-sec" id="sbResetBtn" style="grid-column:1/-1" data-i18n="sbReset">恢复默认参数</button>
+      </div>
+      <div class="feedback-box" id="sbReadout"></div>
+    </div>
+  </div>
+</section>
+
+<section class="full-view" id="viewCodex">
+  <div class="codex-grid" id="codexGrid"></div>
+</section>
+
+<div class="overlay" id="startOverlay">
+  <div class="modal">
+    <h2 data-i18n="startTitle">四边形对称与对角线力学工坊</h2>
+    <p data-i18n="startDesc">
+      欢迎来到第 50 号知识节点《平行四边形与特殊四边形》深度几何工坊！这里汇聚了平行四边形中点坐标、矩形折叠折痕、菱形等面积求高、瓦里尼翁中点四边形、正方形 45° 半角旋转、赵爽弦图与十字架垂直 Boss 共 18 道递进式几何解构关卡。
+    </p>
+    <div class="feature-pills">
+      <div class="fpill"><b data-i18n="f1t">4 大动态几何画板</b><span data-i18n="f1d">平行四边形 / 矩形折叠 / 菱形高线 / 正方形半角旋转</span></div>
+      <div class="fpill"><b data-i18n="f2t">18 关 L1–L4 战役</b><span data-i18n="f2d">将军饮马、对角线平方和定理、双垂线定值与十字架 Boss</span></div>
+      <div class="fpill"><b data-i18n="f3t">双模自由实验室</b><span data-i18n="f3d">连续变形实时分类判定 / 瓦里尼翁中点四边形面积恒占50%</span></div>
+      <div class="fpill"><b data-i18n="f4t">三星 Par + 误区诊断</b><span data-i18n="f4d">拦截漏乘 1/2 与全等误判并自动本地存档</span></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="btnStartGame" data-i18n="startBtn">开启几何工坊 / 继续进度</button>
+    </div>
+    <div class="kbd-hint">Enter 提交 · H 提示 · R 重置 · Space 暂停</div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pauseOverlay">
+  <div class="modal" style="max-width:400px;text-align:center">
+    <h2 data-i18n="pauseTitle">几何工坊已暂停</h2>
+    <p data-i18n="pauseDesc">计时器已冻结，你可以随时返回继续推理或进入自由沙盒。</p>
+    <div class="modal-actions">
+      <button class="btn-primary" id="btnResume" data-i18n="resumeBtn">继续推理 (Space)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const I18N = {
+    zh: {
+      back: '图谱主页',
+      appTitle: '四边形对称与对角线力学工坊',
+      appSub: '初中数学 · m-g8s2-03 · 平行四边形、矩形、菱形、正方形与对角线几何',
+      tabCampaign: '18关战役', tabSandbox: '自由沙盒', tabCodex: '规律图鉴',
+      levelSelect: '关卡序列 (L1–L4)', autoSaved: '本地自动存档', clearSave: '清除存档',
+      consoleTitle: '几何量精确核验台', submitBtn: '验证并提交几何解 (Enter)',
+      hintBtn: '阶梯提示 (H)', retryBtn: '重置本关 (R)', nextBtn: '进入下一关 →',
+      readyMsg: '调整参数或直接输入数值，观察左侧几何构造与对角线辅助线后提交。',
+      recentRuns: '最近 5 次通关记录',
+      sbTitle: '四边形变形与瓦里尼翁双模沙盒', sbMorph: '四边形变形分类台', sbVarignon: '瓦里尼翁中点实验室',
+      sbControls: '实时边长/夹角/对角线调节', sbPreset: '一键切换特殊形态（矩形/菱形/正方形）', sbReset: '恢复默认参数',
+      startTitle: '四边形对称与对角线力学工坊',
+      startDesc: '欢迎来到第 50 号知识节点《平行四边形与特殊四边形》深度几何工坊！这里汇聚了平行四边形中点坐标、矩形折叠折痕、菱形等面积求高、瓦里尼翁中点四边形、正方形 45° 半角旋转、赵爽弦图与十字架垂直 Boss 共 18 道递进式几何解构关卡。',
+      f1t: '4 大动态几何画板', f1d: '平行四边形 / 矩形折叠 / 菱形高线 / 正方形半角旋转',
+      f2t: '18 关 L1–L4 战役', f2d: '将军饮马、对角线平方和定理、双垂线定值与十字架 Boss',
+      f3t: '双模自由实验室', f3d: '连续变形实时分类判定 / 瓦里尼翁中点四边形面积恒占50%',
+      f4t: '三星 Par + 误区诊断', f4d: '拦截漏乘 1/2 与全等误判并自动本地存档',
+      startBtn: '开启几何工坊 / 继续进度', pauseTitle: '几何工坊已暂停',
+      pauseDesc: '计时器已冻结，你可以随时返回继续推理或进入自由沙盒。', resumeBtn: '继续推理 (Space)',
+      attempts: '尝试', noRuns: '暂无通关记录，完成任意关卡后自动写入。',
+      confirmClear: '确定清除所有星级与通关记录吗？',
+      clearedAll: '恭喜！你已通关全部 18 关四边形对称与对角线几何挑战！'
+    },
+    en: {
+      back: 'Graph Home',
+      appTitle: 'Quadrilateral Symmetry & Diagonal Workbench',
+      appSub: 'Middle School Math · m-g8s2-03 · Parallelograms, Rectangles, Rhombuses & Squares',
+      tabCampaign: '18 Levels', tabSandbox: 'Sandbox', tabCodex: 'Law Codex',
+      levelSelect: 'Mission Track (L1–L4)', autoSaved: 'Auto-saved locally', clearSave: 'Clear Save',
+      consoleTitle: 'Geometric Verification Console', submitBtn: 'Verify & Submit (Enter)',
+      hintBtn: 'Hint (H)', retryBtn: 'Reset Level (R)', nextBtn: 'Next Level →',
+      readyMsg: 'Adjust sliders or enter exact values, inspect the live geometric construction, then submit.',
+      recentRuns: 'Recent 5 Clears',
+      sbTitle: 'Dual-Mode Quad Morph & Varignon Sandbox', sbMorph: 'Quad Morph Classifier', sbVarignon: 'Varignon Midpoint Lab',
+      sbControls: 'Live Side / Angle / Diagonal Controls', sbPreset: 'Cycle Special Forms (Rect/Rhombus/Square)', sbReset: 'Reset Defaults',
+      startTitle: 'Quadrilateral Symmetry & Diagonal Workbench',
+      startDesc: 'Welcome to Node #50: Parallelograms & Special Quadrilaterals! Explore midpoint coordinates, rectangle folding creases, rhombus altitudes, Varignon midpoint quads, 45° half-angle rotation, Zhao Shuang Gougu squares, and the perpendicular-cross Boss across 18 levels.',
+      f1t: '4 Live Geometry Engines', f1d: 'Parallelogram / Folding Rect / Rhombus / Square Rotation',
+      f2t: '18 L1–L4 Missions', f2d: 'Shortest path, Parallelogram Law, dual-altitude invariant & Boss',
+      f3t: 'Dual Sandbox', f3d: 'Continuous quad classifier + Varignon 50% area verifier',
+      f4t: '3-Star Par & Diagnostics', f4d: 'Instant geometry misconception feedback with auto-save',
+      startBtn: 'Launch Workbench / Resume', pauseTitle: 'Workbench Paused',
+      pauseDesc: 'Timer frozen. Resume your proof or explore the Sandbox anytime.', resumeBtn: 'Resume (Space)',
+      attempts: 'Tries', noRuns: 'No cleared runs yet. Complete any level to log it here.',
+      confirmClear: 'Clear all saved stars and progress?',
+      clearedAll: 'Congratulations! You cleared all 18 Quadrilateral Geometry missions!'
+    }
+  };
+
+  /* ==================== 18 PYTHON-VERIFIED LEVELS ==================== */
+  const LEVELS = [
+    // ---- L1 (5) ----
+    {
+      id: 'L1-1', tier: 'L1', engine: 'para', parSec: 45,
+      titleZh: '平行四边形邻角互补与周长', titleEn: 'Parallelogram Angles & Perimeter',
+      formula: '∠A + ∠B = 180°,  ∠C = ∠A,  周长 = 2(AB + BC)',
+      scenarioZh: '基本性质', scenarioEn: 'Core Properties',
+      promptZh: '在平行四边形 ABCD 中，已知 ∠A = 65°，AB = 7，BC = 11。求邻角 ∠B（度）、对角 ∠C（度）以及平行四边形的周长。',
+      promptEn: 'In parallelogram ABCD, ∠A = 65°, AB = 7, BC = 11. Find ∠B (°), ∠C (°), and the perimeter.',
+      vis: { mode: 'basic', angA: 65, a: 7, b: 11 },
+      inputs: [
+        { key: 'b', labelZh: '邻角 ∠B (°)', labelEn: 'Angle B (°)', min: 60, max: 150, step: 5, def: 115, target: 115, tol: 0.5, nudges: [65, 115] },
+        { key: 'c', labelZh: '对角 ∠C (°)', labelEn: 'Angle C (°)', min: 30, max: 130, step: 5, def: 65, target: 65, tol: 0.5, nudges: [65, 115] },
+        { key: 'p', labelZh: '周长', labelEn: 'Perimeter', min: 15, max: 50, step: 1, def: 18, target: 36, tol: 0.5, nudges: [18, 36] }
+      ],
+      hintsZh: [
+        '提示1：平行四边形对角相等（∠C = ∠A = 65°），邻角互补（∠B = 180° - 65° = 115°）。',
+        '提示2：对边相等，周长 = 2 × (7 + 11) = 36。'
+      ],
+      hintsEn: [
+        'Hint 1: Opposite angles are equal (∠C=65°); adjacent angles are supplementary (∠B=115°).',
+        'Hint 2: Perimeter = 2 × (7 + 11) = 36.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.p - 18) < 1) return lang === 'zh' ? '误区：18 只是半周长 AB + BC，别忘了乘以 2！' : 'Trap: 18 is the semi-perimeter; multiply by 2!';
+        return null;
+      }
+    },
+    {
+      id: 'L1-2', tier: 'L1', engine: 'para', parSec: 50,
+      titleZh: '对角线互相平分', titleEn: 'Bisected Diagonals',
+      formula: 'OA = AC / 2,  OB = BD / 2',
+      scenarioZh: '对角线交点 O', scenarioEn: 'Diagonal Midpoint O',
+      promptZh: '平行四边形 ABCD 的对角线 AC 与 BD 相交于点 O。已知 AC = 14，BD = 10，AB = 8。求 △AOB 的周长。',
+      promptEn: 'Diagonals AC = 14 and BD = 10 of parallelogram ABCD meet at O, with AB = 8. Find the perimeter of △AOB.',
+      vis: { mode: 'diag_bisect', ac: 14, bd: 10, ab: 8 },
+      inputs: [
+        { key: 'perim', labelZh: '△AOB 周长', labelEn: 'Perimeter(△AOB)', min: 10, max: 40, step: 1, def: 32, target: 20, tol: 0.5, nudges: [20, 24, 32] }
+      ],
+      hintsZh: [
+        '提示1：平行四边形的对角线互相平分，故 OA = 14/2 = 7，OB = 10/2 = 5。',
+        '提示2：△AOB 周长 = OA + OB + AB = 7 + 5 + 8 = 20。'
+      ],
+      hintsEn: [
+        'Hint 1: Diagonals bisect each other: OA = 7 and OB = 5.',
+        'Hint 2: Perimeter = 7 + 5 + 8 = 20.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.perim - 32) < 1) return lang === 'zh' ? '误区：32 = 14+10+8 直接用了整条对角线，△AOB 只包含对角线的一半 OA 和 OB！' : 'Trap: 32 used full diagonals instead of half-diagonals OA=7 and OB=5!';
+        return null;
+      }
+    },
+    {
+      id: 'L1-3', tier: 'L1', engine: 'rect', parSec: 50,
+      titleZh: '矩形对角线与直角三角形斜边中线', titleEn: 'Rectangle Diagonals & Median',
+      formula: 'AC = BD = √(a² + b²),  BO = AC / 2',
+      scenarioZh: '斜边中线定理', scenarioEn: 'Hypotenuse Median',
+      promptZh: '矩形 ABCD 中，AB = 6，BC = 8，对角线 AC 与 BD 交于 O。求对角线长 AC，以及 Rt△ABC 斜边上的中线 BO 的长度。',
+      promptEn: 'In rectangle ABCD (AB = 6, BC = 8), diagonals meet at O. Find diagonal AC and hypotenuse median BO.',
+      vis: { mode: 'basic_rect', a: 6, b: 8 },
+      inputs: [
+        { key: 'ac', labelZh: '对角线 AC', labelEn: 'Diagonal AC', min: 6, max: 16, step: 1, def: 10, target: 10, tol: 0.2, nudges: [10, 14] },
+        { key: 'bo', labelZh: '斜边中线 BO', labelEn: 'Median BO', min: 2, max: 10, step: 0.5, def: 5, target: 5, tol: 0.2, nudges: [4, 5, 6] }
+      ],
+      hintsZh: [
+        '提示1：由勾股定理 AC = √(6² + 8²) = 10。',
+        '提示2：矩形对角线相等且平分，故 BO = BD/2 = AC/2 = 5（直角三角形斜边中线等于斜边一半）。'
+      ],
+      hintsEn: [
+        'Hint 1: Pythagoras gives AC = √(6² + 8²) = 10.',
+        'Hint 2: BO = AC / 2 = 5 (median to hypotenuse equals half the hypotenuse).'
+      ],
+      diagnose(v, lang) { return null; }
+    },
+    {
+      id: 'L1-4', tier: 'L1', engine: 'rhombus', parSec: 50,
+      titleZh: '菱形垂直对角线与面积公式', titleEn: 'Rhombus Diagonals & Area',
+      formula: 'a = √[(d₁/2)² + (d₂/2)²],   S = ½ d₁ d₂',
+      scenarioZh: '菱形正交结构', scenarioEn: 'Orthogonal Diagonals',
+      promptZh: '菱形 ABCD 的两条对角线长分别为 AC = 6，BD = 8。求菱形的边长 a 与面积 S。',
+      promptEn: 'A rhombus has diagonals AC = 6 and BD = 8. Find its side length a and area S.',
+      vis: { mode: 'basic_rhombus', d1: 6, d2: 8 },
+      inputs: [
+        { key: 'a', labelZh: '菱形边长 a', labelEn: 'Side a', min: 3, max: 10, step: 0.5, def: 5, target: 5, tol: 0.1, nudges: [5, 7, 10] },
+        { key: 's', labelZh: '菱形面积 S', labelEn: 'Area S', min: 10, max: 60, step: 2, def: 48, target: 24, tol: 0.5, nudges: [24, 48] }
+      ],
+      hintsZh: [
+        '提示1：菱形对角线互相垂直平分，半对角线为 3 和 4，故边长 a = √(3² + 4²) = 5。',
+        '提示2：菱形面积是对角线乘积的一半：S = ½ × 6 × 8 = 24（切勿漏乘 ½）。'
+      ],
+      hintsEn: [
+        'Hint 1: Half-diagonals 3 and 4 form a 3-4-5 right triangle → side a = 5.',
+        'Hint 2: Area S = ½ × 6 × 8 = 24 (do not forget ½).'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.s - 48) < 1) return lang === 'zh' ? '经典陷阱！48 = 6×8 是外接矩形的面积，菱形面积是对角线乘积的一半：S = ½ d₁d₂ = 24！' : 'Classic trap! 48 is the bounding rectangle area; rhombus area is ½ d₁d₂ = 24!';
+        return null;
+      }
+    },
+    {
+      id: 'L1-5', tier: 'L1', engine: 'square', parSec: 50,
+      titleZh: '正方形对角线面积换算', titleEn: 'Square Diagonal-to-Area Law',
+      formula: 'S = a² = ½ d²',
+      scenarioZh: '正方形对称面积', scenarioEn: 'Square Area Formula',
+      promptZh: '正方形既是矩形又是菱形：① 边长 a = 6 的正方形面积 S₁ 是多少？② 若另一个正方形的对角线长 d = 10，求它的面积 S₂。',
+      promptEn: 'A square is both a rectangle and a rhombus: (1) Find area S₁ for side a = 6. (2) Find area S₂ for a square with diagonal d = 10.',
+      vis: { mode: 'basic_sq', a: 6, d: 10 },
+      inputs: [
+        { key: 's1', labelZh: '① 边长6的面积 S₁', labelEn: '1. Area S₁ (a=6)', min: 10, max: 60, step: 2, def: 36, target: 36, tol: 0.5, nudges: [24, 36] },
+        { key: 's2', labelZh: '② 对角线10的面积 S₂', labelEn: '2. Area S₂ (d=10)', min: 20, max: 110, step: 5, def: 100, target: 50, tol: 0.5, nudges: [50, 100] }
+      ],
+      hintsZh: [
+        '提示1：S₁ = 6² = 36。',
+        '提示2：将正方形视作特殊菱形，两条对角线均为 10，故 S₂ = ½ × 10 × 10 = 50。'
+      ],
+      hintsEn: [
+        'Hint 1: S₁ = 6² = 36.',
+        'Hint 2: Treating it as a rhombus gives S₂ = ½ × 10 × 10 = 50.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.s2 - 100) < 2) return lang === 'zh' ? '误区：100 = d²，正方形面积等于对角线平方的一半 ½ d² = 50！' : 'Trap: Area from diagonal is ½ d² = 50, not d² = 100!';
+        return null;
+      }
+    },
+
+    // ---- L2 (5) ----
+    {
+      id: 'L2-1', tier: 'L2', engine: 'para', parSec: 55,
+      titleZh: '角平分线截等腰三角形模型', titleEn: 'Angle Bisector Isosceles Cut',
+      formula: '平行 + 角平分线 ⇒ 等腰三角形 (BE = AB)',
+      scenarioZh: '平行角平分模型', scenarioEn: 'Parallel + Bisector',
+      promptZh: '在平行四边形 ABCD 中，AB = 6，AD = 10，∠BAD 的平分线交边 BC 于点 E。利用“内错角相等 + 角平分线”推出等腰三角形，求 BE 与 EC 的长度。',
+      promptEn: 'In parallelogram ABCD (AB = 6, AD = 10), the bisector of ∠BAD meets BC at E. Find BE and EC.',
+      vis: { mode: 'bisector', ab: 6, ad: 10 },
+      inputs: [
+        { key: 'be', labelZh: '线段 BE', labelEn: 'Segment BE', min: 1, max: 10, step: 1, def: 5, target: 6, tol: 0.1, nudges: [4, 5, 6] },
+        { key: 'ec', labelZh: '线段 EC', labelEn: 'Segment EC', min: 1, max: 10, step: 1, def: 5, target: 4, tol: 0.1, nudges: [4, 5, 6] }
+      ],
+      hintsZh: [
+        '提示1：因 AD ∥ BC，故 ∠DAE = ∠AEB；又 AE 平分 ∠BAD，得 ∠BAE = ∠AEB，所以 △ABE 等腰，BE = AB = 6！',
+        '提示2：EC = BC - BE = 10 - 6 = 4。'
+      ],
+      hintsEn: [
+        'Hint 1: AD ∥ BC gives ∠DAE = ∠AEB = ∠BAE, so △ABE is isosceles: BE = AB = 6.',
+        'Hint 2: EC = 10 - 6 = 4.'
+      ],
+      diagnose(v, lang) {
+        if (v.be === 5) return lang === 'zh' ? '误区：角平分线并不平分对边 BC！它截出的是等腰边 BE = AB = 6。' : 'Trap: An angle bisector does not bisect side BC; it creates isosceles BE = AB = 6!';
+        return null;
+      }
+    },
+    {
+      id: 'L2-2', tier: 'L2', engine: 'para', parSec: 60,
+      titleZh: '坐标系求平行四边形第四顶点', titleEn: 'Coordinate 4th Vertex Formula',
+      formula: 'x_A + x_C = x_B + x_D,   y_A + y_C = y_B + y_D',
+      scenarioZh: '中点坐标不变性', scenarioEn: 'Midpoint Coordinate Law',
+      promptZh: '平面直角坐标系中，点 A(1, 2)、B(5, 2)、C(7, 6) 按顺序 A→B→C→D 构成平行四边形 ABCD。利用对角线中点重合的性质，求第四个顶点 D 的坐标 (x_D, y_D)。',
+      promptEn: 'In the coordinate plane, A(1, 2), B(5, 2), C(7, 6) form parallelogram ABCD in order. Find vertex D(x_D, y_D).',
+      vis: { mode: 'coord', A: [1, 2], B: [5, 2], C: [7, 6], D: [3, 6] },
+      inputs: [
+        { key: 'xd', labelZh: 'D 点横坐标 x_D', labelEn: 'x_D', min: 0, max: 10, step: 1, def: 3, target: 3, tol: 0.1, nudges: [2, 3, 4] },
+        { key: 'yd', labelZh: 'D 点纵坐标 y_D', labelEn: 'y_D', min: 0, max: 10, step: 1, def: 6, target: 6, tol: 0.1, nudges: [4, 6] }
+      ],
+      hintsZh: [
+        '提示1：对角线 AC 与 BD 中点相同，故 x_A + x_C = x_B + x_D。',
+        '提示2：x_D = 1 + 7 - 5 = 3，y_D = 2 + 6 - 2 = 6，即 D(3, 6)。'
+      ],
+      hintsEn: [
+        'Hint 1: Diagonals share the same midpoint: A + C = B + D.',
+        'Hint 2: x_D = 1 + 7 - 5 = 3, y_D = 2 + 6 - 2 = 6.'
+      ],
+      diagnose(v, lang) { return null; }
+    },
+    {
+      id: 'L2-3', tier: 'L2', engine: 'rhombus', parSec: 65,
+      titleZh: '菱形等面积法求高', titleEn: 'Rhombus Altitude via Equal Area',
+      formula: 'S = ½ d₁ d₂ = a · h  ⇒  h = d₁ d₂ / (2a)',
+      scenarioZh: '等面积反推高', scenarioEn: 'Equal-Area Altitude',
+      promptZh: '菱形 ABCD 的两条对角线 AC = 12，BD = 16。请先求出菱形的边长 a 与面积 S，再利用等面积法求出菱形两平行边之间的高 h。',
+      promptEn: 'A rhombus has diagonals AC = 12 and BD = 16. Compute its side a, area S, and altitude h between parallel sides.',
+      vis: { mode: 'alt_rhombus', d1: 12, d2: 16 },
+      inputs: [
+        { key: 'a', labelZh: '边长 a', labelEn: 'Side a', min: 5, max: 15, step: 1, def: 10, target: 10, tol: 0.1, nudges: [10, 14] },
+        { key: 's', labelZh: '面积 S', labelEn: 'Area S', min: 40, max: 160, step: 4, def: 96, target: 96, tol: 1, nudges: [96, 192] },
+        { key: 'h', labelZh: '平行边高 h', labelEn: 'Altitude h', min: 5, max: 14, step: 0.2, def: 8.0, target: 9.6, tol: 0.1, nudges: [8.0, 9.6, 12.0] }
+      ],
+      hintsZh: [
+        '提示1：半对角线为 6 和 8 → 边长 a = 10；面积 S = ½ × 12 × 16 = 96。',
+        '提示2：S = 底 × 高 = 10 × h = 96 → h = 9.6。'
+      ],
+      hintsEn: [
+        'Hint 1: Half-diagonals 6 and 8 give side a = 10 and area S = 96.',
+        'Hint 2: h = S / a = 96 / 10 = 9.6.'
+      ],
+      diagnose(v, lang) { return null; }
+    },
+    {
+      id: 'L2-4', tier: 'L2', engine: 'rect', parSec: 75,
+      titleZh: '矩形对角折叠：勾股方程求折痕点', titleEn: 'Rectangle Folding Crease Equation',
+      formula: '折叠全等: DE = BE = x  ⇒  6² + (8 - x)² = x²',
+      scenarioZh: '折叠几何方程', scenarioEn: 'Origami Crease Solver',
+      promptZh: '矩形纸片 ABCD 中，AB = 6，BC = 8。将纸片折叠使顶点 B 恰好与对角顶点 D 重合，折痕交 BC 于点 E（满足 DE = BE）。求 BE 与 EC 的精确长度。',
+      promptEn: 'In rectangle ABCD (AB = 6, BC = 8), fold corner B onto opposite corner D; the crease hits BC at E (so DE = BE). Find exact lengths BE and EC.',
+      vis: { mode: 'fold', a: 6, b: 8, be: 6.25 },
+      inputs: [
+        { key: 'be', labelZh: '线段 BE', labelEn: 'Segment BE', min: 4, max: 8, step: 0.25, def: 5.0, target: 6.25, tol: 0.05, nudges: [5.0, 6.0, 6.25] },
+        { key: 'ec', labelZh: '线段 EC', labelEn: 'Segment EC', min: 0, max: 4, step: 0.25, def: 3.0, target: 1.75, tol: 0.05, nudges: [1.75, 2.0, 3.0] }
+      ],
+      hintsZh: [
+        '提示1：设 BE = x，则折叠后 DE = x，剩余边 EC = 8 - x。',
+        '提示2：在 Rt△DCE 中列勾股方程：6² + (8 - x)² = x² → 100 - 16x = 0 → x = 6.25，EC = 1.75。'
+      ],
+      hintsEn: [
+        'Hint 1: Let BE = x, then DE = x and EC = 8 - x.',
+        'Hint 2: In Rt△DCE: 36 + (8 - x)² = x² → 16x = 100 → x = 6.25, EC = 1.75.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.be - 5.0) < 0.1) return lang === 'zh' ? '误区：若 BE=5，则 EC=3，DE=√(6²+3²)=√45≠5！折痕垂直平分 BD，使 BE = 6.25。' : 'Trap: If BE=5 then EC=3 gives DE=√45 ≠ 5; solve 36 + (8-x)² = x²!';
+        return null;
+      }
+    },
+    {
+      id: 'L2-5', tier: 'L2', engine: 'square', parSec: 65,
+      titleZh: '瓦里尼翁中点四边形（对角线垂直）', titleEn: 'Varignon Midpoint Quadrilateral',
+      formula: 'EF = ½ AC,  FG = ½ BD,  AC ⊥ BD ⇒ 中点四边形为矩形',
+      scenarioZh: '中位线定理', scenarioEn: 'Varignon Theorem',
+      promptZh: '任意四边形 ABCD 的两条对角线 AC = 10、BD = 14 且互相垂直（AC ⊥ BD）。顺次连接四边中点得到中点四边形 EFGH（必为矩形）。求它的邻边长 EF、FG 及面积 S。',
+      promptEn: 'Quad ABCD has perpendicular diagonals AC = 10 and BD = 14. Joining all four side midpoints yields rectangle EFGH. Find sides EF, FG, and area S.',
+      vis: { mode: 'varignon', ac: 10, bd: 14 },
+      inputs: [
+        { key: 'ef', labelZh: '边长 EF', labelEn: 'Side EF', min: 2, max: 12, step: 1, def: 5, target: 5, tol: 0.1, nudges: [5, 7] },
+        { key: 'fg', labelZh: '边长 FG', labelEn: 'Side FG', min: 2, max: 12, step: 1, def: 7, target: 7, tol: 0.1, nudges: [5, 7] },
+        { key: 's', labelZh: '中点矩形面积 S', labelEn: 'Midpoint Area S', min: 15, max: 80, step: 5, def: 70, target: 35, tol: 0.5, nudges: [35, 70] }
+      ],
+      hintsZh: [
+        '提示1：由三角形中位线定理，EF ∥ AC 且 EF = ½ AC = 5；FG ∥ BD 且 FG = ½ BD = 7。',
+        '提示2：因 AC ⊥ BD，故 EF ⊥ FG，中点四边形是 5×7 的矩形，面积 S = 35（恒为原面积 70 的一半）。'
+      ],
+      hintsEn: [
+        'Hint 1: Midsegment theorem gives EF = AC/2 = 5 and FG = BD/2 = 7.',
+        'Hint 2: Since AC ⊥ BD, EFGH is a 5×7 rectangle with area 35 (half of 70).'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.s - 70) < 2) return lang === 'zh' ? '误区：70 是原四边形 ABCD 的面积，中点四边形恒占原面积的一半（35）！' : 'Trap: 70 is the outer quad area; the Varignon midpoint quad is always half (35)!';
+        return null;
+      }
+    },
+
+    // ---- L3 (4) ----
+    {
+      id: 'L3-1', tier: 'L3', engine: 'para', parSec: 60,
+      titleZh: '平行四边形内任意点面积守恒', titleEn: 'Internal Point Area Conservation',
+      formula: 'S(△PAB) + S(△PCD) = S(△PBC) + S(△PAD) = ½ S_□',
+      scenarioZh: '同底等高割补', scenarioEn: 'Dual-Height Invariant',
+      promptZh: '平行四边形 ABCD 总面积为 60，P 是其内部任意一点。已知 S(△PAB) = 12，S(△PBC) = 18。利用相对两个三角形的高之和恒等于平行四边形的高，求 S(△PCD) 与 S(△PAD)。',
+      promptEn: 'Point P lies anywhere inside parallelogram ABCD of area 60. Given Area(△PAB) = 12 and Area(△PBC) = 18, find Area(△PCD) and Area(△PAD).',
+      vis: { mode: 'area_p', Stot: 60, s1: 12, s2: 18 },
+      inputs: [
+        { key: 'spcd', labelZh: 'S(△PCD)', labelEn: 'Area(△PCD)', min: 0, max: 40, step: 2, def: 18, target: 18, tol: 0.5, nudges: [12, 18, 30] },
+        { key: 'spad', labelZh: 'S(△PAD)', labelEn: 'Area(△PAD)', min: 0, max: 40, step: 2, def: 12, target: 12, tol: 0.5, nudges: [12, 18, 30] }
+      ],
+      hintsZh: [
+        '提示1：相对两三角形面积之和恒等于总面积的一半：60 / 2 = 30。',
+        '提示2：S(△PCD) = 30 - 12 = 18，S(△PAD) = 30 - 18 = 12。'
+      ],
+      hintsEn: [
+        'Hint 1: Opposite triangles always sum to half the parallelogram area (30).',
+        'Hint 2: Area(△PCD) = 30 - 12 = 18; Area(△PAD) = 30 - 18 = 12.'
+      ],
+      diagnose(v, lang) { return null; }
+    },
+    {
+      id: 'L3-2', tier: 'L3', engine: 'rhombus', parSec: 65,
+      titleZh: '正方形对称“将军饮马”最短路径', titleEn: 'Square Symmetry Shortest Path',
+      formula: 'B 关于 AC 对称点为 D  ⇒  min(PM + PB) = MD',
+      scenarioZh: '轴对称折线拉直', scenarioEn: 'Reflection Shortest Path',
+      promptZh: '正方形 ABCD 边长 a = 8，点 M 在边 AB 上且 AM = 6，动点 P 在对角线 AC 上自由移动。利用正方形关于对角线 AC 轴对称（PB = PD），求折线 PM + PB 的最小值。',
+      promptEn: 'In square ABCD (side 8), M lies on AB with AM = 6, and P moves along diagonal AC. Using reflection symmetry (PB = PD), find min(PM + PB).',
+      vis: { mode: 'shortest', a: 8, am: 6 },
+      inputs: [
+        { key: 'dmin', labelZh: 'min(PM + PB)', labelEn: 'min(PM + PB)', min: 6, max: 16, step: 0.5, def: 12, target: 10, tol: 0.1, nudges: [8, 10, 12] }
+      ],
+      hintsZh: [
+        '提示1：B 与 D 关于对角线 AC 对称，故对任意 P 都有 PB = PD，问题转化为求 PM + PD 的最小值。',
+        '提示2：两点之间线段最短，连结 MD，在 Rt△MAD 中 MD = √(8² + 6²) = 10！'
+      ],
+      hintsEn: [
+        'Hint 1: Reflecting B across AC lands on D, so PM + PB = PM + PD ≥ MD.',
+        'Hint 2: In right triangle MAD, MD = √(8² + 6²) = 10.'
+      ],
+      diagnose(v, lang) { return null; }
+    },
+    {
+      id: 'L3-3', tier: 'L3', engine: 'square', parSec: 75,
+      titleZh: '正方形“半角 45°”旋转拼接模型', titleEn: 'Square 45° Half-Angle Rotation',
+      formula: 'EF = BE + DF,   △CEF 周长 = 2a (恒为定值)',
+      scenarioZh: '90° 旋转全等', scenarioEn: '45° Half-Angle Model',
+      promptZh: '正方形 ABCD 边长 a = 6，点 E 在 BC 上，点 F 在 CD 上，且 ∠EAF = 45°。已知 BE = 2，DF = 3。将 △ADF 绕点 A 顺时针旋转 90° 与 △ABE 拼合，求 EF 的长与 △CEF 的周长。',
+      promptEn: 'In square ABCD (side 6), E on BC and F on CD satisfy ∠EAF = 45° with BE = 2, DF = 3. Rotate △ADF 90° around A to find EF and perimeter(△CEF).',
+      vis: { mode: 'half45', a: 6, be: 2, df: 3 },
+      inputs: [
+        { key: 'ef', labelZh: '斜边 EF', labelEn: 'Segment EF', min: 2, max: 9, step: 0.5, def: 4, target: 5, tol: 0.1, nudges: [4, 5, 6] },
+        { key: 'perim', labelZh: '△CEF 周长', labelEn: 'Perimeter(△CEF)', min: 6, max: 18, step: 1, def: 12, target: 12, tol: 0.2, nudges: [10, 12, 14] }
+      ],
+      hintsZh: [
+        '提示1：旋转后 △AEF ≅ △AEF\'（SAS），故核心结论 EF = BE + DF = 2 + 3 = 5！',
+        '提示2：△CEF 周长 = CE + CF + (BE + DF) = BC + CD = 2a = 12。'
+      ],
+      hintsEn: [
+        'Hint 1: Rotation proves △AEF ≅ △AEF\' (SAS), yielding EF = BE + DF = 5.',
+        'Hint 2: Perimeter(△CEF) = CE + CF + BE + DF = 2a = 12.'
+      ],
+      diagnose(v, lang) { return null; }
+    },
+    {
+      id: 'L3-4', tier: 'L3', engine: 'rect', parSec: 70,
+      titleZh: '矩形十字架垂直相似模型', titleEn: 'Rectangle Cross-Perpendicular Ratio',
+      formula: 'EF ⊥ BD ⇒ EF / BD = AB / BC',
+      scenarioZh: '矩形十字架', scenarioEn: 'Perpendicular Cross',
+      promptZh: '矩形 ABCD 中，AB = 6，BC = 8，对角线 BD = 10。作线段 EF ⊥ BD（点 E 在 AD 上，点 F 在 BC 上）。利用“矩形十字架模型”直角三角形相似，求线段 EF 的长度。',
+      promptEn: 'In rectangle ABCD (AB = 6, BC = 8, BD = 10), segment EF (E on AD, F on BC) is perpendicular to BD. Find length EF.',
+      vis: { mode: 'cross_rect', a: 6, b: 8 },
+      inputs: [
+        { key: 'ef', labelZh: '垂线段 EF', labelEn: 'Segment EF', min: 4, max: 12, step: 0.5, def: 10, target: 7.5, tol: 0.1, nudges: [6, 7.5, 10] }
+      ],
+      hintsZh: [
+        '提示1：过 E 作垂线到 BC，构成的直角三角形与 △BCD 相似，对应边成比例：EF / BD = AB / BC。',
+        '提示2：EF = 10 × (6 / 8) = 7.5（注意只有正方形里十字架才相等，矩形里按长宽比缩放！）。'
+      ],
+      hintsEn: [
+        'Hint 1: Dropping an altitude from E gives a triangle similar to △BCD: EF / BD = AB / BC.',
+        'Hint 2: EF = 10 × (6 / 8) = 7.5.'
+      ],
+      diagnose(v, lang) {
+        if (Math.abs(v.ef - 10) < 0.2) return lang === 'zh' ? '经典陷阱！只有正方形的垂直十字架才相等，矩形中需乘以短边/长边比例 6/8 = 0.75！' : 'Classic trap! Perpendicular cross segments are equal only in squares; in rectangles scale by AB/BC = 6/8!';
+        return null;
+      }
+    },
+
+    // ---- L4 (4) ----
+    {
+      id: 'L4-1', tier: 'L4', engine: 'para', parSec: 75,
+      titleZh: '平行四边形对角线平方和定理', titleEn: 'Parallelogram Law (Polarization)',
+      formula: 'AC² + BD² = 2(AB² + BC²)',
+      scenarioZh: '极化恒等式', scenarioEn: 'Diagonal Sum of Squares',
+      promptZh: '任意平行四边形都严格满足对角线平方和定理：AC² + BD² = 2(AB² + BC²)。已知某平行四边形邻边 AB = 7，BC = 9，一条对角线 AC = 8。求 2(AB² + BC²) 的值与另一条对角线 BD 的长度。',
+      promptEn: 'Every parallelogram satisfies AC² + BD² = 2(AB² + BC²). Given AB = 7, BC = 9, and AC = 8, find 2(AB² + BC²) and diagonal BD.',
+      vis: { mode: 'para_law', a: 7, b: 9, ac: 8, bd: 14 },
+      inputs: [
+        { key: 'sum2', labelZh: '2(AB² + BC²)', labelEn: '2(AB² + BC²)', min: 150, max: 350, step: 10, def: 260, target: 260, tol: 2, nudges: [130, 260] },
+        { key: 'bd', labelZh: '另一对角线 BD', labelEn: 'Diagonal BD', min: 8, max: 20, step: 1, def: 12, target: 14, tol: 0.2, nudges: [12, 14, 16] }
+      ],
+      hintsZh: [
+        '提示1：2(7² + 9²) = 2(49 + 81) = 2 × 130 = 260。',
+        '提示2：BD² = 260 - 8² = 260 - 64 = 196 → BD = √196 = 14。'
+      ],
+      hintsEn: [
+        'Hint 1: 2(49 + 81) = 260.',
+        'Hint 2: BD² = 260 - 64 = 196 → BD = 14.'
+      ],
+      diagnose(v, lang) { return null; }
+    },
+    {
+      id: 'L4-2', tier: 'L4', engine: 'square', parSec: 70,
+      titleZh: '赵爽弦图：双正方形面积嵌套', titleEn: 'Zhao Shuang Gougu Nested Squares',
+      formula: 'S大 = c² = a² + b²,   S小 = (b - a)²',
+      scenarioZh: '古代弦图割补', scenarioEn: 'Gougu Square Nesting',
+      promptZh: '用 4 个全等直角三角形（两直角边 a = 5，b = 12）无缝拼成一个经典的“赵爽弦图”大正方形，中间围出一个小正方形孔洞。求大正方形面积 S大 与中心小正方形面积 S小。',
+      promptEn: 'Four congruent right triangles (legs a = 5, b = 12) form a Zhao Shuang Gougu outer square with an inner square hole. Find outer area S_big and inner area S_small.',
+      vis: { mode: 'gougu', a: 5, b: 12 },
+      inputs: [
+        { key: 'sbig', labelZh: '大正方形面积 S大', labelEn: 'Outer Area S_big', min: 100, max: 220, step: 1, def: 169, target: 169, tol: 1, nudges: [120, 169] },
+        { key: 'ssmall', labelZh: '中心小正方形 S小', labelEn: 'Inner Area S_small', min: 10, max: 80, step: 1, def: 49, target: 49, tol: 1, nudges: [25, 49, 60] }
+      ],
+      hintsZh: [
+        '提示1：直角三角形斜边 c = √(5² + 12²) = 13，故大正方形面积 S大 = 13² = 169。',
+        '提示2：中心小正方形边长为 b - a = 12 - 5 = 7，面积 S小 = 7² = 49（恰好验证 169 - 4×30 = 49）。'
+      ],
+      hintsEn: [
+        'Hint 1: Hypotenuse c = 13 → S_big = 169.',
+        'Hint 2: Inner side = 12 - 5 = 7 → S_small = 49 (check: 169 - 4×30 = 49).'
+      ],
+      diagnose(v, lang) { return null; }
+    },
+    {
+      id: 'L4-3', tier: 'L4', engine: 'rect', parSec: 75,
+      titleZh: '矩形动点到双对角线距离之和定值', titleEn: 'Dual-Diagonal Altitude Invariant',
+      formula: 'S(△AOD) = ½·OA·(PE + PF) = ¼ S矩  ⇒  PE + PF 为定值',
+      scenarioZh: '等面积定值证明', scenarioEn: 'Moving-Point Invariant',
+      promptZh: '矩形 ABCD 中，AB = 6，BC = 8，对角线交于 O（OA = OD = 5）。动点 P 在边 AD 上任意滑动，分别作 PE ⊥ AC、PF ⊥ BD。无论 P 在何处，PE + PF 恒为一个固定常数！求该定值 PE + PF。',
+      promptEn: 'In rectangle ABCD (AB = 6, BC = 8, OA = OD = 5), P slides freely along AD with PE ⊥ AC and PF ⊥ BD. Find the constant sum PE + PF.',
+      vis: { mode: 'dual_perp', a: 6, b: 8 },
+      inputs: [
+        { key: 'sum', labelZh: '距离之和 PE + PF', labelEn: 'Sum PE + PF', min: 2, max: 8, step: 0.2, def: 5.0, target: 4.8, tol: 0.05, nudges: [4.8, 5.0, 6.0] }
+      ],
+      hintsZh: [
+        '提示1：连接 PO，把 △AOD 拆为 △AOP 与 △DOP，总面积 S(△AOD) = ¼ × (6 × 8) = 12。',
+        '提示2：½ × 5 × PE + ½ × 5 × PF = 12 → 2.5(PE + PF) = 12 → PE + PF = 4.8（恰等于顶点 A 到 BD 的高）。'
+      ],
+      hintsEn: [
+        'Hint 1: Split △AOD into △AOP + △DOP; total area = ¼ × 48 = 12.',
+        'Hint 2: ½(5)(PE + PF) = 12 → PE + PF = 24 / 5 = 4.8.'
+      ],
+      diagnose(v, lang) { return null; }
+    },
+    {
+      id: 'L4-4', tier: 'L4', engine: 'square', parSec: 95,
+      titleZh: 'BOSS：正方形十字架垂直全等与交点高', titleEn: 'BOSS: Square Cross Congruence & Altitude',
+      formula: 'AF ⊥ DE ⇒ △ABE ≅ △DAF ⇒ DF=BE, AF=DE, DP=(AD·DF)/AF',
+      scenarioZh: '终极十字架 Boss', scenarioEn: 'Final Cross Boss',
+      promptZh: '正方形 ABCD 边长 a = 8，点 E 在边 BC 上且 BE = 6，点 F 在边 CD 上满足 AF ⊥ DE（交点为 P）。由“正方形十字架模型” △ABE ≅ △DAF，请同时求出：① 线段 DF；② 线段 AF 的长；③ 顶点 D 到 AF 的垂线段 DP 的长。',
+      promptEn: 'In square ABCD (side 8), E on BC has BE = 6, and F on CD satisfies AF ⊥ DE at P. Using △ABE ≅ △DAF, find: (1) DF, (2) AF, and (3) altitude DP.',
+      vis: { mode: 'boss_cross', a: 8, be: 6 },
+      inputs: [
+        { key: 'df', labelZh: '① 线段 DF', labelEn: '1. DF', min: 2, max: 8, step: 0.5, def: 6, target: 6, tol: 0.1, nudges: [4, 6] },
+        { key: 'af', labelZh: '② 线段 AF', labelEn: '2. AF', min: 6, max: 14, step: 0.5, def: 10, target: 10, tol: 0.1, nudges: [8, 10] },
+        { key: 'dp', labelZh: '③ 交点垂距 DP', labelEn: '3. Altitude DP', min: 2, max: 8, step: 0.2, def: 5.0, target: 4.8, tol: 0.05, nudges: [4.8, 5.0, 6.0] }
+      ],
+      hintsZh: [
+        '提示1：∠DAF + ∠ADE = 90° 且 ∠BAE + ∠ADE 对应互余，证得 △ABE ≅ △DAF（ASA），故 DF = BE = 6，AF = √(8² + 6²) = 10。',
+        '提示2：在 Rt△ADF 中用等面积法：AD · DF = AF · DP → 8 × 6 = 10 × DP → DP = 4.8。'
+      ],
+      hintsEn: [
+        'Hint 1: △ABE ≅ △DAF (ASA) gives DF = BE = 6 and AF = √(8²+6²) = 10.',
+        'Hint 2: Equal area in Rt△ADF: DP = (8 × 6) / 10 = 4.8.'
+      ],
+      diagnose(v, lang) { return null; }
+    }
+  ];
+
+  /* ==================== 8-LAW CODEX ==================== */
+  const CODEX = [
+    {
+      titleZh: '1. 平行四边形核心性质与判定', titleEn: '1. Parallelogram Properties',
+      formula: '对边平行且相等 | 对角相等、邻角互补 | 对角线互相平分',
+      noteZh: '坐标系中第四顶点恒满足向量/中点法则：A + C = B + D。',
+      noteEn: 'Opposite sides parallel & equal, bisected diagonals, and coordinate law A + C = B + D.',
+      trapZh: '误区：一组对边平行、另一组对边相等可能是等腰梯形，不能判定平行四边形！',
+      trapEn: 'Trap: One pair parallel + the other pair equal can be an isosceles trapezoid.'
+    },
+    {
+      titleZh: '2. 矩形性质与斜边中线定理', titleEn: '2. Rectangle & Hypotenuse Median',
+      formula: '四角为90° | 对角线相等且平分 | Rt△斜边中线 = ½ 斜边',
+      noteZh: '矩形把两个全等直角三角形拼在一起，直接导出“斜边中线等于斜边一半”。',
+      noteEn: 'Equal bisected diagonals immediately prove the hypotenuse median theorem.',
+      trapZh: '误区：把对角线互相垂直误当成矩形的性质（那是菱形的性质）。',
+      trapEn: 'Trap: Perpendicular diagonals belong to rhombuses, not general rectangles.'
+    },
+    {
+      titleZh: '3. 菱形正交对角线与双面积法', titleEn: '3. Rhombus Orthogonal Diagonals',
+      formula: '四边相等 | 对角线互相垂直平分 | S = ½ d₁d₂ = a·h',
+      noteZh: '已知对角线求高，先由勾股求边长 a，再用等面积法 h = d₁d₂ / (2a)。',
+      noteEn: 'Use half-diagonals for side a, then equal-area h = d₁d₂ / (2a).',
+      trapZh: '误区：算菱形面积时漏乘 ½，直接写成 d₁d₂。',
+      trapEn: 'Trap: Forgetting the ½ factor in ½ d₁d₂.'
+    },
+    {
+      titleZh: '4. 正方形的全能对称性', titleEn: '4. Square Full Symmetry',
+      formula: '既是矩形又是菱形 | S = a² = ½ d² | 4条对称轴',
+      noteZh: '正方形同时拥有等长且垂直的对角线，常配合 45° 半角旋转与十字架垂直模型出压轴题。',
+      noteEn: 'Combines rectangle and rhombus properties; supports 45° half-angle and cross congruence.',
+      trapZh: '误区：由对角线求正方形面积时忘记除以 2。',
+      trapEn: 'Trap: Computing area as d² instead of ½ d².'
+    },
+    {
+      titleZh: '5. 瓦里尼翁中点四边形定理', titleEn: '5. Varignon Midpoint Theorem',
+      formula: '任意→平行四边形 | 垂直→矩形 | 相等→菱形 | 垂直且相等→正方形',
+      noteZh: '顺次连接任意四边形四边中点所得图形的形状完全取决于原四边形的对角线关系，且面积恒为原面积的 50%。',
+      noteEn: 'Midpoint quad type depends purely on original diagonals; its area is always exactly 50%.',
+      trapZh: '误区：误以为原四边形是矩形时中点四边形也是矩形（其实矩形对角线相等，中点四边形是菱形！）。',
+      trapEn: 'Trap: Midpoints of a rectangle form a RHOMBUS, while midpoints of a rhombus form a RECTANGLE!'
+    },
+    {
+      titleZh: '6. 矩形折叠与双垂线定值', titleEn: '6. Folding & Dual-Altitude Invariant',
+      formula: '折叠全等找等边列勾股方程 | 动点到双对角线距离和 = 顶点高',
+      noteZh: '折叠题核心是“折前后全等+设未知数 x 列直角三角形勾股方程”；双垂线定值题核心是“连中心 O 用等面积法”。',
+      noteEn: 'Solve folding via congruence + Pythagoras; solve moving-point altitude sums via area splitting.',
+      trapZh: '误区：凭目测猜测折叠落点是中点。',
+      trapEn: 'Trap: Guessing the crease hits the midpoint instead of solving Pythagoras.'
+    },
+    {
+      titleZh: '7. 45° 半角旋转与十字架垂直', titleEn: '7. 45° Half-Angle & Cross Model',
+      formula: '正方形半角45°: EF = BE + DF | 十字架: 正方形相等, 矩形按 AB/BC 缩放',
+      noteZh: '正方形内遇 45° 半角可绕顶点旋转 90° 拼全等；遇垂直线段（十字架）立刻寻找互余角证全等或相似。',
+      noteEn: 'Rotate 90° for 45° half-angles; use complementary angles for perpendicular cross segments.',
+      trapZh: '误区：把正方形十字架“相等”结论直接套到长宽不等的矩形里。',
+      trapEn: 'Trap: Assuming perpendicular cross segments are equal in non-square rectangles.'
+    },
+    {
+      titleZh: '8. 平行四边形对角线平方和定理', titleEn: '8. Parallelogram Law',
+      formula: 'AC² + BD² = 2(AB² + BC²)',
+      noteZh: '又称极化恒等式，无需知道内角即可在已知三量时精确求出第四条边或对角线。',
+      noteEn: 'Relates all four sides and both diagonals without needing any interior angle.',
+      trapZh: '误区：右边漏乘系数 2。',
+      trapEn: 'Trap: Omitting the factor of 2 on the right-hand side.'
+    }
+  ];
+
+  /* ==================== AUDIO SYNTH ==================== */
+  let audioCtx = null, muted = false;
+  function playTone(freqs, dur = 0.12, type = 'sine', gainVal = 0.08) {
+    if (muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f, now + idx * 0.07);
+        g.gain.setValueAtTime(gainVal, now + idx * 0.07);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.07 + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now + idx * 0.07); osc.stop(now + idx * 0.07 + dur + 0.02);
+      });
+    } catch (_) {}
+  }
+
+  /* ==================== STATE & PERSISTENCE ==================== */
+  const SAVE_KEY = 'ga_m_g8s2_03_v1';
+  const state = {
+    lang: 'zh', tab: 'campaign', tierFilter: 'ALL',
+    levelIdx: 0, started: false, paused: false,
+    elapsedSec: 0, attempts: 0, hintStep: 0,
+    values: {}, cleared: {}, recentRuns: [],
+    sbMode: 'morph', // 'morph' | 'varignon'
+    sbParams: { a: 8, b: 6, theta: 65, d1: 10, d2: 12, phi: 90 },
+    presetIdx: 0, animT: 0
+  };
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d.cleared) state.cleared = d.cleared;
+      if (Array.isArray(d.recentRuns)) state.recentRuns = d.recentRuns.slice(0, 5);
+      if (typeof d.levelIdx === 'number' && d.levelIdx >= 0 && d.levelIdx < LEVELS.length) state.levelIdx = d.levelIdx;
+      if (d.lang === 'en' || d.lang === 'zh') state.lang = d.lang;
+    } catch (_) {}
+  }
+  function saveState() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        cleared: state.cleared, recentRuns: state.recentRuns.slice(0, 5),
+        levelIdx: state.levelIdx, lang: state.lang
+      }));
+    } catch (_) {}
+  }
+
+  const $ = id => document.getElementById(id);
+  const mainCanvas = $('mainCanvas');
+  const sbCanvas = $('sandboxCanvas');
+
+  function applyI18n() {
+    const dict = I18N[state.lang];
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (dict[k]) el.textContent = dict[k];
+    });
+    $('btnLang').textContent = state.lang === 'zh' ? 'EN' : '中文';
+    renderLevelList(); renderCurrentLevel(false); renderCodex(); renderSandboxControls();
+    drawMain(); drawSandbox();
+  }
+
+  function updateStats() {
+    let stars = 0, cnt = 0;
+    LEVELS.forEach(l => { if (state.cleared[l.id]) { cnt++; stars += state.cleared[l.id].stars; } });
+    $('statStars').textContent = `${stars}/${LEVELS.length * 3}`;
+    $('statCleared').textContent = `${cnt}/${LEVELS.length}`;
+    const h = $('historyList');
+    if (!state.recentRuns.length) {
+      h.innerHTML = `<div class="history-row"><span>${I18N[state.lang].noRuns}</span></div>`;
+    } else {
+      h.innerHTML = state.recentRuns.map(r =>
+        `<div class="history-row"><span>${r.id}</span><span style="color:var(--amber)">${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</span><span>${r.sec}s</span></div>`
+      ).join('');
+    }
+  }
+
+  function renderLevelList() {
+    const list = $('levelList'); list.innerHTML = '';
+    LEVELS.forEach((lvl, idx) => {
+      if (state.tierFilter !== 'ALL' && lvl.tier !== state.tierFilter) return;
+      const rec = state.cleared[lvl.id], stars = rec ? rec.stars : 0;
+      const btn = document.createElement('button');
+      btn.className = 'lvl-item' + (idx === state.levelIdx ? ' active' : '') + (rec ? ' done' : '');
+      btn.innerHTML = `
+        <div class="lvl-meta">
+          <span class="lvl-code">${lvl.id}</span>
+          <span class="lvl-name">${state.lang === 'zh' ? lvl.titleZh : lvl.titleEn}</span>
+        </div>
+        <span class="lvl-stars">${'★'.repeat(stars)}<span class="dim">${'★'.repeat(3 - stars)}</span></span>
+      `;
+      btn.onclick = () => selectLevel(idx);
+      list.appendChild(btn);
+    });
+  }
+
+  function selectLevel(idx, resetVals = true) {
+    state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    state.elapsedSec = 0; state.attempts = 0; state.hintStep = 0;
+    const lvl = LEVELS[state.levelIdx];
+    if (resetVals) {
+      state.values = {};
+      lvl.inputs.forEach(inp => { state.values[inp.key] = inp.def; });
+    }
+    saveState(); renderLevelList(); renderCurrentLevel(true); drawMain();
+  }
+
+  function renderCurrentLevel(resetFeedback) {
+    const lvl = LEVELS[state.levelIdx];
+    const badge = $('lvlBadge');
+    badge.textContent = lvl.id; badge.className = 'badge ' + lvl.tier.toLowerCase();
+    $('lvlTitle').textContent = state.lang === 'zh' ? lvl.titleZh : lvl.titleEn;
+    $('engineTag').textContent = lvl.engine.toUpperCase() + ' ENGINE';
+    $('formulaText').textContent = lvl.formula;
+    $('hudPar').textContent = `Par: 1 ${state.lang === 'zh' ? '试' : 'try'} / ${lvl.parSec}s`;
+    $('attemptLabel').textContent = `${I18N[state.lang].attempts}: ${state.attempts}`;
+    $('promptBox').innerHTML = `<span class="scenario-tag">${state.lang === 'zh' ? lvl.scenarioZh : lvl.scenarioEn}</span>${state.lang === 'zh' ? lvl.promptZh : lvl.promptEn}`;
+    $('btnNext').style.display = state.cleared[lvl.id] && state.levelIdx < LEVELS.length - 1 ? 'block' : 'none';
+
+    const ig = $('inputsGroup'); ig.innerHTML = '';
+    lvl.inputs.forEach(inp => {
+      if (state.values[inp.key] === undefined) state.values[inp.key] = inp.def;
+      const row = document.createElement('div'); row.className = 'input-row';
+      const val = state.values[inp.key];
+      const nudgesHtml = (inp.nudges || []).map(nv =>
+        `<button class="nudge-btn" type="button" data-key="${inp.key}" data-val="${nv}">${nv}</button>`
+      ).join('');
+      row.innerHTML = `
+        <div class="input-head">
+          <label>${state.lang === 'zh' ? inp.labelZh : inp.labelEn}</label>
+          <span class="unit">[${inp.min} .. ${inp.max}]</span>
+        </div>
+        <div class="input-controls">
+          <input type="range" min="${inp.min}" max="${inp.max}" step="${inp.step}" value="${val}">
+          <input type="number" class="num-box" min="${inp.min}" max="${inp.max}" step="${inp.step}" value="${val}">
+        </div>
+        <div class="nudge-row">${nudgesHtml}</div>
+      `;
+      const rng = row.querySelector('input[type=range]'), num = row.querySelector('input[type=number]');
+      const sync = v => {
+        const parsed = parseFloat(v);
+        if (!Number.isNaN(parsed)) { state.values[inp.key] = parsed; rng.value = parsed; num.value = parsed; drawMain(); }
+      };
+      rng.addEventListener('input', e => { sync(e.target.value); playTone([500], 0.03, 'triangle', 0.02); });
+      num.addEventListener('input', e => sync(e.target.value));
+      row.querySelectorAll('.nudge-btn').forEach(b => b.onclick = () => { sync(b.getAttribute('data-val')); playTone([620], 0.04, 'triangle', 0.03); });
+      ig.appendChild(row);
+    });
+    if (resetFeedback) {
+      const fb = $('feedbackBox'); fb.className = 'feedback-box'; fb.textContent = I18N[state.lang].readyMsg;
+    }
+  }
+
+  function submitCurrent() {
+    const lvl = LEVELS[state.levelIdx];
+    state.attempts++;
+    $('attemptLabel').textContent = `${I18N[state.lang].attempts}: ${state.attempts}`;
+    let allOk = true; const misses = [];
+    lvl.inputs.forEach(inp => {
+      const v = Number(state.values[inp.key]);
+      if (Number.isNaN(v) || Math.abs(v - inp.target) > inp.tol) {
+        allOk = false; misses.push(state.lang === 'zh' ? inp.labelZh : inp.labelEn);
+      }
+    });
+    const fb = $('feedbackBox');
+    if (allOk) {
+      const stars = (state.attempts === 1 && state.hintStep === 0 && state.elapsedSec <= lvl.parSec) ? 3
+        : (state.attempts <= 2 && state.hintStep <= 1) ? 2 : 1;
+      const prev = state.cleared[lvl.id];
+      if (!prev || stars > prev.stars || (stars === prev.stars && state.elapsedSec < prev.bestSec)) {
+        state.cleared[lvl.id] = { stars, bestSec: state.elapsedSec };
+      }
+      state.recentRuns.unshift({ id: lvl.id, stars, sec: state.elapsedSec });
+      state.recentRuns = state.recentRuns.slice(0, 5);
+      saveState(); updateStats(); renderLevelList();
+      fb.className = 'feedback-box ok';
+      const msg = state.lang === 'zh'
+        ? `✔ 几何核验通过！获得 ${'★'.repeat(stars)}（用时 ${state.elapsedSec}s，尝试 ${state.attempts} 次）。`
+        : `✔ Verified! Earned ${'★'.repeat(stars)} (${state.elapsedSec}s, ${state.attempts} tries).`;
+      fb.textContent = state.levelIdx === LEVELS.length - 1 ? msg + ' ' + I18N[state.lang].clearedAll : msg;
+      $('btnNext').style.display = state.levelIdx < LEVELS.length - 1 ? 'block' : 'none';
+      playTone(lvl.id === 'L4-4' ? [523, 659, 784, 1046] : [523, 659, 784], 0.16, 'triangle', 0.09);
+      drawMain(); return true;
+    } else {
+      fb.className = 'feedback-box err';
+      const diag = lvl.diagnose ? lvl.diagnose(state.values, state.lang) : null;
+      fb.textContent = diag || (state.lang === 'zh'
+        ? `✘ 未匹配几何精确解（偏差项：${misses.join('、')}）。请观察辅助线或点击「阶梯提示」。`
+        : `✘ Mismatch on: ${misses.join(', ')}. Inspect auxiliary lines or click Hint.`);
+      playTone([210, 175], 0.14, 'sawtooth', 0.06);
+      return false;
+    }
+  }
+
+  function showHint() {
+    const lvl = LEVELS[state.levelIdx];
+    const hints = state.lang === 'zh' ? lvl.hintsZh : lvl.hintsEn;
+    const idx = Math.min(state.hintStep, hints.length - 1);
+    state.hintStep = Math.min(state.hintStep + 1, hints.length);
+    const fb = $('feedbackBox'); fb.className = 'feedback-box hint'; fb.textContent = hints[idx];
+    playTone([440, 554], 0.1, 'sine', 0.05);
+  }
+
+  /* ==================== CANVAS GEOMETRY ENGINE ==================== */
+  function fitCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(320, Math.floor(rect.width)), h = Math.max(220, Math.floor(rect.height));
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function drawBlueprintGrid(ctx, w, h) {
+    ctx.fillStyle = '#050914'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(43,65,110,0.25)'; ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  }
+
+  function drawPoly(ctx, pts, fill, stroke, lw = 2.5) {
+    ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = lw;
+    ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+
+  function drawPt(ctx, p, label, col = '#f8fafc', dx = 8, dy = -6) {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p[0], p[1], 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = 'bold 12px monospace'; ctx.fillText(label, p[0] + dx, p[1] + dy);
+  }
+
+  function drawMain() {
+    const { ctx, w, h } = fitCanvas(mainCanvas);
+    drawBlueprintGrid(ctx, w, h);
+    const lvl = LEVELS[state.levelIdx], vis = lvl.vis, v = state.values;
+    const cx = w * 0.5, cy = h * 0.54;
+
+    if (lvl.engine === 'para') {
+      if (vis.mode === 'coord') {
+        const ox = 80, oy = h - 52, sc = Math.min((w - 140) / 9, (h - 100) / 8);
+        const map = ([x, y]) => [ox + x * sc, oy - y * sc];
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(ox, 36); ctx.lineTo(ox, oy); ctx.lineTo(w - 30, oy); ctx.stroke();
+        const A = map(vis.A), B = map(vis.B), C = map(vis.C), D = map([v.xd || 3, v.yd || 6]);
+        drawPoly(ctx, [A, B, C, D], 'rgba(129,140,248,0.2)', '#818cf8');
+        ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(C[0], C[1]); ctx.moveTo(B[0], B[1]); ctx.lineTo(D[0], D[1]); ctx.stroke();
+        ctx.setLineDash([]);
+        drawPt(ctx, A, 'A(1,2)'); drawPt(ctx, B, 'B(5,2)', '#f8fafc', 6, 14); drawPt(ctx, C, 'C(7,6)');
+        drawPt(ctx, D, `D(${v.xd || 3},${v.yd || 6})`, '#fcd34d', -36, -10);
+        $('liveMetric').textContent = `对角线中点重合: A + C = B + D`;
+      } else {
+        const bw = w * 0.48, bh = h * 0.44, skew = 68;
+        const A = [cx - bw / 2 - skew / 2, cy + bh / 2];
+        const B = [cx + bw / 2 - skew / 2, cy + bh / 2];
+        const C = [cx + bw / 2 + skew / 2, cy - bh / 2];
+        const D = [cx - bw / 2 + skew / 2, cy - bh / 2];
+        drawPoly(ctx, [A, B, C, D], 'rgba(56,189,248,0.16)', '#38bdf8');
+        if (vis.mode === 'diag_bisect' || vis.mode === 'para_law') {
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(C[0], C[1]); ctx.moveTo(B[0], B[1]); ctx.lineTo(D[0], D[1]); ctx.stroke();
+          ctx.setLineDash([]);
+          drawPt(ctx, [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2], 'O', '#fcd34d');
+        } else if (vis.mode === 'bisector') {
+          const E = [B[0] - (B[0] - A[0]) * 0.4, C[1]];
+          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(E[0], E[1]); ctx.stroke();
+          drawPoly(ctx, [A, D, E], 'rgba(16,185,129,0.22)', '#10b981', 2);
+          drawPt(ctx, E, 'E', '#34d399');
+        } else if (vis.mode === 'area_p') {
+          const P = [cx + Math.sin(state.animT) * 32, cy + Math.cos(state.animT * 0.7) * 18];
+          [A, B, C, D].forEach(pt => {
+            ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(P[0], P[1]); ctx.lineTo(pt[0], pt[1]); ctx.stroke();
+          });
+          drawPt(ctx, P, 'P', '#c084fc');
+        }
+        drawPt(ctx, A, 'A', '#f8fafc', -18, 14); drawPt(ctx, B, 'B', '#f8fafc', 6, 14);
+        drawPt(ctx, C, 'C', '#f8fafc', 6, -6); drawPt(ctx, D, 'D', '#f8fafc', -18, -6);
+        $('liveMetric').textContent = `平行四边形动态结构`;
+      }
+    } else if (lvl.engine === 'rect') {
+      const rw = w * 0.52, rh = rw * 0.75;
+      const x0 = cx - rw / 2, y0 = cy - rh / 2;
+      const A = [x0, y0], B = [x0, y0 + rh], C = [x0 + rw, y0 + rh], D = [x0 + rw, y0];
+      drawPoly(ctx, [A, B, C, D], 'rgba(56,189,248,0.15)', '#38bdf8');
+      if (vis.mode === 'fold') {
+        const frac = (v.be || 6.25) / 8;
+        const E = [x0 + rw * frac, y0 + rh];
+        const F = [x0 + rw * (1 - frac), y0];
+        drawPoly(ctx, [D, C, E], 'rgba(16,185,129,0.26)', '#10b981', 2);
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(E[0], E[1]); ctx.lineTo(F[0], F[1]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(D[0], D[1]); ctx.lineTo(E[0], E[1]); ctx.stroke();
+        drawPt(ctx, E, `E (BE=${(v.be || 6.25).toFixed(2)})`, '#34d399', -10, 18);
+      } else if (vis.mode === 'cross_rect') {
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(B[0], B[1]); ctx.lineTo(D[0], D[1]); ctx.stroke();
+        const E = [x0 + rw * 0.25, y0], F = [x0 + rw * 0.75, y0 + rh];
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(E[0], E[1]); ctx.lineTo(F[0], F[1]); ctx.stroke();
+        drawPt(ctx, E, 'E', '#34d399'); drawPt(ctx, F, 'F', '#34d399', 6, 16);
+      } else if (vis.mode === 'dual_perp') {
+        ctx.strokeStyle = '#64748b'; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(C[0], C[1]); ctx.moveTo(B[0], B[1]); ctx.lineTo(D[0], D[1]); ctx.stroke();
+        ctx.setLineDash([]);
+        const t = 0.2 + 0.6 * (0.5 + 0.5 * Math.sin(state.animT));
+        const P = [x0 + rw * t, y0];
+        drawPt(ctx, P, 'P(动点)', '#fcd34d', -18, -10);
+        // Perpendiculars visually towards diagonals
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(P[0], P[1]); ctx.lineTo(P[0] - 24, P[1] + 32);
+        ctx.moveTo(P[0], P[1]); ctx.lineTo(P[0] + 24, P[1] + 32); ctx.stroke();
+      } else {
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(C[0], C[1]); ctx.moveTo(B[0], B[1]); ctx.lineTo(D[0], D[1]); ctx.stroke();
+        drawPt(ctx, [cx, cy], 'O', '#fcd34d');
+      }
+      drawPt(ctx, A, 'A', '#f8fafc', -16, -6); drawPt(ctx, B, 'B', '#f8fafc', -16, 14);
+      drawPt(ctx, C, 'C', '#f8fafc', 6, 14); drawPt(ctx, D, 'D', '#f8fafc', 6, -6);
+      $('liveMetric').textContent = `矩形 AB=6, BC=8, 对角线=10`;
+    } else if (lvl.engine === 'rhombus') {
+      if (vis.mode === 'shortest') {
+        const s = Math.min(w * 0.44, h * 0.66), x0 = cx - s / 2, y0 = cy - s / 2;
+        const A = [x0, y0 + s], B = [x0 + s, y0 + s], C = [x0 + s, y0], D = [x0, y0];
+        drawPoly(ctx, [A, B, C, D], 'rgba(129,140,248,0.16)', '#818cf8');
+        ctx.strokeStyle = '#64748b'; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(C[0], C[1]); ctx.stroke(); ctx.setLineDash([]);
+        const M = [x0 + s * 0.75, y0 + s];
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(D[0], D[1]); ctx.lineTo(M[0], M[1]); ctx.stroke();
+        drawPt(ctx, M, 'M(AM=6)', '#34d399', -14, 18);
+        drawPt(ctx, A, 'A', '#f8fafc', -16, 14); drawPt(ctx, B, 'B', '#f8fafc', 6, 14);
+        drawPt(ctx, C, 'C', '#f8fafc', 6, -6); drawPt(ctx, D, 'D(B对称点)', '#fcd34d', -24, -10);
+        $('liveMetric').textContent = `拉直折线: PM + PB = PM + PD ≥ MD`;
+      } else {
+        const rx = w * 0.30, ry = h * 0.34;
+        const A = [cx, cy - ry], B = [cx + rx, cy], C = [cx, cy + ry], D = [cx - rx, cy];
+        drawPoly(ctx, [A, B, C, D], 'rgba(16,185,129,0.18)', '#10b981');
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(C[0], C[1]); ctx.moveTo(D[0], D[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#fcd34d'; ctx.strokeRect(cx, cy - 12, 12, 12);
+        drawPt(ctx, A, 'A'); drawPt(ctx, B, 'B'); drawPt(ctx, C, 'C', '#f8fafc', 6, 14); drawPt(ctx, D, 'D', '#f8fafc', -18, 4);
+        $('liveMetric').textContent = `菱形对角线正交: S = ½ d₁d₂ = a·h`;
+      }
+    } else if (lvl.engine === 'square') {
+      const s = Math.min(w * 0.46, h * 0.68), x0 = cx - s / 2, y0 = cy - s / 2;
+      const A = [x0, y0], B = [x0, y0 + s], C = [x0 + s, y0 + s], D = [x0 + s, y0];
+      if (vis.mode === 'varignon') {
+        const P1 = [cx, y0 - 10], P2 = [cx + s * 0.72, cy], P3 = [cx, y0 + s + 10], P4 = [cx - s * 0.62, cy];
+        drawPoly(ctx, [P1, P2, P3, P4], 'rgba(56,189,248,0.12)', '#38bdf8');
+        const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+        const E = mid(P1, P2), F = mid(P2, P3), G = mid(P3, P4), H = mid(P4, P1);
+        drawPoly(ctx, [E, F, G, H], 'rgba(16,185,129,0.28)', '#10b981', 2.5);
+        ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(P1[0], P1[1]); ctx.lineTo(P3[0], P3[1]); ctx.moveTo(P2[0], P2[1]); ctx.lineTo(P4[0], P4[1]); ctx.stroke();
+        ctx.setLineDash([]);
+        drawPt(ctx, E, 'E', '#34d399'); drawPt(ctx, F, 'F', '#34d399'); drawPt(ctx, G, 'G', '#34d399'); drawPt(ctx, H, 'H', '#34d399');
+        $('liveMetric').textContent = `AC ⊥ BD ⇒ 中点四边形 EFGH 为矩形 (面积=50%)`;
+      } else if (vis.mode === 'gougu') {
+        drawPoly(ctx, [A, B, C, D], 'rgba(129,140,248,0.18)', '#818cf8');
+        const k = 5 / 13;
+        const I1 = [x0 + s * (1 - k), y0 + s * k], I2 = [x0 + s * (1 - k), y0 + s * (1 - k)], I3 = [x0 + s * k, y0 + s * (1 - k)], I4 = [x0 + s * k, y0 + s * k];
+        drawPoly(ctx, [I1, I2, I3, I4], 'rgba(245,158,11,0.34)', '#f59e0b', 2);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(A[0], A[1]); ctx.lineTo(I1[0], I1[1]); ctx.moveTo(D[0], D[1]); ctx.lineTo(I2[0], I2[1]);
+        ctx.moveTo(C[0], C[1]); ctx.lineTo(I3[0], I3[1]); ctx.moveTo(B[0], B[1]); ctx.lineTo(I4[0], I4[1]);
+        ctx.stroke();
+        ctx.fillStyle = '#fde68a'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('S小=(b-a)²', cx, cy + 4); ctx.textAlign = 'left';
+        $('liveMetric').textContent = `赵爽弦图: a=5, b=12, c=13`;
+      } else if (vis.mode === 'half45') {
+        drawPoly(ctx, [A, B, C, D], 'rgba(129,140,248,0.16)', '#818cf8');
+        const E = [x0 + s * (2 / 6), y0 + s], F = [x0 + s, y0 + s * (3 / 6)];
+        drawPoly(ctx, [A, E, F], 'rgba(16,185,129,0.28)', '#10b981', 2.5);
+        drawPt(ctx, A, 'A(∠EAF=45°)', '#fcd34d', -24, -10);
+        drawPt(ctx, E, 'E(BE=2)', '#34d399', -10, 18); drawPt(ctx, F, 'F(DF=3)', '#34d399', 8, 4);
+        $('liveMetric').textContent = `45° 半角模型: EF = BE + DF`;
+      } else if (vis.mode === 'boss_cross') {
+        drawPoly(ctx, [A, B, C, D], 'rgba(129,140,248,0.16)', '#818cf8');
+        const E = [x0 + s * (6 / 8), y0 + s], F = [x0 + s, y0 + s * (6 / 8)];
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(F[0], F[1]); ctx.stroke();
+        ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(D[0], D[1]); ctx.lineTo(E[0], E[1]); ctx.stroke();
+        drawPt(ctx, A, 'A', '#f8fafc', -16, -6); drawPt(ctx, B, 'B', '#f8fafc', -16, 14);
+        drawPt(ctx, C, 'C', '#f8fafc', 6, 14); drawPt(ctx, D, 'D', '#f8fafc', 6, -6);
+        drawPt(ctx, E, 'E(BE=6)', '#fda4af', -14, 18); drawPt(ctx, F, 'F(DF=6)', '#34d399', 8, 4);
+        $('liveMetric').textContent = `BOSS 十字架: AF ⊥ DE ⇒ △ABE ≅ △DAF`;
+      } else {
+        drawPoly(ctx, [A, B, C, D], 'rgba(56,189,248,0.18)', '#38bdf8');
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(C[0], C[1]); ctx.moveTo(B[0], B[1]); ctx.lineTo(D[0], D[1]); ctx.stroke();
+        $('liveMetric').textContent = `正方形面积: S = a² = ½ d²`;
+      }
+    }
+  }
+
+  /* ==================== SANDBOX ==================== */
+  function renderSandboxControls() {
+    const box = $('sbInputs'); box.innerHTML = '';
+    const p = state.sbParams;
+    const defs = state.sbMode === 'morph' ? [
+      { key: 'a', labelZh: '底边长 a', labelEn: 'Base a', min: 4, max: 12, step: 0.5 },
+      { key: 'b', labelZh: '斜边长 b', labelEn: 'Side b', min: 4, max: 12, step: 0.5 },
+      { key: 'theta', labelZh: '内角 θ (°)', labelEn: 'Angle θ (°)', min: 30, max: 150, step: 5 }
+    ] : [
+      { key: 'd1', labelZh: '原对角线 AC', labelEn: 'Diagonal AC', min: 4, max: 16, step: 1 },
+      { key: 'd2', labelZh: '原对角线 BD', labelEn: 'Diagonal BD', min: 4, max: 16, step: 1 },
+      { key: 'phi', labelZh: '对角线夹角 φ (°)', labelEn: 'Diag Angle φ (°)', min: 30, max: 150, step: 5 }
+    ];
+    defs.forEach(d => {
+      const row = document.createElement('div'); row.className = 'input-row';
+      row.innerHTML = `
+        <div class="input-head"><label>${state.lang === 'zh' ? d.labelZh : d.labelEn}</label><span class="unit">${p[d.key]}</span></div>
+        <div class="input-controls"><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${p[d.key]}"></div>
+      `;
+      const rng = row.querySelector('input'), unit = row.querySelector('.unit');
+      rng.addEventListener('input', e => { p[d.key] = parseFloat(e.target.value); unit.textContent = p[d.key]; drawSandbox(); });
+      box.appendChild(row);
+    });
+  }
+
+  function drawSandbox() {
+    if (state.tab !== 'sandbox') return;
+    const { ctx, w, h } = fitCanvas(sbCanvas);
+    drawBlueprintGrid(ctx, w, h);
+    const p = state.sbParams, cx = w * 0.5, cy = h * 0.54;
+    if (state.sbMode === 'morph') {
+      const rad = p.theta * Math.PI / 180;
+      const sc = 18;
+      const dx = p.b * Math.cos(rad) * sc, dy = p.b * Math.sin(rad) * sc;
+      const aw = p.a * sc;
+      const A = [cx - (aw + dx) / 2, cy + dy / 2];
+      const B = [A[0] + aw, A[1]];
+      const C = [B[0] + dx, B[1] - dy];
+      const D = [A[0] + dx, A[1] - dy];
+      drawPoly(ctx, [A, B, C, D], 'rgba(129,140,248,0.24)', '#818cf8', 2.5);
+      ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(C[0], C[1]); ctx.moveTo(B[0], B[1]); ctx.lineTo(D[0], D[1]); ctx.stroke();
+      ctx.setLineDash([]);
+      const eqSide = Math.abs(p.a - p.b) < 0.05, rightAng = Math.abs(p.theta - 90) < 0.5;
+      const kind = (eqSide && rightAng) ? '正方形 Square' : rightAng ? '矩形 Rectangle' : eqSide ? '菱形 Rhombus' : '一般平行四边形 Parallelogram';
+      const d1 = Math.sqrt(p.a * p.a + p.b * p.b + 2 * p.a * p.b * Math.cos(rad));
+      const d2 = Math.sqrt(p.a * p.a + p.b * p.b - 2 * p.a * p.b * Math.cos(rad));
+      const area = p.a * p.b * Math.sin(rad);
+      $('sbFormula').innerHTML = `<span>形态判定：<strong>${kind}</strong></span><span>S = ${area.toFixed(1)} | d₁²+d₂² = ${(d1 * d1 + d2 * d2).toFixed(1)} = 2(a²+b²)</span>`;
+      $('sbReadout').textContent = `对角线 d₁=${d1.toFixed(2)}, d₂=${d2.toFixed(2)}。调节 a=b 观察对角线垂直（菱形），调节 θ=90° 观察对角线相等（矩形）！`;
+    } else {
+      const rad = p.phi * Math.PI / 180, sc = 13;
+      const A = [cx - p.d1 * sc / 2, cy], C = [cx + p.d1 * sc / 2, cy];
+      const B = [cx + Math.cos(rad) * p.d2 * sc / 2, cy - Math.sin(rad) * p.d2 * sc / 2];
+      const D = [cx - Math.cos(rad) * p.d2 * sc / 2, cy + Math.sin(rad) * p.d2 * sc / 2];
+      drawPoly(ctx, [A, B, C, D], 'rgba(56,189,248,0.14)', '#38bdf8');
+      const mid = (u, v) => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2];
+      drawPoly(ctx, [mid(A, B), mid(B, C), mid(C, D), mid(D, A)], 'rgba(16,185,129,0.34)', '#10b981', 2.5);
+      const eqD = Math.abs(p.d1 - p.d2) < 0.1, perp = Math.abs(p.phi - 90) < 0.5;
+      const kind = (eqD && perp) ? '正方形 Square' : perp ? '矩形 Rectangle' : eqD ? '菱形 Rhombus' : '平行四边形 Parallelogram';
+      const sOuter = 0.5 * p.d1 * p.d2 * Math.sin(rad);
+      $('sbFormula').innerHTML = `<span>中点四边形：<strong>${kind}</strong></span><span>原面积=${sOuter.toFixed(1)} | 中点面积=${(sOuter / 2).toFixed(1)} (恒占 50.0%)</span>`;
+      $('sbReadout').textContent = `无论怎样改变 AC、BD 与夹角 φ，绿色中点四边形的面积永远严格等于蓝色原四边形的 50%！`;
+    }
+  }
+
+  function renderCodex() {
+    $('codexGrid').innerHTML = CODEX.map(c => `
+      <article class="codex-card">
+        <h3>${state.lang === 'zh' ? c.titleZh : c.titleEn}</h3>
+        <div class="codex-formula">${c.formula}</div>
+        <p class="codex-note">${state.lang === 'zh' ? c.noteZh : c.noteEn}</p>
+        <div class="codex-trap">${state.lang === 'zh' ? c.trapZh : c.trapEn}</div>
+      </article>
+    `).join('');
+  }
+
+  /* ==================== EVENTS & ANIMATION ==================== */
+  function setTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll('.nav-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+    $('viewCampaign').style.display = tab === 'campaign' ? 'grid' : 'none';
+    $('viewSandbox').classList.toggle('active', tab === 'sandbox');
+    $('viewCodex').classList.toggle('active', tab === 'codex');
+    if (tab === 'campaign') drawMain();
+    if (tab === 'sandbox') { renderSandboxControls(); drawSandbox(); }
+  }
+
+  document.querySelectorAll('.nav-tabs .tab-btn').forEach(b => b.onclick = () => setTab(b.getAttribute('data-tab')));
+  document.querySelectorAll('.tier-pill').forEach(p => {
+    p.onclick = () => {
+      state.tierFilter = p.getAttribute('data-tier');
+      document.querySelectorAll('.tier-pill').forEach(x => x.classList.toggle('active', x === p));
+      renderLevelList();
+    };
+  });
+  $('btnSubmit').onclick = submitCurrent;
+  $('btnHint').onclick = showHint;
+  $('btnRetry').onclick = () => selectLevel(state.levelIdx, true);
+  $('btnNext').onclick = () => { if (state.levelIdx < LEVELS.length - 1) selectLevel(state.levelIdx + 1, true); };
+  $('btnStartGame').onclick = () => { state.started = true; $('startOverlay').classList.add('hidden'); playTone([440, 554, 659], 0.12, 'triangle', 0.06); drawMain(); };
+  $('btnPause').onclick = () => { state.paused = !state.paused; $('pauseOverlay').classList.toggle('hidden', !state.paused); };
+  $('btnResume').onclick = () => { state.paused = false; $('pauseOverlay').classList.add('hidden'); };
+  $('btnMute').onclick = () => { muted = !muted; $('btnMute').textContent = muted ? '🔇' : '🔊'; };
+  $('btnLang').onclick = () => { state.lang = state.lang === 'zh' ? 'en' : 'zh'; saveState(); applyI18n(); };
+  $('btnClearSave').onclick = () => {
+    if (confirm(I18N[state.lang].confirmClear)) {
+      localStorage.removeItem(SAVE_KEY); state.cleared = {}; state.recentRuns = []; state.levelIdx = 0;
+      updateStats(); selectLevel(0, true);
+    }
+  };
+  $('sbModeMorph').onclick = () => { state.sbMode = 'morph'; $('sbModeMorph').classList.add('active'); $('sbModeVarignon').classList.remove('active'); renderSandboxControls(); drawSandbox(); };
+  $('sbModeVarignon').onclick = () => { state.sbMode = 'varignon'; $('sbModeVarignon').classList.add('active'); $('sbModeMorph').classList.remove('active'); renderSandboxControls(); drawSandbox(); };
+  $('sbPresetBtn').onclick = () => {
+    const presets = [
+      { a: 10, b: 6, theta: 90, d1: 10, d2: 14, phi: 90 },
+      { a: 8, b: 8, theta: 60, d1: 12, d2: 12, phi: 60 },
+      { a: 8, b: 8, theta: 90, d1: 12, d2: 12, phi: 90 }
+    ];
+    state.presetIdx = (state.presetIdx + 1) % presets.length;
+    Object.assign(state.sbParams, presets[state.presetIdx]);
+    renderSandboxControls(); drawSandbox(); playTone([520, 660], 0.08, 'triangle', 0.05);
+  };
+  $('sbResetBtn').onclick = () => {
+    state.sbParams = { a: 8, b: 6, theta: 65, d1: 10, d2: 12, phi: 90 };
+    renderSandboxControls(); drawSandbox();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (!state.started) return;
+    if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('btnPause').click(); }
+    else if (e.key === 'Enter' && state.tab === 'campaign' && !state.paused) submitCurrent();
+    else if ((e.key === 'h' || e.key === 'H') && document.activeElement.tagName !== 'INPUT') showHint();
+    else if ((e.key === 'r' || e.key === 'R') && document.activeElement.tagName !== 'INPUT') selectLevel(state.levelIdx, true);
+  });
+  window.addEventListener('resize', () => { drawMain(); drawSandbox(); });
+
+  setInterval(() => {
+    if (state.started && !state.paused && state.tab === 'campaign') {
+      state.elapsedSec++;
+      $('hudTimer').textContent = `${String(Math.floor(state.elapsedSec / 60)).padStart(2, '0')}:${String(state.elapsedSec % 60).padStart(2, '0')}`;
+    }
+  }, 1000);
+
+  function animate() {
+    state.animT += 0.025;
+    if (state.tab === 'campaign') drawMain();
+    requestAnimationFrame(animate);
+  }
+
+  /* ==================== DETERMINISTIC AGENT CONTRACT ==================== */
+  window.__GA__ = {
+    version: '1.0',
+    gameId: 'm-g8s2-03',
+    levelCount: LEVELS.length,
+    hasSandbox: true,
+    hasAutoSave: true,
+    getState() {
+      const lvl = LEVELS[state.levelIdx];
+      return {
+        gameId: 'm-g8s2-03', tab: state.tab, levelIndex: state.levelIdx,
+        levelId: lvl.id, tier: lvl.tier, engine: lvl.engine,
+        values: { ...state.values }, attempts: state.attempts, elapsedSec: state.elapsedSec,
+        clearedCount: Object.keys(state.cleared).length,
+        totalStars: Object.values(state.cleared).reduce((s, r) => s + r.stars, 0)
+      };
+    },
+    selectLevel(idx) { selectLevel(idx, true); return this.getState(); },
+    setMode(tab) { setTab(tab); return this.getState(); },
+    step(action) {
+      if (!state.started) { state.started = true; $('startOverlay').classList.add('hidden'); }
+      if (action && action.values) { Object.assign(state.values, action.values); renderCurrentLevel(false); drawMain(); }
+      if (action && action.submit) { const ok = submitCurrent(); return { ok, state: this.getState() }; }
+      return { ok: true, state: this.getState() };
+    },
+    submitAnswer(vals) {
+      if (vals) Object.assign(state.values, vals);
+      renderCurrentLevel(false); drawMain();
+      const ok = submitCurrent();
+      return { ok, state: this.getState() };
+    },
+    reset() { selectLevel(0, true); return this.getState(); }
+  };
+  window.__GA_READY__ = true;
+
+  loadSave(); updateStats(); applyI18n(); selectLevel(state.levelIdx, true);
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

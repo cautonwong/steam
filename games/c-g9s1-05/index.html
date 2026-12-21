@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>碳火炉心与灭火指挥部：燃烧三角、CO/CO₂ 转化与还原工坊</title>
+<style>
+:root{
+  --bg:#120d0a; --panel:#1e1612; --panel2:#2a1f19; --border:#4a3529;
+  --text:#f1ece7; --muted:#b8a69a; --amber:#fbbf24; --orange:#f97316;
+  --emerald:#34d399; --cyan:#38bdf8; --rose:#fb7185; --violet:#c084fc;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:radial-gradient(circle at 22% 0%,#301b12 0%,#120d0a 66%);
+  color:var(--text); min-height:100vh; display:flex; flex-direction:column; overflow-x:hidden;
+}
+header{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  padding:10px 16px; background:rgba(30,22,18,.94); border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:20; backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand a{
+  color:var(--amber); text-decoration:none; font-size:13px; padding:5px 10px;
+  border:1px solid rgba(251,191,36,.35); border-radius:8px; background:rgba(251,191,36,.08);
+}
+.brand a:hover{background:rgba(251,191,36,.18);}
+.brand h1{font-size:16px;font-weight:700;letter-spacing:.3px;}
+.brand .sub{font-size:11px;color:var(--muted);}
+.top-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+button{
+  font-family:inherit; cursor:pointer; border:1px solid var(--border);
+  background:var(--panel2); color:var(--text); border-radius:8px;
+  padding:6px 11px; font-size:13px; transition:all .15s ease;
+}
+button:hover:not(:disabled){border-color:var(--amber);background:#362820;}
+button:disabled{opacity:.42;cursor:not-allowed;}
+button.primary{background:linear-gradient(135deg,#ea580c,#f59e0b);border-color:#fbbf24;color:#1c1108;font-weight:700;}
+button.warn{background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.45);color:var(--amber);}
+button.danger{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.45);color:var(--rose);}
+button.active-tab{background:rgba(249,115,22,.22);border-color:var(--orange);color:#fed7aa;font-weight:600;}
+
+.hud-bar{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding:8px 16px; background:rgba(20,14,11,.82); border-bottom:1px solid rgba(74,53,41,.7);
+  font-size:13px;
+}
+.hud-group{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--panel);
+}
+.badge.L1{color:#34d399;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1);}
+.badge.L2{color:#38bdf8;border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.1);}
+.badge.L3{color:#fbbf24;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1);}
+.badge.L4{color:#fb7185;border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.1);}
+
+main{
+  flex:1; display:grid; grid-template-columns:1.38fr 1fr; gap:14px;
+  padding:14px 16px; max-width:1420px; width:100%; margin:0 auto;
+}
+@media(max-width:960px){main{grid-template-columns:1fr;}}
+
+.card{
+  background:rgba(30,22,18,.92); border:1px solid var(--border); border-radius:14px;
+  padding:14px; display:flex; flex-direction:column; gap:12px;
+  box-shadow:0 12px 30px rgba(0,0,0,.4);
+}
+.canvas-wrap{
+  position:relative; width:100%; aspect-ratio:16/11; min-height:320px;
+  background:#0c0806; border:1px solid var(--border); border-radius:12px; overflow:hidden;
+}
+canvas{width:100%;height:100%;display:block;touch-action:none;}
+
+.mission-box{
+  background:rgba(42,31,25,.84); border-left:3px solid var(--orange);
+  border-radius:8px; padding:10px 12px; font-size:13.5px; line-height:1.55;
+}
+.mission-box .title{font-weight:700;color:#fff;margin-bottom:4px;font-size:15px;}
+
+.controls-area{display:flex;flex-direction:column;gap:10px;}
+.slider-row{
+  display:flex;flex-direction:column;gap:6px;background:rgba(18,13,10,.7);
+  border:1px solid var(--border);border-radius:10px;padding:10px 12px;
+}
+.slider-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;}
+.slider-head .val{font-family:ui-monospace,monospace;font-weight:700;color:var(--amber);font-size:15px;}
+input[type=range]{width:100%;accent-color:var(--orange);height:6px;cursor:pointer;}
+.btn-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+.btn-grid button{padding:10px 8px;font-weight:600;}
+.pipe-slots{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:4px;}
+.pipe-slot{
+  flex:1; min-width:95px; padding:8px; border-radius:8px; text-align:center;
+  border:1px dashed var(--amber); background:rgba(18,13,10,.75); font-size:12.5px; font-weight:600;
+}
+
+.diag-panel{
+  background:#110c09; border:1px solid var(--border); border-radius:10px;
+  padding:10px 12px; font-size:12.5px; line-height:1.5;
+}
+.diag-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed rgba(74,53,41,.6);}
+.diag-row:last-child{border-bottom:none;}
+
+.feedback-banner{
+  padding:9px 12px; border-radius:10px; font-size:13px; line-height:1.45; display:none;
+}
+.feedback-banner.show{display:block;}
+.feedback-banner.ok{background:rgba(52,211,153,.14);border:1px solid var(--emerald);color:#a7f3d0;}
+.feedback-banner.err{background:rgba(251,113,133,.14);border:1px solid var(--rose);color:#fecdd3;}
+.feedback-banner.hint{background:rgba(251,191,36,.13);border:1px solid var(--amber);color:#fde68a;}
+
+.action-row{display:flex;gap:8px;flex-wrap:wrap;}
+.action-row button{flex:1;min-width:95px;padding:9px 12px;}
+
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(8,5,4,.84);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;z-index:50;padding:16px;
+}
+.modal-backdrop.open{display:flex;}
+.modal{
+  background:var(--panel);border:1px solid var(--border);border-radius:16px;
+  max-width:740px;width:100%;max-height:88vh;overflow-y:auto;padding:20px;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:14px;
+}
+.modal h2{font-size:20px;color:#fff;}
+.level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;}
+.lvl-card{
+  padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);
+  text-align:left;display:flex;flex-direction:column;gap:4px;
+}
+.lvl-card.current{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange);}
+.lvl-card.cleared{border-color:rgba(52,211,153,.5);}
+.lvl-card .l-top{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);}
+.lvl-card .l-name{font-size:12.5px;font-weight:600;color:#fff;}
+.stars{color:var(--amber);letter-spacing:1px;}
+
+.codex-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;}
+.codex-item{
+  padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);font-size:12.5px;
+}
+.codex-item.locked{opacity:.45;filter:grayscale(.7);}
+.codex-item .c-formula{font-family:ui-monospace,monospace;color:var(--amber);font-weight:700;margin:4px 0;}
+.history-list{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px;}
+.history-item{
+  display:flex;justify-content:space-between;padding:5px 8px;border-radius:6px;background:rgba(18,13,10,.7);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a href="../../index.html" id="backLink">← 返回知识图谱</a>
+    <div>
+      <h1 id="gameTitle">碳火炉心与灭火指挥部</h1>
+      <div class="sub" id="gameSub">燃烧三角 · 着火点铁律 · CO/CO₂ 转化计量 · 除杂管路工坊</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnCampaign" class="active-tab" onclick="setMode('campaign')">🎯 18关战役</button>
+    <button id="btnSandbox" onclick="setMode('sandbox')">🧪 自由沙盒</button>
+    <button id="btnLevels" onclick="openModal('levelsModal')">🗺 选关</button>
+    <button id="btnCodex" onclick="openModal('codexModal')">📜 定律库</button>
+    <button id="btnPause" onclick="openModal('pauseModal')">⏸ 暂停</button>
+    <button id="btnMute" onclick="toggleMute()">🔊</button>
+    <button id="btnLang" onclick="toggleLang()">EN</button>
+  </div>
+</header>
+
+<div class="hud-bar">
+  <div class="hud-group">
+    <span class="badge L1" id="tierBadge">L1 基础</span>
+    <strong id="hudLevel">第 1 / 18 关</strong>
+    <span id="hudModeTag" style="color:var(--muted)">模式：燃烧三角与灭火</span>
+  </div>
+  <div class="hud-group">
+    <span id="hudSteps">操作步数：0 (三星 ≤ 2)</span>
+    <span id="hudStars" class="stars">★ 0 / 54</span>
+  </div>
+</div>
+
+<main>
+  <section class="card">
+    <div class="canvas-wrap">
+      <canvas id="mainCanvas" width="760" height="520"></canvas>
+    </div>
+    <div class="diag-panel" id="diagPanel"></div>
+  </section>
+
+  <section class="card">
+    <div class="mission-box">
+      <div class="title" id="missionTitle">加载中...</div>
+      <div id="missionDesc"></div>
+      <div id="missionExtra"></div>
+    </div>
+
+    <div class="controls-area" id="controlsArea"></div>
+    <div class="feedback-banner" id="feedbackBanner"></div>
+
+    <div class="action-row" id="campaignActions">
+      <button class="primary" id="btnVerify" onclick="verifyLevel()">✅ 提交验证 (Enter)</button>
+      <button class="warn" id="btnHint" onclick="showNextHint()">💡 提示 (H)</button>
+      <button id="btnReset" onclick="resetLevel()">↺ 重置 (R)</button>
+    </div>
+
+    <div class="diag-panel">
+      <div style="font-weight:600;margin-bottom:6px;color:var(--amber)" id="recentTitle">最近 5 次结算记录</div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Start Modal -->
+<div class="modal-backdrop open" id="startModal">
+  <div class="modal">
+    <h2>碳火炉心与灭火指挥部 · 化学深度工坊</h2>
+    <p style="color:var(--muted);font-size:14px;line-height:1.65;">
+      围绕九年级上册化学《碳和碳的氧化物与燃烧》，构建三套真实化学模拟引擎：<strong>燃烧三角与着火点控温台</strong>（直观体现油锅浇水沸溅爆燃、釜底抽薪与着火点不可降低铁律）、<strong>碳氧定量转化与还原炉</strong>（实时计算 $C/O_2$ 比值生成 $\mathrm{CO_2/CO}$、高炉炼铁与质量守恒）、以及<strong>串联试剂鉴别除杂管路</strong>。
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;font-size:12.5px;">
+      <div class="codex-item"><strong style="color:var(--emerald)">L1 基础 (5关)</strong><br>白磷自燃、降温灭蜡烛、充分/不充分燃烧、石灰水验 CO₂</div>
+      <div class="codex-item"><strong style="color:var(--cyan)">L2 进阶 (5关)</strong><br>油锅灭火禁忌、森林隔离带、质量守恒、CO₂+C 还原、双气鉴别</div>
+      <div class="codex-item"><strong style="color:var(--amber)">L3 强基 (4关)</strong><br>混合燃烧配比、CO 炼铁、除杂干燥顺序、白磷水下封存</div>
+      <div class="codex-item"><strong style="color:var(--rose)">L4 BOSS (4关)</strong><br>质量比 11:28 反推、碳还原 CuO、碳酸可逆验证、高炉联产 BOSS</div>
+    </div>
+    <div class="action-row">
+      <button class="primary" onclick="closeModal('startModal');playSfx('click');">🚀 开始 / 继续挑战</button>
+      <button onclick="closeModal('startModal');setMode('sandbox');">🧪 进入自由沙盒</button>
+    </div>
+  </div>
+</div>
+
+<!-- Level Select Modal -->
+<div class="modal-backdrop" id="levelsModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>选择关卡 (18 关战役)</h2>
+      <button onclick="closeModal('levelsModal')">✕</button>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+    <div class="action-row">
+      <button class="danger" onclick="clearAllProgress()">🗑 清空本地存档</button>
+      <button onclick="closeModal('levelsModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Codex Modal -->
+<div class="modal-backdrop" id="codexModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>燃烧与碳化学定律图鉴 (8 条)</h2>
+      <button onclick="closeModal('codexModal')">✕</button>
+    </div>
+    <div class="codex-list" id="codexList"></div>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="modal-backdrop" id="pauseModal">
+  <div class="modal" style="max-width:460px;">
+    <h2>游戏已暂停</h2>
+    <p style="color:var(--muted);font-size:13.5px;">进度与星级已自动保存至本地存储。</p>
+    <div class="action-row">
+      <button class="primary" onclick="closeModal('pauseModal')">▶ 继续</button>
+      <button onclick="closeModal('pauseModal');resetLevel();">↺ 重置本关</button>
+      <button onclick="closeModal('pauseModal');openModal('levelsModal');">🗺 选关</button>
+    </div>
+  </div>
+</div>
+
+<!-- Victory Modal -->
+<div class="modal-backdrop" id="winModal">
+  <div class="modal" style="max-width:520px;">
+    <h2 id="winTitle">🎉 关卡通过！</h2>
+    <div id="winStars" class="stars" style="font-size:28px;">★★★</div>
+    <p id="winSummary" style="font-size:14px;line-height:1.6;"></p>
+    <div id="winTheorem" class="mission-box" style="display:none;"></div>
+    <div class="action-row">
+      <button class="primary" id="btnNextLevel" onclick="nextLevel()">下一关 →</button>
+      <button onclick="closeModal('winModal');resetLevel();">重玩刷三星</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================
+// 1. i18n
+// ============================================================
+let lang = 'zh';
+const I18N = {
+  zh: {
+    back: '← 返回知识图谱', title: '碳火炉心与灭火指挥部',
+    sub: '燃烧三角 · 着火点铁律 · CO/CO₂ 转化计量 · 除杂管路工坊',
+    campaign: '🎯 18关战役', sandbox: '🧪 自由沙盒', levels: '🗺 选关', codex: '📜 定律库', pause: '⏸ 暂停',
+    verify: '✅ 提交验证 (Enter)', hint: '💡 提示 (H)', reset: '↺ 重置 (R)',
+    recent: '最近 5 次结算记录', noRecent: '暂无通关记录，完成任意关卡后自动写入。',
+    lvlFmt: (i,n) => `第 ${i} / ${n} 关`,
+    stepFmt: (s,p) => `操作步数：${s} (三星 ≤ ${p})`,
+    modeFire: '模式：燃烧三角与灭火指挥', modeStoich: '模式：碳氧计量与还原炉', modePipe: '模式：气体鉴别与除杂管路', modeSand: '模式：自由沙盒实验室',
+    tierNames: { L1:'L1 基础', L2:'L2 进阶', L3:'L3 强基', L4:'L4 BOSS' },
+    sandStoich: '碳氧定量转化炉沙盒', sandFire: '燃烧三角与灭火沙盒'
+  },
+  en: {
+    back: '← Back to Graph', title: 'Carbon Furnace & Fire Command',
+    sub: 'Fire Triangle · Ignition Temp · CO/CO₂ Stoichiometry · Gas Pipeline',
+    campaign: '🎯 18-Level Campaign', sandbox: '🧪 Sandbox', levels: '🗺 Levels', codex: '📜 Laws', pause: '⏸ Pause',
+    verify: '✅ Verify (Enter)', hint: '💡 Hint (H)', reset: '↺ Reset (R)',
+    recent: 'Recent 5 Cleared Runs', noRecent: 'No cleared runs yet.',
+    lvlFmt: (i,n) => `Level ${i} / ${n}`,
+    stepFmt: (s,p) => `Steps: ${s} (3★ ≤ ${p})`,
+    modeFire: 'Mode: Fire Triangle', modeStoich: 'Mode: Stoichiometry Furnace', modePipe: 'Mode: Gas Reagent Pipeline', modeSand: 'Mode: Free Sandbox',
+    tierNames: { L1:'L1 Basic', L2:'L2 Variant', L3:'L3 Deep', L4:'L4 BOSS' },
+    sandStoich: 'Carbon-O₂ Stoichiometry Lab', sandFire: 'Fire Triangle Lab'
+  }
+};
+const T = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v; };
+
+// ============================================================
+// 2. Web Audio SFX
+// ============================================================
+let muted = false, audioCtx = null;
+function playSfx(type) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    if (type === 'click') {
+      o.type = 'sine'; o.frequency.setValueAtTime(500, now); o.frequency.exponentialRampToValueAtTime(660, now + 0.05);
+      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      o.start(now); o.stop(now + 0.06);
+    } else if (type === 'err') {
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(170, now); o.frequency.linearRampToValueAtTime(115, now + 0.18);
+      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      o.start(now); o.stop(now + 0.2);
+    } else if (type === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        const os = audioCtx.createOscillator(), ga = audioCtx.createGain();
+        os.type = 'triangle'; os.frequency.setValueAtTime(f, now + idx * 0.075);
+        ga.gain.setValueAtTime(0.1, now + idx * 0.075); ga.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.24);
+        os.connect(ga); ga.connect(audioCtx.destination);
+        os.start(now + idx * 0.075); os.stop(now + idx * 0.075 + 0.25);
+      });
+    }
+  } catch (e) {}
+}
+
+// ============================================================
+// 3. Exact Stoichiometry Engine
+// ============================================================
+function burnCarbon(nC, nO2) {
+  let nCO2 = 0, nCO = 0, remC = 0, remO2 = 0;
+  if (nO2 <= 0.5 * nC) {
+    nCO = 2.0 * nO2;
+    remC = nC - nCO;
+  } else if (nO2 < nC) {
+    nCO2 = 2.0 * nO2 - nC;
+    nCO = 2.0 * (nC - nO2);
+  } else {
+    nCO2 = nC;
+    remO2 = nO2 - nC;
+  }
+  const mIn = 12 * nC + 32 * nO2;
+  const mOut = 44 * nCO2 + 28 * nCO + 12 * remC + 32 * remO2;
+  return { nCO2, nCO, remC, remO2, mIn, mOut };
+}
+
+// Reagent Pipeline Definitions
+const REAGENTS = {
+  limewater: { zh: '澄清石灰水 Ca(OH)₂', en: 'Limewater Ca(OH)₂', effect: 'CO₂ 使石灰水变浑浊 (生成 CaCO₃↓)' },
+  cuo_heat:  { zh: '灼热氧化铜 CuO (△)', en: 'Heated CuO', effect: 'CO 还原 CuO，黑粉变红铜并生成 CO₂' },
+  naoh:      { zh: '浓氢氧化钠 NaOH', en: 'Conc. NaOH', effect: '强力吸收除去 CO₂，不吸收 CO' },
+  h2so4:     { zh: '浓硫酸 H₂SO₄ (干燥)', en: 'Conc. H₂SO₄', effect: '吸收气体中混入的水蒸气 H₂O' },
+  litmus:    { zh: '紫色石蕊试液', en: 'Purple Litmus', effect: 'CO₂ 溶于水生成 H₂CO₃ 使石蕊变红' },
+  heater:    { zh: '加热脱气室 (△)', en: 'Heater Chamber', effect: 'H₂CO₃ 受热分解，红色溶液褪回紫色' },
+  water:     { zh: '蒸馏水洗气瓶', en: 'Water Trap', effect: '微溶 CO₂，不能用于彻底除杂' }
+};
+
+// ============================================================
+// 4. Unlockable Chemistry Laws (8)
+// ============================================================
+const THEOREMS = [
+  { id: 1, unlockAt: 1, zh: '燃烧三要素与着火点铁律', en: 'Fire Triangle & Ignition Point', formula: '燃烧 ⇔ 可燃物 ∧ O₂ ∧ T ≥ T_着火点', desc: '灭火只需破坏三要素之一；降温只能降低物质温度 T，着火点是物质固有属性绝不会降低！' },
+  { id: 2, unlockAt: 3, zh: '碳充分燃烧与不充分燃烧', en: 'Complete vs Incomplete Combustion', formula: 'O₂足量: C+O₂→CO₂  |  O₂不足: 2C+O₂→2CO', desc: '当 n(O₂)/n(C) ≥ 1 时全产 CO₂；≤ 0.5 时全产有毒 CO；介于 0.5~1 之间则同时生成两种气体。' },
+  { id: 3, unlockAt: 5, zh: 'CO₂ 的特征检验', en: 'Limewater Test for CO₂', formula: 'CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O', desc: '澄清石灰水变浑浊是实验室检验二氧化碳的专属特征现象。' },
+  { id: 4, unlockAt: 6, zh: '油锅灭火安全禁忌', en: 'Grease Fire Safety', formula: '油锅起火 → 盖锅盖隔氧 (严禁泼水!)', desc: '油密度小于水且沸点高，泼水会使水瞬间汽化将热油炸溅出来，引发更大火势。' },
+  { id: 5, unlockAt: 8, zh: '化学反应质量守恒定律', en: 'Law of Mass Conservation', formula: 'm(C) + m(O₂) = m(产物) + m(剩余)', desc: '无论充分燃烧还是不充分燃烧，参加反应的反应物总质量严格等于生成物总质量。' },
+  { id: 6, unlockAt: 9, zh: '高温碳还原二氧化碳', en: 'Boudouard Reduction', formula: 'CO₂ + C —(高温)→ 2CO', desc: '这是一个吸热反应，也是煤炉底层生成 CO₂、中层炽热炭还原出 CO 产生蓝色火焰的原因。' },
+  { id: 7, unlockAt: 12, zh: '一氧化碳还原金属氧化物', en: 'CO Reduction of Fe₂O₃', formula: '3CO + Fe₂O₃ —(高温)→ 2Fe + 3CO₂', desc: '工业高炉炼铁的核心原理，1 mol Fe₂O₃ 恰好消耗 3 mol CO 生成 2 mol 金属铁。' },
+  { id: 8, unlockAt: 13, zh: '气体除杂与干燥先后顺序', en: 'Purify Before Drying', formula: '先除杂 (NaOH) → 后干燥 (浓 H₂SO₄)', desc: '水溶液洗气会带出新水蒸气，因此除杂装置必须放在浓硫酸干燥装置之前！' }
+];
+
+// ============================================================
+// 5. 18 Python-Verified Levels (L1:5, L2:5, L3:4, L4:4)
+// ============================================================
+const LEVELS = [
+  // --- L1 (5) ---
+  {
+    id: 1, tier: 'L1', mode: 'fire', par: 2,
+    zhTitle: '点燃白磷：认识着火点', enTitle: 'Ignite White Phosphorus',
+    zhDesc: '白磷着火点极低（T_着火点 = 40°C），当前环境 O₂ = 21%。调节温度 T 至 ≥ 40°C 且保持 O₂ ≥ 15% 即可点燃！',
+    enDesc: 'White phosphorus ignites at 40°C (O₂ = 21%). Raise T to ≥ 40°C while keeping O₂ ≥ 15% to ignite!',
+    fuelName: '白磷 (P)', Tig: 40, init: { fuel: 100, O2: 21, T: 20, waterBoil: false },
+    sliders: [{ k: 'T', lbl: '环境温度 T (°C)', min: 0, max: 120, step: 10 }],
+    check: (st) => st.fuel > 0 && st.O2 >= 15 && st.T >= 40,
+    hints: ['燃烧必须同时满足可燃物、氧气充足以及温度达到或高于着火点 T_ig。', '将温度滑块向右拉到 40°C 或以上即可点燃！'],
+    theoremId: 1
+  },
+  {
+    id: 2, tier: 'L1', mode: 'fire', par: 2,
+    zhTitle: '降温灭蜡烛：着火点不变', enTitle: 'Cool Candle Flame',
+    zhDesc: '蜡烛正在燃烧（T = 300°C, T_着火点 = 250°C）。点击【喷水/吹冷降温】将温度降至 T ≤ 200°C 灭火（注意右侧 T_ig 始终固定 250°C）。',
+    enDesc: 'Candle burning at 300°C (T_ig = 250°C). Cool it down to T ≤ 200°C to extinguish without altering T_ig!',
+    fuelName: '蜡烛 (石蜡)', Tig: 250, init: { fuel: 100, O2: 21, T: 300, waterBoil: false },
+    actions: ['cool', 'smother'],
+    check: (st) => st.T <= 200,
+    hints: ['灭火原理是降低温度到着火点以下，而不是“降低着火点”。', '点击【降温】按钮把温度降到 200°C 或更低。']
+  },
+  {
+    id: 3, tier: 'L1', mode: 'stoich', kind: 'burn', par: 3,
+    zhTitle: '碳充分燃烧制 CO₂', enTitle: 'Complete Combustion to CO₂',
+    zhDesc: '炉内投入炭粉 n(C) = 2.0 mol。调节供氧量 n(O₂) ∈ [0, 4.0] mol，使产物恰好全部为 **2.0 mol CO₂**（零 CO、零剩余 O₂）！',
+    enDesc: 'Charge n(C) = 2.0 mol. Tune n(O₂) so products are EXACTLY 2.0 mol CO₂ with zero CO and zero leftover O₂!',
+    nC: 2.0, init: { nO2: 0.5 },
+    sliders: [{ k: 'nO2', lbl: '供氧量 n(O₂) (mol)', min: 0, max: 4.0, step: 0.5 }],
+    check: (st) => { const r = burnCarbon(2, st.nO2); return Math.abs(r.nCO2 - 2) < 1e-6 && r.nCO === 0 && r.remO2 === 0; },
+    hints: ['充分燃烧反应：C + O₂ → CO₂，1 mol 碳恰好消耗 1 mol 氧气。', '将 n(O₂) 调至 2.0 mol！'],
+    theoremId: 2
+  },
+  {
+    id: 4, tier: 'L1', mode: 'stoich', kind: 'burn', par: 3,
+    zhTitle: '供氧不足：CO 中毒预警', enTitle: 'Incomplete Combustion (CO)',
+    zhDesc: '炉内同样有 n(C) = 2.0 mol。调节供氧量 n(O₂)，模拟炭火缺氧燃烧生成 **2.0 mol CO**（零 CO₂、零剩余 C/O₂）！',
+    enDesc: 'With n(C) = 2.0 mol, tune n(O₂) so ALL carbon converts strictly into 2.0 mol CO!',
+    nC: 2.0, init: { nO2: 2.5 },
+    sliders: [{ k: 'nO2', lbl: '供氧量 n(O₂) (mol)', min: 0, max: 4.0, step: 0.5 }],
+    check: (st) => { const r = burnCarbon(2, st.nO2); return Math.abs(r.nCO - 2) < 1e-6 && r.nCO2 === 0 && r.remC === 0; },
+    hints: ['不充分燃烧：2C + O₂ → 2CO，只需充分燃烧一半的氧气。', '将 n(O₂) 调至 1.0 mol！']
+  },
+  {
+    id: 5, tier: 'L1', mode: 'pipe', par: 2,
+    zhTitle: 'CO₂ 特征检验', enTitle: 'CO₂ Limewater Test',
+    zhDesc: '待测气体含有 CO₂。从下方试剂中选择 1 个反应室放入管路，出现专属浑浊现象确认 CO₂！',
+    enDesc: 'Pick 1 reagent chamber to confirm CO₂ with its signature cloudy precipitate.',
+    slots: 1, targetSeq: ['limewater'], options: ['limewater', 'h2so4', 'cuo_heat', 'water'],
+    init: { seq: [] },
+    hints: ['二氧化碳能使澄清石灰水变浑浊，生成不溶于水的白色 CaCO₃ 沉淀。', '点击【澄清石灰水 Ca(OH)₂】！'],
+    theoremId: 3
+  },
+
+  // --- L2 (5) ---
+  {
+    id: 6, tier: 'L2', mode: 'fire', par: 2,
+    zhTitle: '油锅起火灭火禁忌', enTitle: 'Grease Fire Safety',
+    zhDesc: '厨房油锅着火（T = 360°C, T_着火点 = 300°C）！本关【严禁浇水】（水会沉入油底瞬间汽化沸溅爆燃）。请选择正确方法将 O₂ 降至 ≤ 10% 灭火！',
+    enDesc: 'Grease fire at 360°C! DO NOT pour water (causes boil-over explosion). Cut O₂ to ≤ 10% safely!',
+    fuelName: '热食用油 (Oil)', Tig: 300, isOil: true, init: { fuel: 100, O2: 21, T: 360, waterBoil: false },
+    actions: ['water_ban', 'smother'],
+    check: (st) => st.O2 <= 10 && !st.waterBoil,
+    hints: ['油锅起火切忌浇水，应立即盖上锅盖或使用 CO₂ 灭火器隔绝空气。', '点击【盖盖 / CO₂ 隔氧】将 O₂ 降至 ≤ 10%！'],
+    theoremId: 4
+  },
+  {
+    id: 7, tier: 'L2', mode: 'fire', par: 2,
+    zhTitle: '森林火灾“隔离带”', enTitle: 'Wildfire Firebreak',
+    zhDesc: '山林大火蔓延（T = 500°C, O₂ = 21%），无法全面降温或隔氧！请使用【釜底抽薪（清空燃料）】将可燃物降至 0 切断火链。',
+    enDesc: 'Wildfire raging where cooling/smothering is impossible. Clear fuel to 0 to create a firebreak!',
+    fuelName: '干枯松林', Tig: 320, init: { fuel: 100, O2: 21, T: 500, waterBoil: false },
+    actions: ['remove_fuel'],
+    check: (st) => st.fuel === 0,
+    hints: ['“釜底抽薪”是指移走可燃物，直接拆除燃烧三角的燃料一角。', '点击【釜底抽薪 / 移除燃料】将燃料降至 0%！']
+  },
+  {
+    id: 8, tier: 'L2', mode: 'stoich', kind: 'burn', par: 3,
+    zhTitle: '过量供氧与质量守恒', enTitle: 'Excess O₂ & Mass Conservation',
+    zhDesc: '投入 n(C) = 3.0 mol（质量 36 g）。调节 n(O₂) 使反应后【总质量严格等于 164 g】（提示：产物含 3 mol CO₂ 与 1 mol 剩余 O₂）。',
+    enDesc: 'With n(C) = 3.0 mol (36 g), tune n(O₂) so total post-reaction mass equals EXACTLY 164 g!',
+    nC: 3.0, init: { nO2: 2.0 },
+    sliders: [{ k: 'nO2', lbl: '供氧量 n(O₂) (mol)', min: 0, max: 6.0, step: 0.5 }],
+    check: (st) => Math.abs(burnCarbon(3, st.nO2).mOut - 164) < 1e-6,
+    hints: ['依据质量守恒：m(C) + m(O₂) = 164 g，即 36 + 32·n(O₂) = 164。', '解得 n(O₂) = 128 / 32 = 4.0 mol（反应生成 132 g CO₂，剩余 32 g O₂）。'],
+    theoremId: 5
+  },
+  {
+    id: 9, tier: 'L2', mode: 'stoich', kind: 'boudouard', par: 3,
+    zhTitle: '高温 CO₂ + C 还原制 CO', enTitle: 'Boudouard Reduction',
+    zhDesc: '吸热反应：CO₂ + C —(高温)→ 2CO。炉内已有 n(CO₂) = 2.0 mol，调节投入碳粉 n(C)，将其全部恰好还原为 **4.0 mol CO**（无剩余碳粉）！',
+    enDesc: 'CO₂ + C → 2CO. With 2.0 mol CO₂, tune n(C) to convert ALL CO₂ into 4.0 mol CO with zero excess carbon!',
+    nCO2_in: 2.0, init: { nC: 0.5 },
+    sliders: [{ k: 'nC', lbl: '投入碳粉 n(C) (mol)', min: 0, max: 4.0, step: 0.5 }],
+    check: (st) => Math.abs(st.nC - 2.0) < 1e-6,
+    hints: ['1 mol CO₂ 恰好与 1 mol 炽热碳粉反应生成 2 mol CO。', '将 n(C) 调至 2.0 mol！'],
+    theoremId: 6
+  },
+  {
+    id: 10, tier: 'L2', mode: 'pipe', par: 3,
+    zhTitle: 'CO 与 CO₂ 双气鉴别管路', enTitle: 'Identify CO₂ then CO',
+    zhDesc: '未知混气含 CO₂ 与 CO。依次串联 2 个反应室：① 先检出 CO₂；② 再利用还原性检出 CO（防止先反应 CO 生成新 CO₂ 干扰原判定！）。',
+    enDesc: 'Gas mix contains CO₂ and CO. Chain 2 chambers in order: (1) detect CO₂ first, (2) then detect CO via CuO!',
+    slots: 2, targetSeq: ['limewater', 'cuo_heat'], options: ['limewater', 'cuo_heat', 'naoh', 'h2so4'],
+    init: { seq: [] },
+    hints: ['如果先通过灼热 CuO，CO 会被氧化成 CO₂ 干扰后续检验！', '正确顺序：【澄清石灰水 Ca(OH)₂】→【灼热氧化铜 CuO】。']
+  },
+
+  // --- L3 (4) ---
+  {
+    id: 11, tier: 'L3', mode: 'stoich', kind: 'burn', par: 3,
+    zhTitle: '混合燃烧精准配比', enTitle: 'Balanced CO/CO₂ Mix',
+    zhDesc: '炉内有 n(C) = 4.0 mol。精确调节供氧量 n(O₂)，使碳与氧气双双耗尽，且产物同时满足 **n(CO₂) = 2.0 mol** 与 **n(CO) = 2.0 mol**！',
+    enDesc: 'With n(C) = 4.0 mol, tune n(O₂) so products are EXACTLY 2.0 mol CO₂ and 2.0 mol CO (zero leftovers)!',
+    nC: 4.0, init: { nO2: 1.5 },
+    sliders: [{ k: 'nO2', lbl: '供氧量 n(O₂) (mol)', min: 0, max: 6.0, step: 0.5 }],
+    check: (st) => { const r = burnCarbon(4, st.nO2); return Math.abs(r.nCO2 - 2) < 1e-6 && Math.abs(r.nCO - 2) < 1e-6; },
+    hints: ['2 mol CO₂ 需要 2 mol O₂；2 mol CO 需要 1 mol O₂。', '总需氧量 n(O₂) = 2 + 1 = 3.0 mol！']
+  },
+  {
+    id: 12, tier: 'L3', mode: 'stoich', kind: 'blast', par: 3,
+    zhTitle: '高炉炼铁：CO 还原 Fe₂O₃', enTitle: 'Blast Furnace Fe₂O₃',
+    zhDesc: '核心方程式：3CO + Fe₂O₃ —(高温)→ 2Fe + 3CO₂。现有 1.0 mol 赤铁矿 Fe₂O₃，精确调节通入的 CO，恰好还原出 **2.0 mol Fe** 且零 CO 浪费！',
+    enDesc: '3CO + Fe₂O₃ → 2Fe + 3CO₂. Tune n(CO) to reduce 1.0 mol Fe₂O₃ into EXACTLY 2.0 mol Fe with zero waste!',
+    nFe2O3: 1.0, init: { nCO: 1.0 },
+    sliders: [{ k: 'nCO', lbl: '通入一氧化碳 n(CO) (mol)', min: 0, max: 5.0, step: 0.5 }],
+    check: (st) => Math.abs(st.nCO - 3.0) < 1e-6,
+    hints: ['根据化学计量数，1 mol Fe₂O₃ 中的 3 个氧原子需要 3 mol CO 夺取。', '将 n(CO) 调至 3.0 mol！'],
+    theoremId: 7
+  },
+  {
+    id: 13, tier: 'L3', mode: 'pipe', par: 3,
+    zhTitle: '除杂与干燥严格顺序', enTitle: 'Purify CO Before Drying',
+    zhDesc: '粗 CO 中混有 CO₂ 与水蒸气。按顺序串联 2 个洗气瓶，最终收集到【纯净且干燥的 CO】！（切勿倒置顺序！）',
+    enDesc: 'Crude CO contains CO₂ and H₂O vapor. Order 2 bottles to collect PURE, DRY CO!',
+    slots: 2, targetSeq: ['naoh', 'h2so4'], options: ['naoh', 'h2so4', 'limewater', 'cuo_heat'],
+    init: { seq: [] },
+    hints: ['浓 NaOH 水溶液能彻底吸收 CO₂，但会让气体重新带出水蒸气。', '必须【先除杂后干燥】：【浓 NaOH】→【浓硫酸 H₂SO₄】！'],
+    theoremId: 8
+  },
+  {
+    id: 14, tier: 'L3', mode: 'fire', par: 2,
+    zhTitle: '白磷水下封存防自燃', enTitle: 'Store White Phosphorus',
+    zhDesc: '夏季实验室室温 T = 45°C（已超过白磷着火点 40°C！）。在不改变室温的前提下，选择【隔绝氧气】将 O₂ 降至 0% 防止自燃。',
+    enDesc: 'Room temp is 45°C (above T_ig = 40°C). Prevent spontaneous ignition by sealing O₂ down to 0%!',
+    fuelName: '白磷块 (P)', Tig: 40, init: { fuel: 100, O2: 21, T: 45, waterBoil: false },
+    actions: ['smother_zero'],
+    check: (st) => st.O2 === 0,
+    hints: ['白磷不溶于水且密度大于水，浸入冷水中即可彻底隔绝空气中的氧气。', '点击【水下封存隔氧】使 O₂ = 0%！']
+  },
+
+  // --- L4 BOSS (4) ---
+  {
+    id: 15, tier: 'L4', mode: 'stoich', kind: 'burn', par: 4,
+    zhTitle: '奥赛反推：m(CO₂):m(CO) = 11:28', enTitle: 'Mass Ratio 11:28 Puzzle',
+    zhDesc: '投入 n(C) = 5.0 mol 与氧气恰好完全反应（零 C、零 O₂ 剩余）。调节 n(O₂)，使产物气体精确满足质量比 **m(CO₂) : m(CO) = 11 : 28**！',
+    enDesc: 'With n(C) = 5.0 mol, tune n(O₂) so m(CO₂) : m(CO) equals EXACTLY 11 : 28 (zero leftover C/O₂)!',
+    nC: 5.0, init: { nO2: 4.5 },
+    sliders: [{ k: 'nO2', lbl: '供氧量 n(O₂) (mol)', min: 2.5, max: 5.0, step: 0.5 }],
+    check: (st) => {
+      const r = burnCarbon(5, st.nO2);
+      if (r.nCO2 <= 0 || r.nCO <= 0) return false;
+      return Math.abs((44 * r.nCO2) / (28 * r.nCO) - (11 / 28)) < 1e-6;
+    },
+    hints: ['把质量比化为物质的量比：(44·nCO₂) : (28·nCO) = 11 : 28 ⇒ n(CO₂) : n(CO) = 1 : 4！', '结合 nCO₂ + nCO = 5 得 1 mol CO₂ 与 4 mol CO ⇒ n(O₂) = 1 + 2 = 3.0 mol！']
+  },
+  {
+    id: 16, tier: 'L4', mode: 'stoich', kind: 'cuo_c', par: 3,
+    zhTitle: '木炭还原氧化铜定量配比', enTitle: 'Carbon Reduces CuO',
+    zhDesc: '高温反应：C + 2CuO —(高温)→ 2Cu + CO₂。炉内有 4.0 mol 黑色 CuO，精确调节投入木炭 n(C) 恰好生成 **4.0 mol 亮红色铜**（344 g 严格守恒）。',
+    enDesc: 'C + 2CuO → 2Cu + CO₂. Tune n(C) to reduce 4.0 mol CuO into EXACTLY 4.0 mol Cu (344 g conserved)!',
+    nCuO: 4.0, init: { nC: 0.5 },
+    sliders: [{ k: 'nC', lbl: '木炭投料 n(C) (mol)', min: 0, max: 4.0, step: 0.5 }],
+    check: (st) => Math.abs(st.nC - 2.0) < 1e-6,
+    hints: ['每个碳原子可以夺取 2 个 CuO 中的氧原子生成 1 个 CO₂。', '4.0 mol CuO 恰好需要 n(C) = 2.0 mol！']
+  },
+  {
+    id: 17, tier: 'L4', mode: 'pipe', par: 4,
+    zhTitle: '碳酸生成与受热可逆链', enTitle: 'Carbonic Acid Reversible Chain',
+    zhDesc: '按顺序串联 3 个反应室，完整演示 CO₂ 的经典实验链：① 遇水显酸性变红 → ② 加热分解褪回紫色 → ③ 最终变浑浊检验！',
+    enDesc: 'Chain 3 chambers in order: (1) acidify litmus red → (2) heat to revert purple → (3) precipitate limewater!',
+    slots: 3, targetSeq: ['litmus', 'heater', 'limewater'], options: ['litmus', 'heater', 'limewater', 'naoh'],
+    init: { seq: [] },
+    hints: ['先通入【紫色石蕊试液】变红（生成 H₂CO₃），再经【加热脱气室】分解回紫色。', '最后通入【澄清石灰水 Ca(OH)₂】变浑浊！']
+  },
+  {
+    id: 18, tier: 'L4', mode: 'stoich', kind: 'boss', par: 4,
+    zhTitle: '终极 BOSS：高炉联产碳平衡', enTitle: 'FINAL BOSS: Coupled Furnace',
+    zhDesc: '联产任务：第一炉投入 n(C) = 5.0 mol 炭粉，调节供氧 n(O₂)，要求：① 炭与氧零剩余；② 产出恰好 **3.0 mol CO** 送入高炉将 1.0 mol Fe₂O₃ 全部炼出 **2.0 mol 纯铁 (112 g)**！',
+    enDesc: 'Coupled smelter: burn n(C)=5.0 mol with tuned n(O₂) for ZERO leftover C/O₂ and EXACTLY 3.0 mol CO to yield 2.0 mol Fe!',
+    nC: 5.0, init: { nO2: 2.0 },
+    sliders: [{ k: 'nO2', lbl: '第一炉供氧量 n(O₂) (mol)', min: 2.0, max: 5.5, step: 0.5 }],
+    check: (st) => {
+      const r = burnCarbon(5, st.nO2);
+      return Math.abs(r.nCO - 3.0) < 1e-6 && Math.abs(r.nCO2 - 2.0) < 1e-6 && r.remC === 0 && r.remO2 === 0;
+    },
+    hints: ['5 mol C 生成 3 mol CO，说明剩余 2 mol C 必须完全燃烧为 2 mol CO₂。', '总需氧 n(O₂) = 2×1 + 3×0.5 = 3.5 mol！']
+  }
+];
+
+// ============================================================
+// 5. Persistence & State
+// ============================================================
+const SAVE_KEY = 'steam_ga_c_g9s1_05_v1';
+let save = { currentIdx: 0, stars: {}, recentRuns: [] };
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      save.currentIdx = Math.min(LEVELS.length - 1, Math.max(0, p.currentIdx || 0));
+      save.stars = p.stars || {};
+      save.recentRuns = Array.isArray(p.recentRuns) ? p.recentRuns.slice(0, 5) : [];
+    }
+  } catch (e) {}
+}
+function persistSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+
+let appMode = 'campaign', sandboxSub = 'stoich';
+let curIdx = 0, steps = 0, hintStage = 0;
+let st = {};
+let sandStoich = { nC: 4.0, nO2: 3.0 };
+let sandFire = { fuel: 100, O2: 21, T: 260, Tig: 240 };
+
+// ============================================================
+// 6. Canvas Renderer
+// ============================================================
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+
+function draw() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0c0806'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(74,53,41,0.2)'; ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  if (appMode === 'sandbox') {
+    if (sandboxSub === 'stoich') drawStoichBurn(sandStoich.nC, sandStoich.nO2, false);
+    else drawFireScene('自由可燃物', sandFire.Tig, sandFire.fuel, sandFire.O2, sandFire.T, false, false);
+    return;
+  }
+  const lvl = LEVELS[curIdx];
+  if (lvl.mode === 'fire') drawFireScene(lvl.fuelName, lvl.Tig, st.fuel, st.O2, st.T, !!lvl.isOil, !!st.waterBoil);
+  else if (lvl.mode === 'stoich') {
+    if (lvl.kind === 'burn' || lvl.kind === 'boss') drawStoichBurn(lvl.nC, st.nO2, lvl.kind === 'boss');
+    else if (lvl.kind === 'boudouard') drawSimpleReaction('CO₂ + C —(高温)→ 2CO', 'CO₂ 2.0 mol', `C ${st.nC.toFixed(1)} mol`, `CO ${(Math.min(2, st.nC) * 2).toFixed(1)} mol`, st.nC === 2);
+    else if (lvl.kind === 'blast') drawSimpleReaction('3CO + Fe₂O₃ → 2Fe + 3CO₂', 'Fe₂O₃ 1.0 mol', `CO ${st.nCO.toFixed(1)} mol`, `Fe ${(Math.min(1, st.nCO/3)*2).toFixed(2)} mol`, st.nCO === 3);
+    else if (lvl.kind === 'cuo_c') drawSimpleReaction('C + 2CuO → 2Cu + CO₂', 'CuO 4.0 mol', `C ${st.nC.toFixed(1)} mol`, `Cu ${(Math.min(2, st.nC)*2).toFixed(1)} mol`, st.nC === 2);
+  } else if (lvl.mode === 'pipe') {
+    drawPipelineScene(lvl);
+  }
+}
+
+function drawFireScene(fuelName, Tig, fuel, O2, Temp, isOil, waterBoil) {
+  const burning = fuel > 0 && O2 >= 15 && Temp >= Tig;
+  // Triangle vertices
+  const pTop = [220, 95], pLeft = [95, 315], pRight = [345, 315];
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = fuel > 0 ? '#f97316' : '#475569';
+  ctx.beginPath(); ctx.moveTo(pLeft[0], pLeft[1]); ctx.lineTo(pRight[0], pRight[1]); ctx.stroke();
+  ctx.strokeStyle = O2 >= 15 ? '#38bdf8' : '#475569';
+  ctx.beginPath(); ctx.moveTo(pTop[0], pTop[1]); ctx.lineTo(pRight[0], pRight[1]); ctx.stroke();
+  ctx.strokeStyle = Temp >= Tig ? '#fb7185' : '#475569';
+  ctx.beginPath(); ctx.moveTo(pTop[0], pTop[1]); ctx.lineTo(pLeft[0], pLeft[1]); ctx.stroke();
+
+  // Center flame icon
+  ctx.textAlign = 'center';
+  ctx.font = burning ? 'bold 64px sans-serif' : 'bold 48px sans-serif';
+  ctx.fillText(waterBoil ? '💥' : (burning ? '🔥' : '💨'), 220, 255);
+  ctx.fillStyle = burning ? '#fbbf24' : '#34d399'; ctx.font = 'bold 15px sans-serif';
+  ctx.fillText(waterBoil ? '危险！油锅泼水沸溅爆燃！' : (burning ? '燃烧进行中' : '已安全熄灭 / 未点燃'), 220, 355);
+
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(`可燃物 ${fuel}%`, 220, 336);
+  ctx.fillText(`O₂ ${O2}% (≥15%)`, 320, 195);
+  ctx.fillText(`T=${Temp}°C`, 115, 195);
+  ctx.textAlign = 'left';
+
+  // Right status card
+  ctx.fillStyle = 'rgba(30,22,18,0.9)'; ctx.strokeStyle = '#4a3529'; ctx.lineWidth = 1.6;
+  ctx.fillRect(420, 76, 304, 340); ctx.strokeRect(420, 76, 304, 340);
+  ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 14px sans-serif'; ctx.fillText(`物质：${fuelName}`, 442, 114);
+  ctx.fillStyle = '#cbd5e1'; ctx.font = '13.5px ui-monospace,monospace';
+  ctx.fillText(`着火点 T_ig = ${Tig} °C (固定不变!)`, 442, 152);
+  ctx.fillStyle = Temp >= Tig ? '#fb7185' : '#34d399';
+  ctx.fillText(`当前温度 T  = ${Temp} °C`, 442, 190);
+  ctx.fillStyle = O2 >= 15 ? '#38bdf8' : '#34d399';
+  ctx.fillText(`氧气浓度 O₂ = ${O2} %`, 442, 228);
+  ctx.fillStyle = fuel > 0 ? '#f97316' : '#34d399';
+  ctx.fillText(`剩余燃料    = ${fuel} %`, 442, 266);
+
+  // Bar comparison T vs Tig
+  ctx.fillStyle = '#334155'; ctx.fillRect(442, 315, 250, 22);
+  ctx.fillStyle = Temp >= Tig ? '#fb7185' : '#38bdf8';
+  ctx.fillRect(442, 315, Math.min(250, (Temp / 600) * 250), 22);
+  const tigX = 442 + Math.min(250, (Tig / 600) * 250);
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(tigX, 305); ctx.lineTo(tigX, 347); ctx.stroke();
+  ctx.fillStyle = '#fde68a'; ctx.font = '11px ui-monospace,monospace'; ctx.fillText('T_ig', tigX - 14, 362);
+}
+
+function drawStoichBurn(nC, nO2, isBoss) {
+  const r = burnCarbon(nC, nO2);
+  // Header
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 15px ui-monospace,monospace';
+  ctx.fillText(`投料：n(C) = ${nC.toFixed(1)} mol  +  n(O₂) = ${nO2.toFixed(1)} mol   |   比值 n(O₂)/n(C) = ${(nO2/nC).toFixed(2)}`, 34, 38);
+
+  // Stacked Product Bars
+  const bars = [
+    { lbl: 'CO₂ (无毒)', val: r.nCO2, col: '#34d399' },
+    { lbl: 'CO (剧毒!)', val: r.nCO, col: '#fb7185' },
+    { lbl: '剩余炭 C', val: r.remC, col: '#94a3b8' },
+    { lbl: '剩余 O₂', val: r.remO2, col: '#38bdf8' }
+  ];
+  const bx0 = 60, byBase = 310, maxH = 190, maxMol = Math.max(5, nC, nO2);
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(bx0 - 15, byBase); ctx.lineTo(445, byBase); ctx.stroke();
+
+  bars.forEach((b, i) => {
+    const x = bx0 + i * 96, h = (b.val / maxMol) * maxH;
+    ctx.fillStyle = b.col;
+    ctx.fillRect(x, byBase - h, 56, Math.max(2, h));
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px ui-monospace,monospace';
+    ctx.fillText(`${b.val.toFixed(1)}`, x + 28, byBase - h - 8);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '12px sans-serif';
+    ctx.fillText(b.lbl, x + 28, byBase + 22);
+  });
+  ctx.textAlign = 'left';
+
+  // Right Mass Conservation & Boss Card
+  ctx.fillStyle = 'rgba(30,22,18,0.92)'; ctx.strokeStyle = '#4a3529';
+  ctx.fillRect(475, 84, 250, 260); ctx.strokeRect(475, 84, 250, 260);
+  ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('质量守恒实时天平', 494, 118);
+  ctx.fillStyle = '#e2e8f0'; ctx.font = '13px ui-monospace,monospace';
+  ctx.fillText(`反应前总质量: ${r.mIn.toFixed(0)} g`, 494, 158);
+  ctx.fillText(`反应后总质量: ${r.mOut.toFixed(0)} g`, 494, 190);
+  if (r.nCO2 > 0 && r.nCO > 0) {
+    const mCO2 = 44 * r.nCO2, mCO = 28 * r.nCO;
+    ctx.fillStyle = '#c084fc';
+    ctx.fillText(`m(CO₂):m(CO) = ${mCO2.toFixed(0)}:${mCO.toFixed(0)}`, 494, 232);
+  }
+  if (isBoss) {
+    const fe = (r.nCO / 3) * 2;
+    ctx.fillStyle = '#34d399';
+    ctx.fillText(`→ 联产炼铁 Fe: ${fe.toFixed(2)} mol`, 494, 276);
+    ctx.fillText(`(目标: 2.00 mol / 112 g)`, 494, 304);
+  }
+  ctx.fillStyle = '#cbd5e1'; ctx.font = '12.5px sans-serif';
+  ctx.fillText(nO2 >= nC ? '当前状态：充分燃烧区间 (CO₂ 为主)' : (nO2 <= 0.5 * nC ? '当前状态：严重缺氧区间 (产生 CO!)' : '当前状态：混合燃烧区间 (CO₂ + CO 并存)'), 60, 410);
+}
+
+function drawSimpleReaction(eq, in1, in2, out1, ok) {
+  ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 20px ui-monospace,monospace'; ctx.textAlign = 'center';
+  ctx.fillText(eq, 380, 96);
+  const drawBox = (x, title, val, col) => {
+    ctx.fillStyle = col + '28'; ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+    ctx.fillRect(x - 95, 175, 190, 120); ctx.strokeRect(x - 95, 175, 190, 120);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '13px sans-serif'; ctx.fillText(title, x, 212);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 22px ui-monospace,monospace'; ctx.fillText(val, x, 258);
+  };
+  drawBox(160, '定量输入', in1, '#38bdf8');
+  drawBox(380, '当前投料', in2, '#f97316');
+  drawBox(600, '目标产物', out1, ok ? '#34d399' : '#fb7185');
+  ctx.fillStyle = ok ? '#34d399' : '#fbbf24'; ctx.font = 'bold 16px sans-serif';
+  ctx.fillText(ok ? '● 化学计量恰好完全反应，零原料浪费！' : '调整右侧滑块以实现恰好完全反应', 380, 385);
+  ctx.textAlign = 'left';
+}
+
+function drawPipelineScene(lvl) {
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 15px sans-serif';
+  ctx.fillText(`串联试剂反应管路（共 ${lvl.slots} 级槽位）`, 42, 46);
+  const startX = 110, y = 220, gap = 200;
+  // Gas inlet arrow
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(30, y); ctx.lineTo(startX + (lvl.slots - 1) * gap + 140, y); ctx.stroke();
+  ctx.fillStyle = '#fde68a'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('混气入口 →', 24, y - 22);
+
+  for (let i = 0; i < lvl.slots; i++) {
+    const x = startX + i * gap;
+    const key = st.seq[i];
+    const rg = key ? REAGENTS[key] : null;
+    ctx.fillStyle = rg ? '#2a1f19' : '#110c09';
+    ctx.strokeStyle = rg ? '#34d399' : '#64748b';
+    ctx.lineWidth = 2.6;
+    ctx.fillRect(x, y - 65, 160, 130); ctx.strokeRect(x, y - 65, 160, 130);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif'; ctx.fillText(`槽位 ${i + 1}`, x + 80, y - 40);
+    ctx.fillStyle = rg ? '#fff' : '#64748b'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(rg ? rg.zh : '(空槽)', x + 80, y + 6);
+    if (rg) {
+      ctx.fillStyle = '#38bdf8'; ctx.font = '11px sans-serif';
+      ctx.fillText(rg.effect.slice(0, 16), x + 80, y + 40);
+    }
+    ctx.textAlign = 'left';
+  }
+}
+
+// ============================================================
+// 7. UI Controls
+// ============================================================
+function renderUI() {
+  document.getElementById('backLink').textContent = T('back');
+  document.getElementById('gameTitle').textContent = T('title');
+  document.getElementById('gameSub').textContent = T('sub');
+  document.getElementById('btnCampaign').textContent = T('campaign');
+  document.getElementById('btnSandbox').textContent = T('sandbox');
+  document.getElementById('btnLevels').textContent = T('levels');
+  document.getElementById('btnCodex').textContent = T('codex');
+  document.getElementById('btnPause').textContent = T('pause');
+  document.getElementById('btnVerify').textContent = T('verify');
+  document.getElementById('btnHint').textContent = T('hint');
+  document.getElementById('btnReset').textContent = T('reset');
+  document.getElementById('recentTitle').textContent = T('recent');
+  document.getElementById('btnCampaign').classList.toggle('active-tab', appMode === 'campaign');
+  document.getElementById('btnSandbox').classList.toggle('active-tab', appMode === 'sandbox');
+  document.getElementById('campaignActions').style.display = appMode === 'campaign' ? 'flex' : 'none';
+
+  const totalStars = Object.values(save.stars).reduce((a, b) => a + b, 0);
+  document.getElementById('hudStars').textContent = `★ ${totalStars} / ${LEVELS.length * 3}`;
+
+  const controls = document.getElementById('controlsArea');
+  const diag = document.getElementById('diagPanel');
+
+  if (appMode === 'sandbox') {
+    document.getElementById('tierBadge').className = 'badge L2';
+    document.getElementById('tierBadge').textContent = 'SANDBOX';
+    document.getElementById('hudLevel').textContent = T('sandbox');
+    document.getElementById('hudModeTag').textContent = T('modeSand');
+    document.getElementById('hudSteps').textContent = '';
+    document.getElementById('missionTitle').textContent = '自由化学实验室：碳氧定量转化 & 燃烧三角';
+    document.getElementById('missionDesc').textContent = '自由调节炭粉与氧气投料量，观察充分燃烧向不充分燃烧的连续切换，或自由调节温度、氧气与燃料体验灭火三要素。';
+    document.getElementById('missionExtra').innerHTML = `
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="${sandboxSub==='stoich'?'active-tab':''}" onclick="setSandboxSub('stoich')">${T('sandStoich')}</button>
+        <button class="${sandboxSub==='fire'?'active-tab':''}" onclick="setSandboxSub('fire')">${T('sandFire')}</button>
+      </div>`;
+    if (sandboxSub === 'stoich') {
+      controls.innerHTML = `
+        <div class="slider-row"><div class="slider-head"><span>炭粉 n(C) (mol)</span><span class="val">${sandStoich.nC}</span></div>
+          <input type="range" min="1" max="8" step="0.5" value="${sandStoich.nC}" oninput="setSandStoich('nC',parseFloat(this.value))"></div>
+        <div class="slider-row"><div class="slider-head"><span>供氧量 n(O₂) (mol)</span><span class="val">${sandStoich.nO2}</span></div>
+          <input type="range" min="0" max="10" step="0.5" value="${sandStoich.nO2}" oninput="setSandStoich('nO2',parseFloat(this.value))"></div>`;
+      const r = burnCarbon(sandStoich.nC, sandStoich.nO2);
+      diag.innerHTML = `<div class="diag-row"><span>CO₂ / CO 产率</span><strong>${r.nCO2.toFixed(1)} mol / ${r.nCO.toFixed(1)} mol</strong></div>`;
+    } else {
+      controls.innerHTML = `
+        <div class="slider-row"><div class="slider-head"><span>温度 T (°C)</span><span class="val">${sandFire.T}</span></div>
+          <input type="range" min="0" max="500" step="20" value="${sandFire.T}" oninput="setSandFire('T',parseInt(this.value,10))"></div>
+        <div class="slider-row"><div class="slider-head"><span>氧气 O₂ (%)</span><span class="val">${sandFire.O2}%</span></div>
+          <input type="range" min="0" max="30" step="3" value="${sandFire.O2}" oninput="setSandFire('O2',parseInt(this.value,10))"></div>`;
+      diag.innerHTML = `<div class="diag-row"><span>着火点 T_ig</span><strong>${sandFire.Tig} °C (固有属性)</strong></div>`;
+    }
+  } else {
+    const lvl = LEVELS[curIdx];
+    const badge = document.getElementById('tierBadge');
+    badge.className = `badge ${lvl.tier}`;
+    badge.textContent = T('tierNames')[lvl.tier];
+    document.getElementById('hudLevel').textContent = T('lvlFmt', curIdx + 1, LEVELS.length);
+    document.getElementById('hudModeTag').textContent = lvl.mode === 'fire' ? T('modeFire') : (lvl.mode === 'stoich' ? T('modeStoich') : T('modePipe'));
+    document.getElementById('hudSteps').textContent = T('stepFmt', steps, lvl.par);
+    document.getElementById('missionTitle').textContent = `${lvl.tier}-${lvl.id} · ${lang === 'zh' ? lvl.zhTitle : lvl.enTitle}`;
+    document.getElementById('missionDesc').textContent = lang === 'zh' ? lvl.zhDesc : lvl.enDesc;
+    document.getElementById('missionExtra').innerHTML = '';
+
+    let html = '';
+    if (lvl.sliders) {
+      html += lvl.sliders.map(sl => `
+        <div class="slider-row"><div class="slider-head"><span>${sl.lbl}</span><span class="val">${st[sl.k]}</span></div>
+          <input type="range" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${st[sl.k]}" oninput="updateParam('${sl.k}',parseFloat(this.value))"></div>`).join('');
+    }
+    if (lvl.actions) {
+      html += `<div class="btn-grid">` + lvl.actions.map(act => {
+        if (act === 'cool') return `<button onclick="fireAction('cool')">❄ 降温吹冷 (-100°C)</button>`;
+        if (act === 'smother') return `<button onclick="fireAction('smother')">🧯 盖锅盖/CO₂ 隔氧 (-12% O₂)</button>`;
+        if (act === 'smother_zero') return `<button onclick="fireAction('smother_zero')">💧 水下封存隔氧 (O₂→0%)</button>`;
+        if (act === 'water_ban') return `<button class="danger" onclick="fireAction('water_ban')">💦 浇水灭火 (危险尝试)</button>`;
+        if (act === 'remove_fuel') return `<button class="warn" onclick="fireAction('remove_fuel')">🪓 釜底抽薪 (清空燃料)</button>`;
+        return '';
+      }).join('') + `</div>`;
+    }
+    if (lvl.mode === 'pipe') {
+      html += `<div class="pipe-slots">` + Array.from({length: lvl.slots}, (_, i) => `<div class="pipe-slot">${st.seq[i] ? REAGENTS[st.seq[i]].zh : '空槽 '+(i+1)}</div>`).join('') + `</div>`;
+      html += `<div class="btn-grid">` + lvl.options.map(k => `<button onclick="pushReagent('${k}')">${REAGENTS[k].zh}</button>`).join('') + `</div>`;
+      html += `<button class="warn" onclick="clearPipe()">↺ 清空管路槽位</button>`;
+    }
+    controls.innerHTML = html;
+    diag.innerHTML = `<div class="diag-row"><span>当前参数状态</span><strong style="color:var(--amber)">${JSON.stringify(st).replace(/[{}"]/g,'')}</strong></div>`;
+  }
+
+  renderHistory();
+  draw();
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!save.recentRuns.length) { el.innerHTML = `<div style="color:var(--muted)">${T('noRecent')}</div>`; return; }
+  el.innerHTML = save.recentRuns.map(r => `<div class="history-item"><span>#${r.levelId} ${r.title}</span><span><span class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</span> · ${r.steps}步</span></div>`).join('');
+}
+
+// ============================================================
+// 8. Actions & Verification
+// ============================================================
+window.updateParam = (k, v) => { st[k] = v; steps++; hideFeedback(); renderUI(); };
+window.setSandStoich = (k, v) => { sandStoich[k] = v; renderUI(); };
+window.setSandFire = (k, v) => { sandFire[k] = v; renderUI(); };
+window.fireAction = (act) => {
+  steps++;
+  if (act === 'cool') { playSfx('click'); st.T = Math.max(20, st.T - 100); }
+  else if (act === 'smother') { playSfx('click'); st.O2 = Math.max(0, st.O2 - 12); }
+  else if (act === 'smother_zero') { playSfx('click'); st.O2 = 0; }
+  else if (act === 'remove_fuel') { playSfx('click'); st.fuel = 0; }
+  else if (act === 'water_ban') { playSfx('err'); st.waterBoil = true; showFeedback('err', '💥 油锅泼水触发沸溅爆燃！请按“重置”后改用隔绝氧气法灭火！'); renderUI(); return; }
+  hideFeedback(); renderUI();
+};
+window.pushReagent = (k) => {
+  const lvl = LEVELS[curIdx];
+  if (st.seq.length >= lvl.slots) return;
+  playSfx('click'); st.seq.push(k); steps++; hideFeedback(); renderUI();
+};
+window.clearPipe = () => { playSfx('click'); st.seq = []; renderUI(); };
+
+function showFeedback(type, msg) {
+  const el = document.getElementById('feedbackBanner');
+  el.className = `feedback-banner show ${type}`;
+  el.textContent = msg;
+}
+function hideFeedback() { document.getElementById('feedbackBanner').className = 'feedback-banner'; }
+
+window.verifyLevel = function() {
+  if (appMode !== 'campaign') return;
+  const lvl = LEVELS[curIdx];
+  let ok = false;
+  if (lvl.mode === 'pipe') {
+    ok = st.seq.length === lvl.targetSeq.length && st.seq.every((v, i) => v === lvl.targetSeq[i]);
+  } else {
+    ok = lvl.check(st);
+  }
+  if (!ok) {
+    playSfx('err');
+    showFeedback('err', '当前反应条件或管路顺序尚未达标，请检查左侧化学计量与守恒仪表！');
+    return;
+  }
+  playSfx('win');
+  const earned = steps <= lvl.par ? 3 : (steps <= lvl.par + 3 ? 2 : 1);
+  save.stars[lvl.id] = Math.max(save.stars[lvl.id] || 0, earned);
+  save.recentRuns.unshift({ levelId: lvl.id, title: lvl.zhTitle, stars: earned, steps });
+  save.recentRuns = save.recentRuns.slice(0, 5);
+  if (curIdx + 1 < LEVELS.length) save.currentIdx = Math.max(save.currentIdx, curIdx + 1);
+  persistSave();
+
+  document.getElementById('winTitle').textContent = `🎉 第 ${lvl.id} 关通过：${lvl.zhTitle}`;
+  document.getElementById('winStars').textContent = '★'.repeat(earned) + '☆'.repeat(3 - earned);
+  document.getElementById('winSummary').textContent = `本次操作 ${steps} 步（三星标准 ≤ ${lvl.par} 步），已自动存档！`;
+  const thBox = document.getElementById('winTheorem');
+  if (lvl.theoremId) {
+    const th = THEOREMS.find(t => t.id === lvl.theoremId);
+    thBox.style.display = 'block';
+    thBox.innerHTML = `<div class="title">📜 解锁化学定律：${th.zh}</div><div style="color:var(--amber);font-family:ui-monospace,monospace;">${th.formula}</div><div>${th.desc}</div>`;
+  } else thBox.style.display = 'none';
+  document.getElementById('btnNextLevel').style.display = curIdx + 1 < LEVELS.length ? 'inline-block' : 'none';
+  openModal('winModal');
+  renderUI();
+};
+
+window.showNextHint = function() {
+  if (appMode !== 'campaign') return;
+  playSfx('click');
+  const lvl = LEVELS[curIdx];
+  const idx = Math.min(hintStage, lvl.hints.length - 1);
+  showFeedback('hint', `💡 提示 ${idx + 1}/${lvl.hints.length}：${lvl.hints[idx]}`);
+  if (hintStage < lvl.hints.length - 1) hintStage++;
+};
+
+function loadLevel(index) {
+  curIdx = Math.max(0, Math.min(LEVELS.length - 1, index));
+  appMode = 'campaign'; steps = 0; hintStage = 0;
+  const init = LEVELS[curIdx].init;
+  st = init.seq ? { seq: [] } : { ...init };
+  hideFeedback(); renderUI();
+}
+
+window.resetLevel = () => { playSfx('click'); loadLevel(curIdx); };
+window.nextLevel = () => { closeModal('winModal'); loadLevel(curIdx + 1); };
+window.setMode = (m) => { playSfx('click'); appMode = m; hideFeedback(); renderUI(); };
+window.setSandboxSub = (s) => { playSfx('click'); sandboxSub = s; renderUI(); };
+window.toggleMute = () => { muted = !muted; document.getElementById('btnMute').textContent = muted ? '🔇' : '🔊'; };
+window.toggleLang = () => { lang = lang === 'zh' ? 'en' : 'zh'; document.getElementById('btnLang').textContent = lang === 'zh' ? 'EN' : '中文'; renderUI(); };
+window.openModal = (id) => {
+  if (id === 'levelsModal') {
+    document.getElementById('levelGrid').innerHTML = LEVELS.map((l, i) => {
+      const s = save.stars[l.id] || 0;
+      return `<button class="lvl-card ${i===curIdx?'current':''} ${s>0?'cleared':''}" onclick="closeModal('levelsModal');window.__jumpLevel(${i});">
+        <div class="l-top"><span class="badge ${l.tier}" style="padding:1px 6px;font-size:10px;">${l.tier}</span><span class="stars">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span></div>
+        <div class="l-name">${l.id}. ${lang==='zh'?l.zhTitle:l.enTitle}</div></button>`;
+    }).join('');
+  }
+  if (id === 'codexModal') {
+    const cnt = Object.keys(save.stars).length;
+    document.getElementById('codexList').innerHTML = THEOREMS.map(t => {
+      const ok = cnt >= t.unlockAt || save.stars[t.unlockAt] > 0;
+      return `<div class="codex-item ${ok?'':'locked'}"><strong>${ok?'🔓':'🔒'} ${lang==='zh'?t.zh:t.en}</strong>
+        <div class="c-formula">${ok?t.formula:'通关第 '+t.unlockAt+' 关解锁'}</div>
+        <div style="color:var(--muted)">${ok?t.desc:'...'}</div></div>`;
+    }).join('');
+  }
+  document.getElementById(id).classList.add('open');
+};
+window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+window.__jumpLevel = (i) => { playSfx('click'); loadLevel(i); };
+window.clearAllProgress = () => {
+  if (!confirm('确定清空所有关卡进度、星级和记录吗？')) return;
+  save = { currentIdx: 0, stars: {}, recentRuns: [] };
+  persistSave(); openModal('levelsModal'); loadLevel(0);
+};
+
+document.addEventListener('keydown', (e) => {
+  if (document.querySelector('.modal-backdrop.open')) {
+    if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    return;
+  }
+  if (e.key === 'Enter') verifyLevel();
+  else if (e.key === 'h' || e.key === 'H') showNextHint();
+  else if (e.key === 'r' || e.key === 'R') resetLevel();
+  else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') openModal('pauseModal');
+});
+
+// ============================================================
+// 9. Deterministic window.__GA__ v1 Interface
+// ============================================================
+window.__GA__ = {
+  version: 1,
+  gameId: 'c-g9s1-05',
+  levelCount: LEVELS.length,
+  hasSandbox: true,
+  hasAutoSave: true,
+  getState: () => ({
+    mode: appMode, levelIndex: curIdx, levelId: LEVELS[curIdx].id, tier: LEVELS[curIdx].tier,
+    steps, stars: { ...save.stars },
+    totalStars: Object.values(save.stars).reduce((a, b) => a + b, 0),
+    params: { ...st }
+  }),
+  setLevel: (idx) => { loadLevel(idx); return window.__GA__.getState(); },
+  setMode: (m) => { setMode(m); return window.__GA__.getState(); }
+};
+window.__GA_READY__ = true;
+
+loadSave();
+loadLevel(save.currentIdx);
+})();
+</script>
+</body>
+</html>
